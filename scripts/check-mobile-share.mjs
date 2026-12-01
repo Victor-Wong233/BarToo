@@ -1,9 +1,10 @@
 import { useChineseUi } from './initialized-device.mjs'
+import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 
-const base = new URL(process.argv[2] || 'http://127.0.0.1:4836/')
+const base = new URL(process.argv[2] || localUrl('/'))
 const decoder = createRequire(import.meta.url).resolve('jsqr')
 const fixtureUrl = 'http://bartoo-test.local:4837/mobile/?auto=1'
 const fixtureIp = 'http://192.0.2.20:4837/mobile/?auto=1'

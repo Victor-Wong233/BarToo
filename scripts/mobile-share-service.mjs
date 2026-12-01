@@ -9,13 +9,13 @@ import { lanAddress, mobileIdentity } from './mobile-network.mjs'
 
 const execute = promisify(execFile)
 
-async function addressFor(root) {
+async function addressFor(root, defaultPort) {
   let last
   try { last = JSON.parse(await readFile(join(root, '.bartoo', 'mobile-listener.json'), 'utf8')) } catch {}
   if (last?.host && Number.isInteger(last.port) && last.port > 0 && last.port <= 65535) {
     try { return {host:await lanAddress(last.host), port:last.port} } catch {}
   }
-  return {host:await lanAddress(), port:4837}
+  return {host:await lanAddress(), port:defaultPort}
 }
 
 async function status(root, {host, port}) {
@@ -35,11 +35,11 @@ async function status(root, {host, port}) {
   return {available:false, canStart:true, message:'在这台电脑启动手机预览后即可扫码。'}
 }
 
-export function createMobileShareMiddleware(root) {
+export function createMobileShareMiddleware(root, {port: defaultPort = 4837} = {}) {
   let starting, checking
-  const check = async () => status(root, await addressFor(root))
+  const check = async () => status(root, await addressFor(root, defaultPort))
   async function start() {
-    const address = await addressFor(root)
+    const address = await addressFor(root, defaultPort)
     const before = await status(root, address)
     if (!before.canStart) return before
     const options = {cwd:root, windowsHide:true, timeout:90000, maxBuffer:2*1024*1024}

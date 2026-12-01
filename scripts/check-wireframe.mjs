@@ -1,8 +1,9 @@
 import { useChineseUi } from './initialized-device.mjs'
+import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
-const base = new URL(process.argv[2] || 'http://127.0.0.1:4836/')
+const base = new URL(process.argv[2] || localUrl('/'))
 assert(['127.0.0.1','localhost','[::1]'].includes(base.hostname), '请使用本地工作台网址')
 let browser
 try { browser = await chromium.launch({headless:true}) }
