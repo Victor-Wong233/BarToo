@@ -37,7 +37,7 @@ npm run audit:public   # license / metadata / restricted-content audit of the tr
 npm run verify:public  # Playwright browser checks (needs Chromium + WebKit)
 ```
 
-Focused browser checks live in `package.json` as `verify:*` (controls, touch, mobile, lcd, wireframe, admin, ...). Run the one matching the area you changed instead of the whole set. CI (`.github/workflows/verify.yml`) runs check, build, audit:public and verify:public, then deploys `dist/` to Pages from `main`.
+Focused browser checks live in `package.json` as `verify:*` (controls, touch, mobile, lcd, wireframe, admin, ...). Run the one matching the area you changed instead of the whole set. Most `check-*.mjs` scripts expect the dev server already running on port 4836 (`npm run dev` or `npm run dev:background`). CI (`.github/workflows/verify.yml`) runs check, build, audit:public and verify:public, then deploys `dist/` to Pages from `main`.
 
 In the cloud container, Playwright's Chromium is preinstalled; do not run `playwright install` there unless WebKit is required.
 
