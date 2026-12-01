@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" width="1000" height="740" role="img" aria-labelledby="title desc">
+<title id="title">Front panel controls</title><desc id="desc">Touch display, two rotary encoders and four hardware buttons. Front elevation with a perforated grille, landscape display and an unmarked nameplate.</desc>
+<style>svg[viewBox="0 0 1000 740"] > text{font-family:system-ui,sans-serif;fill:#18342f}.title{font-size:39px;font-weight:700}.head{font-size:21px;font-weight:650}.body{font-size:17px}.mono{font-family:monospace;font-size:15px;letter-spacing:1px}.inverse{fill:#fff9df}.accent{fill:#ac5011}</style><rect width="1000" height="740" rx="16" fill="#f8f7ee"/>
+<text class="mono" x="48" y="43">BARTOO  /  REFERENCE</text><text class="title" x="46" y="98">Front panel controls</text><path d="M48 120h904" stroke="#789286"/>
+<!-- shared front panel -->
+<g transform="translate(48 179) scale(1.07619)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 117" width="840" height="117" role="img" aria-label="BarToo front panel">
+  <defs>
+    <linearGradient id="fp-case" x2=".12" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#edece0"/><stop offset=".04" stop-color="#bfc0b0"/><stop offset=".3" stop-color="#8c8f80"/><stop offset=".88" stop-color="#a4a695"/><stop offset="1" stop-color="#5d6155"/>
+    </linearGradient>
+    <linearGradient id="fp-mesh" x2=".13" y2="1"><stop stop-color="#b9bbab"/><stop offset=".48" stop-color="#9b9f90"/><stop offset=".78" stop-color="#a7a999"/><stop offset="1" stop-color="#c2c4b3"/></linearGradient>
+    <linearGradient id="fp-bezel" x2=".24" y2="1"><stop stop-color="#e0e1d2"/><stop offset=".35" stop-color="#969a8a"/><stop offset=".85" stop-color="#656b5c"/><stop offset="1" stop-color="#c2c4b4"/></linearGradient>
+    <linearGradient id="fp-button" x2=".16" y2="1"><stop stop-color="#777b6d"/><stop offset=".17" stop-color="#626758"/><stop offset=".8" stop-color="#494f42"/><stop offset="1" stop-color="#383d33"/></linearGradient>
+    <linearGradient id="fp-rim" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#fffdee"/><stop offset=".37" stop-color="#a6aa99"/><stop offset=".61" stop-color="#575e51"/><stop offset="1" stop-color="#d0d0be"/></linearGradient>
+    <linearGradient id="fp-metal" x1="0" y1=".85" x2="1" y2=".15"><stop stop-color="#8a8d7e"/><stop offset=".24" stop-color="#c7c8b6"/><stop offset=".48" stop-color="#efedda"/><stop offset=".62" stop-color="#a9ab9a"/><stop offset=".84" stop-color="#d3d3c0"/><stop offset="1" stop-color="#9da08e"/></linearGradient>
+    <pattern id="fp-punch" width="4.45" height="4.35" patternUnits="userSpaceOnUse">
+      <ellipse cx="2.1" cy="2.3" rx="1.46" ry="1.53" fill="#c8cab8"/><ellipse cx="2.08" cy="1.88" rx="1.38" ry="1.51" fill="#535a4c"/><ellipse cx="2.05" cy="1.64" rx="1.05" ry="1.14" fill="#282e25"/>
+    </pattern>
+    <pattern id="fp-lines" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="3" fill="#464b40"/><path d="M0 .5h4" stroke="#747869" stroke-opacity=".52" stroke-width=".7"/></pattern>
+    <pattern id="fp-lcd-bars" width="2.6" height="3" patternUnits="userSpaceOnUse"><rect width="1.6" height="3" fill="#b8863e"/></pattern>
+    <linearGradient id="fp-dial-top" gradientUnits="userSpaceOnUse" x1="-13" y1="-10" x2="10" y2="-10"><stop stop-color="#a0a392"/><stop offset="1" stop-color="#dedfcd"/></linearGradient>
+    <linearGradient id="fp-dial-right" gradientUnits="userSpaceOnUse" x1="10" y1="-14" x2="10" y2="13"><stop stop-color="#dedfcd"/><stop offset="1" stop-color="#a3a697"/></linearGradient>
+    <linearGradient id="fp-dial-bottom" gradientUnits="userSpaceOnUse" x1="13" y1="12" x2="-13" y2="12"><stop stop-color="#a3a697"/><stop offset="1" stop-color="#dedfcd"/></linearGradient>
+    <linearGradient id="fp-dial-left" gradientUnits="userSpaceOnUse" x1="-10" y1="13" x2="-10" y2="-13"><stop stop-color="#dedfcd"/><stop offset="1" stop-color="#a0a392"/></linearGradient>
+    <g id="fp-encoder">
+      <circle cx=".8" cy="1.4" r="17.9" fill="#282c25"/><circle r="17.6" fill="url(#fp-rim)"/><circle r="16.2" fill="url(#fp-metal)" stroke="#c6c8b5" stroke-width=".65"/>
+      <g transform="rotate(-21)">
+        <path d="M0 0 -11.3-11.3a16 16 0 0 1 22.6 0Z" fill="url(#fp-dial-top)"/>
+        <path d="M0 0 11.3-11.3a16 16 0 0 1 0 22.6Z" fill="url(#fp-dial-right)"/>
+        <path d="M0 0 11.3 11.3a16 16 0 0 1-22.6 0Z" fill="url(#fp-dial-bottom)"/>
+        <path d="M0 0 -11.3 11.3a16 16 0 0 1 0-22.6Z" fill="url(#fp-dial-left)"/>
+      </g>
+      <g fill="none" stroke="#49513f" stroke-width=".22" opacity=".26"><circle r="6.1"/><circle r="8.3"/><circle r="10.6"/><circle r="12.9"/><circle r="14.4"/></g>
+      <circle r="14.9" fill="none" stroke="#efedda" stroke-width=".3" opacity=".7"/>
+    </g>
+  </defs>
+  <g data-part="feet" fill="#45483d"><rect x="50" y="109" width="59" height="7" rx="1.2"/><rect x="731" y="109" width="59" height="7" rx="1.2"/></g>
+  <g data-part="underlight"><rect x="9" y="105" width="822" height="9" rx="2" fill="#646755"/><rect x="12" y="108" width="816" height="4.7" rx=".7" fill="#3d4134"/><rect class="fp-sample" x="12" y="108" width="816" height="3.7" fill="#ac965b"/></g>
+  <rect x=".6" y=".7" width="838.8" height="107.3" rx="3.1" fill="url(#fp-case)" stroke="#63685a" stroke-width="1.2"/>
+  <path d="M2 105.6V4a2 2 0 0 1 2-2h831" fill="none" stroke="#eff0e0" stroke-width="1.25"/><path d="M837.9 3.7v102.6H2.8" fill="none" stroke="#454b3f" stroke-width="1.45"/>
+  <g data-part="grille">
+    <rect x="4.6" y="5.6" width="655.3" height="97.2" rx="2.8" fill="url(#fp-bezel)" stroke="#575e50" stroke-width="1"/>
+    <rect x="7.4" y="8.2" width="649.5" height="91.8" rx="1.4" fill="url(#fp-mesh)" stroke="#d9dbca" stroke-width="1"/>
+    <rect x="8.5" y="9.4" width="647.3" height="89.9" rx=".8" fill="url(#fp-punch)"/>
+    <path d="M8.2 98.8V9h647" fill="none" stroke="#41483b" stroke-width="1.1" opacity=".8"/>
+  </g>
+  <g data-part="lcd">
+    <rect x="665.2" y="5.9" width="110.2" height="74.3" rx=".9" fill="#40463a" stroke="#c7cab9" stroke-width=".8"/>
+    <rect x="667.5" y="7.9" width="105.3" height="70" rx=".4" fill="#1e211c" stroke="#141710"/>
+    <rect x="682" y="13" width="76" height="60.8" fill="#141812"/>
+    <g class="fp-sample" fill="#c7c8ae" font-family="monospace"><text x="686" y="25" font-size="5.7" fill="#929783">12 / 01</text><text x="686" y="51" font-size="17">10:22</text><text x="740" y="51" font-size="9" fill="#c7994d">29</text><rect x="685" y="57" width="70" height="2.6" fill="url(#fp-lcd-bars)"/></g>
+  </g>
+  <g data-part="encoder-plate"><rect x="776.1" y="6" width="58.8" height="74.1" rx=".7" fill="url(#fp-lines)" stroke="#34392e"/><path d="M777.1 48.7h56.8m-57-41.6h56.8" stroke="#898d7b" stroke-width=".7"/>
+    <g fill="none" stroke="#ced0bd" stroke-width=".65" stroke-linejoin="round"><path d="m779.3 22.7 2 .1 2-1.6v4.6l-2-1.3h-2zM785 22q1 .8 0 1.9"/><circle cx="782.5" cy="61.2" r="1.5"/><path d="M782.5 58v.6m0 4.8v.7m-3.3-2.9h.7m5 0h.7m-5.6-2.5.5.5m3.7 3.7.5.4m-.5-4.1.5-.5m-4.2 4.2-.5.4"/></g>
+    <g font-family="sans-serif" font-size="3.2" fill="#e0dfcd" text-anchor="middle"><text x="783" y="30">VOL</text><text x="783" y="68">LIGHT</text></g>
+    <use href="#fp-encoder" transform="translate(808.4 27.3)"/><use href="#fp-encoder" transform="translate(813.5 63) scale(.704)"/>
+    <g class="fp-sample" fill="none" stroke="#41483b" stroke-width="1.3" stroke-linecap="round"><path d="M799.4 18.2l4.5 4.5"/><path d="M813.5 53.7v5"/></g>
+  </g>
+  <g data-part="keys">
+    <rect x="665.2" y="81.1" width="110" height="21.8" fill="#9ea18e" stroke="#626858" stroke-width=".6"/>
+    <g fill="url(#fp-button)" stroke="#404636"><rect x="668" y="84.5" width="26.1" height="16.9" rx="2"/><rect x="696.6" y="84.5" width="26" height="16.9" rx="2"/><rect x="725" y="84.5" width="25.3" height="16.9" rx="2"/><circle cx="762.5" cy="92.8" r="9.8"/></g>
+    <path d="M669.1 100V86h23.6m5.2 14V86h23.5m5 14V86h22.7" fill="none" stroke="#a6aa97" stroke-width=".7"/>
+    <g fill="none" stroke="#d7d8c6" stroke-width=".9" stroke-linejoin="round"><path d="M677.4 89.8v6.1m7.3-5.7-5.5 2.8 5.5 2.8zM706.5 90.2l5.4 2.8-5.4 2.8zm7.3-.4v6.1M762.5 88.9v3.4m-2.3-2a3.5 3.5 0 1 0 4.6 0"/></g>
+    <text x="737.7" y="94.8" font-family="sans-serif" font-size="4.3" font-weight="bold" fill="#e0e1d2" text-anchor="middle">SRC</text>
+  </g>
+  <rect data-part="nameplate" x="777.2" y="82.7" width="57.2" height="19.7" fill="url(#fp-lines)" stroke="#686e5e" stroke-width=".8"/>
+</svg>
+</g>
+<!-- end shared front panel -->
+<path d="M48 387h414" stroke="#a8b6a8"/><text class="head" x="48" y="420">VOL · Volume</text><text class="body" x="48" y="450">Turn to adjust volume. Press to mute or restore.</text><text class="body" x="48" y="474">Turning while muted restores sound.</text>
+<path d="M534 387h414" stroke="#a8b6a8"/><text class="head" x="534" y="420">LIGHT · Light strip</text><text class="body" x="534" y="450">Turn to adjust the light strip. Press to turn it off</text><text class="body" x="534" y="474">or restore its previous brightness.</text>
+<path d="M48 501h414" stroke="#a8b6a8"/><text class="head" x="48" y="534">Previous / Next / SRC</text><text class="body" x="48" y="564">Previous and next send media commands.</text><text class="body" x="48" y="588">SRC switches between USB audio and Bluetooth.</text>
+<path d="M534 501h414" stroke="#a8b6a8"/><text class="head" x="534" y="534">Power</text><text class="body" x="534" y="564">Hold for one second to enter standby.</text><text class="body" x="534" y="588">Press once in standby to wake the device.</text>
+<text class="mono" x="48" y="690">Active LCD area: 35.11 × 28.09 mm   /   1.77 in diagonal</text></svg>

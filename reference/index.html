@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BarToo · Reference desk</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#17201d;color:#f3f2e9;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+    main{height:100dvh;display:flex}iframe{border:0;flex:1;min-width:0}
+    aside{border-left:1px solid #536459;display:flex;flex:none;max-width:100%;background:#1e2823}
+    aside.open{width:clamp(300px,36vw,600px);flex-direction:column}
+    button{background:#28382f;border:1px solid #596d5e;color:inherit;cursor:pointer;font:inherit;padding:6px 12px}
+    #drawer-toggle{min-width:40px;writing-mode:vertical-rl;border:0;color:#f6ce83}.open #drawer-toggle{writing-mode:horizontal-tb;text-align:left;border-bottom:1px solid #536459}
+    #reference-content{overflow:auto;padding:14px}nav{display:flex;gap:8px}figure{margin:22px 0 0}figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+    .sheet{overflow:auto;max-height:75vh;border-radius:5px}.sheet img{display:block;width:100%;height:auto}.expanded img{width:1000px;max-width:none}
+    :focus-visible{outline:2px solid #ffcc77;outline-offset:-2px}
+    @media(max-width:650px){aside{position:absolute;right:0;top:76px;max-height:calc(100dvh - 76px)}aside.open{width:min(94vw,420px);top:0;height:100dvh;max-height:none}}
+  </style>
+</head>
+<body>
+<main>
+  <iframe title="BarToo simulator"></iframe>
+  <aside id="references"><button id="drawer-toggle" aria-controls="reference-content" aria-expanded="false">Reference diagrams</button>
+    <div id="reference-content" hidden>
+      <nav><button data-jump="keys">Controls</button><button data-jump="ui">Screen feedback</button></nav>
+      <figure id="keys"><figcaption><b>Front panel controls</b><button class="toggle" aria-pressed="false">Actual size</button></figcaption><div class="sheet" tabindex="0"><img src="/reference/controls.svg" width="1000" height="740" alt="Front panel controls"></div></figure>
+      <figure id="ui"><figcaption><b>Touch and screen feedback</b><button class="toggle" aria-pressed="false">Actual size</button></figcaption><div class="sheet" tabindex="0"><img src="/reference/interactions.svg" width="1000" height="740" alt="Touch and screen feedback"></div></figure>
+    </div>
+  </aside>
+</main>
+<script type="module" src="./desk.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+{
+  "started": "2026-12-01T02:32:01.141Z",
+  "finished": "2026-12-01T02:34:45.456Z",
+  "status": "pass",
+  "mode": "single-cycle",
+  "targetMinutes": 0,
+  "target": "static-dist",
+  "cycles": 1,
+  "soakMs": 707,
+  "elapsedMs": 164315,
+  "browser": "148.0.7778.96",
+  "hardware": "not-tested",
+  "map": {
+    "version": "0.3.11",
+    "sources": 3,
+    "groups": 7,
+    "features": 41,
+    "sha256": "6166562d222ded55f1f919b2a8f3ab3d2166e8ac8dbd821d6cf8baa398267ee0"
+  },
+  "workspaceSha256": "b244cc516fb749eafa9117520d9bf29c22bc3fc4377b1b7f196c35abdbed4d7b",
+  "modelSha256": "843eefd9af441931ec310db22defcb5003f8c9b54621387105fde9e3cc701173",
+  "verifierSha256": "5828d24055ea6affd926ce29b61341256593e1fad8f3126f46933e8693ecfc7a",
+  "canvasVerifierSha256": "383cd38c6ab32c3de87597ac423539a7455ab9acffe3b119d29f53991e617dcc",
+  "distSha256": "c071350666debe4aaaca29512fb9314864c9441167e65f1917e074a64f844aee",
+  "browserErrors": [],
+  "failedRequests": [],
+  "responseErrors": [],
+  "accessibility": {
+    "device": [],
+    "map": [],
+    "wireframe": [],
+    "checks": []
+  },
+  "steps": [
+    {
+      "name": "Build and feature map integrity",
+      "status": "pass"
+    },
+    {
+      "name": "Device state and interrupted inputs",
+      "status": "pass",
+      "exercises": [
+        {
+          "ids": [
+            "nav.modules"
+          ],
+          "check": "依据导图核对含歌词与基础配置一级菜单顺序和边界。"
+        },
+        {
+          "ids": [
+            "nav.quick",
+            "module.photos"
+          ],
+          "check": "进入快捷层暂停轮播，验证暂停状态。选择相簿后手动翻页，验证自动翻页重新计时。"
+        },
+        {
+          "ids": [
+            "control.volume",
+            "control.light",
+            "overlay.feedback"
+          ],
+          "check": "检查调节范围、解除静音、灯带切换、显示亮度独立、最后一次调节的反馈及其超时。"
+        },
+        {
+          "ids": [
+            "control.power",
+            "screen.sleep"
+          ],
+          "check": "运行短按、长按待机、待机旋钮无效、短按唤醒，以及夜间场景的首触行为。"
+        },
+        {
+          "ids": [
+            "settings.sound",
+            "settings.rgb"
+          ],
+          "check": "预设列表与导图一致，滚动保持预设，点选应用。动态灯效可以调整速度。"
+        },
+        {
+          "ids": [
+            "settings.connection",
+            "control.source",
+            "control.next",
+            "media.session"
+          ],
+          "check": "模拟蓝牙配对、切换音源、下一首、断开后的媒体指令。"
+        },
+        {
+          "ids": [
+            "module.clock",
+            "module.pixel",
+            "module.lyrics"
+          ],
+          "check": "表盘切换后记忆、两种像素分类分别记忆作品、歌词主题切换保留曲目。"
+        },
+        {
+          "ids": [
+            "settings.system"
+          ],
+          "check": "恢复出厂有二次确认；取消保留参数，确认后恢复默认。"
+        },
+        {
+          "ids": [
+            "settings.time"
+          ],
+          "check": "模拟 23:55 待机、次日 00:05 只亮屏，灯带关闭、音乐暂停。30 和 60 分钟单次待机均只触发一次。"
+        }
+      ]
+    },
+    {
+      "name": "Browser device controls",
+      "status": "pass",
+      "exercises": [
+        {
+          "ids": [
+            "nav.onboarding",
+            "hardware.wireframe"
+          ],
+          "check": "从独立草图的走查起点切换模块，核对正式设备的首启进度、语言和表盘。"
+        },
+        {
+          "ids": [
+            "module.photos",
+            "photos.app"
+          ],
+          "check": "轮播时点选一张照片，跨三个播放间隔核对停留；手动启动幻灯后核对下一张。"
+        },
+        {
+          "ids": [
+            "media.session",
+            "settings.sound",
+            "control.volume"
+          ],
+          "check": "电脑及已配对手机的模拟音源分别播停，断开时控制不可用；核对静音与播放状态独立。"
+        },
+        {
+          "ids": [
+            "hardware.screen",
+            "nav.touch",
+            "nav.modules"
+          ],
+          "check": "核对触屏坐标和各档整数倍率的输出位图尺寸。点击手势按钮进入相片、切换地区、长按打开歌词列表，在放大屏点选条目。"
+        },
+        {
+          "ids": [
+            "control.volume",
+            "control.source",
+            "control.power"
+          ],
+          "check": "实体按钮、旋钮微调、滚轮、键盘、指针长按与短按，核对屏幕所属模块及设备状态。"
+        },
+        {
+          "ids": [
+            "prototype.fixtures",
+            "module.photos",
+            "module.lyrics",
+            "screen.sleep",
+            "control.previous"
+          ],
+          "check": "操作五种场景，核对不可用提示、空态、息屏唤醒，以及有会话但无元数据状态下的上一首反馈。"
+        }
+      ]
+    },
+    {
+      "name": "Feature map, checklist and saved proposal",
+      "status": "pass",
+      "exercises": [
+        {
+          "ids": [
+            "hardware.mobile-preview",
+            "nav.touch"
+          ],
+          "check": "在三款手机的竖向单列中检查 LCD、旋钮、四键及系统字体。转动手机后检查单列、点阵和机型记忆。用校准尺核对端点、标称长度与有效显示区的换算。实际毫米尺寸另用手机和直尺测量。"
+        },
+        {
+          "ids": [
+            "review.map-canvas"
+          ],
+          "check": "在整机导图实际拖动、缩放并适应画布，核对平移时选择与分支开合保持，搜索可重新定位具体节点。"
+        }
+      ]
+    },
+    {
+      "name": "Desktop and narrow layouts",
+      "status": "pass"
+    },
+    {
+      "name": "Accessibility scan",
+      "status": "pass"
+    },
+    {
+      "name": "Continuous user interaction",
+      "status": "pass"
+    },
+    {
+      "name": "Browser console and asset requests",
+      "status": "pass"
+    },
+    {
+      "name": "Candidate unchanged",
+      "status": "pass"
+    }
+  ]
+}

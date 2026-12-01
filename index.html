@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="application-name" content="BarToo Studio">
+  <meta name="theme-color" content="#121416">
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="/fonts/typography.css">
+  <title>BarToo · Device simulator</title>
+</head>
+<body>
+  <a class="skip" href="#workspace" data-ui="skip">Skip to workspace</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#device"><img src="./mark.svg" width="27" height="27" alt="">BarToo</a>
+      <nav data-ui-aria="workspace" aria-label="Workspace"><a href="#device" data-ui="studio">Device simulator</a><a href="#map" data-ui="map">Feature map</a><a href="#wireframe" data-ui="sketch">Wireframe</a><a href="#checks" data-ui="checks">Checks</a><a href="./specs/" data-ui="admin">Standards</a></nav>
+      <label class="ui-language"><span data-ui="uiLanguage">Interface language</span><select data-ui-language data-ui-aria="uiLanguage" aria-label="Interface language"><option lang="en" value="en">English</option></select></label>
+    </div>
+  </header>
+  <main id="workspace" tabindex="-1">
+    <div class="page-heading">
+      <div><div class="kicker">BarToo<span>/</span><span id="section-name" data-ui="workspace">Workspace</span></div><h1 id="page-title">Device simulator</h1></div>
+      <button type="button" id="mobile-share-open" class="mobile-share-open" data-ui-aria="scan" aria-label="Scan on phone" aria-haspopup="dialog" aria-controls="mobile-share-dialog" hidden>
+        <canvas id="mobile-share-thumb" aria-hidden="true" hidden></canvas>
+        <span data-ui="scan">Scan on phone</span>
+      </button>
+      <span id="version" class="version"></span>
+    </div>
+    <dialog id="mobile-share-dialog" class="mobile-share-dialog" aria-labelledby="mobile-share-title">
+      <header><h2 id="mobile-share-title" data-ui="scan">Scan on phone</h2><button type="button" id="mobile-share-close" autofocus data-ui="@关闭">Close</button></header>
+      <p><span data-ui="wifi"></span> <span data-ui="portrait"></span></p>
+      <div id="mobile-share-code" hidden>
+        <canvas id="mobile-share-large" role="img" data-ui-aria="scan" aria-label="Scan on phone"></canvas>
+        <a id="mobile-share-url" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <p id="mobile-share-status" role="status"></p>
+      <div class="mobile-share-actions">
+        <button type="button" id="mobile-share-copy" data-ui="copyLink" hidden>Copy link</button>
+        <button type="button" id="mobile-share-start" data-ui="startPreview" hidden>Start mobile preview</button>
+        <button type="button" id="mobile-share-retry" data-ui="retry" hidden>Retry</button>
+      </div>
+      <details id="mobile-share-fallback" hidden>
+        <summary data-ui="fallback">Alternative IP address</summary>
+        <a id="mobile-share-fallback-url" target="_blank" rel="noopener noreferrer"></a>
+        <button type="button" id="mobile-share-fallback-copy" data-ui="copyLink">Copy link</button>
+      </details>
+    </dialog>
+    <section id="device-panel" data-ui-aria="studio" aria-label="设备模拟器"><div id="device-host"></div></section>
+    <section id="map-panel" data-ui-aria="map" aria-label="功能导图" hidden></section>
+    <section id="wireframe-panel" data-ui-aria="sketch" aria-label="草图框架" hidden></section>
+    <section id="checks-panel" data-ui-aria="checks" aria-label="验证台" hidden></section>
+    <section id="changes" aria-labelledby="change-heading" hidden>
+      <div class="changes-head"><h2 id="change-heading" data-ui="discuss">Discuss a change</h2><span id="advice-context" class="chip"></span><button id="retarget-draft" type="button" hidden></button></div>
+      <label class="sr-only" for="change-input" data-ui="describe">Describe a change</label>
+      <textarea id="change-input" rows="2" maxlength="6000" data-ui-placeholder="draftHint" placeholder="Describe the action, screen, or scenario to change…"></textarea>
+      <section id="decision-review" data-ui-aria="pending" aria-label="Decisions to confirm" hidden></section>
+      <div class="suggestions" data-testid="advice" data-ui-aria="advice" aria-label="Suggestions"></div>
+      <div class="draft-actions"><span id="draft-feedback" role="status"></span><button id="copy-draft" type="button" data-ui="copyDraft">Copy request</button><button class="accent" data-testid="save-draft" type="button" data-ui="saveDraft">Save draft</button></div>
+      <textarea id="manual-copy" rows="2" data-ui-aria="copyDraft" aria-label="Copy request" readonly hidden></textarea>
+      <details id="drafts"><summary><span data-ui="savedDrafts">Local drafts</span> <span id="draft-count">0</span></summary><ul id="draft-list"></ul></details>
+    </section>
+    <p id="load-error" role="alert" hidden></p>
+  </main>
+  <footer><span>BarToo</span><a href="./reference/" data-ui="diagrams">Reference diagrams</a><a href="./mobile/" data-ui="mobile">Mobile simulator</a></footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+import { useInitializedDevice } from './initialized-device.mjs'
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { chromium } from 'playwright'
+import { lampColors } from '../src/device/model.js'
+
+const { values, positionals } = parseArgs({
+  options: { url: { type: 'string' }, report: { type: 'string' } }, allowPositionals: true,
+})
+const base = new URL(values.url ?? positionals[0] ?? 'http://127.0.0.1:4836/')
+assert(['http:', 'https:'].includes(base.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))
+const specPath = base.pathname.includes('/reference') ? '/spec/features.json' : './spec/features.json'
+const res = await fetch(new URL(specPath, base))
+assert(res.ok, 'Feature map is unavailable')
+const { behavior } = await res.json()
+const ttl = behavior.overlayMs
+const report = { url: base.href, overlayMs: ttl, checks: [], runtimeErrors: [], evidence: {} }
+let browser
+try { browser = await chromium.launch({ headless: true }) }
+catch { browser = await chromium.launch({ channel: 'chrome', headless: true }) }
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' })
+await useInitializedDevice(page)
+page.setDefaultTimeout(4000)
+page.on('pageerror', e => report.runtimeErrors.push(e.message))
+let app, lcd, bothScreens, device, overlay, canvas
+const row = i => lcd.locator('[data-action-row="' + i + '"]')
+const caption = () => device.locator('.bt-lcd-caption').textContent()
+const dial = kind => device.locator('[data-knob="' + kind + '"]')
+
+async function check(name, run) {
+  try {
+    if (page.url() === 'about:blank') await page.goto(new URL('#device', base).href)
+    else await page.reload()
+    const embedded = await page.locator('iframe[title*="BarToo"]').elementHandles()
+    app = embedded.length ? await embedded[0].contentFrame() : page.mainFrame()
+    const drawer = page.locator('#drawer-toggle[aria-expanded=false]')
+    if (embedded.length && await drawer.count()) await drawer.click()
+    device = app.locator('[data-testid=device]')
+    bothScreens = device.locator('[data-touch]')
+    lcd = device.locator('[data-testid=device-screen]')
+    overlay = lcd.locator('[data-feedback-overlay]')
+    canvas = lcd.locator('canvas')
+    await lcd.waitFor()
+    await canvas.waitFor()
+    assert(await canvas.evaluate(el => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })), 'LCD canvas must be visible')
+    await run()
+    report.checks.push({ name, pass: true })
+    console.log('PASS ' + name)
+  } catch (error) {
+    report.checks.push({ name, pass: false, error: error.message })
+    console.error('FAIL ' + name + '\n' + error.message)
+    process.exitCode = 1
+  }
+}
+
+async function wheel(kind, sign = 1) {
+  const before = Number(await device.getAttribute('data-' + kind))
+  const step = behavior.model[kind + 'Step']
+  const after = Math.max(behavior.model.rangeMin, Math.min(behavior.model.rangeMax, before + sign * step))
+  await dial(kind).hover()
+  await page.mouse.wheel(0, -100 * sign)
+  await app.waitForFunction(([key, want]) => document.querySelector('[data-testid=device]').dataset[key] === String(want), [kind, after])
+  return after
+}
+
+async function swipe(direction) {
+  await lcd.scrollIntoViewIfNeeded()
+  const b = await lcd.boundingBox()
+  const horizontal = direction === 'right'
+  await page.mouse.move(b.x + b.width * (horizontal ? .2 : .5), b.y + b.height * (horizontal ? .5 : .8))
+  await page.mouse.down()
+  await page.mouse.move(b.x + b.width * (horizontal ? .8 : .5), b.y + b.height * (horizontal ? .5 : .2), { steps: 5 })
+  await page.mouse.up()
+}
+
+async function holdUntilList() {
+  await lcd.scrollIntoViewIfNeeded()
+  const b = await lcd.boundingBox()
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.down()
+  try { await row(0).waitFor() } finally { await page.mouse.up() }
+}
+
+// Sample the composited output at the centers of points in the drawing's
+// 160 × 128 viewBox. Canvas backing pixels vary with zoom and physical mode.
+function rasterSamples(points, durationMs = 0) {
+  return canvas.evaluate(async (el, { points, durationMs, screen }) => {
+    const ctx = el.getContext('2d')
+    const fit = Math.min(screen.width / 160, screen.height / 128)
+    const left = (screen.width - 160 * fit) / 2
+    const top = (screen.height - 128 * fit) / 2
+    const start = performance.now(), samples = []
+    do {
+      const colors = points.map(([x, y]) => {
+        const px = Math.floor((left + (x + .5) * fit) * el.width / screen.width)
+        const py = Math.floor((top + (y + .5) * fit) * el.height / screen.height)
+        return Array.from(ctx.getImageData(px, py, 1, 1).data)
+      })
+      samples.push(colors)
+      if (performance.now() - start >= durationMs) break
+      await new Promise(requestAnimationFrame)
+    } while (true)
+    return samples
+  }, { points, durationMs, screen: behavior.screen })
+}
+
+async function waitForPixels(points, condition, message) {
+  const start = performance.now()
+  let colors
+  do {
+    colors = (await rasterSamples(points))[0]
+    if (condition(colors)) return colors
+    await page.waitForTimeout(15)
+  } while (performance.now() - start < 2000)
+  assert.fail(message + ' — ' + JSON.stringify(colors))
+}
+
+const accent = (behavior.appearance?.accent ?? '#ffbf63').slice(1).match(/../g).map(byte => parseInt(byte, 16))
+function hasAccent(pixel, background) {
+  const squaredDistance = color => color.reduce((sum, channel, i) => sum + (pixel[i] - channel) ** 2, 0)
+  return pixel[3] === 255 && squaredDistance(accent) < squaredDistance(background)
+}
+const sameAccent = pixel => pixel[3] === 255 && accent.every((channel, i) => channel === pixel[i])
+const iconProbes = {
+  // Speaker cone, mouth and sound waves; sun rays and ring; speaker and X.
+  volume: { origin: [112, 11], ink: [[7, 7], [1, 8], [12, 7], [15, 8]], gaps: [[5, 8], [9, 8], [4, 12]] },
+  light:  { origin: [112, 11], ink: [[7, 1], [5, 8], [10, 8], [2, 7]], gaps: [[7, 7], [12, 5], [15, 9]] },
+  mute:   { origin: [137, 4], ink: [[7, 7], [1, 8], [11, 6], [12, 7], [14, 9]], gaps: [[9, 7], [15, 8], [10, 8]] },
+}
+function checkPaintedIcon(kind) {
+  const { origin, ink, gaps } = iconProbes[kind]
+  const points = [...ink, ...gaps].map(([x, y]) => [x + origin[0], y + origin[1]])
+  const background = kind === 'mute' ? [34, 49, 42] : [38, 59, 51]
+  return waitForPixels(points, colors => colors.every((color, index) => hasAccent(color, background) === (index < ink.length)), kind + ' icon missing from visible LCD')
+}
+
+async function verifyMeter(kind) {
+  const value = await wheel(kind)
+  await checkPaintedIcon(kind)
+  for (const surface of await bothScreens.all()) {
+    const meter = surface.locator('[data-feedback-overlay]')
+    const icon = meter.locator('[data-feedback-icon="' + kind + '"]')
+    await icon.waitFor({ state: 'visible' })
+    assert(await icon.locator('path,circle,polygon').count() > 0, 'Icon is missing painted geometry')
+    assert.equal(Number(await meter.locator('[data-meter-value]').textContent()), value)
+    const track = await meter.locator('[data-meter-track]').evaluate(el => ({ w: el.getBBox().width, h: el.getBBox().height }))
+    const fill = await meter.locator('[data-meter-fill]').evaluate(el => el.getBBox().height)
+    assert(track.w > 0 && track.h > 2 * track.w, 'Meter must have a narrow vertical track')
+    const { rangeMin, rangeMax } = behavior.model
+    assert(Math.abs(fill / track.h - (value - rangeMin) / (rangeMax - rangeMin)) < .03, 'Fill and value disagree')
+  }
+}
+
+async function muteIcon() {
+  for (const surface of await bothScreens.all()) await surface.locator('[data-status-icon=mute]').waitFor({ state: 'visible' })
+  await checkPaintedIcon('mute')
+}
+
+async function checkFade() {
+  // These positions in the meter track sit over a static, unlettered area
+  // of the default watch face even when the displayed time changes.
+  const probe = [[119, 103]]
+  const [baseline] = await waitForPixels(probe, ([c]) => c[3] === 255, 'Initial watch face missing')
+  const start = performance.now()
+  await wheel('volume')
+  await app.waitForFunction(() => {
+    const el = document.querySelector('[data-testid=device-screen] [data-feedback-overlay]')
+    const opacity = el && Number(getComputedStyle(el).opacity)
+    return opacity > .02 && opacity < .9
+  }, null, { timeout: ttl + 1500 })
+  await wheel('volume')
+  assert(Number(await overlay.evaluate(el => getComputedStyle(el).opacity)) > .9, 'Repeated input must restart the fade')
+  await page.waitForTimeout(Math.max(0, start + ttl + 70 - performance.now()))
+  assert.equal(await overlay.getAttribute('data-feedback-kind'), 'volume', 'Original timer removed refreshed feedback')
+  await wheel('light')
+  assert.equal(await overlay.count(), 1)
+  assert.equal(await overlay.getAttribute('data-feedback-kind'), 'light')
+  await waitForPixels(probe, ([c]) => sameAccent(c), 'Meter fill missing before fade')
+  const [pixels, curve] = await Promise.all([rasterSamples(probe, ttl + 250), app.evaluate(ms => new Promise((done, fail) => {
+    const t = performance.now(), samples = []
+    const frame = () => {
+      const e = document.querySelector('[data-testid=device-screen] [data-feedback-overlay]')
+      const elapsed = performance.now() - t
+      if (!e) return done({ ms: Math.round(elapsed), samples })
+      const opacity = Number(getComputedStyle(e).opacity)
+      if (samples.at(-1) !== opacity) samples.push(opacity)
+      if (elapsed > ms + 1200) return fail(new Error('Feedback failed to clear'))
+      requestAnimationFrame(frame)
+    }
+    frame()
+  }), ttl)])
+  assert(curve.samples[0] > .9, 'New control must start opaque')
+  assert(curve.samples.filter(x => x > 0 && x < 1).length >= 2, 'Fade did not pass through multiple intermediate opacities')
+  assert(curve.samples.every((x, i, a) => !i || x <= a[i - 1] + .01), 'Opacity increased during uninterrupted fade')
+  assert(curve.ms >= ttl * .75 && curve.ms <= ttl + 500, 'Fade duration disagrees with the function map')
+  const contrast = pixels.map(([color]) => Math.max(...accent.map((_, i) => Math.abs(color[i] - baseline[i]))))
+  const first = contrast[0], last = contrast.at(-1)
+  assert(sameAccent(pixels[0][0]) && first > 0 && last === 0, 'Visible meter did not return to the watch face')
+  assert.deepEqual(pixels.at(-1)[0], baseline)
+  assert(contrast.every((value, i) => !i || value <= contrast[i - 1] + 1), 'Visible meter became more opaque during fade')
+  const intermediate = new Set(contrast.filter(value => value > last && value < first))
+  assert(intermediate.size >= 2, 'No intermediate fade frames on visible LCD')
+  report.evidence.fade = { durationMs: curve.ms, distinctOpacities: curve.samples.length, rasterIntermediateColors: intermediate.size }
+}
+
+try {
+  await check('01 · VOL 喇叭图标、数值与竖条', () => verifyMeter('volume'))
+  await check('02 · LIGHT 灯光图标、数值与竖条', () => verifyMeter('light'))
+  await check('03 · 静音标志跨页面，转动实体旋钮解除静音', async () => {
+    await dial('volume').click()
+    await muteIcon()
+    await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
+    await muteIcon()
+    await holdUntilList()
+    await muteIcon()
+    await device.locator('[data-module-key=settings]').click()
+    await muteIcon()
+    await lcd.locator('[data-screen-command=group]').click()
+    await muteIcon()
+    await wheel('volume')
+    assert.equal(await device.getAttribute('data-muted'), 'false')
+    assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
+    assert((await caption()).includes('声音'))
+    await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
+    await waitForPixels([[149, 11], [151, 13]], colors => colors.every(c => !hasAccent(c, [21, 37, 34])), 'Mute X remained painted after restoring volume')
+  })
+  await check('04 · 连续旋转重置淡出时间，切换旋钮只显示最新浮层', checkFade)
+  await check('05 · 短按和长按的不同入口、逐级返回与内容选择', async () => {
+    for (const [key, picker, prefs] of [['clock','faces','clockSettings'],['photo','photoMenu','albums'],['pixel','categories','pixelSettings'],['lyrics','themes','lyricSettings']]) {
+      await device.locator('[data-module-key=' + key + ']').click()
+      await lcd.click()
+      assert.equal(await device.getAttribute('data-page'),picker)
+      const enter=key==='photo'?row(1):lcd.locator('[data-screen-command=settings]')
+      await enter.click()
+      assert.equal(await device.getAttribute('data-page'),prefs)
+      await swipe('right')
+      assert.equal(await device.getAttribute('data-page'),picker)
+      if(key==='photo')await enter.click()
+      await row(1).click()
+      assert.equal(await lcd.locator('[data-action-row]').count(), 0)
+      await holdUntilList()
+      assert.equal(await device.getAttribute('data-page'),prefs)
+      await swipe('right')
+      assert.equal(await lcd.locator('[data-action-row]').count(), 0)
+      assert.equal(await device.getAttribute('data-module'), key)
+    }
+  })
+  await check('06 · 触摸每种静态预设色块，与机身灯带实际渲染色一致', async () => {
+    await device.locator('[data-module-key=settings]').click()
+    await swipe('up')
+    await swipe('up')
+    await lcd.locator('[data-screen-command=group]').click()
+    for (let n = 0; !await row(3).count() && n < 6; n++) await swipe('up')
+    const colors = []
+    await row(3).click()
+    for (const [i, name] of lampColors.entries()) {
+      for (let n = 0; !await row(i).count() && n < lampColors.length; n++) await swipe('up')
+      assert((await row(i).textContent()).includes(name))
+      const swatch = row(i).locator('[data-color-swatch]')
+      await swatch.waitFor({ state: 'visible' })
+      const paint = await swatch.evaluate(el => getComputedStyle(el).fill)
+      await swatch.click()
+      await app.waitForFunction(expected => {
+        const lamp = getComputedStyle(document.querySelector('.bt-strip'), '::before')
+        return lamp.backgroundColor === expected && Number(lamp.opacity) > 0
+      }, paint, { timeout: 2000 })
+      colors.push({ name, paint })
+    }
+    assert.equal(new Set(colors.map(c => c.paint)).size, lampColors.length)
+    report.evidence.colors = colors
+  })
+  await check('07 · 长按电源时可见 LCD 进度条增长，进入待机后清屏', async () => {
+    const button = device.locator('.bt-buttons [data-act=power]')
+    await button.hover()
+    await page.mouse.down()
+    try {
+      const points = [[30, 109], [80, 109], [124, 109]]
+      const samples = await rasterSamples(points, behavior.powerHoldMs + 150)
+      const patterns = samples.map(colors => colors.map(color => Number(sameAccent(color))).join(''))
+      const early = patterns.indexOf('100'), middle = patterns.indexOf('110'), late = patterns.indexOf('111')
+      assert(early >= 0 && middle > early && late > middle, 'Visible standby progress bar failed to grow')
+      await app.waitForFunction(() => document.querySelector('[data-testid=device]').dataset.standby === 'true')
+      await waitForPixels(points, colors => colors.every(([r, g, b, a]) => r === 8 && g === 12 && b === 11 && a === 255), 'Standby progress bar remained visible')
+    } finally { await page.mouse.up() }
+  })
+  if (report.runtimeErrors.length) process.exitCode = 1
+} finally {
+  await browser.close()
+  report.status = process.exitCode ? 'fail' : 'pass'
+  if (values.report) {
+    const target = resolve(values.report)
+    await mkdir(dirname(target), { recursive: true })
+    await writeFile(target, JSON.stringify(report, null, 2) + '\n')
+  }
+}

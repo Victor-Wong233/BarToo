@@ -1,0 +1,2102 @@
+{
+  "group.hardware": {
+    "sourceHash": "0d4868dc",
+    "en": "Hardware and screen"
+  },
+  "hardware.face.title": {
+    "sourceHash": "ad4d8e8b",
+    "en": "Front panel"
+  },
+  "hardware.face.description": {
+    "sourceHash": "f9a6dd54",
+    "en": "On the long enclosure, the speaker grille occupies about 78% of the front width on the left. At right, a landscape LCD sits beside two vertically stacked knobs: a larger VOL above a smaller LIGHT. Under the screen, three rectangular keys (Previous, Next and SRC) precede a round Power key. The light strip follows the lower edge and the nameplate carries no brand lettering."
+  },
+  "hardware.face.check.1": {
+    "sourceHash": "f3e9483d",
+    "en": "Compare the front diagram with the simulator: check the roughly 78% grille, landscape LCD, larger upper and smaller lower knobs, and the order and shapes of the three rectangular keys and round Power. Inspect the lower strip, blank nameplate and hit targets."
+  },
+  "hardware.screen.title": {
+    "sourceHash": "5bdecd12",
+    "en": "Landscape LCD"
+  },
+  "hardware.screen.description": {
+    "sourceHash": "36fa65a2",
+    "en": "The 1.77-inch, 160 × 128 square-pixel LCD measures about 35.11 × 28.09 mm. The interactive preview supports calibrated physical size and integer zoom. The front-panel preview follows the enclosure scale."
+  },
+  "hardware.screen.check.1": {
+    "sourceHash": "e24eef97",
+    "en": "Start fresh at 2×, choose another scale, reopen and verify the selection persists."
+  },
+  "hardware.screen.check.2": {
+    "sourceHash": "2a330e14",
+    "en": "At 1×–4×, verify uniform pixel blocks, single-pixel lines, corners and text at device pixel ratios 1, 1.25, 1.5 and 2."
+  },
+  "hardware.screen.check.3": {
+    "sourceHash": "f59fab7c",
+    "en": "Calibrate the 50 mm line with a ruler and measure the active screen within ±0.5 mm of 35.11 × 28.09 mm. Retest after browser zoom or monitor changes."
+  },
+  "hardware.screen.check.4": {
+    "sourceHash": "ae5fee7f",
+    "en": "Switch scale on the device and reference pages. Keep the module, menu and playback. Scroll to all corners and check taps, swipes, holds and back navigation."
+  },
+  "hardware.screen.check.5": {
+    "sourceHash": "53a181d2",
+    "en": "Compare both LCDs while turning or pressing VOL and LIGHT. Check mute, overlay fade and the power hold."
+  },
+  "hardware.screen.check.6": {
+    "sourceHash": "13dcc19e",
+    "en": "Freeze the time and compare glyph outlines, spacing and brightness at 1× and 2×."
+  },
+  "hardware.ports.title": {
+    "sourceHash": "a52612bc",
+    "en": "Rear connections"
+  },
+  "hardware.ports.description": {
+    "sourceHash": "3788635c",
+    "en": "Verify connector protocols, acoustic behavior and production markings on physical hardware. The public controls diagram covers the front panel."
+  },
+  "hardware.ports.check.1": {
+    "sourceHash": "397f8490",
+    "en": "On hardware, record the PC, power and subwoofer markings alongside the revision and observations."
+  },
+  "hardware.font.title": {
+    "sourceHash": "35a171bf",
+    "en": "Bitmap typography"
+  },
+  "hardware.font.description": {
+    "sourceHash": "622be5d5",
+    "en": "All six faces, modules, lists and knob overlays use the same 16-pixel BarToo Pixel font. Large clocks use integer scaling. Desktop tools use the matching web font. Mobile controls default to the system font with an optional pixel font."
+  },
+  "hardware.font.check.1": {
+    "sourceHash": "67bc0ffa",
+    "en": "Check the five modules and VOL, LIGHT and power overlays. Compare letters, numbers, Chinese text and symbols to the source glyphs. At 2× each dot covers four equal pixels."
+  },
+  "hardware.font.check.2": {
+    "sourceHash": "a5346d5e",
+    "en": "Select the same setting on both LCDs. Check labels, values, checkmarks and the missing-glyph marker."
+  },
+  "hardware.font.check.3": {
+    "sourceHash": "bab68d0a",
+    "en": "Verify the web font, typing, searching and line wrapping on desktop controls, map nodes, checks and draft fields."
+  },
+  "hardware.wireframe.title": {
+    "sourceHash": "dfafdcb9",
+    "en": "Wireframe templates"
+  },
+  "hardware.wireframe.description": {
+    "sourceHash": "201d0ab5",
+    "en": "The independent 160 × 128 sketch links templates and touch regions to operation paths. D01 provides direct entry into modules and scenarios. Four templates and two-row lists remain under review before visual refinement."
+  },
+  "hardware.wireframe.check.1": {
+    "sourceHash": "4e637aea",
+    "en": "Choose a template, page and language. Inspect its feature and path, then tap its active regions and back button."
+  },
+  "hardware.wireframe.check.2": {
+    "sourceHash": "27723a82",
+    "en": "Compare visual and hit bounds at 1× and 2×. Test crossing regions, cancelling holds and using back/settings under mute and knob overlays."
+  },
+  "hardware.wireframe.check.3": {
+    "sourceHash": "1869a838",
+    "en": "Record native screenshots, simulated touch, human observations and hardware results separately. Note page, version, language, input, feedback and open issues."
+  },
+  "hardware.wireframe.check.4": {
+    "sourceHash": "0ae50007",
+    "en": "Leave the device on first-run setup, enter Photos from the sketch and return. Confirm the device retains its own setup, language and face."
+  },
+  "hardware.mobile-preview.title": {
+    "sourceHash": "0b56c00b",
+    "en": "Mobile scale and touch"
+  },
+  "hardware.mobile-preview.description": {
+    "sourceHash": "cb9d7bc4",
+    "en": "The desktop QR code opens a stable LAN URL. All three phone profiles use one portrait column, with the LCD above the controls. Match the screen profile or default to iPhone 16 Plus. Use system or pixel UI type and calibrated physical or integer pixel size. Refreshing the URL loads the current workspace."
+  },
+  "hardware.mobile-preview.check.1": {
+    "sourceHash": "04a6eaef",
+    "en": "Scan or reopen an older link. Verify one column with LCD, VOL, LIGHT and four keys. The default is iPhone 16 Plus at physical size."
+  },
+  "hardware.mobile-preview.check.2": {
+    "sourceHash": "d0060931",
+    "en": "Check iPhone X, 16 Plus and 17 Pro Max in portrait, including Safari’s reduced viewport. Scroll to every control. Rotate and return without losing state or calibration."
+  },
+  "hardware.mobile-preview.check.3": {
+    "sourceHash": "bc8f9392",
+    "en": "At 100% browser zoom, align a ruler to the 50 mm scale or the shorter marked extent. Fine-tune, save and measure 35.11 × 28.09 mm within ±0.5 mm. Cancel from a pixel scale to restore it."
+  },
+  "hardware.mobile-preview.check.4": {
+    "sourceHash": "e43348b2",
+    "en": "Set different calibrations for the two 460 ppi profiles. Reopen, switch and reset one. Confirm the other profiles keep their own values."
+  },
+  "hardware.mobile-preview.check.5": {
+    "sourceHash": "0c2d02cb",
+    "en": "Tap, swipe, hold and go back at physical and integer sizes. Operate both knobs and keys and check the preview keeps the current state."
+  },
+  "hardware.mobile-preview.check.6": {
+    "sourceHash": "0dfca7d9",
+    "en": "Open the QR code from both desktop entries. Compare encoded, copied and opened URLs. Start the LAN service if offline and retry."
+  },
+  "hardware.mobile-preview.check.7": {
+    "sourceHash": "9189c6fd",
+    "en": "Scan vertically with each profile. Verify the ruler and column order. Unknown screens use a manual selection or 16 Plus. Reopen to check independent calibration."
+  },
+  "hardware.mobile-preview.check.8": {
+    "sourceHash": "d3f2dc57",
+    "en": "Open the fixed URL. Save a visible change and refresh. Scan the original code again and confirm it reaches the same updated entry."
+  },
+  "hardware.mobile-preview.check.9": {
+    "sourceHash": "4f5162ba",
+    "en": "Tap a Chinese list row, swipe both ways, hold and drag both knobs. Compare a native 4× screenshot with the source bitmap glyphs."
+  },
+  "hardware.mobile-preview.check.10": {
+    "sourceHash": "99df979c",
+    "en": "Check mobile controls and calibration use the system font on fresh and upgraded visits. Select the pixel font, refresh and switch back. LCD glyphs and dimensions stay stable."
+  },
+  "group.navigation": {
+    "sourceHash": "12501ee6",
+    "en": "Touch and navigation"
+  },
+  "nav.modules.title": {
+    "sourceHash": "5aa97193",
+    "en": "Module order and profiles"
+  },
+  "nav.modules.description": {
+    "sourceHash": "b7dfbafc",
+    "en": "Swipe left or right between modules. The lyrics-enabled profile has Clock, Photos, Pixel, Lyrics and Settings. Basic moves directly from Pixel to Settings and shows four pages."
+  },
+  "nav.modules.check.1": {
+    "sourceHash": "8f60e899",
+    "en": "Swipe through five pages, then go back from Settings to Lyrics."
+  },
+  "nav.modules.check.2": {
+    "sourceHash": "087f1d33",
+    "en": "On Basic, swipe from Pixel to Settings and back. Check all entries and page counts omit Lyrics."
+  },
+  "nav.touch.title": {
+    "sourceHash": "49067ae3",
+    "en": "Gestures and list selection"
+  },
+  "nav.touch.description": {
+    "sourceHash": "0dddc3a4",
+    "en": "Horizontal swipes navigate top-level modules. Vertical swipes browse content, groups or the current list. Taps and holds depend on the active target. Back and right-swipe return to the actual entry point. Blank areas keep the selection."
+  },
+  "nav.touch.check.1": {
+    "sourceHash": "b80baf04",
+    "en": "Enter a setting by gear and by hold. Return to each origin and verify a child-page gesture never changes the main module."
+  },
+  "nav.touch.check.2": {
+    "sourceHash": "215ffce0",
+    "en": "Try taps, jitter, holds, diagonals, cancellation, cross-row release and blank taps. Each triggers at most one action, including on reset confirmation."
+  },
+  "nav.touch.check.3": {
+    "sourceHash": "d9017f0e",
+    "en": "Select active content or icons directly. Swipe a list without confirming and check the applied option stays unchanged."
+  },
+  "nav.quick.title": {
+    "sourceHash": "6e1e07c1",
+    "en": "Module menus"
+  },
+  "nav.quick.description": {
+    "sourceHash": "644f9f4f",
+    "en": "Tap Clock for faces, Photos for four photo actions, Pixel for categories and Lyrics for styles. Photo actions cover library, albums, slideshow and settings. The phone or computer controls music playback."
+  },
+  "nav.quick.check.1": {
+    "sourceHash": "1651ad64",
+    "en": "Open each menu, check its heading and current item, and identify all four photo entries."
+  },
+  "nav.quick.check.2": {
+    "sourceHash": "9efb337a",
+    "en": "Back out of an album reached from the menu, then exit the menu. A long-press album entry returns directly to content. Blank list taps keep the selection."
+  },
+  "nav.onboarding.title": {
+    "sourceHash": "d76edf14",
+    "en": "First boot and clock"
+  },
+  "nav.onboarding.description": {
+    "sourceHash": "48805642",
+    "en": "First boot offers the 19 device languages in project order. The sketch shows two per page, starts on English and opens the first of six faces after confirmation. Later visits retain language and face. D01 allows independent sketch entry."
+  },
+  "nav.onboarding.check.1": {
+    "sourceHash": "332071d5",
+    "en": "Start with a fresh device. Browse without selecting. Tap within one row with slight jitter to enter the first face once. Blank taps, cross-row releases and cancelled touches must stay on setup."
+  },
+  "nav.onboarding.check.2": {
+    "sourceHash": "99656c34",
+    "en": "Change the face and reload. Check setup, language and face persist while a sketch restart leaves the main device intact."
+  },
+  "group.modules": {
+    "sourceHash": "9443525b",
+    "en": "Screen modules"
+  },
+  "module.clock.title": {
+    "sourceHash": "68a82c1d",
+    "en": "Clock faces"
+  },
+  "module.clock.description": {
+    "sourceHash": "47441261",
+    "en": "Six built-in faces are available. Tap for thumbnails and names, open the gear or hold for date format (including yyyy-mm-dd), 12/24-hour time and temperature units. The sketch immediately applies vertical swipes and remembers the last face."
+  },
+  "module.clock.check.1": {
+    "sourceHash": "8bd84346",
+    "en": "Browse all six names and previews. Swipe, choose from the picker, leave the module and refresh to check the selected face."
+  },
+  "module.clock.check.2": {
+    "sourceHash": "ae76bb1f",
+    "en": "Enter settings from the picker and from fullscreen. Return to each origin. Change date, time and °C/°F and check affected values."
+  },
+  "module.clock.check.3": {
+    "sourceHash": "dbb1924f",
+    "en": "Use fixed time to compare all faces at native size and 2×. Check date, time, seconds, status and room for mute and controls."
+  },
+  "module.photos.title": {
+    "sourceHash": "de93c953",
+    "en": "Photos"
+  },
+  "module.photos.description": {
+    "sourceHash": "1eeba9e2",
+    "en": "Tap for library, album, slideshow and settings. Swipe vertically inside an album. Hold for albums. Selecting a thumbnail stops on that photo (D02). Starting the slideshow waits a full interval. Opening a menu pauses the timer. Queue order, themes and overlays remain under review."
+  },
+  "module.photos.check.1": {
+    "sourceHash": "657c58a3",
+    "en": "Compare album entry from a menu and a hold. During a slideshow pick a different thumbnail. After two intervals it must still be selected. Start the slideshow and wait one full interval for the next photo."
+  },
+  "module.photos.check.2": {
+    "sourceHash": "d39675fb",
+    "en": "Enter a menu just before a transition. After two intervals return to the original photo and wait another full interval. A single photo stays in place."
+  },
+  "module.photos.check.3": {
+    "sourceHash": "761fe68a",
+    "en": "Try forward/reverse order and overlays. Keep the source album intact. Check empty albums and unavailable weather have explicit states."
+  },
+  "module.pixel.title": {
+    "sourceHash": "a48959ba",
+    "en": "Pixel art"
+  },
+  "module.pixel.description": {
+    "sourceHash": "592784f4",
+    "en": "Tap to pick a category. Open settings by gear or hold for borders and durations: one cycle or 3, 5, 10, 15, 30 or 60 seconds. The sketch can play a category or one piece. A still uses five seconds for one cycle."
+  },
+  "module.pixel.check.1": {
+    "sourceHash": "36a0e561",
+    "en": "Browse two categories and switch to one piece. An empty category prompts the user to add art in the app."
+  },
+  "module.pixel.check.2": {
+    "sourceHash": "37c0f4be",
+    "en": "A category advances after the chosen interval. One cycle completes the animation or waits five seconds for a still. Single-piece playback retains that piece."
+  },
+  "module.pixel.check.3": {
+    "sourceHash": "6522ee3b",
+    "en": "Enter by gear and by hold. Check all seven durations, border preview and return to each origin."
+  },
+  "module.lyrics.title": {
+    "sourceHash": "c12e7692",
+    "en": "Lyrics"
+  },
+  "module.lyrics.description": {
+    "sourceHash": "a1c41bd8",
+    "en": "The lyrics-enabled profile offers fixed styles and automatic mixing. Tap for styles or use gear/hold for settings. Mixing changes styles at new tracks. Manual selection fixes the style without interrupting the track."
+  },
+  "module.lyrics.check.1": {
+    "sourceHash": "8b2dab18",
+    "en": "During playback choose a style. Check fixed mode at both entries and uninterrupted track progress."
+  },
+  "module.lyrics.check.2": {
+    "sourceHash": "07b61ca6",
+    "en": "Mix automatically and change tracks. Check the style changes only at track start, missing lyrics clear old words and Basic omits the module."
+  },
+  "module.settings.title": {
+    "sourceHash": "c2c5dfce",
+    "en": "Settings groups"
+  },
+  "module.settings.description": {
+    "sourceHash": "ac7aa347",
+    "en": "Browse Sound, Display, RGB, Connection, Time and timers, and System. The sketch exposes common controls first with further settings under More. Return preserves the group. Review the shortcuts group by group."
+  },
+  "module.settings.check.1": {
+    "sourceHash": "9ef90300",
+    "en": "Browse all six groups without applying the focused value. Open details or confirmation and return to the original group."
+  },
+  "module.settings.check.2": {
+    "sourceHash": "9bcfb71d",
+    "en": "Toggle or dim the strip in RGB and select a static color or animation. Turn the physical knob and compare values."
+  },
+  "photos.app.title": {
+    "sourceHash": "417bfde2",
+    "en": "Companion album management"
+  },
+  "photos.app.description": {
+    "sourceHash": "fdf66138",
+    "en": "Import, crop and delete in the companion app. Browse albums on the device and hold the selected photo as defined by D02. Queue editing and synchronization scope need review."
+  },
+  "photos.app.check.1": {
+    "sourceHash": "a435cd93",
+    "en": "Import, crop, order and delete test photos. Sync an actual app and device to check order and empty albums."
+  },
+  "group.controls": {
+    "sourceHash": "342b8e46",
+    "en": "Keys, knobs and overlays"
+  },
+  "control.volume.title": {
+    "sourceHash": "97ba1565",
+    "en": "VOL volume knob"
+  },
+  "control.volume.description": {
+    "sourceHash": "7df8ba0e",
+    "en": "Turn to show the speaker, value and meter. Press to mute or restore. Mute stays visible on all lit pages and menus. Turning VOL while muted restores sound at the new value."
+  },
+  "control.volume.check.1": {
+    "sourceHash": "9b7e46d6",
+    "en": "Turn VOL and check the speaker icon, number and changing meter together."
+  },
+  "control.volume.check.2": {
+    "sourceHash": "fa852a1b",
+    "en": "Mute on Clock, wait for the overlay to fade and visit menus, lists and settings. Mute stays visible."
+  },
+  "control.volume.check.3": {
+    "sourceHash": "d387f5f0",
+    "en": "Unmute in Settings and check the marker clears. Mute again and turn one step to restore sound at the new volume."
+  },
+  "control.light.title": {
+    "sourceHash": "97ec5ad4",
+    "en": "LIGHT strip knob"
+  },
+  "control.light.description": {
+    "sourceHash": "7eccea14",
+    "en": "Turn to show the lighting icon, strip brightness and meter. Press to turn off or restore the last lighting state. LCD brightness is independent."
+  },
+  "control.light.check.1": {
+    "sourceHash": "a29c9533",
+    "en": "Record LCD brightness, turn LIGHT and compare icon, number, meter and strip. LCD brightness stays fixed."
+  },
+  "control.light.check.2": {
+    "sourceHash": "c5544a1c",
+    "en": "Press LIGHT twice and verify the previous strip state returns."
+  },
+  "control.previous.title": {
+    "sourceHash": "314837e3",
+    "en": "Previous track"
+  },
+  "control.previous.description": {
+    "sourceHash": "231b487c",
+    "en": "Press to send Previous to the current media source. Photos and pixel art stay in place."
+  },
+  "control.previous.check.1": {
+    "sourceHash": "a08a392a",
+    "en": "From Photos or Pixel, send Previous. Show the action first and the title if received. Keep the image selection."
+  },
+  "control.next.title": {
+    "sourceHash": "dc7ee938",
+    "en": "Next track"
+  },
+  "control.next.description": {
+    "sourceHash": "87cde453",
+    "en": "Press to send Next. Feedback depends on the media session and available track metadata."
+  },
+  "control.next.check.1": {
+    "sourceHash": "bf667040",
+    "en": "Try Next with and without a session. Check action or unavailable feedback and show only the action if the title is missing."
+  },
+  "control.source.title": {
+    "sourceHash": "4cf9b16d",
+    "en": "SRC source key"
+  },
+  "control.source.description": {
+    "sourceHash": "9f503448",
+    "en": "Press to switch USB audio and Bluetooth. Show connected or waiting. Pair a new phone from Connection."
+  },
+  "control.source.check.1": {
+    "sourceHash": "9a46d48f",
+    "en": "From USB switch to disconnected Bluetooth. Verify waiting, pair and check connected, then press SRC to return to USB."
+  },
+  "control.power.title": {
+    "sourceHash": "51a243a5",
+    "en": "Power and standby"
+  },
+  "control.power.description": {
+    "sourceHash": "7d1f26d0",
+    "en": "Hold for about a second to enter standby. Release early to cancel. A short press while running prompts for a hold. A lit screen shows progress. Progress on a sleeping screen is open. Standby stops audio, LCD and strip. Power wakes the device."
+  },
+  "control.power.check.1": {
+    "sourceHash": "e9f38b04",
+    "en": "From Photos, release a hold early and check progress clears. Hold to the threshold and check all three outputs stop."
+  },
+  "control.power.check.2": {
+    "sourceHash": "8a6cdda3",
+    "en": "In standby turn both knobs. Press Power and check the previous content returns."
+  },
+  "overlay.feedback.title": {
+    "sourceHash": "4691a287",
+    "en": "Overlay lifetime and priority"
+  },
+  "overlay.feedback.description": {
+    "sourceHash": "d6138c8c",
+    "en": "Repeated turns update one overlay and restart its timer. It fades near the end of about one second. The latest action wins, with standby progress taking priority. Ordinary overlays allow touches through."
+  },
+  "overlay.feedback.check.1": {
+    "sourceHash": "cbfd84d5",
+    "en": "Turn VOL repeatedly, then LIGHT. Check one updated overlay and a visible fade through partial opacity after the last turn."
+  },
+  "overlay.feedback.check.2": {
+    "sourceHash": "e3d09ad3",
+    "en": "Tap an underlying target during an ordinary overlay. Hold Power and turn a knob. Standby progress remains visible."
+  },
+  "group.settings": {
+    "sourceHash": "ec7126d2",
+    "en": "Device settings"
+  },
+  "settings.sound.title": {
+    "sourceHash": "40e77494",
+    "en": "Sound"
+  },
+  "settings.sound.description": {
+    "sourceHash": "960dd67c",
+    "en": "Choose Original (default), Hi-Fi, Outdoor, Retro or Gaming. Settings also offer volume and mute. The host controls play/pause (D03)."
+  },
+  "settings.sound.check.1": {
+    "sourceHash": "67db3cd9",
+    "en": "Select Gaming from Original and check the selection. Verify only preset, volume and mute appear. Mute using VOL while track progress continues."
+  },
+  "settings.sound.check.2": {
+    "sourceHash": "3ae2fedf",
+    "en": "Audition all five presets on real hardware and record audible differences."
+  },
+  "settings.display.title": {
+    "sourceHash": "f92f7981",
+    "en": "Display"
+  },
+  "settings.display.description": {
+    "sourceHash": "6a3b5121",
+    "en": "Set LCD brightness, always on, automatic sleep or immediate screen-off. Screen-off preserves music and strip state."
+  },
+  "settings.display.check.1": {
+    "sourceHash": "b68a605c",
+    "en": "Adjust the LCD without changing the strip. Wait in always-on mode and retest in auto mode."
+  },
+  "settings.display.check.2": {
+    "sourceHash": "8297dab2",
+    "en": "Turn the screen off immediately and check audio and strip remain active."
+  },
+  "settings.rgb.title": {
+    "sourceHash": "aaa21298",
+    "en": "RGB lighting"
+  },
+  "settings.rgb.description": {
+    "sourceHash": "734eb7dd",
+    "en": "The group exposes strip power and brightness. Static mode applies colors directly. Dynamic presets may offer speed. Keep controls synchronized with LIGHT. App tuning needs hardware validation."
+  },
+  "settings.rgb.check.1": {
+    "sourceHash": "467ca6fe",
+    "en": "Select two different static swatches. Check their selection and the strip color."
+  },
+  "settings.rgb.check.2": {
+    "sourceHash": "4de25f2d",
+    "en": "In dynamic mode check the available speed options, then turn LIGHT and compare the brightness value."
+  },
+  "settings.rgb.check.3": {
+    "sourceHash": "161511db",
+    "en": "Tune a custom color in the app and compare the actual strip."
+  },
+  "settings.connection.title": {
+    "sourceHash": "1ef591ac",
+    "en": "Connection"
+  },
+  "settings.connection.description": {
+    "sourceHash": "d8ca1e2b",
+    "en": "Select USB or Bluetooth and inspect status. Pair or disconnect from the Bluetooth page. An unconnected source shows waiting."
+  },
+  "settings.connection.check.1": {
+    "sourceHash": "bba2d420",
+    "en": "Select disconnected Bluetooth, pair, disconnect and check each status. Switch back to USB with SRC."
+  },
+  "settings.time.title": {
+    "sourceHash": "c49c694f",
+    "en": "Time and schedules"
+  },
+  "settings.time.description": {
+    "sourceHash": "8e33293d",
+    "en": "Sync or set time, 12/24-hour format and date including yyyy-mm-dd. Wake and standby have times and repeat days and may cross midnight. A separate 30/60-minute timer triggers once. Scheduled wake lights the LCD only."
+  },
+  "settings.time.check.1": {
+    "sourceHash": "5fd934aa",
+    "en": "With music and strip on, set standby to 23:55 and wake to 00:05 next day. Advance time and check repeat days, order and LCD-only wake. Press LIGHT to restore its prior brightness."
+  },
+  "settings.time.check.2": {
+    "sourceHash": "a46c0091",
+    "en": "Advance both 30- and 60-minute timers and check each runs once. Change date and time format and inspect the face."
+  },
+  "settings.system.title": {
+    "sourceHash": "5a32ca9f",
+    "en": "System"
+  },
+  "settings.system.description": {
+    "sourceHash": "abe749ed",
+    "en": "View language, device information and simulated firmware. Factory reset discloses its scope and requires confirmation before restarting first-run setup."
+  },
+  "settings.system.check.1": {
+    "sourceHash": "897177f7",
+    "en": "On Basic choose Chinese and count four modules. Check simulated device and firmware versions."
+  },
+  "settings.system.check.2": {
+    "sourceHash": "00754238",
+    "en": "Start a reset, check its scope and confirmation, then cancel and verify settings remain."
+  },
+  "settings.system.check.3": {
+    "sourceHash": "5e3829bd",
+    "en": "Focus confirm on the second page and tap the blank bottom area. Keep the page and settings. Reset only when tapping the active row."
+  },
+  "settings.language.title": {
+    "sourceHash": "c247840c",
+    "en": "Device language and capability profile"
+  },
+  "settings.language.description": {
+    "sourceHash": "95c5a7ad",
+    "en": "First-run and system settings share 19 autonyms in project order. Changing the language preserves other preferences and never changes the four- or five-module capability profile."
+  },
+  "settings.language.check.1": {
+    "sourceHash": "5e0be49c",
+    "en": "Cycle through all 19 languages. Check titles, actions, settings, prompts, empty states and values for stale text."
+  },
+  "settings.language.check.2": {
+    "sourceHash": "8ca4046c",
+    "en": "Compare first-run and system order and checkmarks. With English on lyrics-enabled and Simplified Chinese on Basic, count five and four modules."
+  },
+  "settings.language.check.3": {
+    "sourceHash": "c3e2eb4c",
+    "en": "Inspect Thai marks, Vietnamese accents, Cyrillic, Korean and long names. Check native-size glyphs, back targets, wrapping and checkmarks."
+  },
+  "group.lifecycle": {
+    "sourceHash": "eafb97ac",
+    "en": "Power and media"
+  },
+  "screen.sleep.title": {
+    "sourceHash": "006297f7",
+    "en": "Screen-off and touch wake"
+  },
+  "screen.sleep.description": {
+    "sourceHash": "5cfdc83f",
+    "en": "Screen-off preserves music and strip state. The first tap only wakes the previous page. Physical volume changes immediately. The sketch keeps the screen dark."
+  },
+  "screen.sleep.check.1": {
+    "sourceHash": "c963adf3",
+    "en": "Turn VOL while the screen sleeps and check volume and media. Tap once to wake the last page, then tap again to enter the module."
+  },
+  "media.session.title": {
+    "sourceHash": "c2cdc171",
+    "en": "Media session and content memory"
+  },
+  "media.session.description": {
+    "sourceHash": "7b20123b",
+    "en": "Host playback and pause may be simulated on the workbench. VOL toggles mute. Photo slideshows are independent. Transport keys report an unavailable session or show metadata as received."
+  },
+  "media.session.check.1": {
+    "sourceHash": "7ed01cd6",
+    "en": "Pause and resume on the host or simulate external input. Check progress stops and resumes while Photos keeps its mode."
+  },
+  "media.session.check.2": {
+    "sourceHash": "cb6c3f93",
+    "en": "Mute with VOL while playing. Verify the icon and continuing progress. Select a photo and restart its slideshow without changing the audio source."
+  },
+  "media.session.check.3": {
+    "sourceHash": "88bf2649",
+    "en": "Remove the test session and press media keys. Check unavailable feedback. With only metadata missing, show the action."
+  },
+  "group.review": {
+    "sourceHash": "647efd9c",
+    "en": "Prototype and hardware review"
+  },
+  "prototype.fixtures.title": {
+    "sourceHash": "9808d1ae",
+    "en": "Fixtures and sketch assumptions"
+  },
+  "prototype.fixtures.description": {
+    "sourceHash": "4ddc7d10",
+    "en": "Local fixtures simulate media, Bluetooth and capability profiles. Example values include 10:08, volume 32 and strip 50. The model defines wrap, increments and intervals. Long labels may cycle two lines about every 2.4 seconds in the same target. Review these choices before adopting them."
+  },
+  "prototype.fixtures.check.1": {
+    "sourceHash": "81b6ef1e",
+    "en": "Reproduce both profiles, missing lyrics and disconnected Bluetooth. Distinguish simulated observations from hardware checks."
+  },
+  "prototype.fixtures.check.2": {
+    "sourceHash": "e0fb64b6",
+    "en": "Choose a long translation and tap the same region while each part is visible. The hit area and action must stay identical. Record reading time."
+  },
+  "review.thresholds.title": {
+    "sourceHash": "37802b3d",
+    "en": "Gesture thresholds and limits"
+  },
+  "review.thresholds.description": {
+    "sourceHash": "58803224",
+    "en": "Exact wrap, steps, extrema, swipe distance, holds, sleep and slideshow intervals remain open beyond the approximate standby and overlay times."
+  },
+  "review.thresholds.check.1": {
+    "sourceHash": "bd98da4f",
+    "en": "Record behavior at each boundary. Retest extrema, reversals and repeated input. Update the rule when confirmed."
+  },
+  "review.hardware.title": {
+    "sourceHash": "9e11befc",
+    "en": "Display, time and wake on hardware"
+  },
+  "review.hardware.description": {
+    "sourceHash": "39eb900f",
+    "en": "Review readability and duration at the installation angle and distance. Validate clock retention and wake after power loss on physical hardware."
+  },
+  "review.hardware.check.1": {
+    "sourceHash": "8c2d4612",
+    "en": "Repeat knob and standby actions at the installed position. Record viewing distance, legibility and timing."
+  },
+  "review.hardware.check.2": {
+    "sourceHash": "e5cd89c2",
+    "en": "Record hardware, firmware and time source. Disconnect and restore power, then test clock and overnight wake."
+  },
+  "review.integration.title": {
+    "sourceHash": "cfd048c2",
+    "en": "Bluetooth, USB and app integration"
+  },
+  "review.integration.description": {
+    "sourceHash": "f9566487",
+    "en": "The simulator models actions and presentation. Verify supported media commands, USB, lyrics, pairing, album sync and hardware configurations with actual firmware and companion software."
+  },
+  "review.integration.check.1": {
+    "sourceHash": "3333f109",
+    "en": "Connect real USB and Bluetooth hosts. Test track keys during playback and idle, and record title, lyrics and errors."
+  },
+  "review.integration.check.2": {
+    "sourceHash": "c98aad9a",
+    "en": "Sync albums and art in the companion app and reconnect. Record app/firmware versions and differences."
+  },
+  "review.sleep-power.title": {
+    "sourceHash": "ddb90678",
+    "en": "Power hold on a sleeping screen"
+  },
+  "review.sleep-power.description": {
+    "sourceHash": "301249a6",
+    "en": "Standby progress is defined for a lit LCD. Whether a power hold first lights a sleeping LCD for progress remains open."
+  },
+  "review.sleep-power.check.1": {
+    "sourceHash": "6886f130",
+    "en": "With the LCD off, release early and then hold to completion. Record LCD and device states for both cases pending a decision."
+  },
+  "review.drafts.title": {
+    "sourceHash": "efb1656b",
+    "en": "Feature ownership of change drafts"
+  },
+  "review.drafts.description": {
+    "sourceHash": "500533e2",
+    "en": "The first meaningful input binds the draft to its feature. Browsing elsewhere preserves the owner for title, suggestions, saving and copying. Retarget explicitly, or clear and start again. Reopening a draft restores its feature."
+  },
+  "review.drafts.check.1": {
+    "sourceHash": "e29a1571",
+    "en": "Type a VOL draft, then operate LIGHT. Verify title, suggestions, save and copy still refer to VOL."
+  },
+  "review.drafts.check.2": {
+    "sourceHash": "12de7e6d",
+    "en": "Retarget that draft to LIGHT, save and copy it. Clear and start another draft on a newly selected feature."
+  },
+  "review.drafts.check.3": {
+    "sourceHash": "9e325c1c",
+    "en": "Reopen a saved VOL draft and operate another feature. Save and copy using the original VOL ID."
+  },
+  "review.wake-memory.title": {
+    "sourceHash": "fd357179",
+    "en": "Wake page and state memory"
+  },
+  "review.wake-memory.description": {
+    "sourceHash": "2cc011a2",
+    "en": "Manual wake page depth, music and lighting are under review. Scheduled wake lights only the screen, with strip off and music paused. Its landing page remains open."
+  },
+  "review.wake-memory.check.1": {
+    "sourceHash": "5e5884e7",
+    "en": "Enter standby from a submenu with music and strip on. Wake manually and record page, strip and playback for review."
+  },
+  "review.wake-memory.check.2": {
+    "sourceHash": "31364996",
+    "en": "Wait for scheduled wake after standby from a submenu. Record the page and verify strip off and music paused."
+  },
+  "review.map-canvas.title": {
+    "sourceHash": "e2ab957e",
+    "en": "Operation map navigation"
+  },
+  "review.map-canvas.description": {
+    "sourceHash": "bcd31b5d",
+    "en": "Center BarToo and show four branches, five screen modules and six physical controls. Expand actions and feedback on demand. Pan, zoom, fit and search without changing feature ownership."
+  },
+  "review.map-canvas.check.1": {
+    "sourceHash": "98983aa1",
+    "en": "Open the map from navigation or a root link. Locate all modules and controls. Expand VOL, then Turn VOL, and inspect feedback."
+  },
+  "review.map-canvas.check.2": {
+    "sourceHash": "9079c7f4",
+    "en": "Pan in each direction. Nodes and lines move together while selection, expansion and draft stay intact."
+  },
+  "review.map-canvas.check.3": {
+    "sourceHash": "eaf8e3b3",
+    "en": "Expand and zoom or fit, then locate and read the individual operation."
+  },
+  "review.map-canvas.check.4": {
+    "sourceHash": "55efce81",
+    "en": "On a narrow screen pan with one finger, verify the page fits and tap a branch to expand."
+  },
+  "review.admin.title": {
+    "sourceHash": "0fbea8d2",
+    "en": "Standards workspace"
+  },
+  "review.admin.description": {
+    "sourceHash": "3df76560",
+    "en": "Browse 14 standards, consumers, parameters, assets and sources. Local drafts preview changes against a baseline. Apply explicitly to update the local spec. Static builds support reading."
+  },
+  "review.admin.check.1": {
+    "sourceHash": "d47b646c",
+    "en": "Navigate between typography and its feature. Open component, key and page examples and check their sources and 160 × 128 screens."
+  },
+  "review.admin.check.2": {
+    "sourceHash": "ba069e80",
+    "en": "Edit a standard and parameter, preview before/after values, and reject stale baselines. After applying verify checks and runtime. Preview reversal of the current batch."
+  },
+  "review.admin.check.3": {
+    "sourceHash": "b8416049",
+    "en": "Run local checks. Inspect this run, browser evidence and pending hardware tests separately. Read standards in a static build."
+  },
+  "path.bartoo": {
+    "sourceHash": "dad036b7",
+    "en": "BarToo audio simulator"
+  },
+  "path.modules": {
+    "sourceHash": "d3f650e5",
+    "en": "Screen modules"
+  },
+  "path.modules.clock": {
+    "sourceHash": "68a82c1d",
+    "en": "Clock"
+  },
+  "path.modules.clock.swipe": {
+    "sourceHash": "31f151ea",
+    "en": "Swipe up or down to change face"
+  },
+  "path.modules.clock.swipe.result": {
+    "sourceHash": "f207a874",
+    "en": "Apply the face, show its name briefly and keep time"
+  },
+  "path.modules.clock.quick": {
+    "sourceHash": "401efd6d",
+    "en": "Tap content to open the face picker"
+  },
+  "path.modules.clock.quick.list": {
+    "sourceHash": "ecf0a650",
+    "en": "Browse clock faces"
+  },
+  "path.modules.clock.quick.list.pick": {
+    "sourceHash": "335643cf",
+    "en": "Tap a thumbnail or name"
+  },
+  "path.modules.clock.quick.list.pick.result": {
+    "sourceHash": "14ca55e1",
+    "en": "Sketch: remember the face and return to fullscreen"
+  },
+  "path.modules.clock.quick.list.back": {
+    "sourceHash": "984b7942",
+    "en": "Swipe right or tap Back at top left"
+  },
+  "path.modules.clock.quick.list.back.result": {
+    "sourceHash": "1ad6b530",
+    "en": "Return to fullscreen content"
+  },
+  "path.modules.clock.quick.close": {
+    "sourceHash": "4c8107ff",
+    "en": "Tap an empty area or swipe right"
+  },
+  "path.modules.clock.quick.close.result": {
+    "sourceHash": "ea099915",
+    "en": "A blank tap keeps selection. Swipe right to return"
+  },
+  "path.modules.clock.quick.settings": {
+    "sourceHash": "b6cde977",
+    "en": "Tap the gear for clock settings"
+  },
+  "path.modules.clock.quick.settings.back": {
+    "sourceHash": "e29775ac",
+    "en": "Tap Back or swipe right"
+  },
+  "path.modules.clock.quick.settings.back.result": {
+    "sourceHash": "3900328f",
+    "en": "Return to the face picker"
+  },
+  "path.modules.clock.hold": {
+    "sourceHash": "bc7f0e31",
+    "en": "Hold content for clock settings"
+  },
+  "path.modules.clock.hold.date": {
+    "sourceHash": "bea8044a",
+    "en": "Date format, including yyyy-mm-dd"
+  },
+  "path.modules.clock.hold.time": {
+    "sourceHash": "9b8a07b8",
+    "en": "12- or 24-hour clock"
+  },
+  "path.modules.clock.hold.unit": {
+    "sourceHash": "e4b84f6c",
+    "en": "Temperature units °C/°F"
+  },
+  "path.modules.clock.hold.back": {
+    "sourceHash": "58257eab",
+    "en": "Return to the original fullscreen content"
+  },
+  "path.modules.clock.reenter": {
+    "sourceHash": "a241c145",
+    "en": "Leave and reopen Clock"
+  },
+  "path.modules.clock.reenter.result": {
+    "sourceHash": "a1220ef6",
+    "en": "Show the last selected face"
+  },
+  "path.modules.photos": {
+    "sourceHash": "de93c953",
+    "en": "Photos"
+  },
+  "path.modules.photos.swipe": {
+    "sourceHash": "ea6f825e",
+    "en": "Swipe up or down through photos"
+  },
+  "path.modules.photos.swipe.playing": {
+    "sourceHash": "d56d38de",
+    "en": "During slideshows, show another album photo and restart timing"
+  },
+  "path.modules.photos.swipe.paused": {
+    "sourceHash": "7c623f95",
+    "en": "While paused, stay on the newly selected photo"
+  },
+  "path.modules.photos.quick": {
+    "sourceHash": "1ff8ca77",
+    "en": "Tap for the four photo actions"
+  },
+  "path.modules.photos.quick.list": {
+    "sourceHash": "a7ebafc7",
+    "en": "Tap Switch album"
+  },
+  "path.modules.photos.quick.list.pick": {
+    "sourceHash": "0fb177a0",
+    "en": "Choose an album"
+  },
+  "path.modules.photos.quick.list.pick.result": {
+    "sourceHash": "9ec4df5e",
+    "en": "Return to fullscreen photos from that album"
+  },
+  "path.modules.photos.quick.list.back": {
+    "sourceHash": "984b7942",
+    "en": "Swipe right or tap Back at top left"
+  },
+  "path.modules.photos.quick.list.back.result": {
+    "sourceHash": "ce6433bc",
+    "en": "Go back to the photo menu, then back to fullscreen"
+  },
+  "path.modules.photos.quick.slideshow": {
+    "sourceHash": "a6414c44",
+    "en": "Switch single photo or slideshow"
+  },
+  "path.modules.photos.quick.slideshow.stop": {
+    "sourceHash": "45f3f20f",
+    "en": "Stay on the current photo independently of music"
+  },
+  "path.modules.photos.quick.slideshow.resume": {
+    "sourceHash": "57911e15",
+    "en": "Start slideshow; wait a full interval before advancing, keeping audio unchanged"
+  },
+  "path.modules.photos.quick.close": {
+    "sourceHash": "93f4fa7d",
+    "en": "Tap a blank area or swipe right"
+  },
+  "path.modules.photos.quick.close.result": {
+    "sourceHash": "44b64d91",
+    "en": "Close the menu and return to content"
+  },
+  "path.modules.photos.quick.library": {
+    "sourceHash": "f6ed7c5f",
+    "en": "My photos: browse albums and thumbnails"
+  },
+  "path.modules.photos.quick.library.pick": {
+    "sourceHash": "bb97e34d",
+    "en": "Tap an album, then a thumbnail"
+  },
+  "path.modules.photos.quick.library.pick.result": {
+    "sourceHash": "3d5fc4ed",
+    "en": "Show the selected photo fullscreen in single-photo mode"
+  },
+  "path.modules.photos.quick.settings": {
+    "sourceHash": "8dcf6a7b",
+    "en": "Photo settings"
+  },
+  "path.modules.photos.quick.settings.speed": {
+    "sourceHash": "ae24f23e",
+    "en": "Change slideshow speed"
+  },
+  "path.modules.photos.quick.settings.speed.result": {
+    "sourceHash": "08c83a20",
+    "en": "Use the new slideshow interval"
+  },
+  "path.modules.photos.quick.settings.theme": {
+    "sourceHash": "a94c11f2",
+    "en": "Select a slideshow theme"
+  },
+  "path.modules.photos.quick.settings.theme.result": {
+    "sourceHash": "24057c65",
+    "en": "Preview the chosen presentation"
+  },
+  "path.modules.photos.quick.settings.order": {
+    "sourceHash": "7b3ea1e6",
+    "en": "Choose forward or reverse order"
+  },
+  "path.modules.photos.quick.settings.order.result": {
+    "sourceHash": "b6c00c9f",
+    "en": "Sketch: reorder the device queue while preserving the source album"
+  },
+  "path.modules.photos.quick.settings.overlay": {
+    "sourceHash": "111691af",
+    "en": "Configure clock and weather overlays"
+  },
+  "path.modules.photos.quick.settings.overlay.result": {
+    "sourceHash": "a899e631",
+    "en": "Apply overlays and show an unavailable state for missing weather"
+  },
+  "path.modules.photos.hold": {
+    "sourceHash": "52c73d3d",
+    "en": "Hold content to open albums directly"
+  },
+  "path.modules.photos.hold.pick": {
+    "sourceHash": "0fb177a0",
+    "en": "Choose an album"
+  },
+  "path.modules.photos.hold.pick.result": {
+    "sourceHash": "9ec4df5e",
+    "en": "Return to fullscreen photos from that album"
+  },
+  "path.modules.photos.hold.back": {
+    "sourceHash": "984b7942",
+    "en": "Swipe right or tap Back at top left"
+  },
+  "path.modules.photos.hold.back.result": {
+    "sourceHash": "1e3daaab",
+    "en": "Return to fullscreen in one step"
+  },
+  "path.modules.photos.empty": {
+    "sourceHash": "d5c63444",
+    "en": "Empty album"
+  },
+  "path.modules.photos.empty.message": {
+    "sourceHash": "b4bfdeae",
+    "en": "Prompt to add photos in the companion app"
+  },
+  "path.modules.photos.manage": {
+    "sourceHash": "808718b0",
+    "en": "Import, crop, order or delete in the app"
+  },
+  "path.modules.photos.manage.result": {
+    "sourceHash": "8cc94c08",
+    "en": "Browse the active album; verify real sync separately"
+  },
+  "path.modules.pixel": {
+    "sourceHash": "a48959ba",
+    "en": "Pixel art"
+  },
+  "path.modules.pixel.swipe": {
+    "sourceHash": "a51a4ad0",
+    "en": "Swipe through art in the current category"
+  },
+  "path.modules.pixel.swipe.result": {
+    "sourceHash": "1aa3dbe9",
+    "en": "Change art within the same category"
+  },
+  "path.modules.pixel.quick": {
+    "sourceHash": "5c6e0822",
+    "en": "Tap content for playback categories"
+  },
+  "path.modules.pixel.quick.list": {
+    "sourceHash": "1583b045",
+    "en": "Browse playback categories"
+  },
+  "path.modules.pixel.quick.list.pick": {
+    "sourceHash": "8cb7fa25",
+    "en": "Choose a category"
+  },
+  "path.modules.pixel.quick.list.pick.result": {
+    "sourceHash": "3085c260",
+    "en": "Sketch: play the category or choose one piece"
+  },
+  "path.modules.pixel.quick.list.back": {
+    "sourceHash": "984b7942",
+    "en": "Swipe right or tap Back at top left"
+  },
+  "path.modules.pixel.quick.list.back.result": {
+    "sourceHash": "1ad6b530",
+    "en": "Return to fullscreen content"
+  },
+  "path.modules.pixel.quick.close": {
+    "sourceHash": "4c8107ff",
+    "en": "Tap an empty area or swipe right"
+  },
+  "path.modules.pixel.quick.close.result": {
+    "sourceHash": "ea099915",
+    "en": "A blank tap keeps selection. Swipe right to return"
+  },
+  "path.modules.pixel.quick.settings": {
+    "sourceHash": "446139b4",
+    "en": "Tap the gear for pixel art settings"
+  },
+  "path.modules.pixel.quick.settings.back": {
+    "sourceHash": "e29775ac",
+    "en": "Tap Back or swipe right"
+  },
+  "path.modules.pixel.quick.settings.back.result": {
+    "sourceHash": "1d1cce20",
+    "en": "Return to playback categories"
+  },
+  "path.modules.pixel.hold": {
+    "sourceHash": "b9c4a3da",
+    "en": "Hold content for pixel art settings"
+  },
+  "path.modules.pixel.hold.interval": {
+    "sourceHash": "c85bcfda",
+    "en": "Play once or for 3, 5, 10, 15, 30 or 60 seconds"
+  },
+  "path.modules.pixel.hold.border": {
+    "sourceHash": "c132dfd7",
+    "en": "Choose a playback border"
+  },
+  "path.modules.pixel.hold.back": {
+    "sourceHash": "58257eab",
+    "en": "Return to the original fullscreen content"
+  },
+  "path.modules.pixel.empty": {
+    "sourceHash": "50dae0b2",
+    "en": "Empty category"
+  },
+  "path.modules.pixel.empty.message": {
+    "sourceHash": "1e216102",
+    "en": "Prompt to add art in the app or tap to choose another category"
+  },
+  "path.modules.lyrics": {
+    "sourceHash": "05febc45",
+    "en": "Lyrics (lyrics-enabled profile)"
+  },
+  "path.modules.lyrics.swipe": {
+    "sourceHash": "9efd7871",
+    "en": "Swipe up or down for another style"
+  },
+  "path.modules.lyrics.swipe.result": {
+    "sourceHash": "f1aff046",
+    "en": "Sketch: use the manual style and continue track progress"
+  },
+  "path.modules.lyrics.quick": {
+    "sourceHash": "4a2eaddf",
+    "en": "Tap content for lyric styles"
+  },
+  "path.modules.lyrics.quick.list": {
+    "sourceHash": "06b09004",
+    "en": "Browse lyric styles"
+  },
+  "path.modules.lyrics.quick.list.pick": {
+    "sourceHash": "4b52ebb6",
+    "en": "Choose a style"
+  },
+  "path.modules.lyrics.quick.list.pick.result": {
+    "sourceHash": "dfabad50",
+    "en": "Sketch: apply fixed style and continue the track"
+  },
+  "path.modules.lyrics.quick.list.back": {
+    "sourceHash": "984b7942",
+    "en": "Swipe right or tap Back at top left"
+  },
+  "path.modules.lyrics.quick.list.back.result": {
+    "sourceHash": "1ad6b530",
+    "en": "Return to fullscreen content"
+  },
+  "path.modules.lyrics.quick.close": {
+    "sourceHash": "4c8107ff",
+    "en": "Tap an empty area or swipe right"
+  },
+  "path.modules.lyrics.quick.close.result": {
+    "sourceHash": "ea099915",
+    "en": "A blank tap keeps selection. Swipe right to return"
+  },
+  "path.modules.lyrics.quick.settings": {
+    "sourceHash": "e80ba717",
+    "en": "Tap the gear for lyric playback settings"
+  },
+  "path.modules.lyrics.quick.settings.back": {
+    "sourceHash": "e29775ac",
+    "en": "Tap Back or swipe right"
+  },
+  "path.modules.lyrics.quick.settings.back.result": {
+    "sourceHash": "4eb6c4f9",
+    "en": "Return to lyric styles"
+  },
+  "path.modules.lyrics.hold": {
+    "sourceHash": "7a3be76d",
+    "en": "Hold content for lyric playback settings"
+  },
+  "path.modules.lyrics.hold.mode": {
+    "sourceHash": "1b74d46b",
+    "en": "Sketch: fixed or mixed styles; mixing changes at track start"
+  },
+  "path.modules.lyrics.hold.back": {
+    "sourceHash": "58257eab",
+    "en": "Return to the original fullscreen content"
+  },
+  "path.modules.lyrics.track": {
+    "sourceHash": "d2f1ba68",
+    "en": "After changing tracks"
+  },
+  "path.modules.lyrics.track.wait": {
+    "sourceHash": "5fb20827",
+    "en": "Wait for new lyrics and display them with the track"
+  },
+  "path.modules.lyrics.track.missing": {
+    "sourceHash": "39de3670",
+    "en": "Show that this source has no lyrics when unavailable"
+  },
+  "path.modules.settings": {
+    "sourceHash": "93cef784",
+    "en": "Settings: swipe to switch groups"
+  },
+  "path.modules.settings.sound": {
+    "sourceHash": "40e77494",
+    "en": "Sound"
+  },
+  "path.modules.settings.sound.preset": {
+    "sourceHash": "64d511d1",
+    "en": "Choose Sound preset, then a preset"
+  },
+  "path.modules.settings.sound.preset.names": {
+    "sourceHash": "5016a017",
+    "en": "Original (default), Hi-Fi, Outdoor, Retro, Gaming"
+  },
+  "path.modules.settings.sound.preset.result": {
+    "sourceHash": "eacf7c76",
+    "en": "Check the preset and audition it on the preset page"
+  },
+  "path.modules.settings.sound.volume": {
+    "sourceHash": "c113451f",
+    "en": "Choose a volume level"
+  },
+  "path.modules.settings.sound.volume.result": {
+    "sourceHash": "27a7f3c8",
+    "en": "Keep the number in sync with VOL"
+  },
+  "path.modules.settings.sound.mute": {
+    "sourceHash": "c299db04",
+    "en": "Tap mute or unmute"
+  },
+  "path.modules.settings.sound.mute.result": {
+    "sourceHash": "80ae42b2",
+    "en": "Change audio state and mute marker together"
+  },
+  "path.modules.settings.display": {
+    "sourceHash": "f92f7981",
+    "en": "Display"
+  },
+  "path.modules.settings.display.brightness": {
+    "sourceHash": "3e2faa57",
+    "en": "Set LCD brightness"
+  },
+  "path.modules.settings.display.brightness.result": {
+    "sourceHash": "928fca83",
+    "en": "Change LCD brightness and keep strip brightness"
+  },
+  "path.modules.settings.display.timeout": {
+    "sourceHash": "caca6285",
+    "en": "Select always on or automatic sleep"
+  },
+  "path.modules.settings.display.timeout.result": {
+    "sourceHash": "c10db969",
+    "en": "Keep the display on or switch it off after the timeout"
+  },
+  "path.modules.settings.display.off": {
+    "sourceHash": "fed3fb6b",
+    "en": "Tap Screen off now"
+  },
+  "path.modules.settings.display.off.result": {
+    "sourceHash": "7ac3fe66",
+    "en": "Turn off the LCD while music and strip retain their states"
+  },
+  "path.modules.settings.rgb": {
+    "sourceHash": "aaa21298",
+    "en": "RGB lighting"
+  },
+  "path.modules.settings.rgb.switch": {
+    "sourceHash": "ef3073e1",
+    "en": "Toggle strip power"
+  },
+  "path.modules.settings.rgb.switch.result": {
+    "sourceHash": "5fa592fb",
+    "en": "Turn off or restore the strip and update the switch"
+  },
+  "path.modules.settings.rgb.brightness": {
+    "sourceHash": "25aed81e",
+    "en": "Select strip brightness"
+  },
+  "path.modules.settings.rgb.brightness.result": {
+    "sourceHash": "779d003b",
+    "en": "Synchronize strip brightness and LIGHT value"
+  },
+  "path.modules.settings.rgb.static": {
+    "sourceHash": "3798132e",
+    "en": "Select Static and tap a color"
+  },
+  "path.modules.settings.rgb.static.result": {
+    "sourceHash": "7fc42e88",
+    "en": "Check the swatch and set the strip color"
+  },
+  "path.modules.settings.rgb.dynamic": {
+    "sourceHash": "ff813029",
+    "en": "Select Dynamic and adjust speed"
+  },
+  "path.modules.settings.rgb.dynamic.result": {
+    "sourceHash": "ace3140e",
+    "en": "Show speed when supported and update the light effect"
+  },
+  "path.modules.settings.rgb.app": {
+    "sourceHash": "5fe478e9",
+    "en": "Fine-tune a color in the companion app"
+  },
+  "path.modules.settings.rgb.app.result": {
+    "sourceHash": "91989e11",
+    "en": "Verify strip output with the app and physical device"
+  },
+  "path.modules.settings.connection": {
+    "sourceHash": "1ef591ac",
+    "en": "Connection"
+  },
+  "path.modules.settings.connection.source": {
+    "sourceHash": "67e64f94",
+    "en": "Select an audio source"
+  },
+  "path.modules.settings.connection.source.usb": {
+    "sourceHash": "9bcac0a3",
+    "en": "Choose USB to display USB audio"
+  },
+  "path.modules.settings.connection.source.bluetooth": {
+    "sourceHash": "d4485ae1",
+    "en": "Choose Bluetooth to display connected or waiting"
+  },
+  "path.modules.settings.connection.pair": {
+    "sourceHash": "c71201b9",
+    "en": "Open Bluetooth and pair a new device"
+  },
+  "path.modules.settings.connection.pair.result": {
+    "sourceHash": "da19df41",
+    "en": "Display Bluetooth connected after pairing"
+  },
+  "path.modules.settings.connection.disconnect": {
+    "sourceHash": "f410509d",
+    "en": "Disconnect the current Bluetooth device"
+  },
+  "path.modules.settings.connection.disconnect.result": {
+    "sourceHash": "e6968aa3",
+    "en": "Show disconnected and wait for a Bluetooth source"
+  },
+  "path.modules.settings.time": {
+    "sourceHash": "c49c694f",
+    "en": "Time and timers"
+  },
+  "path.modules.settings.time.calibrate": {
+    "sourceHash": "7a7683fa",
+    "en": "Sync or set the clock manually"
+  },
+  "path.modules.settings.time.calibrate.result": {
+    "sourceHash": "79bb33b5",
+    "en": "The face uses the corrected time"
+  },
+  "path.modules.settings.time.format": {
+    "sourceHash": "d39c25ca",
+    "en": "Change 12/24-hour or date format"
+  },
+  "path.modules.settings.time.format.result": {
+    "sourceHash": "05159672",
+    "en": "Show the selected format on the face"
+  },
+  "path.modules.settings.time.on": {
+    "sourceHash": "c241f805",
+    "en": "Enable scheduled wake and set time and repeat days"
+  },
+  "path.modules.settings.time.on.due": {
+    "sourceHash": "9895981c",
+    "en": "The scheduled time arrives in standby"
+  },
+  "path.modules.settings.time.on.due.wake": {
+    "sourceHash": "4ded658d",
+    "en": "Light the LCD only; keep strip off and music paused"
+  },
+  "path.modules.settings.time.off": {
+    "sourceHash": "b928fb6e",
+    "en": "Enable scheduled standby and set time and repeat days"
+  },
+  "path.modules.settings.time.off.due": {
+    "sourceHash": "773d3cb6",
+    "en": "The scheduled time arrives"
+  },
+  "path.modules.settings.time.off.due.standby": {
+    "sourceHash": "02d289e6",
+    "en": "Enter standby with screen, audio and strip off"
+  },
+  "path.modules.settings.time.countdown": {
+    "sourceHash": "374aee5b",
+    "en": "Select a one-shot 30- or 60-minute standby timer"
+  },
+  "path.modules.settings.time.countdown.result": {
+    "sourceHash": "0b868f35",
+    "en": "Enter standby at the end of the countdown"
+  },
+  "path.modules.settings.system": {
+    "sourceHash": "5a32ca9f",
+    "en": "System"
+  },
+  "path.modules.settings.system.language": {
+    "sourceHash": "155982fa",
+    "en": "Choose a language"
+  },
+  "path.modules.settings.system.language.result": {
+    "sourceHash": "be27b0d9",
+    "en": "Apply language and keep the profile; first run and settings share 19 languages"
+  },
+  "path.modules.settings.system.about": {
+    "sourceHash": "d8bfa844",
+    "en": "View device information or firmware version"
+  },
+  "path.modules.settings.system.about.result": {
+    "sourceHash": "a10bde68",
+    "en": "Show information marked as simulated device or firmware"
+  },
+  "path.modules.settings.system.reset": {
+    "sourceHash": "fe10c7d4",
+    "en": "Tap Factory reset"
+  },
+  "path.modules.settings.system.reset.notice": {
+    "sourceHash": "fddf4c05",
+    "en": "Show what will be cleared"
+  },
+  "path.modules.settings.system.reset.continue": {
+    "sourceHash": "aa702d99",
+    "en": "Tap Continue to reach final confirmation"
+  },
+  "path.modules.settings.system.reset.continue.cancel": {
+    "sourceHash": "db9bfee8",
+    "en": "Cancel to retain settings"
+  },
+  "path.modules.settings.system.reset.continue.confirm": {
+    "sourceHash": "e721c378",
+    "en": "Tap the confirmation row to reset"
+  },
+  "path.modules.settings.system.reset.continue.blank": {
+    "sourceHash": "46a262a3",
+    "en": "Tap a blank area to stay on confirmation and retain settings"
+  },
+  "path.navigation": {
+    "sourceHash": "a61333fc",
+    "en": "Touch navigation and back"
+  },
+  "path.navigation.horizontal": {
+    "sourceHash": "f67b7239",
+    "en": "Swipe horizontally on a main page"
+  },
+  "path.navigation.horizontal.swipe": {
+    "sourceHash": "ecde45fb",
+    "en": "Swipe left for next module or right for previous"
+  },
+  "path.navigation.horizontal.swipe.lyrics-enabled": {
+    "sourceHash": "51229547",
+    "en": "Lyrics-enabled: five pages"
+  },
+  "path.navigation.horizontal.swipe.lyrics-enabled.order": {
+    "sourceHash": "6dc06d61",
+    "en": "Clock → Photos → Pixel → Lyrics → Settings"
+  },
+  "path.navigation.horizontal.swipe.basic": {
+    "sourceHash": "4bb2e56b",
+    "en": "Basic: four pages"
+  },
+  "path.navigation.horizontal.swipe.basic.order": {
+    "sourceHash": "1e66156a",
+    "en": "Clock → Photos → Pixel → Settings"
+  },
+  "path.navigation.horizontal.boundary": {
+    "sourceHash": "977e9efa",
+    "en": "Wrap behavior at the ends awaits review"
+  },
+  "path.navigation.quick": {
+    "sourceHash": "3dfe3a6a",
+    "en": "Tap content for its module menu"
+  },
+  "path.navigation.quick.clock": {
+    "sourceHash": "11195e98",
+    "en": "Clock → six-face picker"
+  },
+  "path.navigation.quick.photos": {
+    "sourceHash": "7e3777f0",
+    "en": "Photos → four photo actions"
+  },
+  "path.navigation.quick.pixel": {
+    "sourceHash": "4c792d0f",
+    "en": "Pixel → playback categories"
+  },
+  "path.navigation.quick.lyrics": {
+    "sourceHash": "e562c855",
+    "en": "Lyrics → styles"
+  },
+  "path.navigation.hold": {
+    "sourceHash": "70f683dd",
+    "en": "Hold content for a shortcut"
+  },
+  "path.navigation.hold.clock": {
+    "sourceHash": "5717d76d",
+    "en": "Clock → clock settings"
+  },
+  "path.navigation.hold.photos": {
+    "sourceHash": "017226bd",
+    "en": "Photos → albums"
+  },
+  "path.navigation.hold.pixel": {
+    "sourceHash": "3563b2d3",
+    "en": "Pixel → pixel settings"
+  },
+  "path.navigation.hold.lyrics": {
+    "sourceHash": "b1488a77",
+    "en": "Lyrics → playback settings"
+  },
+  "path.navigation.list": {
+    "sourceHash": "befd0363",
+    "en": "Browse and select list rows"
+  },
+  "path.navigation.list.scroll": {
+    "sourceHash": "6ee29a22",
+    "en": "Swipe up or down"
+  },
+  "path.navigation.list.scroll.result": {
+    "sourceHash": "e513b080",
+    "en": "Browse options; tap a valid row to apply"
+  },
+  "path.navigation.list.blank": {
+    "sourceHash": "59a204f6",
+    "en": "Tap an empty area in an ordinary list"
+  },
+  "path.navigation.list.blank.result": {
+    "sourceHash": "8ca02f11",
+    "en": "Keep the page, focus and selected option"
+  },
+  "path.navigation.list.settings": {
+    "sourceHash": "9fd16339",
+    "en": "Tap Back or swipe right in a settings subpage"
+  },
+  "path.navigation.list.settings.result": {
+    "sourceHash": "ec759b4e",
+    "en": "Go back one level and restore the browsing position"
+  },
+  "path.navigation.overlay": {
+    "sourceHash": "a6735b03",
+    "en": "Overlays and the underlying page"
+  },
+  "path.navigation.overlay.dial": {
+    "sourceHash": "ef1d1da3",
+    "en": "Turn one knob repeatedly, then turn the other"
+  },
+  "path.navigation.overlay.dial.result": {
+    "sourceHash": "a32a76af",
+    "en": "Refresh one overlay with the latest action"
+  },
+  "path.navigation.overlay.stop": {
+    "sourceHash": "9cbf4867",
+    "en": "Stop turning the knob"
+  },
+  "path.navigation.overlay.stop.result": {
+    "sourceHash": "7a189661",
+    "en": "Restart timing at the last step and fade near one second"
+  },
+  "path.navigation.overlay.through": {
+    "sourceHash": "15b588da",
+    "en": "Tap the screen during an ordinary overlay"
+  },
+  "path.navigation.overlay.through.result": {
+    "sourceHash": "e374bb88",
+    "en": "The panel responds without changing module or list position"
+  },
+  "path.navigation.overlay.priority": {
+    "sourceHash": "b356908e",
+    "en": "Hold Power during an ordinary overlay"
+  },
+  "path.navigation.overlay.priority.result": {
+    "sourceHash": "58dcd372",
+    "en": "Show standby progress above ordinary overlays on the lit LCD"
+  },
+  "path.navigation.overlay.read": {
+    "sourceHash": "ad66cf52",
+    "en": "Read text on pages and overlays"
+  },
+  "path.navigation.overlay.read.glyphs": {
+    "sourceHash": "a714bc5f",
+    "en": "Draw using BarToo Pixel bitmap glyphs"
+  },
+  "path.navigation.onboarding": {
+    "sourceHash": "860e49f6",
+    "en": "First boot and language"
+  },
+  "path.navigation.onboarding.choose": {
+    "sourceHash": "0ae49e5c",
+    "en": "Choose the device language by its autonym"
+  },
+  "path.navigation.onboarding.choose.result": {
+    "sourceHash": "b8cd6987",
+    "en": "Sketch: show the first of six faces, Wide digits"
+  },
+  "path.navigation.onboarding.revisit": {
+    "sourceHash": "8fadd2f8",
+    "en": "Reopen a configured device"
+  },
+  "path.navigation.onboarding.revisit.result": {
+    "sourceHash": "a5909e47",
+    "en": "Sketch: restore setup state, language and face"
+  },
+  "path.navigation.wireframe": {
+    "sourceHash": "b27f4463",
+    "en": "Review templates and sketches"
+  },
+  "path.navigation.wireframe.frame": {
+    "sourceHash": "19d27fa1",
+    "en": "Find the 160 × 128 template and its pages"
+  },
+  "path.navigation.wireframe.frame.result": {
+    "sourceHash": "4664ef5f",
+    "en": "Check the feature, regions and path"
+  },
+  "path.navigation.wireframe.touch": {
+    "sourceHash": "681de333",
+    "en": "Start any module or scenario, or replay first boot in the sketch"
+  },
+  "path.navigation.wireframe.touch.result": {
+    "sourceHash": "90ae9caf",
+    "en": "Only sketch progress changes; device setup, language and face remain"
+  },
+  "path.navigation.host": {
+    "sourceHash": "b0953f48",
+    "en": "Walkthrough: phone or computer audio source"
+  },
+  "path.navigation.host.playback": {
+    "sourceHash": "c13b0521",
+    "en": "Play or pause music on the phone or computer"
+  },
+  "path.navigation.host.playback.result": {
+    "sourceHash": "72988b80",
+    "en": "Follow host playback and progress independently of the slideshow"
+  },
+  "path.navigation.mobile": {
+    "sourceHash": "6786d21d",
+    "en": "Portrait mobile walkthrough: scale and touch"
+  },
+  "path.navigation.mobile.scan": {
+    "sourceHash": "b1cf05b8",
+    "en": "Scan the LAN QR code beside the desktop heading"
+  },
+  "path.navigation.mobile.scan-match": {
+    "sourceHash": "8847033d",
+    "en": "Match screen specifications and restore the profile calibration"
+  },
+  "path.navigation.mobile.scan-unknown": {
+    "sourceHash": "7bcef832",
+    "en": "For an unknown screen use the manual or 16 Plus profile; change it in display settings"
+  },
+  "path.navigation.mobile.scan-refresh": {
+    "sourceHash": "6e8f69dc",
+    "en": "Scan the same QR code or refresh the mobile page"
+  },
+  "path.navigation.mobile.latest": {
+    "sourceHash": "363ae6bb",
+    "en": "Load the latest simulator saved in the workspace"
+  },
+  "path.navigation.mobile.landscape": {
+    "sourceHash": "690017bd",
+    "en": "Hold the phone vertically and work from top to bottom"
+  },
+  "path.navigation.mobile.landscape-feedback": {
+    "sourceHash": "6ecd5cd3",
+    "en": "LCD above two knobs and four keys; rotation preserves current progress"
+  },
+  "path.navigation.mobile.display": {
+    "sourceHash": "7b0e80f0",
+    "en": "Select a phone and physical or integer-pixel preview"
+  },
+  "path.navigation.mobile.scale": {
+    "sourceHash": "8e91e27e",
+    "en": "Size the active area with that profile’s calibration"
+  },
+  "path.navigation.mobile.interface-font": {
+    "sourceHash": "56fe8cd1",
+    "en": "Display settings → interface font"
+  },
+  "path.navigation.mobile.interface-font-feedback": {
+    "sourceHash": "3b89c97a",
+    "en": "Mobile controls default to system type with optional pixel font; LCD uses native glyphs"
+  },
+  "path.navigation.mobile.measure": {
+    "sourceHash": "0c9a4a32",
+    "en": "Open calibration, align the marked millimeters with a ruler and save"
+  },
+  "path.navigation.mobile.remember": {
+    "sourceHash": "9b8fdc78",
+    "en": "Use that profile’s LCD dimensions after rotation, refresh or scanning again"
+  },
+  "path.navigation.mobile.touch": {
+    "sourceHash": "7c7db3b1",
+    "en": "Tap, swipe and hold on the LCD and use keys and knobs"
+  },
+  "path.navigation.mobile.feedback": {
+    "sourceHash": "5b81b82c",
+    "en": "Share device state and 160 × 128 bitmap feedback"
+  },
+  "path.power": {
+    "sourceHash": "d99eeaf8",
+    "en": "Screen on, screen off and standby"
+  },
+  "path.power.active": {
+    "sourceHash": "23eeaf28",
+    "en": "Running with screen on"
+  },
+  "path.power.active.sleep": {
+    "sourceHash": "687ced1d",
+    "en": "Select screen off now or wait for auto sleep"
+  },
+  "path.power.active.sleep.result": {
+    "sourceHash": "316c668e",
+    "en": "Turn off only the LCD and keep music and strip state"
+  },
+  "path.power.active.standby": {
+    "sourceHash": "fb2cea12",
+    "en": "Hold Power until the progress completes"
+  },
+  "path.power.active.standby.result": {
+    "sourceHash": "f59782d5",
+    "en": "Enter standby with LCD, audio and strip off"
+  },
+  "path.power.sleep": {
+    "sourceHash": "3f0370b9",
+    "en": "Running with screen off"
+  },
+  "path.power.sleep.touch": {
+    "sourceHash": "ff7b971a",
+    "en": "Touch the screen for the first time"
+  },
+  "path.power.sleep.touch.result": {
+    "sourceHash": "60ff98ce",
+    "en": "Wake only the display and return to the previous page"
+  },
+  "path.power.sleep.vol": {
+    "sourceHash": "9110a4db",
+    "en": "Operate the volume knob"
+  },
+  "path.power.sleep.vol.result": {
+    "sourceHash": "47e7bfa3",
+    "en": "Change volume immediately; keep the LCD off in the sketch"
+  },
+  "path.power.sleep.hold": {
+    "sourceHash": "1716f2d2",
+    "en": "Hold Power with screen off"
+  },
+  "path.power.sleep.hold.result": {
+    "sourceHash": "792f1d29",
+    "en": "Lighting the LCD for standby progress is under review"
+  },
+  "path.power.standby": {
+    "sourceHash": "408a0f6a",
+    "en": "Standby with all three outputs off"
+  },
+  "path.power.standby.dial": {
+    "sourceHash": "012390e4",
+    "en": "Turn a regular knob"
+  },
+  "path.power.standby.dial.result": {
+    "sourceHash": "d8ff090f",
+    "en": "Stay in standby with the screen dark"
+  },
+  "path.power.standby.manual": {
+    "sourceHash": "a017df08",
+    "en": "Briefly press Power"
+  },
+  "path.power.standby.manual.result": {
+    "sourceHash": "ca0b3b65",
+    "en": "Wake manually and return to the previous content"
+  },
+  "path.power.standby.manual.return-page": {
+    "sourceHash": "f1018595",
+    "en": "Return depth after standby from a settings subpage is open"
+  },
+  "path.power.standby.manual.audio": {
+    "sourceHash": "888eebf3",
+    "en": "Resuming music on manual wake is open"
+  },
+  "path.power.standby.manual.light": {
+    "sourceHash": "5861417a",
+    "en": "Restoring the strip on manual wake is open"
+  },
+  "path.power.standby.timer": {
+    "sourceHash": "f5b0d5bc",
+    "en": "An enabled scheduled wake is due"
+  },
+  "path.power.standby.timer.result": {
+    "sourceHash": "651b4685",
+    "en": "Light only the LCD and keep strip off and music paused"
+  },
+  "path.power.standby.timer.return-page": {
+    "sourceHash": "15f97455",
+    "en": "Scheduled wake destination: clock, recent content or previous page is open"
+  },
+  "path.power.standby.timer.light": {
+    "sourceHash": "2a491b36",
+    "en": "Briefly press LIGHT after wake"
+  },
+  "path.power.standby.timer.light.result": {
+    "sourceHash": "ce517f50",
+    "en": "Restore strip brightness while music stays paused"
+  },
+  "path.power.power-loss": {
+    "sourceHash": "09760253",
+    "en": "Restore mains power"
+  },
+  "path.power.power-loss.clock": {
+    "sourceHash": "e79ead40",
+    "en": "Clock retention, sync and standby wake need physical testing"
+  },
+  "path.controls": {
+    "sourceHash": "9e2ca71c",
+    "en": "Physical keys and knobs"
+  },
+  "path.controls.volume": {
+    "sourceHash": "97ba1565",
+    "en": "VOL volume knob"
+  },
+  "path.controls.volume.rotate": {
+    "sourceHash": "4e12210c",
+    "en": "Turn VOL"
+  },
+  "path.controls.volume.rotate.meter": {
+    "sourceHash": "aabb9a0f",
+    "en": "Update speaker icon, volume value and bar together"
+  },
+  "path.controls.volume.rotate.fade": {
+    "sourceHash": "a60a4489",
+    "en": "Fade about one second after the last step and keep the page"
+  },
+  "path.controls.volume.press": {
+    "sourceHash": "4990a40e",
+    "en": "Briefly press VOL"
+  },
+  "path.controls.volume.press.sound": {
+    "sourceHash": "273e98fa",
+    "en": "Press while audible"
+  },
+  "path.controls.volume.press.sound.mute": {
+    "sourceHash": "0d4eeb02",
+    "en": "Mute and keep the marker on all lit pages"
+  },
+  "path.controls.volume.press.muted": {
+    "sourceHash": "1178af83",
+    "en": "Press again while muted"
+  },
+  "path.controls.volume.press.muted.restore": {
+    "sourceHash": "81196a37",
+    "en": "Restore sound and clear the mute marker"
+  },
+  "path.controls.volume.turn-muted": {
+    "sourceHash": "bcb61e70",
+    "en": "Turn VOL while muted"
+  },
+  "path.controls.volume.turn-muted.result": {
+    "sourceHash": "c486eb97",
+    "en": "Restore sound at the new volume and clear mute"
+  },
+  "path.controls.light": {
+    "sourceHash": "97ec5ad4",
+    "en": "LIGHT strip knob"
+  },
+  "path.controls.light.rotate": {
+    "sourceHash": "81f93825",
+    "en": "Turn LIGHT"
+  },
+  "path.controls.light.rotate.meter": {
+    "sourceHash": "02690a11",
+    "en": "Update the light icon, brightness value and bar together"
+  },
+  "path.controls.light.rotate.output": {
+    "sourceHash": "70c0a7aa",
+    "en": "Change strip brightness independently of the LCD"
+  },
+  "path.controls.light.rotate.fade": {
+    "sourceHash": "a60a4489",
+    "en": "Fade about one second after the last step and keep the page"
+  },
+  "path.controls.light.press": {
+    "sourceHash": "292c3ec3",
+    "en": "Briefly press LIGHT"
+  },
+  "path.controls.light.press.on": {
+    "sourceHash": "4ab7a67c",
+    "en": "Press while the strip is on"
+  },
+  "path.controls.light.press.on.off": {
+    "sourceHash": "7c06e3dd",
+    "en": "Turn the strip off and briefly show lights off"
+  },
+  "path.controls.light.press.off": {
+    "sourceHash": "f87fc931",
+    "en": "Press again with the strip off"
+  },
+  "path.controls.light.press.off.restore": {
+    "sourceHash": "4912c01b",
+    "en": "Restore the last lighting state and briefly show confirmation"
+  },
+  "path.controls.previous": {
+    "sourceHash": "314837e3",
+    "en": "Previous track"
+  },
+  "path.controls.previous.press": {
+    "sourceHash": "7a5ee863",
+    "en": "Short press"
+  },
+  "path.controls.previous.press.session": {
+    "sourceHash": "dcab2651",
+    "en": "Media session available"
+  },
+  "path.controls.previous.press.session.action": {
+    "sourceHash": "07c5fd4e",
+    "en": "Show Previous and send the command to the source"
+  },
+  "path.controls.previous.press.session.name": {
+    "sourceHash": "4573f031",
+    "en": "Show the title if received, otherwise show the action"
+  },
+  "path.controls.previous.press.session.content": {
+    "sourceHash": "856d6879",
+    "en": "Keep the current photo or pixel artwork"
+  },
+  "path.controls.previous.press.no-session": {
+    "sourceHash": "ce32f1ce",
+    "en": "No media session available"
+  },
+  "path.controls.previous.press.no-session.notice": {
+    "sourceHash": "a8c4d359",
+    "en": "Show No media session"
+  },
+  "path.controls.next": {
+    "sourceHash": "dc7ee938",
+    "en": "Next track"
+  },
+  "path.controls.next.press": {
+    "sourceHash": "7a5ee863",
+    "en": "Short press"
+  },
+  "path.controls.next.press.session": {
+    "sourceHash": "dcab2651",
+    "en": "Media session available"
+  },
+  "path.controls.next.press.session.action": {
+    "sourceHash": "0135f885",
+    "en": "Show Next and send the command to the source"
+  },
+  "path.controls.next.press.session.name": {
+    "sourceHash": "4573f031",
+    "en": "Show the title if received, otherwise show the action"
+  },
+  "path.controls.next.press.session.content": {
+    "sourceHash": "856d6879",
+    "en": "Keep the current photo or pixel artwork"
+  },
+  "path.controls.next.press.no-session": {
+    "sourceHash": "ce32f1ce",
+    "en": "No media session available"
+  },
+  "path.controls.next.press.no-session.notice": {
+    "sourceHash": "a8c4d359",
+    "en": "Show No media session"
+  },
+  "path.controls.source": {
+    "sourceHash": "b38b54d2",
+    "en": "SRC source key"
+  },
+  "path.controls.source.press": {
+    "sourceHash": "053afda5",
+    "en": "Briefly press SRC"
+  },
+  "path.controls.source.press.usb": {
+    "sourceHash": "185ab444",
+    "en": "Switch to USB"
+  },
+  "path.controls.source.press.usb.usb": {
+    "sourceHash": "3a4644bc",
+    "en": "Show USB audio"
+  },
+  "path.controls.source.press.bt": {
+    "sourceHash": "b8b9911c",
+    "en": "Switch to Bluetooth"
+  },
+  "path.controls.source.press.bt.connected": {
+    "sourceHash": "bdedeb2d",
+    "en": "If paired, show Bluetooth connected"
+  },
+  "path.controls.source.press.bt.waiting": {
+    "sourceHash": "5b0907d3",
+    "en": "If disconnected, show Bluetooth waiting"
+  },
+  "path.controls.power": {
+    "sourceHash": "b14762aa",
+    "en": "Power key"
+  },
+  "path.controls.power.short": {
+    "sourceHash": "679bb57a",
+    "en": "Short press while running with screen on"
+  },
+  "path.controls.power.short.result": {
+    "sourceHash": "93850534",
+    "en": "Prompt to hold for standby and keep running"
+  },
+  "path.controls.power.hold": {
+    "sourceHash": "6119b6ac",
+    "en": "Hold while running with screen on"
+  },
+  "path.controls.power.hold.progress": {
+    "sourceHash": "502a78ed",
+    "en": "Show standby progress above ordinary overlays"
+  },
+  "path.controls.power.hold.cancel": {
+    "sourceHash": "9898810d",
+    "en": "Release early to cancel standby progress"
+  },
+  "path.controls.power.hold.complete": {
+    "sourceHash": "602bda2e",
+    "en": "Hold about one second to turn off audio, LCD and strip"
+  },
+  "path.controls.power.wake": {
+    "sourceHash": "53f508e2",
+    "en": "Short press in standby"
+  },
+  "path.controls.power.wake.result": {
+    "sourceHash": "75fa36e6",
+    "en": "Wake and return to the previous content"
+  },
+  "path.controls.power.sleep-hold": {
+    "sourceHash": "e7869eae",
+    "en": "Hold Power while the screen sleeps"
+  },
+  "path.controls.power.sleep-hold.result": {
+    "sourceHash": "fff16e73",
+    "en": "Whether to light the LCD for progress is open"
+  },
+  "standard.typography": {
+    "sourceHash": "43401c45",
+    "en": "# Typography\n\nDraw LCD text on the native grid with BarToo Pixel. Use its web font on the desktop and the system font for the mobile shell.\n\n## Verification\n\nCompare labels, checkmarks and clipping at 1× and 2×. Check all 19 languages. See docs/fonts.md for licensing and rebuilding."
+  },
+  "standard.color": {
+    "sourceHash": "c0b3789b",
+    "en": "# Color and contrast\n\nUse behavior.appearance for accent, text, secondary text and selection. Screen brightness and strip brightness are independent.\n\n## Verification\n\nAt two brightness levels, check selection, mute and strip colors."
+  },
+  "standard.components": {
+    "sourceHash": "6ef04563",
+    "en": "# Components and states\n\nBoth LCD previews share rows, pickers, icons, back navigation and overlays.\n\n## Verification\n\nOpen the same page from different entries. Return to each origin and tap a blank row to check the selection holds."
+  },
+  "standard.icons": {
+    "sourceHash": "8a0b92ab",
+    "en": "# Icons and meaning\n\nUse a speaker for VOL and a light for LIGHT. Keep mute visible on every lit page while muted.\n\n## Verification\n\nTurn and press both knobs and compare feedback on the front panel and preview."
+  },
+  "standard.feedback": {
+    "sourceHash": "32156bf5",
+    "en": "# Feedback\n\nUpdate the icon, number and bar together. Fade after the final adjustment. Standby progress takes priority.\n\n## Verification\n\nTurn repeatedly and watch the fade. Tap the page underneath an ordinary overlay."
+  },
+  "standard.layout": {
+    "sourceHash": "52787a06",
+    "en": "# Screen and page layout\n\nLay out the screen at 160 × 128 landscape pixels. Use whole-pixel replication for integer zoom and a calibrated scale for physical size.\n\n## Verification\n\nMeasure approximately 35.11 × 28.09 mm within ±0.5 mm in each dimension. Check all four corners and touch mapping on narrow screens."
+  },
+  "standard.motion": {
+    "sourceHash": "ee419a80",
+    "en": "# Motion and slideshows\n\nHold an explicitly selected photo. Advance only after the first full interval when the slideshow resumes.\n\n## Verification\n\nStay in the menu for two intervals, return to the photo and check the clock restarts. Audio playback is independent."
+  },
+  "standard.input-focus": {
+    "sourceHash": "51dc6267",
+    "en": "# Input and focus\n\nA gesture triggers at most one action. A selection starts and ends on the same valid row.\n\n## Verification\n\nTest blank taps, diagonal swipes, jitter, releases across rows, cancellation and keyboard focus."
+  },
+  "standard.states": {
+    "sourceHash": "f18409dc",
+    "en": "# State and persistence\n\nTrack active, screen-off, standby and power loss separately. Review manual and scheduled wake independently.\n\n## Verification\n\nScheduled wake lights only the LCD. See docs/power-state-memory.md for open questions on page and power-loss memory."
+  },
+  "standard.localization": {
+    "sourceHash": "7dda683a",
+    "en": "# Languages, profiles and formats\n\nDevice and workspace languages are independent. Preserve all 19 autonyms and their order. Developer tools are available in English and Simplified Chinese.\n\n## Verification\n\nTest both capability profiles, long names and the back area. Switching languages in the tools preserves feature IDs and recorded checks."
+  },
+  "standard.assets": {
+    "sourceHash": "2bf07380",
+    "en": "# Public assets and licensing\n\nTrace public diagrams, fonts, demo imagery and drawing code by repository path. Document licensing for derivatives.\n\n## Verification\n\nCheck the SVG digests in sources and the font notice in docs/fonts.md."
+  },
+  "standard.device-data": {
+    "sourceHash": "2c241c79",
+    "en": "# Device and data interfaces\n\nRoute media commands to the active source. Verify Bluetooth, USB, album sync and firmware capabilities separately.\n\n## Verification\n\nTest a missing session, missing metadata and an empty album. Record the device and firmware for hardware results."
+  },
+  "standard.validation": {
+    "sourceHash": "eb9ca932",
+    "en": "# Validation and delivery\n\nFeature IDs connect behavior, acceptance criteria and sources. Record model assertions, browser evidence and physical-device results separately.\n\n## Verification\n\nRun npm run check, build and the relevant browser checks. Record hardware scenarios still awaiting a device."
+  },
+  "standard.spatial-atlas": {
+    "sourceHash": "edd993c1",
+    "en": "# Spatial registration\n\nRegister visible bounds, hit areas, actions and feedback in native coordinates. Link each path to a feature ID.\n\n## Verification\n\nTap borders and blank areas at 1× and 2×, then check branches and return paths."
+  },
+  "source.keys.title": {
+    "sourceHash": "f61b059e",
+    "en": "Front panel controls"
+  },
+  "source.ui.title": {
+    "sourceHash": "2387d9b2",
+    "en": "Screen interactions"
+  },
+  "source.decisions.title": {
+    "sourceHash": "d08f45b2",
+    "en": "Public interaction decisions"
+  },
+  "source.decisions.decision": {
+    "sourceHash": "8b61923f",
+    "en": "Confirmed decisions and open choices are listed in docs/interaction-decisions.md and docs/power-state-memory.md."
+  },
+  "face.digital": {
+    "sourceHash": "e8c2359b",
+    "en": "Wide digits"
+  },
+  "face.stacked": {
+    "sourceHash": "971ce521",
+    "en": "Stacked digits"
+  },
+  "face.analog": {
+    "sourceHash": "64d459e6",
+    "en": "Analog"
+  },
+  "face.calendar": {
+    "sourceHash": "9a85993a",
+    "en": "Calendar"
+  },
+  "face.seconds": {
+    "sourceHash": "c18b39e4",
+    "en": "Seconds"
+  },
+  "face.status": {
+    "sourceHash": "b8bf0752",
+    "en": "Time and status"
+  },
+  "template.fullscreen": {
+    "sourceHash": "9334d18a",
+    "en": "Fullscreen content"
+  },
+  "template.list": {
+    "sourceHash": "950b1f12",
+    "en": "Two-row list"
+  },
+  "template.grid": {
+    "sourceHash": "998e23b2",
+    "en": "Two-column options"
+  },
+  "template.feedback": {
+    "sourceHash": "0a3439e1",
+    "en": "In-place feedback"
+  },
+  "title": {
+    "sourceHash": "1ceef3fd",
+    "en": "BarToo functional specification"
+  }
+}

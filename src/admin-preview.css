@@ -1,0 +1,14 @@
+.adm-preview .adm-lcd { max-width: 100%; overflow: auto; }
+.adm-preview .adm-lcd-origin { display: block; width: max-content; margin-inline: auto; }
+.adm-preview .adm-lcd-frame { position: relative; }
+.adm-preview .adm-scene-controls { margin-block: .8rem; }
+.adm-preview .adm-lcd canvas { display: block; width: 100%; height: 100%; max-width: none; image-rendering: pixelated; }
+.adm-preview .adm-lcd-frame.with-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, #ffffff4d var(--adm-grid-line), transparent var(--adm-grid-line)),
+    linear-gradient(to bottom, #ffffff4d var(--adm-grid-line), transparent var(--adm-grid-line));
+  background-size: var(--adm-grid-step) var(--adm-grid-step);
+}

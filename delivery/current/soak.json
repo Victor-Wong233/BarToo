@@ -1,0 +1,61 @@
+{
+  "status": "pass",
+  "started": "2026-12-01T02:29:35.330Z",
+  "finished": "2026-12-01T02:42:08.800Z",
+  "soakMs": 600231,
+  "cycles": 1422,
+  "browser": "148.0.7778.96",
+  "errors": {
+    "page": 0,
+    "request": 0,
+    "http": 0
+  },
+  "accessibility": {
+    "device": [],
+    "map": [],
+    "wireframe": [],
+    "checks": []
+  },
+  "scenarioChecks": [
+    {
+      "name": "Build and feature map integrity",
+      "status": "pass"
+    },
+    {
+      "name": "Device state and interrupted inputs",
+      "status": "pass"
+    },
+    {
+      "name": "Browser device controls",
+      "status": "pass"
+    },
+    {
+      "name": "Feature map, checklist and saved proposal",
+      "status": "pass"
+    },
+    {
+      "name": "Desktop and narrow layouts",
+      "status": "pass"
+    },
+    {
+      "name": "Accessibility scan",
+      "status": "pass"
+    },
+    {
+      "name": "Continuous user interaction",
+      "status": "pass"
+    },
+    {
+      "name": "Browser console and asset requests",
+      "status": "pass"
+    },
+    {
+      "name": "Candidate unchanged",
+      "status": "pass"
+    }
+  ],
+  "snapshotSha256": "904cea4ed8c5b374ef119ec6a97705f4e62006c7703c88249f421a17d0659659",
+  "finalSourceSha256": "b244cc516fb749eafa9117520d9bf29c22bc3fc4377b1b7f196c35abdbed4d7b",
+  "finalBuildSha256": "c071350666debe4aaaca29512fb9314864c9441167e65f1917e074a64f844aee",
+  "scope": "Simulator source, SVGs, fonts and specification are identical in the soak and the final source set. The final set also includes updated distribution notices and their packaging, fixture and audit changes. See browser-check.json for the final build verification."
+}

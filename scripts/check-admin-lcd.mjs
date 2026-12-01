@@ -1,0 +1,136 @@
+import { useInitializedDevice } from './initialized-device.mjs'
+import assert from 'node:assert/strict'
+
+const adminCanvas = '.adm-preview canvas'
+const deviceCanvas = '[data-touch=zoom] canvas'
+
+// Use a private browser context to stage a deliberately non-gold theme in the
+// editor. Only the simulator tab's read response receives the matching fixture.
+export async function checkAdminLcd(page, base, spec) {
+  const context = await page.context().browser().newContext({
+    deviceScaleFactor:1.25, viewport:{width:1280, height:900}, timezoneId:'UTC'
+  })
+  try {
+    const appearance = {accent:'#35cfff', text:'#ffd6e8', muted:'#b296ff', selection:'#4c3868'}
+    const candidate = structuredClone(spec)
+    candidate.behavior.appearance = appearance
+    await useInitializedDevice(context)
+    const studio = await context.newPage()
+    const admin = await context.newPage()
+    const start = new Date('2026-11-26T15:33:00Z')
+    await Promise.all([studio.clock.setFixedTime(start), admin.clock.setFixedTime(start)])
+    await studio.route('**/spec/features.json', route => route.fulfill({json:candidate}))
+    await Promise.all([studio.goto(base + '/#device'), admin.goto(base + '/specs/#foundations')])
+    for (const [role, color] of Object.entries(appearance)) {
+      await admin.locator('[data-param="appearance.' + role + '"]').fill(color)
+    }
+    await admin.getByRole('button', {name:'暂存参数'}).click()
+    await studio.locator('[data-lcd-mode]').selectOption('2')
+    const device = studio.locator(deviceCanvas)
+    const preview = admin.locator(adminCanvas)
+    let previous = ''
+    async function matchingFrame(label, expectedColors = []) {
+      await studio.waitForFunction(({selector, previous})=>{
+        const canvas = document.querySelector(selector)
+        return canvas && canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255 && canvas.toDataURL() !== previous
+      }, {selector:deviceCanvas, previous})
+      const expected = await device.evaluate(c=>c.toDataURL())
+      await admin.waitForFunction(({selector, expected})=>document.querySelector(selector)?.toDataURL() === expected,
+        {selector:adminCanvas, expected}, {timeout:5000})
+      const painted = await preview.evaluate((c, colors)=>{
+        const {data} = c.getContext('2d').getImageData(0, 0, c.width, c.height)
+        const found = new Set()
+        const value = i=>(data[i] << 16) | (data[i+1] << 8) | data[i+2]
+        for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) {
+          const i = (y*c.width+x)*4, px = value(i)
+          if ([i+4, i+c.width*4, i+c.width*4+4].some(neighbor=>value(neighbor)!==px)) throw Error('2× 点阵色块不一致')
+          found.add(px)
+        }
+        return colors.every(color=>found.has(parseInt(color.slice(1), 16)))
+      }, expectedColors)
+      assert(painted, label + ' 应绘出指定的候选颜色')
+      previous = expected
+    }
+    const roles = {clock:['accent'], photo:[], pixel:['text','muted'], lyrics:['accent','text'], settings:['selection','accent','text']}
+    for (const [key, colors] of Object.entries(roles)) {
+      await studio.locator('[data-module-key=' + key + ']').click()
+      await admin.goto(base + '/specs/#pages/' + key)
+      await matchingFrame(key, colors.map(role=>appearance[role]))
+    }
+    const bounds = await preview.evaluate(c=>{
+      const r = c.getBoundingClientRect()
+      return {width:c.width, height:c.height, displayWidth:r.width * devicePixelRatio, displayHeight:r.height * devicePixelRatio,
+        left:r.left * devicePixelRatio, top:r.top * devicePixelRatio}
+    })
+    const {width, height} = candidate.behavior.screen
+    assert.deepEqual([bounds.width,bounds.height], [2 * width,2 * height])
+    assert(Math.abs(bounds.displayWidth-bounds.width) < .04 && Math.abs(bounds.displayHeight-bounds.height) < .04, '后台 LCD 显示器像素尺寸')
+    assert(Math.abs(bounds.left-Math.round(bounds.left)) < .04 && Math.abs(bounds.top-Math.round(bounds.top)) < .04, '后台 LCD 像素原点')
+
+    await studio.locator('[data-module-key=clock]').click()
+    await admin.goto(base + '/specs/#pages/clock')
+    await matchingFrame('操作前表盘')
+    const idle = previous
+    await studio.locator('[data-dial=volume][data-step="1"]').click()
+    await admin.getByRole('button', {name:'VOL ＋', exact:true}).click()
+    await matchingFrame('旋钮浮层', [appearance.accent, appearance.text])
+    const until = start.getTime() + candidate.behavior.overlayMs
+    const setTime = ms=>Promise.all([studio.clock.setFixedTime(new Date(ms)), admin.clock.setFixedTime(new Date(ms))])
+    await setTime(until + 1)
+    await matchingFrame('浮层自动清除')
+    assert.equal(previous, idle, '浮层到期后应恢复原表盘')
+    await studio.locator('[data-knob=volume]').click()
+    await admin.getByRole('button', {name:'静音', exact:true}).click()
+    await matchingFrame('静音提示')
+    await setTime(until + candidate.behavior.overlayMs + 2)
+    await matchingFrame('静音常驻图标')
+    assert.notEqual(previous, idle, '静音标记在提示消退后仍可见')
+    const scenePanel = admin.locator('.adm-scene-controls')
+    const region = scenePanel.getByLabel('模块配置')
+    const scene = scenePanel.getByLabel('场景', {exact:true})
+    const picker = admin.getByRole('combobox', {name:'预览页面'})
+    const status = scenePanel.locator('[data-preview-media]')
+    const caption = admin.locator('.adm-preview output').first()
+    assert.equal(await scenePanel.getAttribute('open'), null)
+    await scenePanel.locator('summary').click()
+    await picker.selectOption('lyrics')
+    await region.selectOption('basic')
+    assert.equal(await picker.locator('option[value=lyrics]').count(), 0)
+    assert.equal(await picker.inputValue(), 'settings')
+    await scene.selectOption('bluetooth')
+    assert.match(await status.textContent(), /蓝牙 · 等待连接 · 已暂停/)
+    assert.equal(await picker.inputValue(), 'photo')
+    await scene.selectOption('empty')
+    assert.equal(await picker.inputValue(), 'pixel')
+    await scenePanel.getByRole('button', {name:'下一首'}).click()
+    assert.match(await caption.textContent(), /无可用媒体会话/)
+    await scene.selectOption('no-metadata')
+    assert.equal(await picker.inputValue(), 'clock')
+    await region.selectOption('lyrics-enabled')
+    await scene.selectOption('night')
+    assert.match(await caption.textContent(), /息屏/)
+    assert(await picker.isDisabled())
+    await admin.getByRole('button', {name:'轻点',exact:true}).click()
+    assert(!await picker.isDisabled())
+    await scene.selectOption('no-metadata')
+    assert.equal(await picker.inputValue(), 'lyrics')
+    await scene.selectOption('desk')
+    await scenePanel.getByRole('button', {name:'下一首'}).click()
+    assert.match(await status.textContent(), /窗边/)
+    await scenePanel.getByRole('button', {name:'上一首'}).click()
+    assert.match(await status.textContent(), /夜航/)
+    await scenePanel.getByRole('button', {name:'切换音源'}).click()
+    assert.match(await status.textContent(), /蓝牙 · 等待连接/)
+    await scenePanel.getByRole('button', {name:/电源长按/}).click()
+    await admin.waitForFunction(()=>document.querySelector('.adm-preview output').textContent==='待机',
+      null, {timeout:candidate.behavior.powerHoldMs + 2000})
+    await scenePanel.getByRole('button', {name:'电源短按'}).click()
+    assert(!await picker.isDisabled())
+    assert(!((await caption.textContent()).includes('待机')))
+    assert.equal(await studio.locator('select[data-region]').inputValue(), 'lyrics-enabled')
+    assert.equal(await studio.locator('select[data-scenario]').inputValue(), 'desk')
+    assert.equal(await studio.locator('[data-testid=device]').getAttribute('data-muted'), 'true')
+    assert.equal(await device.evaluate(c=>c.toDataURL()), previous, '后台场景与实体键操作仅作用于后台预览实例')
+    console.log('通过：候选颜色及五模块 2× 点阵、静音和 VOL 浮层，模块配置与五种场景、四个实体键和主模拟器状态隔离。')
+  } finally { await context.close() }
+}

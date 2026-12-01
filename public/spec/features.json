@@ -1,0 +1,3047 @@
+{
+  "version": "0.3.11",
+  "title": "BarToo 功能规范",
+  "sources": [
+    {
+      "id": "keys",
+      "title": "机身控件示意图",
+      "file": "reference/controls.svg",
+      "size": "1000×740",
+      "sha256": "005251fb2c026d7874cc016b5e0adbfb169056c3c6fa9a34b18634355580f9ca"
+    },
+    {
+      "id": "ui",
+      "title": "屏幕交互示意图",
+      "file": "reference/interactions.svg",
+      "size": "1000×740",
+      "sha256": "30e05d4b444b515a4700e82ba0e71af358ee939e19763599241fdba50d8a22bc"
+    },
+    {
+      "id": "decisions",
+      "title": "公开交互决定",
+      "decision": "已确认的选择与待讨论的分支见 docs/interaction-decisions.md 和 docs/power-state-memory.md。"
+    }
+  ],
+  "behavior": {
+    "moduleOrder": {
+      "lyrics-enabled": [
+        "module.clock",
+        "module.photos",
+        "module.pixel",
+        "module.lyrics",
+        "module.settings"
+      ],
+      "basic": [
+        "module.clock",
+        "module.photos",
+        "module.pixel",
+        "module.settings"
+      ]
+    },
+    "screen": {
+      "width": 160,
+      "height": 128,
+      "diagonalInches": 1.77
+    },
+    "powerHoldMs": 1000,
+    "overlayMs": 1000,
+    "model": {
+      "wrapModules": true,
+      "volumeStep": 5,
+      "lightStep": 5,
+      "rangeMin": 0,
+      "rangeMax": 100,
+      "photoIntervalMs": 5000
+    },
+    "soundPresets": [
+      "Original",
+      "Hi-Fi",
+      "Outdoor",
+      "Retro",
+      "Gaming"
+    ],
+    "appearance": {
+      "accent": "#ffbf63",
+      "text": "#f6f0d9",
+      "muted": "#abab99",
+      "selection": "#20352f"
+    },
+    "locales": [
+      {
+        "id": "en",
+        "label": "English"
+      },
+      {
+        "id": "zh-Hans",
+        "label": "简体中文"
+      },
+      {
+        "id": "zh-Hant",
+        "label": "繁體中文"
+      },
+      {
+        "id": "ja",
+        "label": "日本語"
+      },
+      {
+        "id": "de",
+        "label": "Deutsch"
+      },
+      {
+        "id": "th",
+        "label": "ภาษาไทย"
+      },
+      {
+        "id": "ru",
+        "label": "Русский"
+      },
+      {
+        "id": "ko",
+        "label": "한국어"
+      },
+      {
+        "id": "vi",
+        "label": "Tiếng Việt"
+      },
+      {
+        "id": "fr",
+        "label": "Français"
+      },
+      {
+        "id": "tr",
+        "label": "Türkçe"
+      },
+      {
+        "id": "es",
+        "label": "Español"
+      },
+      {
+        "id": "pt",
+        "label": "Português"
+      },
+      {
+        "id": "id",
+        "label": "Indonesia"
+      },
+      {
+        "id": "it",
+        "label": "Italiano"
+      },
+      {
+        "id": "uk",
+        "label": "Українська"
+      },
+      {
+        "id": "sv",
+        "label": "Svenska"
+      },
+      {
+        "id": "da",
+        "label": "Dansk"
+      },
+      {
+        "id": "pl",
+        "label": "Polski"
+      }
+    ],
+    "watchfaces": [
+      {
+        "id": "digital",
+        "title": "大字横排"
+      },
+      {
+        "id": "stacked",
+        "title": "上下分列"
+      },
+      {
+        "id": "analog",
+        "title": "模拟指针"
+      },
+      {
+        "id": "calendar",
+        "title": "日期日历"
+      },
+      {
+        "id": "seconds",
+        "title": "秒进度"
+      },
+      {
+        "id": "status",
+        "title": "时间与状态"
+      }
+    ],
+    "wireframeLayout": {
+      "headerHeight": 36,
+      "backWidth": 36,
+      "actionWidth": 36,
+      "contentX": 4,
+      "contentY": 40,
+      "rowHeight": 38,
+      "rowGap": 4,
+      "gridCellWidth": 74,
+      "gridColumnGap": 4,
+      "templates": [
+        {
+          "id": "fullscreen",
+          "title": "全屏内容",
+          "featureIds": [
+            "module.clock",
+            "module.photos",
+            "module.pixel",
+            "module.lyrics"
+          ]
+        },
+        {
+          "id": "list",
+          "title": "两行列表",
+          "featureIds": [
+            "nav.onboarding",
+            "settings.language",
+            "module.settings",
+            "nav.quick",
+            "module.clock",
+            "module.photos",
+            "module.pixel",
+            "module.lyrics"
+          ]
+        },
+        {
+          "id": "grid",
+          "title": "两列选项",
+          "featureIds": [
+            "module.clock",
+            "module.photos",
+            "settings.rgb"
+          ]
+        },
+        {
+          "id": "feedback",
+          "title": "同屏反馈",
+          "featureIds": [
+            "overlay.feedback",
+            "control.power"
+          ]
+        }
+      ]
+    },
+    "mobileDisplays": [
+      {
+        "id": "iphone-16-plus",
+        "title": "iPhone 16 Plus",
+        "ppi": 460,
+        "widthPx": 1290,
+        "heightPx": 2796
+      },
+      {
+        "id": "iphone-x",
+        "title": "iPhone X",
+        "ppi": 458,
+        "widthPx": 1125,
+        "heightPx": 2436
+      },
+      {
+        "id": "iphone-17-pro-max",
+        "title": "iPhone 17 Pro Max",
+        "ppi": 460,
+        "widthPx": 1320,
+        "heightPx": 2868
+      }
+    ]
+  },
+  "behaviorOwners": {
+    "moduleOrder": "nav.modules",
+    "screen": "hardware.screen",
+    "powerHoldMs": "control.power",
+    "overlayMs": "overlay.feedback",
+    "soundPresets": "settings.sound",
+    "model": "prototype.fixtures",
+    "appearance": "hardware.screen",
+    "locales": "settings.language",
+    "watchfaces": "module.clock",
+    "wireframeLayout": "hardware.wireframe",
+    "mobileDisplays": "hardware.mobile-preview"
+  },
+  "groups": [
+    {
+      "id": "hardware",
+      "title": "机身与屏幕",
+      "features": [
+        {
+          "id": "hardware.face",
+          "title": "正面布局",
+          "status": "documented",
+          "sourceIds": [
+            "keys"
+          ],
+          "description": "长条机身左侧约 78% 为扬声器网罩。右侧为横向 LCD，屏幕右侧纵排两个旋钮，上方较大的 VOL 和下方较小的 LIGHT。屏幕下方从左到右为三枚矩形键（上一首、下一首、SRC）及一枚圆形电源键。下沿为灯带，铭牌无品牌字样。",
+          "checks": [
+            "对照正面示意图核对网罩覆盖约 78%、横屏、上大下小的双旋钮、三矩形键及圆形电源键的形状和顺序。检查下沿灯带、空白铭牌以及各控件的触点位置。"
+          ]
+        },
+        {
+          "id": "hardware.screen",
+          "title": "横向显示区",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "交互规范标注横屏 160 × 128 px，对角线 1.77 英寸。按正方形像素和有效显示区计算，宽约 35.11 mm，高约 28.09 mm。触屏交互区可切换经直尺校准的实物大小与整数像素倍率。机身正视图中的屏幕按机身比例显示。图中色彩、曲名、时间和示例参数用于说明交互状态。",
+          "checks": [
+            "首次打开触屏交互区显示像素 2×。选择另一档或校准后的实物大小，重新打开时恢复该选择。",
+            "选像素 1×、2×、3×、4×。每个原始像素分别覆盖 1×1、2×2、3×3、4×4 个同色显示器像素。检查单像素横竖线、四角及文字边缘，在浏览器设备像素比 1、1.25、1.5、2 下逐像素复核截图。",
+            "选实物大小，在当前显示器用直尺调准 50 mm 刻度并保存。量取有效显示区，宽 35.11 mm、高 28.09 mm，人工读数各允许偏差 ±0.5 mm。改变页面缩放后复测，换显示器时可重新校准。",
+            "在模拟器和示意图对照页切换倍率，确认模块、菜单位置与播放状态保持。缩窄预览区后可滚动到高倍率画面的四角。点选列表项、点空白、滑动、长按并返回，核对触点与显示内容一致。",
+            "在放大屏观察 VOL、LIGHT 旋转及短按、静音标记、浮层淡出和按住电源的反馈，对照机身小屏核对状态。",
+            "用默认点阵表盘复核实际显示内容。在同一时刻对比 1× 与 2× 的时间和日期，核对笔画轮廓、间隔和亮度。"
+          ]
+        },
+        {
+          "id": "hardware.ports",
+          "title": "背面接口标记",
+          "status": "documented",
+          "sourceIds": [
+            "decisions"
+          ],
+          "description": "背面接口的协议、电声指标与量产标签需在实物上核验。公开控件图描述正面操作。",
+          "checks": [
+            "在实物上记录 PC、供电及低音接口的标签，分别注明硬件版本与观察结果。"
+          ],
+          "scope": "hardware"
+        },
+        {
+          "id": "hardware.font",
+          "title": "系统点阵字体",
+          "status": "documented",
+          "sourceIds": [
+            "decisions"
+          ],
+          "description": "设备的六款表盘、照片、像素、歌词、设置、列表与旋钮反馈使用同一份 16 × 16 BarToo Pixel 点阵字库。常规字直接绘制原生像素，大号时钟按整数倍放大。桌面模拟器面板、功能导图和验证台使用由同一份字模生成的网页字体。 手机按钮、说明与表单默认采用手机系统字体，可单独切换为项目点阵。",
+          "checks": [
+            "核对五个模块的中文、英文、数字和符号，查看 VOL、LIGHT 与电源浮层。原生字号的字形与源字库逐点一致，切换 2× 后每个点对应 2 × 2 个同色显示器像素。",
+            "在机身小屏和触屏交互区选择同一个设置项。核对两处文字一致，长标签、右侧勾选与数值可辨，缺字在设备端显示明确的替代字形。",
+            "在桌面模拟器按键、导图节点、验证台与草稿输入框中核对同源网页字体生效并能正常输入、搜索和换行。"
+          ]
+        },
+        {
+          "id": "hardware.wireframe",
+          "title": "标准框与交互草图",
+          "status": "documented",
+          "sourceIds": [
+            "decisions"
+          ],
+          "description": "独立草图在 160 × 128 原生坐标下标出标准框、区域和相连的操作路径。D01 保留「走查起点」入口，可在草图直达模块或场景，无需先完成正式设备的首启。草图直达、重走及之后的操作只使用草图进度。四类框和两行列表供走查；草图验收后进入高保真。",
+          "checks": [
+            "从后台草图入口选择标准框、页面与语言，显示所属功能及整机路径；点返回、内容和设置等有效区域，核对指向的状态或画面。",
+            "以原生画布和整数 2× 检查视觉区、命中区和空白边界；复测跨区域释放、长按取消、静音和旋钮浮层不挡返回/设置。",
+            "分别记录原生图、自动化触摸事件、人工观感与样机观察。草图审查记录包含页面、规范版本、语言、输入、反馈及待修项。",
+            "正式设备停在选语言页，在独立草图从走查起点进入照片，再返回正式设备。验证首启仍停在原处；已设置过的正式设备保留自己的语言和表盘。"
+          ]
+        },
+        {
+          "id": "hardware.mobile-preview",
+          "title": "手机实物尺寸与触屏走查",
+          "status": "documented",
+          "sourceIds": [
+            "decisions",
+            "ui",
+            "keys"
+          ],
+          "description": "扫描桌面标题旁的固定局域网二维码即可打开手机模拟器。三款手机统一采用竖向单列，设备 LCD 在上，机身旋钮和按键在下。机型按屏幕规格匹配，默认测试档为 iPhone 16 Plus。页面按钮和说明默认使用手机系统字体，可切换为项目点阵。设备屏幕按 160 × 128 显示，可切换整数倍率，或用实体尺校准实物大小；窄屏会选用可完整显示的参考长度。刷新同一网址可获取本机最新保存的页面并沿用字体与各机型校准。",
+          "checks": [
+            "首次扫码、从旧横屏模式刷新及按机型进入时，手机页面均竖向单列。上方显示 LCD，下方提供 VOL、LIGHT 及四键。默认测试档为 iPhone 16 Plus、实物大小。",
+            "在 iPhone X、16 Plus 和 17 Pro Max 的竖屏，以及 Safari 工具栏压缩后的视口，检查文字、触点和控件均可通过正常纵向滚动触达。横拿并转回时布局保持单列，设备当前页面、机型和校准值仍然保留。",
+            "从手机主屏打开实物校准，页面缩放 100% 时用直尺对齐 0 和 50 mm。宽度不足时按实际标注的较短毫米数对齐，完整标尺的两端应同时可见。拖动后逐像素微调，保存后有效显示区宽约 35.11 mm、高约 28.09 mm，人工读数各允许偏差 ±0.5 mm。从点阵档进入后取消应恢复原倍率。",
+            "分别调整两款同为 460 ppi 的机型，再切回或刷新。检查机型、各自校准和所选倍率；还原当前机型时，另外两款的校准仍保留。",
+            "在实物及整数倍率下用手指点按、滑动、长按、返回，并操作机身按键、VOL 和 LIGHT。核对屏幕位置和点阵反馈，切换预览倍率保持当前设备操作进度。",
+            "在设备模拟器与示意图对照的设备页打开二维码，用同一局域网的手机扫码。核对编码网址、复制的网址和实际手机入口一致。服务离线时按提示启动后再扫码。",
+            "在三款机型竖持扫码，核对机型、完整标尺和单列顺序。屏幕规格未匹配时沿用手选机型或使用默认 16 Plus。切换机型再刷新，三款校准记录独立保留。",
+            "用手机打开固定入口。保存一处可见改动后，刷新已打开的页面，核对显示新的内容；重新扫描修改前保存的二维码应进入同一入口。",
+            "在竖向单列直接点击中文选项、上下及左右滑动、长按、拖动两个旋钮，观察当前行、页面和数值。点阵 4× 时截取实际显示，逐点比对 BarToo Pixel 原始字模。",
+            "在首次扫码及从旧版刷新时检查按钮、说明和实物校准控件使用手机系统字体。在显示设置切换项目点阵并刷新，再切回系统字体。核对页面文字立即变化、字体偏好保留、LCD 字模和已校准宽高一致。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "title": "触屏与导航",
+      "features": [
+        {
+          "id": "nav.modules",
+          "title": "模块顺序与功能配置版本",
+          "status": "documented",
+          "sourceIds": [
+            "ui"
+          ],
+          "description": "一级左滑前往下一模块，右滑返回上一模块。歌词配置依次显示表盘、照片、像素、歌词、设置；基础配置从像素直接进入设置，页号按四页计算。",
+          "checks": [
+            "歌词配置配置逐次左滑，核对五个标题与页数；从设置右滑回歌词。",
+            "基础配置配置从像素左滑到设置并右滑返回，确认所有一级入口及页数同步隐藏歌词。"
+          ]
+        },
+        {
+          "id": "nav.touch",
+          "title": "内容页手势与选择列表",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "在一级内容横滑切模块；竖滑切同级内容。设置总览竖滑切组，选项页竖滑浏览本列表。短按和长按由所在模块、层级及有效热区解释。返回键与子页右滑均退回真实入口；设置列表中的空白不选择当前焦点。",
+          "checks": [
+            "分别从右上设置和长按进入同一设置页，按返回回到各自真实入口；子页手势不串到一级。",
+            "比较轻触、带抖动的轻触、长按、斜滑、取消、跨行释放与空白点击，每次最多触发一个动作；再次执行恢复出厂前检查二次确认和空白保护。",
+            "从内容或图标直接点选有效项，检查选中反馈；列表内滑动浏览，未确认时不误应用。"
+          ]
+        },
+        {
+          "id": "nav.quick",
+          "title": "快捷层的动作与关闭",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "各模块轻点打开自己的入口：表盘选择器、照片功能菜单、像素分类、歌词样式。照片四个入口分别为我的照片、切换相簿、单张／幻灯和照片设置。照片菜单的「幻灯片播放」只控制照片，音乐的播放与暂停由手机或电脑控制。",
+          "checks": [
+            "逐模块轻点，核对对应页面标题与当前选中，照片四入口均可辨识。",
+            "从照片菜单进入相簿列表后退出，先回照片菜单，再回照片内容。普通列表空白不改变选项；从内容长按进相簿则一次返回原内容。"
+          ]
+        },
+        {
+          "id": "nav.onboarding",
+          "title": "首次开机与进入表盘",
+          "status": "documented",
+          "sourceIds": [
+            "decisions"
+          ],
+          "description": "新用户开机先选语言，采用项目语言顺序，选定后可以使用六款表盘。草图试行每页两项，以 English 为首行焦点；点选后直接进入「大字横排」。浏览器复访读取已选语言和表盘。D01 将免走正式首启的模块直达放在独立草图的「走查起点」，使用该入口仅改变草图状态。",
+          "checks": [
+            "以新设备状态打开。滑动仅浏览语言；在同一有效行内轻触，手指轻微抖动仍只确认一次并直接进入第一款表盘。点空白、在空白轻微抖动、跨行释放或取消触摸时保持在首启页。",
+            "更换表盘并刷新，保留首启完成标记、语言和所选款式。草图独立重走不改动主模拟器的已存选择。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "title": "五个屏幕模块",
+      "features": [
+        {
+          "id": "module.clock",
+          "title": "表盘",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "设备自带六款可切换表盘。功能规范提出轻点打开带缩略图与名称的表盘选择器，右上设置与全屏长按进入表盘设置，可调日期格式（含 yyyy-mm-dd）、12/24 小时制和温度单位。草图试行上下滑即时换款、两行选择器、默认款及六款造型（见 behavior.watchfaces），选中后全屏，刷新记住上次款式。",
+          "checks": [
+            "在六款中逐项核对名称、预览与大图；上下切款、从选择器点选、切模块与刷新后，核对当前表盘。",
+            "从选择器的设置图标进入后返回选择器，从全屏长按进入后返回全屏；分别切换日期格式、12/24 小时制及 °C/°F，核对设置值及适用显示。",
+            "用固定模拟时间复核六款在 160 × 128 的内容与 2× 整数放大，核对时间、日期、秒进度与实际状态；屏幕上方留出静音及控制区域。"
+          ]
+        },
+        {
+          "id": "module.photos",
+          "title": "照片",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "功能规范列出我的照片、当前播放相簿、单张／幻灯、照片设置四项。内容页上下翻当前相簿，长按进入相簿切换。D02 从「我的照片」点选缩略图即全屏停在该张；手动点「幻灯片播放」后从该张续播，满一个播放间隔再换下一张。菜单中浏览暂缓轮播，返回原幻灯时重新计时。草图试行「切换相簿」入口名和从新队列首张开始；顺序、倒序、主题、时钟与天气继续走查。",
+          "checks": [
+            "分别从菜单与长按切换相簿，对比返回栈。幻灯中从我的照片点选另一张，等待超过两个间隔，仍全屏停在所选张；点「幻灯片播放」后从该张重新计时，满一个间隔换到本队列下一张。",
+            "幻灯即将切换时打开菜单停留超过两个间隔，返回仍是示意图，满一个完整间隔才切换；在单张模式等待同样时长保持示意图。",
+            "切换顺序/倒序及叠加项，确认不修改 App 原相簿；空相簿与无天气数据均有明确状态，不冒用真实天气。"
+          ]
+        },
+        {
+          "id": "module.pixel",
+          "title": "像素",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "功能规范提出轻点选择播放分类，右上或长按进入设置，提供播放一遍或 3、5、10、15、30、60 秒及边框。草图试行点分类即播整类、另选单件、上下滑切当前分类内的作品。「播放一遍」按动画周期；静图在该档暂用 5 秒。",
+          "checks": [
+            "选择两个分类并浏览各自作品，切进单件后检验当前作品；空分类提示前往 App 添加。",
+            "整类模式在指定时长后切下一件。动画「播放一遍」完成一个周期后切换，静图在 5 秒时切换；在单件模式保留该件。",
+            "从内容长按与右上图标进入同一设置，分别核对七个时长选项、边框预览和原路返回。"
+          ]
+        },
+        {
+          "id": "module.lyrics",
+          "title": "歌词",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "歌词配置显示歌词。功能规范提出轻点进入样式列表，右上或长按进入设置，默认固定样式，可选自动混合。草图试行每次有效切歌轮换样式，同一首内保持，手动选样式后退出混合。切换样式保留曲目和进度。",
+          "checks": [
+            "播放中手选样式，设置为固定，曲目、进度与音频连续；另一入口看到相同设置。",
+            "选择自动混合并切换曲目，验证每首开头才选择样式；歌词缺失清除旧文，基础配置一级入口不显示歌词。"
+          ]
+        },
+        {
+          "id": "module.settings",
+          "title": "设置入口与层级",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "设置有声音、显示、RGB 灯光、连接、时间与定时、系统六组。功能规范建议上下切组，减少不必要的二级页面。草图试行在每组首屏放常用项，其他项从「更多」进入；以指示点提示位置，返回后保留所在组。各组直达项待逐组确认。",
+          "checks": [
+            "上下逐组浏览六组，焦点变化不应用设置；进入详细设置或二次确认后按返回保留来源。",
+            "在 RGB 组直接操作开关、亮度，再进入静态颜色或动态预设。转动实体旋钮时当前组和已选值一致。"
+          ]
+        },
+        {
+          "id": "photos.app",
+          "title": "App 相簿管理",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "示意图将照片导入、裁切与删除交给 App。设备端浏览相簿和缩略图，按 D02 选中照片后停在该张。草图试行调整本次播放队列；修改相簿原始顺序与 App 同步的范围需确认。",
+          "checks": [
+            "用测试照片导入、裁切、排序并删除，待 App 与样机同步后在设备观察顺序和空态。"
+          ],
+          "scope": "app-device"
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "按键、旋钮与浮层",
+      "features": [
+        {
+          "id": "control.volume",
+          "title": "VOL 音量旋钮",
+          "status": "documented",
+          "sourceIds": [
+            "keys",
+            "ui"
+          ],
+          "description": "转动 VOL 调整音量，浮层在数值和窄条旁显示喇叭图标。短按静音或恢复。静音状态图标在所有亮屏页面持续显示，包括快捷层、选择列表和设置页。再次短按恢复时图标消失；静音时转动 VOL，会以新音量恢复出声并解除该图标。",
+          "checks": [
+            "转动 VOL，核对浮层同时显示可辨认的喇叭图标、当前数值和同步变化的窄条。",
+            "在表盘短按静音，等提示退场，进入快捷层、列表和设置，逐页确认静音图标仍可见。",
+            "在设置页短按 VOL 恢复，核对静音标记消失；再次静音并转动一档，核对按新音量恢复出声、图标同步解除。"
+          ]
+        },
+        {
+          "id": "control.light",
+          "title": "LIGHT 灯光旋钮",
+          "status": "documented",
+          "sourceIds": [
+            "keys",
+            "ui"
+          ],
+          "description": "转动 LIGHT 调整灯带亮度，浮层在亮度数值和窄条旁显示灯光图标。短按熄灯，再次短按恢复上次灯光。屏幕亮度单独设置。",
+          "checks": [
+            "记下屏幕亮度，转动 LIGHT，核对灯光图标、亮度数值、窄条及灯带同步反馈，屏幕亮度保持原值。",
+            "短按 LIGHT 熄灯，再次短按，核对恢复之前的灯带状态。"
+          ]
+        },
+        {
+          "id": "control.previous",
+          "title": "上一首",
+          "status": "documented",
+          "sourceIds": [
+            "keys",
+            "ui"
+          ],
+          "description": "短按向当前音源发送上一首媒体指令；设备上的照片和像素作品留在原位。",
+          "checks": [
+            "停留在照片或像素页，向模拟媒体会话发送上一首；先反馈动作，若收到曲名再显示曲名，画面选项保持。"
+          ]
+        },
+        {
+          "id": "control.next",
+          "title": "下一首",
+          "status": "documented",
+          "sourceIds": [
+            "keys",
+            "ui"
+          ],
+          "description": "短按向当前音源发送下一首媒体指令，反馈遵循曲名可用性。",
+          "checks": [
+            "对有会话和无会话的音源分别按下一首，核对指令与不可用提示；无曲名时仅显示动作。"
+          ]
+        },
+        {
+          "id": "control.source",
+          "title": "SRC 音源切换",
+          "status": "documented",
+          "sourceIds": [
+            "keys",
+            "ui"
+          ],
+          "description": "短按在 USB 音频与蓝牙之间切换，并提示蓝牙已连接或等待连接。配对新手机从设置里的连接入口进行。",
+          "checks": [
+            "USB 状态短按 SRC 切到未连蓝牙，核对等待连接；配对成功后确认已连接，再短按返回 USB。"
+          ]
+        },
+        {
+          "id": "control.power",
+          "title": "电源与待机",
+          "status": "documented",
+          "sourceIds": [
+            "keys",
+            "ui"
+          ],
+          "description": "运行中按住电源约 1 秒进入待机，提前松手取消，短按仅提示。亮屏按住时显示进度。息屏起按时是否点亮屏幕显示进度，见 review.sleep-power。待机关闭音频、屏幕、灯带；短按电源恢复上次内容，普通旋钮不能唤醒。",
+          "checks": [
+            "在照片页按住电源后提前松开，检查进度撤销；按满阈值检查待机三项输出。",
+            "待机旋转 VOL 与 LIGHT 后仍为待机；按电源返回之前的内容。"
+          ]
+        },
+        {
+          "id": "overlay.feedback",
+          "title": "浮层生命周期与优先级",
+          "status": "documented",
+          "sourceIds": [
+            "ui"
+          ],
+          "description": "连续转动实时更新同一个浮层，每次转动重新计时。以最后一次转动为起点，浮层在约 1 秒退场时长的末段逐渐变透明直至消失。不同操作保留最新提示，待机进度优先。普通提示允许点击穿透，并保留模块和列表位置。",
+          "checks": [
+            "连续转动 VOL，检查同一浮层实时更新；转动 LIGHT 后只保留灯光提示。以最后一次转动起算，在约 1 秒退场前应可观察到从可见、半透明到消失的连续变化。",
+            "普通提示显示时点当前目标，动作可执行；亮屏按住电源显示待机进度时操作旋钮，待机进度仍可见。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "六类设备设置",
+      "features": [
+        {
+          "id": "settings.sound",
+          "title": "声音",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "声音页提供声音预设、音量及静音。预设含 Original（默认）、Hi-Fi、Outdoor、Retro、Gaming，点选后勾选并试听。D03 将音乐播放与暂停交给手机或电脑；声音设置中不提供该动作。",
+          "checks": [
+            "从 Original 滚到 Gaming 并点选，核对勾选。确认声音设置只有预设、音量与静音；短按 VOL 对应静音或恢复，音源播放进度继续。",
+            "在可试听样机分别点选五种预设，记录试听和听感差异。"
+          ]
+        },
+        {
+          "id": "settings.display",
+          "title": "显示",
+          "status": "documented",
+          "sourceIds": [
+            "ui"
+          ],
+          "description": "设置屏幕亮度、常亮或自动息屏、立即息屏。息屏期间音乐与灯带按原状态继续。",
+          "checks": [
+            "改变屏亮，核对灯带不变；开启常亮后等待自动息屏周期，再切换自动模式验证息屏。",
+            "点击立即息屏，检查音频播放与灯带持续。"
+          ]
+        },
+        {
+          "id": "settings.rgb",
+          "title": "RGB 灯光",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "RGB 总览提供灯带开关与亮度；按静态/动态选择颜色或预设灯效，动态速度随模式能力提供。静态色块点选后立即应用，实体 LIGHT 与界面保持同步。App 精调与真实灯带输出需联调。 草图试行由本组首屏直达开关和亮度。",
+          "checks": [
+            "在静态颜色页逐项核对预设与色块颜色，直接点两个不同色块，确认选中状态与灯带颜色分别更新。",
+            "切换至动态模式，核对当前模式的可调项；在该页转动 LIGHT，灯带亮度值同步。",
+            "联调 App 时调整自定义颜色，核对样机灯带输出。"
+          ]
+        },
+        {
+          "id": "settings.connection",
+          "title": "连接",
+          "status": "documented",
+          "sourceIds": [
+            "ui"
+          ],
+          "description": "查看或切换 USB 与蓝牙，查看连接状态。蓝牙页配对新设备或断开当前设备；选择未连接的蓝牙时显示等待连接。",
+          "checks": [
+            "蓝牙未连接→配对测试设备→断开，在每次变更后核对状态提示；用 SRC 切回 USB。"
+          ]
+        },
+        {
+          "id": "settings.time",
+          "title": "时间与定时",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "支持同步或手动校时、12/24 小时制、日期格式。开机与待机计划各设时间和重复日，支持跨夜；另有单次 30/60 分钟后待机。从待机定时开机时仅点亮屏幕，灯带保持熄灭，音乐保持暂停。 表盘入口与此处共用时间制和日期格式，包含 yyyy-mm-dd。",
+          "checks": [
+            "保持灯带开启、媒体播放，设置 23:55 待机和次日 00:05 开机。推进模拟时钟跨午夜，核对重复日与触发顺序。到点屏幕点亮、灯带保持熄灭、媒体保持暂停。手动短按 LIGHT 后按原亮度亮灯。",
+            "分别用单次 30/60 分钟进行时钟推进验证，确认触发一次；更改时间制和日期格式后观察表盘。"
+          ]
+        },
+        {
+          "id": "settings.system",
+          "title": "系统",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "系统入口包含语言、设备信息、固件版本、恢复出厂。语言原名及顺序详见 settings.language。恢复前说明清除范围并二次确认。再次进入新设备设置的路径详见 nav.onboarding。",
+          "checks": [
+            "基础配置配置切换中文，检查页数仍为四；查看版本与设备信息并区分原型与实机读数。",
+            "在测试配置中启动恢复，确认显示清除范围与二次确认；取消后原数据保留。",
+            "在二次确认页聚焦“确认恢复出厂”，轻点确认行以外的底部空白。菜单与原设置均保留；直接点确认行才执行清除。"
+          ]
+        },
+        {
+          "id": "settings.language",
+          "title": "设备语言与功能配置",
+          "status": "documented",
+          "sourceIds": [
+            "decisions",
+            "ui"
+          ],
+          "description": "首启提供项目约定的十九种语言。系统语言与功能配置范围分别核对。草图试行从系统设置复用同一语言表，在当前层应用后保留其他设置；在歌词配置五模块和基础配置四模块下分别核对设备文案。",
+          "checks": [
+            "逐一切换十九种语言，检查已交付草图的页头、操作、设置项、提示、空态和状态值，确认未错用上次的语言。",
+            "对照首次开机列表核实次序、当前勾选；复访系统语言页仍显示各语言自称。歌词配置选 English、基础配置选简体中文，模块数量分别为五和四。",
+            "查看 Thai 附标、越南语重音、西里尔字、韩文与长标签。原生点阵下核对字形、勾选与返回热区，标签过长应分行或提供完整名称。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "title": "亮屏、息屏与媒体联动",
+      "features": [
+        {
+          "id": "screen.sleep",
+          "title": "息屏与触摸唤醒",
+          "status": "documented",
+          "sourceIds": [
+            "ui"
+          ],
+          "description": "息屏继续播放并保留灯带状态。首次触摸只唤醒并返回息屏前页。息屏时实体音量键立即生效，交互规范建议此操作保持黑屏。",
+          "checks": [
+            "息屏后操作实体音量，检查数值变更与媒体状态；从全屏内容息屏后，首触只恢复原页面，再次轻点才进入当前模块的专属入口。"
+          ]
+        },
+        {
+          "id": "media.session",
+          "title": "音频会话与画面记忆",
+          "status": "documented",
+          "sourceIds": [
+            "ui",
+            "decisions",
+            "keys"
+          ],
+          "description": "本阶段由手机或电脑控制音乐播放与暂停。模拟走查可在工作台输入外部音源状态。设备按丝印响应 VOL、LIGHT、上一首、下一首、SRC 和电源，VOL 短按只切换静音。音源状态与照片轮播独立；媒体会话不可用时显示相应反馈，收到元数据后显示曲名。",
+          "checks": [
+            "手机或电脑暂停、恢复音乐，或在工作台模拟同样的外部输入。暂停时进度停住、恢复后继续，照片仍按原模式显示。",
+            "音乐播放时短按 VOL，静音图标亮、进度继续；在「我的照片」选张停留再手动开启幻灯，音源状态保持。",
+            "断开测试媒体会话后操作媒体键，检查不可用提示；会话仅缺元数据时显示动作。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "原型假设与样机复核",
+      "features": [
+        {
+          "id": "prototype.fixtures",
+          "title": "模拟样例与草图试行规则",
+          "status": "proposed",
+          "sourceIds": [
+            "ui",
+            "decisions"
+          ],
+          "description": "原型用本地样例重现媒体、蓝牙和功能配置差异，便于比较切换前后的页面与设备状态。图中 10:08、音量 32、灯带亮度 50 等为示例。 演示的首末循环、旋钮范围与步长、轮播间隔由 behavior.model 指定。 草图试用较长设备译文的续显节奏：同一热区最多显示两行，文字超过两行时约每 2.4 秒显示下一段。此节奏待用户走查后定稿。 带「草图试行」的操作按现状走查；其量产取舍待项目讨论逐项确认。",
+          "checks": [
+            "在模拟器复现两种功能配置、无歌词及蓝牙未连场景；交付报告中分别标明模拟观察与联机验证。",
+            "在草图选择带较长标签的语言，读完各段并点击同一位置。各段出现时命中范围和动作须保持一致，记录阅读是否来得及。"
+          ]
+        },
+        {
+          "id": "review.thresholds",
+          "title": "手势、数值与边界",
+          "status": "pending",
+          "sourceIds": [
+            "ui"
+          ],
+          "description": "图中只给出近似待机和提示时长。模块首末是否循环、旋钮步长与极值、滑动距离、长按阈值、自动息屏及轮播间隔待定。",
+          "checks": [
+            "记录当前原型在这些边界的行为，分别用极值、反向滑动与连续操作复测；待产品确认后回填本节点。"
+          ]
+        },
+        {
+          "id": "review.hardware",
+          "title": "样机显示、校时与唤醒",
+          "status": "pending",
+          "sourceIds": [
+            "ui"
+          ],
+          "description": "在实体屏、实际坐姿与安装角度复核提示可读性和停留时间；断电后时钟与待机唤醒能力需要样机实测。",
+          "checks": [
+            "在安装位置重复旋钮和待机操作，记录读屏距离、可读性与实际时长。",
+            "记录样机型号、固件和外部时源，验证断电再上电后的时钟与跨夜定时唤醒。"
+          ],
+          "scope": "hardware"
+        },
+        {
+          "id": "review.integration",
+          "title": "蓝牙、USB 与 App 联调",
+          "status": "pending",
+          "sourceIds": [
+            "ui",
+            "keys"
+          ],
+          "description": "示意图定义了呈现和操作路径，媒体指令支持度、USB 协议、歌词来源、配对流程、App 同步细节及量产配置仍需固件与 App 对接。",
+          "checks": [
+            "分别连接真实 USB 主机、蓝牙手机，在媒体播放与空闲状态操作上一首/下一首；记录曲名、歌词和错误反馈。",
+            "用真实 App 同步相簿和作品并断线重连，登记固件版本、App 版本与差异。"
+          ],
+          "scope": "app-device"
+        },
+        {
+          "id": "review.sleep-power",
+          "title": "息屏长按电源时的进度反馈",
+          "status": "pending",
+          "sourceIds": [
+            "ui",
+            "keys"
+          ],
+          "description": "资料分别说明了运行时按住电源的待机进度、息屏时实体音量立即生效。息屏时按住电源，是否先点亮屏幕显示待机进度，仍待产品确认。",
+          "checks": [
+            "在息屏状态按住电源，分别记录提前松手和按满时长两种情况下的屏幕与设备状态；待产品确认进度显示规则后补充验收判据。"
+          ]
+        },
+        {
+          "id": "review.drafts",
+          "title": "工作台修改草稿的功能归属",
+          "scope": "workbench",
+          "status": "documented",
+          "sourceIds": [
+            "decisions"
+          ],
+          "description": "首次输入有效正文时，草稿绑定当前功能。随后切换设备或浏览导图，草稿标题、修改建议、保存和复制沿用已绑定的功能。用户可以主动改挂到当前功能，清空后下一份草稿按新输入时的功能归属；继续编辑已有草稿时沿用该草稿的功能。",
+          "checks": [
+            "在 VOL 输入正文后操作 LIGHT，核对草稿标题、建议、保存结果和复制文本都保留 VOL。",
+            "在同一路径主动改挂到 LIGHT，核对标题和保存、复制的归属。清空后重新起草，确认跟随新功能。",
+            "重新打开已保存的 VOL 草稿，再操作其他功能，保存和复制仍使用原 VOL 功能编号。"
+          ]
+        },
+        {
+          "id": "review.wake-memory",
+          "title": "唤醒后的返回页面与状态记忆",
+          "status": "pending",
+          "sourceIds": [
+            "ui",
+            "keys"
+          ],
+          "description": "手动唤醒的灯带、音乐以及从子菜单返回的层级仍待确认。定时开机已确定只亮屏，灯带熄灭、音乐暂停，点亮后显示哪一页待确认。",
+          "checks": [
+            "在设置子页且灯带亮、音乐播放时进入待机，短按电源唤醒，记录返回页面、灯带和播放状态，供产品确认。",
+            "从设置子页进入待机并等定时开机，记录亮屏后的页面。同步核对已确定的灯带熄灭和音乐暂停。"
+          ]
+        },
+        {
+          "id": "review.map-canvas",
+          "title": "整机导图的拖动与缩放",
+          "scope": "workbench",
+          "status": "documented",
+          "sourceIds": [
+            "decisions"
+          ],
+          "description": "打开整机导图时以 BarToo 为中心，四条主线展开到下一层，将五个屏幕模块和六个实体控件一并放入画框。具体操作和屏幕反馈默认收起。从 BarToo 中心主题沿连线向两侧查看模块、操作和反馈。拖动画布平移视野，缩放和适应画布用于在全局结构与局部路径间切换。节点支持展开收起，搜索可定位具体操作。",
+          "checks": [
+            "从顶部导航或根节点链接打开导图，检查五个屏幕模块及 VOL、LIGHT、上一首、下一首、SRC、电源均已显示。点开 VOL，再点转动 VOL，逐层看到操作及屏幕反馈。",
+            "向不同方向拖动画布，检查节点和连线一起移动，所选路径、分支开合和修改草稿保持原状。",
+            "展开分支后缩放或适应画布，仍可定位具体操作并阅读反馈。",
+            "在窄屏用单指拖动，检查画布响应且页面没有横向溢出；轻点分支仍能展开。"
+          ]
+        },
+        {
+          "id": "review.admin",
+          "title": "项目规范管理后台",
+          "scope": "workbench",
+          "status": "documented",
+          "sourceIds": [
+            "decisions"
+          ],
+          "description": "在项目规范后台查阅十四类规范，定位使用页面、参数、素材与证据。修改在浏览器形成草稿，预演展示差异与基线，明确应用后写入本地功能导图。静态构建提供查阅。",
+          "checks": [
+            "在字体规范与归属功能间跳转。打开组件、按键和页面样例，核对来源与实际 160 × 128 画面。",
+            "编辑规范和参数，在变更中心预演并核对每项前后值。基线变化时应阻止覆盖。应用后核对验证台及模拟器，历史可预演并撤回当前批次。",
+            "执行本机自审，分别查看本次执行结果、浏览器证据和样机待测项。静态交付仍可查看规范。"
+          ]
+        }
+      ]
+    }
+  ],
+  "operationMap": {
+    "id": "bartoo",
+    "label": "BarToo 电竞音响",
+    "children": [
+      {
+        "id": "modules",
+        "label": "屏幕模块",
+        "children": [
+          {
+            "id": "modules.clock",
+            "label": "表盘",
+            "featureId": "module.clock",
+            "children": [
+              {
+                "id": "modules.clock.swipe",
+                "label": "上下滑动切换表盘",
+                "featureId": "module.clock",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.clock.swipe.result",
+                    "label": "立即应用款式，短暂显示表盘名，继续走时",
+                    "featureId": "module.clock",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "modules.clock.quick",
+                "label": "轻点内容页 · 表盘选择器",
+                "featureId": "module.clock",
+                "children": [
+                  {
+                    "id": "modules.clock.quick.list",
+                    "label": "浏览表盘选择器",
+                    "featureId": "module.clock",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.clock.quick.list.pick",
+                        "label": "点表盘缩略图或名称",
+                        "featureId": "module.clock",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.clock.quick.list.pick.result",
+                            "label": "草图试行 · 应用并记住该款，返回全屏",
+                            "featureId": "module.clock",
+                            "kind": "feedback"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "modules.clock.quick.list.back",
+                        "label": "右滑或点左上返回",
+                        "featureId": "nav.touch",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.clock.quick.list.back.result",
+                            "label": "返回全屏内容",
+                            "featureId": "nav.touch",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.clock.quick.close",
+                    "label": "在选择器点空白或右滑",
+                    "featureId": "nav.quick",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.clock.quick.close.result",
+                        "label": "空白保留当前选择；右滑返回内容",
+                        "featureId": "nav.quick",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.clock.quick.settings",
+                    "label": "点右上齿轮 · 表盘设置",
+                    "featureId": "module.clock",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.clock.quick.settings.back",
+                        "label": "点返回或右滑",
+                        "featureId": "module.clock",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.clock.quick.settings.back.result",
+                            "label": "回到表盘选择器",
+                            "featureId": "module.clock",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "kind": "action"
+              },
+              {
+                "id": "modules.clock.hold",
+                "label": "长按内容页 · 表盘设置",
+                "featureId": "module.clock",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.clock.hold.date",
+                    "label": "日期格式（含 yyyy-mm-dd）",
+                    "featureId": "module.clock",
+                    "kind": "action"
+                  },
+                  {
+                    "id": "modules.clock.hold.time",
+                    "label": "12/24 小时制",
+                    "featureId": "module.clock",
+                    "kind": "action"
+                  },
+                  {
+                    "id": "modules.clock.hold.unit",
+                    "label": "温度单位 °C/°F",
+                    "featureId": "module.clock",
+                    "kind": "action"
+                  },
+                  {
+                    "id": "modules.clock.hold.back",
+                    "label": "从此入口返回到原全屏内容",
+                    "featureId": "module.clock",
+                    "kind": "action"
+                  }
+                ]
+              },
+              {
+                "id": "modules.clock.reenter",
+                "label": "离开后重新进入表盘",
+                "featureId": "module.clock",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.clock.reenter.result",
+                    "label": "显示上次使用的款式",
+                    "featureId": "module.clock",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "modules.photos",
+            "label": "照片",
+            "featureId": "module.photos",
+            "children": [
+              {
+                "id": "modules.photos.swipe",
+                "label": "上下滑动翻照片",
+                "featureId": "module.photos",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.photos.swipe.playing",
+                    "label": "轮播中翻页，显示当前相簿的另一张并重新计时",
+                    "featureId": "module.photos",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "modules.photos.swipe.paused",
+                    "label": "停留时翻页，保持在新选的照片",
+                    "featureId": "module.photos",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "modules.photos.quick",
+                "label": "轻点内容页 · 四项照片功能",
+                "featureId": "module.photos",
+                "children": [
+                  {
+                    "id": "modules.photos.quick.list",
+                    "label": "点「切换相簿」",
+                    "featureId": "module.photos",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.photos.quick.list.pick",
+                        "label": "点选一个相簿",
+                        "featureId": "module.photos",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.photos.quick.list.pick.result",
+                            "label": "返回全屏，显示该相簿的照片",
+                            "featureId": "module.photos",
+                            "kind": "feedback"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "modules.photos.quick.list.back",
+                        "label": "右滑或点左上返回",
+                        "featureId": "nav.touch",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.photos.quick.list.back.result",
+                            "label": "退一次回照片菜单，再退一次回全屏内容",
+                            "featureId": "nav.touch",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.photos.quick.slideshow",
+                    "label": "切换单张／幻灯",
+                    "featureId": "nav.quick",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.photos.quick.slideshow.stop",
+                        "label": "停留在当前照片，音乐状态独立",
+                        "featureId": "nav.quick",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "modules.photos.quick.slideshow.resume",
+                        "label": "点「幻灯片播放」从当前照片重新计时；满一个间隔换张，音乐状态保持",
+                        "featureId": "media.session",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.photos.quick.close",
+                    "label": "点空白或右滑",
+                    "featureId": "nav.quick",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.photos.quick.close.result",
+                        "label": "关闭快捷层，回到当前内容",
+                        "featureId": "nav.quick",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.photos.quick.library",
+                    "label": "我的照片 · 浏览相簿和缩略图",
+                    "featureId": "module.photos",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.photos.quick.library.pick",
+                        "label": "点相簿后再点一张缩略图",
+                        "featureId": "module.photos",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.photos.quick.library.pick.result",
+                            "label": "全屏停在所选照片，切到单张模式",
+                            "featureId": "module.photos",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.photos.quick.settings",
+                    "label": "照片设置",
+                    "featureId": "module.photos",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.photos.quick.settings.speed",
+                        "label": "调节播放速度",
+                        "featureId": "module.photos",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.photos.quick.settings.speed.result",
+                            "label": "幻灯展示间隔更新",
+                            "featureId": "module.photos",
+                            "kind": "feedback"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "modules.photos.quick.settings.theme",
+                        "label": "选择幻灯主题",
+                        "featureId": "module.photos",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.photos.quick.settings.theme.result",
+                            "label": "预览所选展示方式",
+                            "featureId": "module.photos",
+                            "kind": "feedback"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "modules.photos.quick.settings.order",
+                        "label": "设置顺序、倒序",
+                        "featureId": "module.photos",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.photos.quick.settings.order.result",
+                            "label": "草图试行 · 调整设备播放队列，保留相簿原资料顺序",
+                            "featureId": "module.photos",
+                            "kind": "feedback"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "modules.photos.quick.settings.overlay",
+                        "label": "设置时钟和天气",
+                        "featureId": "module.photos",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.photos.quick.settings.overlay.result",
+                            "label": "应用所选叠加；天气不可用时显示相应状态",
+                            "featureId": "module.photos",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "kind": "action"
+              },
+              {
+                "id": "modules.photos.hold",
+                "label": "长按内容页 · 直达相簿列表",
+                "featureId": "module.photos",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.photos.hold.pick",
+                    "label": "点选一个相簿",
+                    "featureId": "module.photos",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.photos.hold.pick.result",
+                        "label": "返回全屏，显示该相簿的照片",
+                        "featureId": "module.photos",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.photos.hold.back",
+                    "label": "右滑或点左上返回",
+                    "featureId": "nav.touch",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.photos.hold.back.result",
+                        "label": "一步回到全屏内容",
+                        "featureId": "nav.touch",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "modules.photos.empty",
+                "label": "相簿为空",
+                "featureId": "module.photos",
+                "kind": "state",
+                "children": [
+                  {
+                    "id": "modules.photos.empty.message",
+                    "label": "屏幕提示前往 App 添加照片",
+                    "featureId": "module.photos",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "modules.photos.manage",
+                "label": "在 App 导入、裁切、排序或删除",
+                "featureId": "photos.app",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.photos.manage.result",
+                    "label": "设备浏览当前相簿，真实同步待联调",
+                    "featureId": "photos.app",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "modules.pixel",
+            "label": "像素",
+            "featureId": "module.pixel",
+            "children": [
+              {
+                "id": "modules.pixel.swipe",
+                "label": "上下滑浏览当前分类的作品",
+                "featureId": "module.pixel",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.pixel.swipe.result",
+                    "label": "切换本分类作品，分类保持",
+                    "featureId": "module.pixel",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "modules.pixel.quick",
+                "label": "轻点内容页 · 播放分类列表",
+                "featureId": "module.pixel",
+                "children": [
+                  {
+                    "id": "modules.pixel.quick.list",
+                    "label": "浏览播放分类列表",
+                    "featureId": "module.pixel",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.pixel.quick.list.pick",
+                        "label": "选一个分类",
+                        "featureId": "module.pixel",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.pixel.quick.list.pick.result",
+                            "label": "草图试行 · 默认播放整类，可进一步选择单件",
+                            "featureId": "module.pixel",
+                            "kind": "feedback"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "modules.pixel.quick.list.back",
+                        "label": "右滑或点左上返回",
+                        "featureId": "nav.touch",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.pixel.quick.list.back.result",
+                            "label": "返回全屏内容",
+                            "featureId": "nav.touch",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.pixel.quick.close",
+                    "label": "在选择器点空白或右滑",
+                    "featureId": "nav.quick",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.pixel.quick.close.result",
+                        "label": "空白保留当前选择；右滑返回内容",
+                        "featureId": "nav.quick",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.pixel.quick.settings",
+                    "label": "点右上齿轮 · 像素设置",
+                    "featureId": "module.pixel",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.pixel.quick.settings.back",
+                        "label": "点返回或右滑",
+                        "featureId": "module.pixel",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.pixel.quick.settings.back.result",
+                            "label": "回到播放分类列表",
+                            "featureId": "module.pixel",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "kind": "action"
+              },
+              {
+                "id": "modules.pixel.hold",
+                "label": "长按内容页 · 像素设置",
+                "featureId": "module.pixel",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.pixel.hold.interval",
+                    "label": "播放一遍或 3、5、10、15、30、60 秒",
+                    "featureId": "module.pixel",
+                    "kind": "action"
+                  },
+                  {
+                    "id": "modules.pixel.hold.border",
+                    "label": "选择播放边框",
+                    "featureId": "module.pixel",
+                    "kind": "action"
+                  },
+                  {
+                    "id": "modules.pixel.hold.back",
+                    "label": "从此入口返回到原全屏内容",
+                    "featureId": "module.pixel",
+                    "kind": "action"
+                  }
+                ]
+              },
+              {
+                "id": "modules.pixel.empty",
+                "label": "当前分类为空",
+                "featureId": "module.pixel",
+                "kind": "state",
+                "children": [
+                  {
+                    "id": "modules.pixel.empty.message",
+                    "label": "提示「在 App 添加作品」；轻点进入分类列表后可选择其他分类",
+                    "featureId": "module.pixel",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "modules.lyrics",
+            "label": "歌词（歌词配置）",
+            "featureId": "module.lyrics",
+            "children": [
+              {
+                "id": "modules.lyrics.swipe",
+                "label": "上下滑动切换主题",
+                "featureId": "module.lyrics",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.lyrics.swipe.result",
+                    "label": "草图试行 · 手选后回到固定样式，曲目和播放进度继续",
+                    "featureId": "module.lyrics",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "modules.lyrics.quick",
+                "label": "轻点内容页 · 歌词样式列表",
+                "featureId": "module.lyrics",
+                "children": [
+                  {
+                    "id": "modules.lyrics.quick.list",
+                    "label": "浏览歌词样式列表",
+                    "featureId": "module.lyrics",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.lyrics.quick.list.pick",
+                        "label": "点选一种样式",
+                        "featureId": "module.lyrics",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.lyrics.quick.list.pick.result",
+                            "label": "草图试行 · 应用并回到固定样式，当前曲目继续",
+                            "featureId": "module.lyrics",
+                            "kind": "feedback"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "modules.lyrics.quick.list.back",
+                        "label": "右滑或点左上返回",
+                        "featureId": "nav.touch",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.lyrics.quick.list.back.result",
+                            "label": "返回全屏内容",
+                            "featureId": "nav.touch",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.lyrics.quick.close",
+                    "label": "在选择器点空白或右滑",
+                    "featureId": "nav.quick",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.lyrics.quick.close.result",
+                        "label": "空白保留当前选择；右滑返回内容",
+                        "featureId": "nav.quick",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.lyrics.quick.settings",
+                    "label": "点右上齿轮 · 歌词播放设置",
+                    "featureId": "module.lyrics",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.lyrics.quick.settings.back",
+                        "label": "点返回或右滑",
+                        "featureId": "module.lyrics",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.lyrics.quick.settings.back.result",
+                            "label": "回到歌词样式列表",
+                            "featureId": "module.lyrics",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "kind": "action"
+              },
+              {
+                "id": "modules.lyrics.hold",
+                "label": "长按内容页 · 歌词播放设置",
+                "featureId": "module.lyrics",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "modules.lyrics.hold.mode",
+                    "label": "草图试行 · 固定样式或自动混合；混合在新曲开始时生效",
+                    "featureId": "module.lyrics",
+                    "kind": "action"
+                  },
+                  {
+                    "id": "modules.lyrics.hold.back",
+                    "label": "从此入口返回到原全屏内容",
+                    "featureId": "module.lyrics",
+                    "kind": "action"
+                  }
+                ]
+              },
+              {
+                "id": "modules.lyrics.track",
+                "label": "切换歌曲后",
+                "featureId": "module.lyrics",
+                "kind": "state",
+                "children": [
+                  {
+                    "id": "modules.lyrics.track.wait",
+                    "label": "等待新歌词，收到后随曲目显示",
+                    "featureId": "module.lyrics",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "modules.lyrics.track.missing",
+                    "label": "无数据时显示「当前音源暂无歌词」",
+                    "featureId": "module.lyrics",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "modules.settings",
+            "label": "设置 · 上下切组",
+            "featureId": "module.settings",
+            "children": [
+              {
+                "id": "modules.settings.sound",
+                "label": "声音",
+                "featureId": "settings.sound",
+                "children": [
+                  {
+                    "id": "modules.settings.sound.preset",
+                    "label": "点「声音预设」后选择款式",
+                    "featureId": "settings.sound",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.sound.preset.names",
+                        "label": "Original（默认）、Hi-Fi、Outdoor、Retro、Gaming",
+                        "featureId": "settings.sound",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "modules.settings.sound.preset.result",
+                        "label": "勾选所选预设并试听，仍在预设页",
+                        "featureId": "settings.sound",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.sound.volume",
+                    "label": "选择音量值",
+                    "featureId": "settings.sound",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.sound.volume.result",
+                        "label": "音量数值与实体 VOL 同步",
+                        "featureId": "settings.sound",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.sound.mute",
+                    "label": "点静音／恢复",
+                    "featureId": "settings.sound",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.sound.mute.result",
+                        "label": "声音状态和屏内静音标记同步切换",
+                        "featureId": "settings.sound",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "modules.settings.display",
+                "label": "显示",
+                "featureId": "settings.display",
+                "children": [
+                  {
+                    "id": "modules.settings.display.brightness",
+                    "label": "选择屏幕亮度",
+                    "featureId": "settings.display",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.display.brightness.result",
+                        "label": "屏幕明暗改变，灯带保持原亮度",
+                        "featureId": "settings.display",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.display.timeout",
+                    "label": "选择常亮或自动息屏",
+                    "featureId": "settings.display",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.display.timeout.result",
+                        "label": "按所选模式保持显示或到时息屏",
+                        "featureId": "settings.display",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.display.off",
+                    "label": "点「立即息屏」",
+                    "featureId": "settings.display",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.display.off.result",
+                        "label": "屏幕熄灭，音乐和灯带继续按原状态工作",
+                        "featureId": "settings.display",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "modules.settings.rgb",
+                "label": "RGB 灯光",
+                "featureId": "settings.rgb",
+                "children": [
+                  {
+                    "id": "modules.settings.rgb.switch",
+                    "label": "点灯光开关",
+                    "featureId": "settings.rgb",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.rgb.switch.result",
+                        "label": "灯带熄灭或恢复，菜单开关同步",
+                        "featureId": "settings.rgb",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.rgb.brightness",
+                    "label": "选择灯带亮度",
+                    "featureId": "settings.rgb",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.rgb.brightness.result",
+                        "label": "灯带亮度和 LIGHT 数值同步",
+                        "featureId": "settings.rgb",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.rgb.static",
+                    "label": "模式选静态 → 点颜色块",
+                    "featureId": "settings.rgb",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.rgb.static.result",
+                        "label": "选中色块打勾，灯带切换为对应颜色",
+                        "featureId": "settings.rgb",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.rgb.dynamic",
+                    "label": "模式选动态 → 调速度",
+                    "featureId": "settings.rgb",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.rgb.dynamic.result",
+                        "label": "支持调速的模式显示速度选项，灯效随之改变",
+                        "featureId": "settings.rgb",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.rgb.app",
+                    "label": "在 App 精调颜色",
+                    "featureId": "settings.rgb",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.rgb.app.result",
+                        "label": "设备灯带输出需用 App 和样机联调",
+                        "featureId": "settings.rgb",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "modules.settings.connection",
+                "label": "连接",
+                "featureId": "settings.connection",
+                "children": [
+                  {
+                    "id": "modules.settings.connection.source",
+                    "label": "选择音源",
+                    "featureId": "settings.connection",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.connection.source.usb",
+                        "label": "选 USB，显示「USB 音频」",
+                        "featureId": "settings.connection",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "modules.settings.connection.source.bluetooth",
+                        "label": "选蓝牙，按连接状态显示已连接或等待连接",
+                        "featureId": "settings.connection",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.connection.pair",
+                    "label": "进入蓝牙页并配对新设备",
+                    "featureId": "settings.connection",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.connection.pair.result",
+                        "label": "配对成功后显示蓝牙已连接",
+                        "featureId": "settings.connection",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.connection.disconnect",
+                    "label": "断开当前蓝牙设备",
+                    "featureId": "settings.connection",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.connection.disconnect.result",
+                        "label": "蓝牙状态变为未连接，当前蓝牙音源等待连接",
+                        "featureId": "settings.connection",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "modules.settings.time",
+                "label": "时间与定时",
+                "featureId": "settings.time",
+                "children": [
+                  {
+                    "id": "modules.settings.time.calibrate",
+                    "label": "同步时间或手动校时",
+                    "featureId": "settings.time",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.time.calibrate.result",
+                        "label": "表盘按校准后的时间走时",
+                        "featureId": "settings.time",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.time.format",
+                    "label": "切换 12／24 小时制或日期格式",
+                    "featureId": "settings.time",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.time.format.result",
+                        "label": "表盘按所选格式显示",
+                        "featureId": "settings.time",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.time.on",
+                    "label": "开启定时开机，设置时间和重复日",
+                    "featureId": "settings.time",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.time.on.due",
+                        "label": "设备待机，到达所设时刻",
+                        "featureId": "settings.time",
+                        "kind": "state",
+                        "children": [
+                          {
+                            "id": "modules.settings.time.on.due.wake",
+                            "label": "只亮屏，灯带保持熄灭，音乐保持暂停",
+                            "featureId": "settings.time",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.time.off",
+                    "label": "开启定时待机，设置时间和重复日",
+                    "featureId": "settings.time",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.time.off.due",
+                        "label": "到达所设时刻",
+                        "featureId": "settings.time",
+                        "kind": "state",
+                        "children": [
+                          {
+                            "id": "modules.settings.time.off.due.standby",
+                            "label": "进入待机，屏幕、音频和灯带全部关闭",
+                            "featureId": "settings.time",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.time.countdown",
+                    "label": "选择单次 30／60 分钟后待机",
+                    "featureId": "settings.time",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.time.countdown.result",
+                        "label": "倒计时结束后进入待机",
+                        "featureId": "settings.time",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "modules.settings.system",
+                "label": "系统",
+                "featureId": "settings.system",
+                "children": [
+                  {
+                    "id": "modules.settings.system.language",
+                    "label": "点选语言",
+                    "featureId": "settings.language",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.system.language.result",
+                        "label": "应用所选语言并保留当前功能配置；系统设置与首启共用十九语目录",
+                        "featureId": "settings.language",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.system.about",
+                    "label": "查看设备信息或固件版本",
+                    "featureId": "settings.system",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.system.about.result",
+                        "label": "显示信息页，模拟器标明模拟设备或模拟固件",
+                        "featureId": "settings.system",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "modules.settings.system.reset",
+                    "label": "点「恢复出厂」",
+                    "featureId": "settings.system",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "modules.settings.system.reset.notice",
+                        "label": "先显示清除范围",
+                        "featureId": "settings.system",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "modules.settings.system.reset.continue",
+                        "label": "点继续，进入二次确认",
+                        "featureId": "settings.system",
+                        "kind": "action",
+                        "children": [
+                          {
+                            "id": "modules.settings.system.reset.continue.cancel",
+                            "label": "点取消，保留设置",
+                            "featureId": "settings.system",
+                            "kind": "feedback"
+                          },
+                          {
+                            "id": "modules.settings.system.reset.continue.confirm",
+                            "label": "点确认行，执行恢复",
+                            "featureId": "settings.system",
+                            "kind": "feedback"
+                          },
+                          {
+                            "id": "modules.settings.system.reset.continue.blank",
+                            "label": "点列表空白，停留在确认页，原设置保留",
+                            "featureId": "settings.system",
+                            "kind": "feedback"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "navigation",
+        "label": "触屏导航与返回",
+        "children": [
+          {
+            "id": "navigation.horizontal",
+            "label": "一级页面左右滑动",
+            "featureId": "nav.modules",
+            "children": [
+              {
+                "id": "navigation.horizontal.swipe",
+                "label": "左滑下一模块，右滑上一模块",
+                "featureId": "nav.modules",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.horizontal.swipe.lyrics-enabled",
+                    "label": "歌词配置 · 五页",
+                    "featureId": "nav.modules",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "navigation.horizontal.swipe.lyrics-enabled.order",
+                        "label": "表盘 → 照片 → 像素 → 歌词 → 设置",
+                        "featureId": "nav.modules",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "navigation.horizontal.swipe.basic",
+                    "label": "基础配置 · 四页",
+                    "featureId": "nav.modules",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "navigation.horizontal.swipe.basic.order",
+                        "label": "表盘 → 照片 → 像素 → 设置",
+                        "featureId": "nav.modules",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "navigation.horizontal.boundary",
+                "label": "首末页是否循环，待产品确认",
+                "featureId": "review.thresholds",
+                "kind": "feedback"
+              }
+            ]
+          },
+          {
+            "id": "navigation.quick",
+            "label": "轻点内容进入专属入口",
+            "featureId": "nav.quick",
+            "children": [
+              {
+                "id": "navigation.quick.clock",
+                "label": "表盘 → 六款表盘选择器",
+                "featureId": "module.clock",
+                "kind": "action"
+              },
+              {
+                "id": "navigation.quick.photos",
+                "label": "照片 → 四项功能菜单",
+                "featureId": "module.photos",
+                "kind": "action"
+              },
+              {
+                "id": "navigation.quick.pixel",
+                "label": "像素 → 播放分类列表",
+                "featureId": "module.pixel",
+                "kind": "action"
+              },
+              {
+                "id": "navigation.quick.lyrics",
+                "label": "歌词 → 样式列表",
+                "featureId": "module.lyrics",
+                "kind": "action"
+              }
+            ]
+          },
+          {
+            "id": "navigation.hold",
+            "label": "内容长按直达",
+            "featureId": "nav.touch",
+            "children": [
+              {
+                "id": "navigation.hold.clock",
+                "label": "表盘 → 表盘设置",
+                "featureId": "module.clock",
+                "kind": "action"
+              },
+              {
+                "id": "navigation.hold.photos",
+                "label": "照片 → 相簿列表",
+                "featureId": "module.photos",
+                "kind": "action"
+              },
+              {
+                "id": "navigation.hold.pixel",
+                "label": "像素 → 像素设置",
+                "featureId": "module.pixel",
+                "kind": "action"
+              },
+              {
+                "id": "navigation.hold.lyrics",
+                "label": "歌词 → 播放设置",
+                "featureId": "module.lyrics",
+                "kind": "action"
+              }
+            ]
+          },
+          {
+            "id": "navigation.list",
+            "label": "列表浏览与点选",
+            "featureId": "nav.touch",
+            "children": [
+              {
+                "id": "navigation.list.scroll",
+                "label": "上滑或下滑",
+                "featureId": "nav.touch",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.list.scroll.result",
+                    "label": "浏览选项，点中有效行才应用",
+                    "featureId": "nav.touch",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.list.blank",
+                "label": "在普通列表点空白",
+                "featureId": "nav.touch",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.list.blank.result",
+                    "label": "保留页面、焦点和原选项",
+                    "featureId": "nav.touch",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.list.settings",
+                "label": "在设置子页点返回或右滑",
+                "featureId": "module.settings",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.list.settings.result",
+                    "label": "逐层退回，保留原浏览位置",
+                    "featureId": "module.settings",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "navigation.overlay",
+            "label": "屏幕提示与底层页面",
+            "featureId": "overlay.feedback",
+            "children": [
+              {
+                "id": "navigation.overlay.dial",
+                "label": "连续旋转，再换另一个旋钮",
+                "featureId": "overlay.feedback",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.overlay.dial.result",
+                    "label": "同一个浮层刷新数值，只保留最新操作",
+                    "featureId": "overlay.feedback",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.overlay.stop",
+                "label": "停止转动",
+                "featureId": "overlay.feedback",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.overlay.stop.result",
+                    "label": "以最后一档重新计时，约 1 秒末段淡出",
+                    "featureId": "overlay.feedback",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.overlay.through",
+                "label": "普通提示显示时点屏幕",
+                "featureId": "overlay.feedback",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.overlay.through.result",
+                    "label": "面板仍可操作，提示本身不改变模块和列表位置",
+                    "featureId": "overlay.feedback",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.overlay.priority",
+                "label": "普通提示显示时按住电源",
+                "featureId": "overlay.feedback",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.overlay.priority.result",
+                    "label": "亮屏显示待机进度，优先于普通浮层",
+                    "featureId": "overlay.feedback",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.overlay.read",
+                "label": "查看页面或提示层的文字",
+                "kind": "action",
+                "featureId": "hardware.font",
+                "children": [
+                  {
+                    "id": "navigation.overlay.read.glyphs",
+                    "label": "按系统 BarToo Pixel 点阵字模显示",
+                    "kind": "feedback",
+                    "featureId": "hardware.font"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "navigation.onboarding",
+            "label": "首次开机 · 语言选择",
+            "featureId": "nav.onboarding",
+            "kind": "action",
+            "children": [
+              {
+                "id": "navigation.onboarding.choose",
+                "label": "按原名选择设备语言",
+                "featureId": "nav.onboarding",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.onboarding.choose.result",
+                    "label": "草图试行 · 进入六款中的第一款「大字横排」表盘",
+                    "featureId": "nav.onboarding",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.onboarding.revisit",
+                "label": "复访已设置的设备",
+                "featureId": "nav.onboarding",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.onboarding.revisit.result",
+                    "label": "草图试行 · 读取首启状态、语言和表盘",
+                    "featureId": "nav.onboarding",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "navigation.wireframe",
+            "label": "评审 · 标准框与草图",
+            "featureId": "hardware.wireframe",
+            "kind": "action",
+            "children": [
+              {
+                "id": "navigation.wireframe.frame",
+                "label": "定位 160 × 128 标准框和适用页面",
+                "featureId": "hardware.wireframe",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.wireframe.frame.result",
+                    "label": "核对功能、区域及路径",
+                    "featureId": "hardware.wireframe",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.wireframe.touch",
+                "label": "草图走查起点可直达模块或场景，亦可独立重走首启",
+                "featureId": "hardware.wireframe",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.wireframe.touch.result",
+                    "label": "只改变草图进度；正式设备保留原首启阶段、语言及表盘",
+                    "featureId": "hardware.wireframe",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "navigation.host",
+            "label": "走查 · 手机／电脑音源",
+            "featureId": "media.session",
+            "kind": "state",
+            "children": [
+              {
+                "id": "navigation.host.playback",
+                "label": "在手机或电脑播放、暂停音乐",
+                "featureId": "media.session",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.host.playback.result",
+                    "label": "设备跟随音源的播放状态与进度，照片轮播独立",
+                    "featureId": "media.session",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "navigation.mobile",
+            "label": "手机竖屏走查 · 实物大小与触屏",
+            "featureId": "hardware.mobile-preview",
+            "kind": "state",
+            "children": [
+              {
+                "id": "navigation.mobile.scan",
+                "featureId": "hardware.mobile-preview",
+                "kind": "action",
+                "label": "扫描桌面标题旁的局域网二维码",
+                "children": [
+                  {
+                    "id": "navigation.mobile.scan-match",
+                    "featureId": "hardware.mobile-preview",
+                    "kind": "feedback",
+                    "label": "匹配手机屏幕规格，恢复该机型的实物校准"
+                  },
+                  {
+                    "id": "navigation.mobile.scan-unknown",
+                    "featureId": "hardware.mobile-preview",
+                    "kind": "feedback",
+                    "label": "未匹配时沿用手选或 16 Plus，可在显示设置中调整"
+                  },
+                  {
+                    "id": "navigation.mobile.scan-refresh",
+                    "featureId": "hardware.mobile-preview",
+                    "kind": "action",
+                    "label": "重新扫描固定二维码或刷新手机页面",
+                    "children": [
+                      {
+                        "id": "navigation.mobile.latest",
+                        "featureId": "hardware.mobile-preview",
+                        "kind": "feedback",
+                        "label": "加载电脑工作区最新保存的模拟器页面"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "navigation.mobile.landscape",
+                "featureId": "hardware.mobile-preview",
+                "kind": "action",
+                "label": "竖拿手机，按从上到下的顺序操作",
+                "children": [
+                  {
+                    "id": "navigation.mobile.landscape-feedback",
+                    "kind": "feedback",
+                    "featureId": "hardware.mobile-preview",
+                    "label": "上方触摸 LCD，下方操作双旋钮和四键；转动手机保留当前进度"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.mobile.display",
+                "label": "选择手机机型，切换实物或整数像素预览",
+                "featureId": "hardware.mobile-preview",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "navigation.mobile.scale",
+                    "label": "按此机型的标定值显示有效区域",
+                    "kind": "feedback",
+                    "featureId": "hardware.mobile-preview"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.mobile.interface-font",
+                "label": "显示设置 → 界面字体",
+                "kind": "action",
+                "featureId": "hardware.mobile-preview",
+                "children": [
+                  {
+                    "id": "navigation.mobile.interface-font-feedback",
+                    "label": "手机按钮和说明默认用系统字体，可选项目点阵；设备 LCD 始终按原字模显示",
+                    "kind": "feedback",
+                    "featureId": "hardware.font"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.mobile.measure",
+                "label": "打开实物校准，按两端标注的毫米数对齐直尺，调整后保存",
+                "kind": "action",
+                "featureId": "hardware.mobile-preview",
+                "children": [
+                  {
+                    "id": "navigation.mobile.remember",
+                    "label": "按此机型的标尺换算 LCD 有效宽高，旋转、刷新或重新扫码沿用校准",
+                    "kind": "feedback",
+                    "featureId": "hardware.mobile-preview"
+                  }
+                ]
+              },
+              {
+                "id": "navigation.mobile.touch",
+                "label": "手指点、滑、长按 LCD，操作按钮与旋钮",
+                "kind": "action",
+                "featureId": "nav.touch",
+                "children": [
+                  {
+                    "id": "navigation.mobile.feedback",
+                    "label": "同一套设备状态和 160 × 128 点阵反馈",
+                    "kind": "feedback",
+                    "featureId": "hardware.mobile-preview"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "power",
+        "label": "亮屏、息屏与待机",
+        "children": [
+          {
+            "id": "power.active",
+            "label": "运行中 · 屏幕点亮",
+            "featureId": "screen.sleep",
+            "kind": "state",
+            "children": [
+              {
+                "id": "power.active.sleep",
+                "label": "选择立即息屏或自动息屏到时",
+                "featureId": "screen.sleep",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.active.sleep.result",
+                    "label": "只关显示，音乐和灯带延续当前状态",
+                    "featureId": "screen.sleep",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "power.active.standby",
+                "label": "长按电源至进度结束",
+                "featureId": "control.power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.active.standby.result",
+                    "label": "进入待机，屏幕、音频、灯带全部关闭",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "power.sleep",
+            "label": "运行中 · 已息屏",
+            "featureId": "screen.sleep",
+            "kind": "state",
+            "children": [
+              {
+                "id": "power.sleep.touch",
+                "label": "首次触摸屏幕",
+                "featureId": "screen.sleep",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.sleep.touch.result",
+                    "label": "仅唤醒显示，返回息屏前页面",
+                    "featureId": "screen.sleep",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "power.sleep.vol",
+                "label": "操作音量旋钮",
+                "featureId": "screen.sleep",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.sleep.vol.result",
+                    "label": "音量立即生效，示意图建议保持黑屏",
+                    "featureId": "screen.sleep",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "power.sleep.hold",
+                "label": "息屏长按电源",
+                "featureId": "review.sleep-power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.sleep.hold.result",
+                    "label": "是否点亮待机进度仍待确认",
+                    "featureId": "review.sleep-power",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "power.standby",
+            "label": "已待机 · 三项输出关闭",
+            "featureId": "control.power",
+            "kind": "state",
+            "children": [
+              {
+                "id": "power.standby.dial",
+                "label": "转动普通旋钮",
+                "featureId": "control.power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.standby.dial.result",
+                    "label": "设备保持待机，屏幕仍黑",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "power.standby.manual",
+                "label": "短按电源键",
+                "featureId": "control.power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.standby.manual.result",
+                    "label": "手动唤醒，返回上次内容",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "power.standby.manual.return-page",
+                    "label": "从设置子页待机后，手动唤醒返回哪一层待确认",
+                    "featureId": "review.wake-memory",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "power.standby.manual.audio",
+                    "label": "手动唤醒后音乐保持暂停还是恢复播放，待确认",
+                    "featureId": "review.wake-memory",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "power.standby.manual.light",
+                    "label": "手动唤醒后灯带保持熄灭还是恢复原状，待确认",
+                    "featureId": "review.wake-memory",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "power.standby.timer",
+                "label": "已启用的定时开机计划到点",
+                "featureId": "settings.time",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "power.standby.timer.result",
+                    "label": "只点亮屏幕，灯带保持熄灭，音乐保持暂停",
+                    "featureId": "settings.time",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "power.standby.timer.return-page",
+                    "label": "定时亮屏显示表盘、最近全屏内容还是上次所在页，待确认",
+                    "featureId": "review.wake-memory",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "power.standby.timer.light",
+                    "label": "唤醒后手动短按 LIGHT",
+                    "featureId": "control.light",
+                    "kind": "action",
+                    "children": [
+                      {
+                        "id": "power.standby.timer.light.result",
+                        "label": "灯带按原亮度点亮，音乐继续暂停",
+                        "featureId": "control.light",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "power.power-loss",
+            "label": "断电后重新上电",
+            "featureId": "review.hardware",
+            "kind": "state",
+            "children": [
+              {
+                "id": "power.power-loss.clock",
+                "label": "时钟保持、校时和待机唤醒能力待样机复核",
+                "featureId": "review.hardware",
+                "kind": "feedback"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "controls",
+        "label": "实体按键与旋钮",
+        "featureId": "hardware.face",
+        "children": [
+          {
+            "id": "controls.volume",
+            "label": "VOL 音量旋钮",
+            "featureId": "control.volume",
+            "children": [
+              {
+                "id": "controls.volume.rotate",
+                "label": "转动 VOL",
+                "featureId": "control.volume",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.volume.rotate.meter",
+                    "label": "喇叭图标、音量数值和竖条同步更新",
+                    "featureId": "control.volume",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "controls.volume.rotate.fade",
+                    "label": "最后一档后约 1 秒淡出，保留当前页面",
+                    "featureId": "overlay.feedback",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "controls.volume.press",
+                "label": "短按 VOL",
+                "featureId": "control.volume",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.volume.press.sound",
+                    "label": "有声时按下",
+                    "featureId": "control.volume",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.volume.press.sound.mute",
+                        "label": "进入静音，亮屏各页持续显示静音标记",
+                        "featureId": "control.volume",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "controls.volume.press.muted",
+                    "label": "静音时再次按下",
+                    "featureId": "control.volume",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.volume.press.muted.restore",
+                        "label": "恢复声音，静音标记消失",
+                        "featureId": "control.volume",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "controls.volume.turn-muted",
+                "label": "静音时转动 VOL",
+                "featureId": "control.volume",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.volume.turn-muted.result",
+                    "label": "按新音量恢复出声，静音标记消失",
+                    "featureId": "control.volume",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "controls.light",
+            "label": "LIGHT 灯光旋钮",
+            "featureId": "control.light",
+            "children": [
+              {
+                "id": "controls.light.rotate",
+                "label": "转动 LIGHT",
+                "featureId": "control.light",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.light.rotate.meter",
+                    "label": "灯光图标、亮度数值和竖条同步更新",
+                    "featureId": "control.light",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "controls.light.rotate.output",
+                    "label": "灯带亮度改变，屏幕亮度独立",
+                    "featureId": "control.light",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "controls.light.rotate.fade",
+                    "label": "最后一档后约 1 秒淡出，保留当前页面",
+                    "featureId": "overlay.feedback",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "controls.light.press",
+                "label": "短按 LIGHT",
+                "featureId": "control.light",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.light.press.on",
+                    "label": "灯带亮时按下",
+                    "featureId": "control.light",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.light.press.on.off",
+                        "label": "灯带熄灭，屏幕短暂提示熄灯",
+                        "featureId": "control.light",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "controls.light.press.off",
+                    "label": "灯带灭时再次按下",
+                    "featureId": "control.light",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.light.press.off.restore",
+                        "label": "恢复上次灯光，屏幕短暂提示恢复",
+                        "featureId": "control.light",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "controls.previous",
+            "label": "上一首",
+            "featureId": "control.previous",
+            "children": [
+              {
+                "id": "controls.previous.press",
+                "label": "短按",
+                "featureId": "control.previous",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.previous.press.session",
+                    "label": "有可用媒体会话",
+                    "featureId": "media.session",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.previous.press.session.action",
+                        "label": "提示「上一首」，向当前音源发指令",
+                        "featureId": "control.previous",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "controls.previous.press.session.name",
+                        "label": "收到曲名后显示曲名，缺少曲名时只提示动作",
+                        "featureId": "media.session",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "controls.previous.press.session.content",
+                        "label": "照片或像素作品保持原位",
+                        "featureId": "control.previous",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "controls.previous.press.no-session",
+                    "label": "没有可用媒体会话",
+                    "featureId": "media.session",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.previous.press.no-session.notice",
+                        "label": "屏幕提示「无可用媒体会话」",
+                        "featureId": "media.session",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "controls.next",
+            "label": "下一首",
+            "featureId": "control.next",
+            "children": [
+              {
+                "id": "controls.next.press",
+                "label": "短按",
+                "featureId": "control.next",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.next.press.session",
+                    "label": "有可用媒体会话",
+                    "featureId": "media.session",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.next.press.session.action",
+                        "label": "提示「下一首」，向当前音源发指令",
+                        "featureId": "control.next",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "controls.next.press.session.name",
+                        "label": "收到曲名后显示曲名，缺少曲名时只提示动作",
+                        "featureId": "media.session",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "controls.next.press.session.content",
+                        "label": "照片或像素作品保持原位",
+                        "featureId": "control.next",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "controls.next.press.no-session",
+                    "label": "没有可用媒体会话",
+                    "featureId": "media.session",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.next.press.no-session.notice",
+                        "label": "屏幕提示「无可用媒体会话」",
+                        "featureId": "media.session",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "controls.source",
+            "label": "SRC 音源键",
+            "featureId": "control.source",
+            "children": [
+              {
+                "id": "controls.source.press",
+                "label": "短按 SRC",
+                "featureId": "control.source",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.source.press.usb",
+                    "label": "切到 USB",
+                    "featureId": "control.source",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.source.press.usb.usb",
+                        "label": "显示「USB 音频」",
+                        "featureId": "control.source",
+                        "kind": "feedback"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "controls.source.press.bt",
+                    "label": "切到蓝牙",
+                    "featureId": "control.source",
+                    "kind": "state",
+                    "children": [
+                      {
+                        "id": "controls.source.press.bt.connected",
+                        "label": "已连接时显示「蓝牙 · 已连接」",
+                        "featureId": "control.source",
+                        "kind": "feedback"
+                      },
+                      {
+                        "id": "controls.source.press.bt.waiting",
+                        "label": "未连接时显示「蓝牙 · 等待连接」",
+                        "featureId": "control.source",
+                        "kind": "feedback"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "controls.power",
+            "label": "电源键",
+            "featureId": "control.power",
+            "children": [
+              {
+                "id": "controls.power.short",
+                "label": "亮屏运行时短按",
+                "featureId": "control.power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.power.short.result",
+                    "label": "提示按住电源进入待机，设备继续运行",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "controls.power.hold",
+                "label": "亮屏运行时按住",
+                "featureId": "control.power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.power.hold.progress",
+                    "label": "显示待机进度，优先于普通浮层",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "controls.power.hold.cancel",
+                    "label": "提前松手，撤销待机进度",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  },
+                  {
+                    "id": "controls.power.hold.complete",
+                    "label": "按满约 1 秒，音频、屏幕和灯带关闭",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "controls.power.wake",
+                "label": "待机时短按",
+                "featureId": "control.power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.power.wake.result",
+                    "label": "唤醒并返回上次内容",
+                    "featureId": "control.power",
+                    "kind": "feedback"
+                  }
+                ]
+              },
+              {
+                "id": "controls.power.sleep-hold",
+                "label": "息屏时长按电源",
+                "featureId": "review.sleep-power",
+                "kind": "action",
+                "children": [
+                  {
+                    "id": "controls.power.sleep-hold.result",
+                    "label": "按住时是否点亮进度，待产品确认",
+                    "featureId": "review.sleep-power",
+                    "kind": "feedback"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "standardTexts": {
+    "typography": "# 字体与文字\n\nLCD 使用 BarToo Pixel 原生字模；桌面载入同源网页字体，手机外壳默认使用系统字体。\n\n## 复核\n\n在 1× 检查文字、勾选及截断，再比较 2× 的像素边缘和 19 种文字。授权与重建步骤见 docs/fonts.md。",
+    "color": "# 颜色与对比度\n\n强调色、正文、弱化文本及选中背景由 behavior.appearance 管理。屏幕亮度与灯带亮度独立。\n\n## 复核\n\n在两档亮度检查选中行、静音标记和灯色。",
+    "components": "# 公共组件与状态\n\n机身 LCD 与触屏预览共享列表、选择器、图标、返回和浮层。\n\n## 复核\n\n从不同入口打开同一页；返回各自来源，空白轻点应保留选择。",
+    "icons": "# 图标与语义\n\nVOL 使用喇叭，LIGHT 使用灯光标记。静音后所有亮屏页面保留静音标记。\n\n## 复核\n\n在机身面板与预览屏转动、短按两个旋钮，逐个检查反馈。",
+    "feedback": "# 提示与反馈\n\n数值、图标与条形同步更新。最后一次调节后淡出，待机进度优先。\n\n## 复核\n\n观察连续调节和淡出。普通提示期间仍可操作底层页面。",
+    "layout": "# 画布与页面布局\n\n160 × 128 为横屏有效像素。整数倍率对齐同色像素。实物大小按当前显示器的标尺换算。\n\n## 复核\n\n量取约 35.11 × 28.09 mm，各边容差 ±0.5 mm。窄屏核对四角与触点。",
+    "motion": "# 动效与轮播\n\n照片点选后停留。主动开启幻灯后经过一个完整间隔才自动换张。\n\n## 复核\n\n在菜单停留两个间隔，返回原照片后重新计时。音乐状态独立。",
+    "input-focus": "# 输入、命中与焦点\n\n单次触摸最多触发一个动作。确认操作要求从同一有效行开始并结束。\n\n## 复核\n\n分别测试空白、斜滑、轻微抖动、跨区释放、取消和键盘焦点。",
+    "states": "# 状态与保存\n\n分别记录运行、息屏、待机和断电。手动与定时唤醒分别走查。\n\n## 复核\n\n定时唤醒只亮屏。实际掉电记忆及待定页面见 docs/power-state-memory.md。",
+    "localization": "# 语言、配置与格式\n\n设备与工作台独立选语言。保留十九语原名及原顺序。开发工具提供 English 和简体中文。\n\n## 复核\n\n分别测试两种功能配置、长名称和返回区。在工具里切换语言应保持功能编号与已勾验收项。",
+    "assets": "# 公开素材与授权\n\n公开示意图、字库、模拟照片和绘制代码可在仓库按路径核对。衍生资源需记录授权。\n\n## 复核\n\n核对 sources 中 SVG 的摘要与 docs/fonts.md 中的字体声明。",
+    "device-data": "# 设备与数据接口\n\n媒体指令发给当前音源。蓝牙、USB、相簿同步和固件能力分别验证。\n\n## 复核\n\n分别测试无会话、无元数据及空相册；硬件结果标记机型及固件。",
+    "validation": "# 验证与交付\n\n功能编号连接行为、验收和来源。区分模型断言、浏览器证据、真实样机结果。\n\n## 复核\n\n执行 npm run check、构建和受影响的浏览器检查，记录仍待验证的硬件场景。",
+    "spatial-atlas": "# 空间标注与登记\n\n草图用原生坐标登记视觉区、触区、操作与反馈。每条路径指向功能编号。\n\n## 复核\n\n在 1× 和 2× 轻点边界和空白，再确认分支与返回路径。"
+  }
+}

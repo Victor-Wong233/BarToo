@@ -1,0 +1,11 @@
+# Distribution notices
+
+BarToo source code, reference diagrams and documentation are available under the [MIT License](LICENSE).
+
+The LCD bitmap and optional web font are derived from GNU Unifont 17.0.05. The [copyright notice and SIL Open Font License 1.1](public/fonts/OFL.txt) travel with the assets. The [font notes](docs/fonts.md) identify the inputs, pinned build tools and checksums.
+
+The QR renderer uses the MIT-licensed [node-qrcode](https://github.com/soldair/node-qrcode) package. The lockfile pins JavaScript dependencies. The desktop production build includes the notices for bundled dependencies in `licenses/dependencies.md`. Development-only tools keep their own notices in their installed packages.
+
+The distributable site includes the project license at `licenses/BarToo.txt` and the [additional QR upstream notices](public/licenses/qr-notices.txt).
+
+The runtime helpers embedded by Vite and Rolldown carry their [MIT notices](public/licenses/runtime.txt).

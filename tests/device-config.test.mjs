@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { DeviceModel, dialRatio, menu, moduleKeys } from '../src/device/model.js'
+import { screenMarkup } from '../src/device/screen.js'
+
+const source = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
+
+test('rotary input, settings rows, selection and feedback share the configured range', () => {
+  const spec = structuredClone(source)
+  Object.assign(spec.behavior.model, { rangeMin: 10, rangeMax: 20 })
+  for (const control of ['volume', 'light']) {
+    const device = new DeviceModel(0, spec)
+    device.dispatch('module', 'settings')
+    device.dispatch('select', control === 'volume' ? 0 : 2)
+    device.dispatch('select', 1)
+    assert.equal(menu(device.state).page, control)
+    assert.deepEqual(menu(device.state).rows, Array.from({ length: 11 }, (_, i) => String(i + 10)))
+    assert.equal(device.state[control], 20)
+
+    device.dispatch(control, -100)
+    assert.equal(device.state[control], 10)
+    assert.equal(menu(device.state).checked, 0)
+    assert.equal(menu(device.state).cursor, 0)
+    assert.equal(dialRatio(device.state, device.state.overlay.value), 0)
+    device.dispatch('select', 7)
+    assert.equal(device.state[control], 17)
+    device.dispatch(control, 100)
+    assert.equal(device.state[control], 20)
+    assert.equal(dialRatio(device.state, device.state.overlay.value), 1)
+  }
+})
+
+test('edited sound preset labels render as text in the menu and selection notice', () => {
+  const spec = structuredClone(source)
+  spec.behavior.soundPresets = ['Original', '<g onclick="x">&\'studio\'</g>']
+  const device = new DeviceModel(0, spec)
+  device.dispatch('module', 'settings')
+  device.dispatch('select', 0)
+  device.dispatch('select', 0)
+  for (const selected of [false, true]) {
+    if (selected) device.dispatch('select', 1)
+    const rendered = screenMarkup(device.state)
+    const labels = [...rendered.matchAll(/<desc>(.*?)<\/desc>/g)].map(match => match[1])
+    const joined = labels.join('').replaceAll(' ', '')
+    assert.ok(joined.includes('&lt;gonclick=&quot;x&quot;&gt;&amp;&#39;studio&#39;&lt;/g&gt;'))
+    assert.ok(!rendered.includes('<g onclick='))
+  }
+  assert.equal(device.state.preset, 1)
+})
+
+test('region, swipe boundaries, timers and viewport read the supplied feature map', () => {
+  const spec = structuredClone(source)
+  spec.behavior.moduleOrder['lyrics-enabled'] = ['module.clock', 'module.photos', 'module.settings']
+  spec.behavior.moduleOrder.basic = ['module.clock', 'module.settings']
+  Object.assign(spec.behavior.model, { wrapModules: false, photoIntervalMs: 1750 })
+  Object.assign(spec.behavior, { powerHoldMs: 1600, overlayMs: 725, screen: { width: 240, height: 180 } })
+  const device = new DeviceModel(0, spec)
+  assert.deepEqual(moduleKeys(device.state), ['clock', 'photo', 'settings'])
+  device.dispatch('gesture', 'right')
+  assert.equal(device.state.module, 'clock')
+  device.dispatch('gesture', 'left')
+  assert.equal(device.state.module, 'photo')
+  device.dispatch('tick', 1749)
+  assert.equal(device.state.photoIndex, 0)
+  device.dispatch('tick', 1750)
+  assert.equal(device.state.photoIndex, 1)
+  device.dispatch('powerShort')
+  assert.match(device.state.overlay.text, /1\.6/)
+  device.dispatch('tick', 2474)
+  assert.ok(device.state.overlay)
+  device.dispatch('tick', 2475)
+  assert.equal(device.state.overlay, null)
+  assert.match(screenMarkup(device.state), /width="240" height="180" viewBox="0 0 160 128"/)
+  device.dispatch('region', 'basic')
+  assert.deepEqual(moduleKeys(device.state), ['clock', 'settings'])
+  assert.equal(device.state.module, 'settings')
+})

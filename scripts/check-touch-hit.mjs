@@ -1,0 +1,123 @@
+import { useChineseUi } from './initialized-device.mjs'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const url = new URL(process.argv[2] ?? 'http://127.0.0.1:4836/')
+assert(['http:', 'https:'].includes(url.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
+let browser
+try { browser = await chromium.launch({ headless: true }) }
+catch { browser = await chromium.launch({ headless: true, channel: 'chrome' }) }
+
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await useChineseUi(page)
+
+  page.setDefaultTimeout(4000)
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(url.href)
+  const iframe = page.locator('iframe[title*="BarToo"]')
+  const root = (await iframe.count() ? iframe.contentFrame() : page).locator('[data-testid=device]')
+  const caption = root.locator('.bt-lcd-caption')
+  const pageTitle = async () => (await caption.textContent()).split(' · ')[0]
+  const notice=root.locator('.bt-module-notice')
+  const shortcuts=root.locator('[data-module-key]:visible:enabled')
+
+  await root.locator('[data-lcd-mode]').selectOption('1')
+  await notice.waitFor()
+  assert.match(await notice.innerText(),/首次开机.*点选语言/)
+  assert.equal(await root.locator('[data-module-key]:visible').count(),0)
+  assert(await notice.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().height<=40),'窄屏首启提示应完整显示在一行')
+  await root.locator('[data-touch=zoom] [data-action-row="1"]').click()
+  assert.equal(await root.getAttribute('data-page'),'clock')
+  assert.equal(await shortcuts.count(),5)
+  await page.reload()
+  await root.locator('[data-module-key=clock]').waitFor()
+  assert.equal(await root.getAttribute('data-locale'),'zh-Hans')
+  assert.equal(await notice.isHidden(),true)
+  await root.locator('[data-region]').selectOption('basic')
+  assert.equal(await shortcuts.count(),4)
+  await root.locator('[data-region]').selectOption('lyrics-enabled')
+  await page.setViewportSize({width:1440,height:1000})
+  console.log('PASS · 390px 首启提示、触屏点选语言、刷新记住设置、含歌词五个与基础四个直达入口')
+
+  for (const kind of ['zoom', 'mini']) {
+    const touch = root.locator('[data-touch=' + kind + ']')
+    const svg = touch.locator('svg')
+    const row = i => touch.locator('[data-action-row="' + i + '"]')
+    async function point(x, y) {
+      await svg.scrollIntoViewIfNeeded()
+      const bounds = await svg.boundingBox()
+      const offset = await svg.evaluate((el, xy) => {
+        const p = new DOMPoint(...xy).matrixTransform(el.getScreenCTM())
+        const b = el.getBoundingClientRect()
+        return { x: p.x - b.left, y: p.y - b.top }
+      }, [x, y])
+      return { x: bounds.x + offset.x, y: bounds.y + offset.y }
+    }
+    async function tap(x, y) {
+      const p = await point(x, y)
+      await page.mouse.click(p.x, p.y)
+    }
+    async function checkBlank(title) {
+      await tap(80, 124)
+      assert.equal(await pageTitle(), title)
+      await tap(80, 14)
+      assert.equal(await pageTitle(), title)
+    }
+
+    await root.locator('[data-scenario]').selectOption('night')
+    assert.match(await notice.innerText(),/轻点屏幕唤醒/)
+    await tap(80, 124)
+    assert.equal(await root.getAttribute('data-screen-off'), 'false')
+    assert.equal(await touch.locator('[data-action-row]').count(), 0)
+    await tap(80, 124)
+    assert.equal(await pageTitle(), '表盘列表')
+    await tap(80, 124)
+    assert.equal(await pageTitle(), '表盘列表')
+    await touch.press('ArrowUp')
+    await checkBlank('表盘列表')
+    await touch.press('Enter')
+    assert.equal(await pageTitle(), '表盘')
+    await root.locator('[data-gesture=tap]').click()
+    assert.match(await row(1).textContent(), /✓/)
+    await touch.locator('[data-screen-back]').click()
+    assert.equal(await pageTitle(), '表盘')
+
+    await root.locator('[data-module-key=settings]').click()
+    await checkBlank('设置')
+    await root.locator('.bt-labs [data-act=mute]').click()
+    for (let i = 0; i < 5; i++) await touch.press('ArrowUp')
+    await touch.locator('[data-screen-command=group]').click()
+    for (let i = 0; i < 3; i++) await touch.press('ArrowUp')
+    await row(3).click()
+    await touch.press('ArrowUp')
+    await touch.press('ArrowUp')
+    await row(2).click()
+    await touch.press('ArrowUp')
+    await checkBlank('再次确认')
+    // Move only a few pixels from the confirmation row to the empty area below it.
+    const lastRow = await row(1).boundingBox()
+    const x = lastRow.x + lastRow.width / 2, edge = lastRow.y + lastRow.height
+    await page.mouse.move(x, edge - 2)
+    await page.mouse.down()
+    await page.mouse.move(x, edge + 2)
+    await page.mouse.up()
+    assert.equal(await pageTitle(), '再次确认')
+    assert.equal(await root.getAttribute('data-muted'), 'true')
+    await row(0).click()
+    assert.equal(await pageTitle(), '恢复出厂')
+    assert.equal(await root.getAttribute('data-muted'), 'true')
+    await row(2).click()
+    await row(1).click()
+    assert.equal(await root.getAttribute('data-page'), 'setupLanguage')
+    assert.equal(await shortcuts.count(),0)
+    assert.equal(await notice.isVisible(),true)
+    await row(1).click()
+    assert.equal(await pageTitle(), '表盘')
+    assert.equal(await root.getAttribute('data-muted'), 'false')
+    assert.equal(await root.getAttribute('data-locale'),'zh-Hans')
+    console.log('PASS ' + kind + ' · 首触唤醒、列表空白、键盘确认、返回、出厂重选语言及滑出行取消')
+  }
+  assert.deepEqual(errors, [])
+} finally { await browser.close() }

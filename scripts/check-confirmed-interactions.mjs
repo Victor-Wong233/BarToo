@@ -1,0 +1,137 @@
+import { useChineseUi } from './initialized-device.mjs'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const url = new URL(process.argv[2] ?? 'http://127.0.0.1:4836/')
+assert(['http:', 'https:'].includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
+const response = await fetch(new URL('/spec/features.json', url))
+assert(response.ok)
+const spec = await response.json()
+const interval = spec.behavior.model.photoIntervalMs
+
+let browser
+try { browser = await chromium.launch({headless:true}) }
+catch { browser = await chromium.launch({headless:true, channel:'chrome'}) }
+try {
+  const page = await browser.newPage({viewport:{width:1050,height:900},timezoneId:'UTC'})
+  await useChineseUi(page)
+
+  page.setDefaultTimeout(6000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.clock.install({time:new Date('2026-11-30T12:43:00Z')})
+  await page.goto(new URL('#device',url).href)
+  const main = page.locator('#device-host .bt-device')
+  const wf = page.locator('#wireframe-panel')
+  const bench = wf.locator('.bt-device')
+  const screen = main.locator('[data-touch=zoom]')
+  const row = i => screen.locator('[data-action-row="'+i+'"]')
+  const tap = () => main.locator('[data-gesture=tap]').click()
+  const gesture = direction => main.locator('[data-gesture="'+direction+'"]').click()
+  const module = key => main.locator('[data-module-key="'+key+'"]').click()
+  const at = (device,name) => device.locator('[data-touch=zoom] svg[data-device-page="'+name+'"]').waitFor()
+  const navigate = key => page.locator('nav a[href="#'+key+'"]').click()
+  const profile = () => page.evaluate(()=>localStorage.getItem('bartoo.device.profile.v1'))
+  const tryPhoto = async () => {
+    await wf.locator('[data-wf-start]').selectOption('page/photo')
+    await wf.locator('[data-wf-go]').click()
+    await at(bench,'photo')
+  }
+  const external = main.locator('button[data-external-playback]')
+  await at(main,'setupLanguage')
+  const fresh = await profile()
+  assert(await external.isDisabled(),'首次设置时没有可操作的外部播放会话')
+  await navigate('wireframe')
+  await tryPhoto()
+  assert.equal(await profile(),fresh,'草图走查起点不能给正式设备代选语言')
+  await navigate('device')
+  await at(main,'setupLanguage')
+  await row(1).click() // 简体中文
+  await at(main,'clock')
+  await gesture('up')
+  const configured = await profile()
+  assert.equal(JSON.parse(configured).faceId,spec.behavior.watchfaces[1].id)
+  await navigate('wireframe')
+  await wf.locator('[data-wf-restart]').click()
+  await at(bench,'setupLanguage')
+  await tryPhoto()
+  await navigate('device')
+  await page.reload()
+  await at(main,'clock')
+  assert.equal(await profile(),configured)
+  assert.equal(await main.getAttribute('data-locale'),'zh-Hans')
+  assert.equal(await main.getAttribute('data-face-id'),spec.behavior.watchfaces[1].id)
+  console.log('PASS D01 · 草图起点及重走首启同时保护未初始化设备和已有正式档案')
+
+  await module('photo')
+  await tap()
+  await row(0).click() // 我的照片
+  await row(0).click() // 全部照片
+  await at(main,'photoGrid')
+  await row(1).click()
+  await at(main,'photo')
+  const photoLabel = () => screen.locator('[data-lcd-text] desc').allTextContents().then(items=>items.find(s=>s.includes('全部照片')))
+  const selected = await photoLabel()
+  assert.match(selected,/2\/4$/)
+  for(let i=0;i<3;i++){
+    await page.clock.fastForward(interval+250)
+    assert.equal(await photoLabel(),selected,'点缩略图后应跨播放间隔停留在同一张')
+  }
+  await tap()
+  assert.match(await row(2).textContent(),/幻灯片播放/)
+  await row(2).click()
+  await at(main,'photo')
+  assert.equal(await photoLabel(),selected)
+  await page.clock.fastForward(interval+250)
+  assert.match(await photoLabel(),/3\/4$/)
+  console.log('PASS D02 · 选中第二张后跨三个间隔保持，主动开启幻灯才播放第三张')
+
+  assert.deepEqual(await main.locator('.bt-keys button').evaluateAll(nodes=>nodes.map(n=>n.dataset.act)),
+    ['previous','next','source','power'])
+  assert.deepEqual(await main.locator('.bt-knobs button').evaluateAll(nodes=>nodes.map(n=>n.dataset.knob)),['volume','light'])
+  assert.equal(await main.locator('.bt-labs [data-external-playback],.bt-product [data-external-playback]').count(),0)
+  await module('settings')
+  await screen.locator('[data-screen-command=group]').click()
+  await at(main,'sound')
+  const soundRows=new Set()
+  for(let i=0;i<6;i++){
+    for(const label of await screen.locator('[data-action-row]').allTextContents())soundRows.add(label)
+    await gesture('up')
+  }
+  assert.ok([...soundRows].some(s=>s.includes('静音')))
+  assert.ok(![...soundRows].some(s=>/播放音乐|暂停音乐/.test(s)),'机内声音设置只有声音相关控件')
+
+  // The selected source's external control sends the music transport state.
+  await main.locator('[data-scenario]').selectOption('desk')
+  const playing = () => main.getAttribute('data-playing')
+  assert(await external.isEnabled())
+  assert.equal(await playing(),'true')
+  await external.click()
+  assert.equal(await playing(),'false')
+  await external.click()
+  assert.equal(await playing(),'true')
+  const mute = main.locator('[data-knob=volume]')
+  await mute.click()
+  assert.equal(await main.getAttribute('data-muted'),'true')
+  assert.equal(await playing(),'true','静音时主机仍在播放')
+  await mute.click()
+
+  await main.locator('.bt-keys [data-act=source]').click()
+  assert.equal(await main.getAttribute('data-source'),'BT')
+  assert(await external.isDisabled(),'未连接的手机不能播放')
+  await module('settings')
+  for(let i=0;i<3;i++)await gesture('up')
+  await screen.locator('[data-screen-command=group]').click()
+  await at(main,'connection')
+  await row(1).click()
+  await at(main,'bt')
+  await row(0).click() // 配对模拟手机
+  assert(await external.isEnabled())
+  assert.equal(await playing(),'false')
+  await external.click()
+  assert.equal(await playing(),'true')
+  await external.click()
+  assert.equal(await playing(),'false')
+  assert.deepEqual(errors,[])
+  console.log('PASS D03 · 四键双旋钮、无机内播放入口；模拟电脑与已连接的手机可播停，静音保持播放')
+} finally { await browser.close() }

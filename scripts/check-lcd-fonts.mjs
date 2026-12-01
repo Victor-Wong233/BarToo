@@ -1,0 +1,171 @@
+import { useInitializedDevice } from './initialized-device.mjs'
+import assert from 'node:assert/strict'
+
+const screen = '[data-touch=zoom]'
+const family = 'BarToo Pixel'
+
+function trimInk(rows) {
+  const ink = rows.filter(row => row.includes('#'))
+  const left = Math.min(...ink.map(row => row.indexOf('#')))
+  const right = Math.max(...ink.map(row => row.lastIndexOf('#')))
+  return rows.slice(rows.indexOf(ink[0]), rows.lastIndexOf(ink.at(-1)) + 1).map(row => row.slice(left, right + 1))
+}
+
+// Read a label from the composited LCD. SVG bounds only identify its location;
+// colour and glyph comparisons use the pixels that the user actually sees.
+async function sampleLabel(page, label, background, foreground) {
+  const sample = await page.locator(screen).evaluate((lcd, {label, background, foreground}) => {
+    const svg = lcd.querySelector('svg')
+    const group = [...svg.querySelectorAll('[data-lcd-text]')].find(g => g.querySelector('desc')?.textContent === label)
+    if (!group) throw Error('屏幕缺少点阵文字 ' + label)
+    const transform = svg.getScreenCTM().inverse().multiply(group.getScreenCTM())
+    const bounds = group.getBBox()
+    const start = new DOMPoint(bounds.x, bounds.y).matrixTransform(transform)
+    const end = new DOMPoint(bounds.x + bounds.width, bounds.y + bounds.height).matrixTransform(transform)
+    const canvas = lcd.querySelector('canvas')
+    const factor = canvas.width / 160
+    const x = Math.round(start.x * factor), y = Math.round(start.y * factor)
+    const width = Math.round(end.x * factor) - x, height = Math.round(end.y * factor) - y
+    if (!(width > 0 && height > 0 && x >= 0 && y >= 0 && x + width <= canvas.width && y + height <= canvas.height)) {
+      throw Error(label + ' 字形为空或超出屏幕 ' + JSON.stringify({x,y,width,height}))
+    }
+    const {data} = canvas.getContext('2d').getImageData(x, y, width, height)
+    const rows = []
+    let ink = 0
+    for (let row = 0; row < height; row++) {
+      let line = ''
+      for (let col = 0; col < width; col++) {
+        const i = (row * width + col) * 4
+        const rgb = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
+        if (data[i+3] !== 255 || (rgb !== background && rgb !== foreground)) {
+          throw Error(label + ' 实际位图包含过渡色 #' + rgb.toString(16) + ' @ ' + (x+col) + ',' + (y+row))
+        }
+        if (rgb === foreground) ink++
+        line += rgb === foreground ? '#' : '.'
+      }
+      rows.push(line)
+    }
+    return {ink, rows}
+  }, {label, background, foreground})
+  assert(sample.ink >= 3, label + ' 没有可见笔画')
+  return sample.rows
+}
+
+async function checkStudioFont(page) {
+  const session = await page.context().newCDPSession(page)
+  await session.send('DOM.enable')
+  await session.send('CSS.enable')
+  try {
+    for (const [route, selectors, painted] of [
+      ['device', ['#page-title', '#section-name', '[data-module-key=clock]', '[data-lcd-mode]', '#change-input'], ['#page-title', '#section-name']],
+      ['map', ['.opmap-label', '#map-search'], ['.opmap-label']],
+      ['checks', ['#page-title', '[data-feature-picker]'], ['#page-title']]
+    ]) {
+      await page.locator('nav a[href="#' + route + '"]').click()
+      await page.locator('#' + route + '-panel').waitFor()
+      for (const selector of selectors) await page.locator(selector).first().waitFor({state:'attached'})
+      const fonts = await page.evaluate(async ({family, selectors}) => {
+        const faces = await document.fonts.load('16px "' + family + '"', 'BarToo设置')
+        await document.fonts.ready
+        return {loaded:faces.length, names:selectors.map(s => getComputedStyle(document.querySelector(s)).fontFamily.split(',')[0].replaceAll('"', '').trim())}
+      }, {family, selectors})
+      assert(fonts.loaded, route + ' 没有可用的项目点阵字体')
+      for (const [i, name] of fonts.names.entries()) assert.equal(name, family, selectors[i])
+      const {root} = await session.send('DOM.getDocument')
+      for (const selector of painted) {
+        const {nodeId} = await session.send('DOM.querySelector', {nodeId:root.nodeId, selector})
+        const {fonts} = await session.send('CSS.getPlatformFontsForNode', {nodeId})
+        assert(fonts.some(font => font.glyphCount > 0) && fonts.every(font => font.isCustomFont), selector + ' 必须以项目字库绘制文字 ' + JSON.stringify(fonts))
+      }
+    }
+  } finally { await session.detach() }
+}
+
+export async function checkLcdFonts(browser, url, appearance) {
+  const page = await browser.newPage({viewport:{width:1440,height:1050}, deviceScaleFactor:1.25, timezoneId:'UTC'})
+  await useInitializedDevice(page)
+  page.setDefaultTimeout(6000)
+  const rgb = hex => parseInt(hex.slice(1), 16)
+  const accent = rgb(appearance?.accent ?? '#ffbf63')
+  const selection = rgb(appearance?.selection ?? '#20352f')
+  const text = rgb(appearance?.text ?? '#f6f0d9')
+  const muted = rgb(appearance?.muted ?? '#abab99')
+  try {
+    // Editable presets provide a full-size Han glyph, Latin/numerals, and an
+    // out-of-range codepoint via the same entry point as a real edited spec.
+    await page.route('**/spec/features.json', async route => {
+      const response = await route.fetch(), spec = await response.json()
+      spec.behavior.soundPresets = ['中', 'A0', '🪩']
+      await route.fulfill({json:spec})
+    })
+    await page.clock.setFixedTime(new Date('2026-11-26T15:33:00Z'))
+    await page.goto(url)
+    const canvas = page.locator(screen + ' canvas')
+    const mode = page.locator('[data-lcd-mode]')
+    await mode.selectOption('1')
+    const module = key => page.locator('[data-module-key=' + key + ']')
+    const row = index => page.locator(screen + ' [data-action-row="' + index + '"]')
+    async function show(control) {
+      const before = await canvas.evaluate(el => el.toDataURL())
+      await control.click()
+      await page.waitForFunction(({before, screen}) => document.querySelector(screen + ' canvas').toDataURL() !== before, {before, screen})
+    }
+    // The default face is covered by the full-frame/DPR comparisons. Check
+    // the other faces too: their large text used a different drawing path.
+    const nextFace = page.locator('[data-gesture=up]')
+    await show(nextFace)
+    await page.clock.setFixedTime(new Date('2026-11-26T15:33:02Z'))
+    await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+    await sampleLabel(page, '15', 0x171b17, text)
+    await sampleLabel(page, '33', 0x171b17, accent)
+    await show(nextFace)
+    await page.clock.setFixedTime(new Date('2026-11-26T15:33:04Z'))
+    await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+    await sampleLabel(page, '15:33', 0x171b17, text)
+    await show(module('photo'))
+    await sampleLabel(page, '全部照片  1/4', 0x665246, 0xfff4dc)
+    await show(module('pixel'))
+    await sampleLabel(page, '我的创作', 0x18312a, 0xa7bb9d)
+    await sampleLabel(page, '1/2', 0x18312a, muted)
+    await show(module('lyrics'))
+    await sampleLabel(page, '晚风经过窗边', 0x162b26, accent)
+    await show(module('settings'))
+    await sampleLabel(page, '声音', 0x192c28, text)
+    await show(page.locator(screen+' [data-screen-command=group]'))
+    const volume = page.locator('[data-val=volume]')
+    await sampleLabel(page, '音量 · ' + Number(await volume.textContent()), 0x172923, text)
+    await show(row(0))
+    const native = await sampleLabel(page, '中', selection, accent)
+    // Golden masks transcribed from the upstream 17.0.05 HEX distinguish the
+    // actual Latin, Han and replacement shapes from generic pixel fonts.
+    assert.deepEqual(trimInk(native), [
+      '.....#.....', '.....#.....', '.....#.....', '.....#.....', '###########', '#....#....#', '#....#....#',
+      '#....#....#', '#....#....#', '#....#....#', '###########', '#....#....#', '.....#.....', '.....#.....',
+      '.....#.....', '.....#.....'
+    ], '实际 LCD 的「中」须匹配字库')
+    const latin = await sampleLabel(page, 'A0', 0x172923, text)
+    assert.deepEqual(trimInk(latin), [
+      '..##......##..', '.#..#....#..#.', '.#..#...#....#', '#....#..#...##', '#....#..#..#.#',
+      '######..#.#..#', '#....#..##...#', '#....#..#....#', '#....#...#..#.', '#....#....##..'
+    ], '英文字母与数字须匹配 公开点阵')
+    await show(nextFace)
+    await show(nextFace)
+    const replacement = await sampleLabel(page, '🪩', selection, accent)
+    assert.deepEqual(trimInk(replacement), [
+      '######', '##..##', '#.##.#', '#.##.#', '####.#', '###.##', '###.##', '######', '###.##', '###.##',
+      '######'
+    ], '超出 BMP 的符号使用项目字库的替代字形')
+    await show(page.locator('[data-gesture=down]'))
+    await show(page.locator('[data-gesture=down]'))
+    await mode.selectOption('2')
+    const twice = await sampleLabel(page, '中', selection, accent)
+    assert.deepEqual(twice, native.flatMap(line => Array(2).fill([...line].map(pixel => pixel + pixel).join(''))), '2× 中文每点覆盖同色的 2×2 块')
+    await mode.selectOption('1')
+    await show(page.locator('[data-dial=volume][data-step="1"]'))
+    await sampleLabel(page, String(Number(await volume.textContent())), 0x263b33, accent)
+    await checkStudioFont(page)
+    console.log('PASS · 真实 LCD 五模块、旋钮和混排预设使用点阵字形，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
+  } finally { await page.close() }
+}

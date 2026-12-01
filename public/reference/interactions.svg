@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" width="1000" height="740" role="img" aria-labelledby="title desc">
+<title id="title">Touch and screen feedback</title><desc id="desc">First boot, navigation, volume and light overlays, and display power.</desc>
+<style>text{font-family:system-ui,sans-serif;fill:#18342f}.title{font-size:39px;font-weight:700}.head{font-size:21px;font-weight:650}.body{font-size:17px}.mono{font-family:monospace;font-size:15px;letter-spacing:1px}.inverse{fill:#fff9df}.accent{fill:#ac5011}</style><rect width="1000" height="740" rx="16" fill="#f8f7ee"/>
+<text class="mono" x="48" y="43">BARTOO  /  REFERENCE</text><text class="title" x="46" y="98">Touch and screen feedback</text><path d="M48 120h904" stroke="#789286"/>
+<rect x="48" y="150" width="904" height="120" rx="15" fill="#dce2d3"/>
+<text class="head" x="72" y="185">First boot</text><text class="body" x="72" y="222">Choose a language</text><path d="M262 211h40m-8-7 8 7-8 7" fill="none" stroke="#486457" stroke-width="3"/>
+<text class="head" x="333" y="185">Clock</text><text class="body" x="333" y="222">Swipe up or down for six faces</text><path d="M617 211h40m-8-7 8 7-8 7" fill="none" stroke="#486457" stroke-width="3"/>
+<text class="head" x="691" y="185">Other modules</text><text class="body" x="691" y="222">Swipe left or right</text>
+<path d="M48 311h414" stroke="#a8b6a8"/><text class="head" x="48" y="344">Browse the home screens</text><text class="body" x="48" y="374">Clock → Photos → Pixels → Lyrics → Settings.</text><text class="body" x="48" y="398">The Basic profile skips Lyrics.</text>
+<path d="M534 311h414" stroke="#a8b6a8"/><text class="head" x="534" y="344">Navigate a list</text><text class="body" x="534" y="374">Tap a visible row to choose an item. Swipe</text><text class="body" x="534" y="398">vertically to browse. Use Back to return.</text>
+<path d="M48 433h414" stroke="#a8b6a8"/><text class="head" x="48" y="466">Volume feedback</text><text class="body" x="48" y="496">Turn VOL to see the speaker, value and bar.</text><text class="body" x="48" y="520">The mute icon stays visible while muted.</text>
+<path d="M534 433h414" stroke="#a8b6a8"/><text class="head" x="534" y="466">Light feedback</text><text class="body" x="534" y="496">Turn LIGHT to see strip brightness. Turning</text><text class="body" x="534" y="520">off the strip leaves the LCD available.</text>
+<path d="M48 555h414" stroke="#a8b6a8"/><text class="head" x="48" y="588">Temporary overlays</text><text class="body" x="48" y="618">The latest adjustment updates the same overlay.</text><text class="body" x="48" y="642">It fades after the final turn.</text>
+<path d="M534 555h414" stroke="#a8b6a8"/><text class="head" x="534" y="588">Display off and standby</text><text class="body" x="534" y="618">First touch wakes a sleeping screen.</text><text class="body" x="534" y="642">A scheduled wake lights the LCD only.</text>
+<text class="mono" x="48" y="699">Screen coordinates: 160 × 128 px  /  Landscape LCD inside the portrait mobile workbench</text></svg>

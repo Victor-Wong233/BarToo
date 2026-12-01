@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" width="1000" height="740" role="img" aria-labelledby="title desc">
+<title id="title">触屏操作与设备反馈</title><desc id="desc">初次开机、触屏导航、音量和灯带浮层以及屏幕唤醒。</desc>
+<style>text{font-family:system-ui,sans-serif;fill:#18342f}.title{font-size:39px;font-weight:700}.head{font-size:21px;font-weight:650}.body{font-size:17px}.mono{font-family:monospace;font-size:15px;letter-spacing:1px}.inverse{fill:#fff9df}.accent{fill:#ac5011}</style><rect width="1000" height="740" rx="16" fill="#f8f7ee"/>
+<text class="mono" x="48" y="43">BARTOO  /  操作参考</text><text class="title" x="46" y="98">触屏操作与设备反馈</text><path d="M48 120h904" stroke="#789286"/>
+<rect x="48" y="150" width="904" height="120" rx="15" fill="#dce2d3"/>
+<text class="head" x="72" y="185">初次开机</text><text class="body" x="72" y="222">选择设备语言</text><path d="M262 211h40m-8-7 8 7-8 7" fill="none" stroke="#486457" stroke-width="3"/>
+<text class="head" x="333" y="185">表盘</text><text class="body" x="333" y="222">上下滑动切换六款表盘</text><path d="M617 211h40m-8-7 8 7-8 7" fill="none" stroke="#486457" stroke-width="3"/>
+<text class="head" x="691" y="185">其他模块</text><text class="body" x="691" y="222">向左或向右滑动</text>
+<path d="M48 311h414" stroke="#a8b6a8"/><text class="head" x="48" y="344">切换主界面</text><text class="body" x="48" y="374">表盘 → 照片 → 像素 → 歌词 → 设置。</text><text class="body" x="48" y="398">基础配置跳过歌词模块。</text>
+<path d="M534 311h414" stroke="#a8b6a8"/><text class="head" x="534" y="344">操作列表</text><text class="body" x="534" y="374">轻点可见行选中对应项目。</text><text class="body" x="534" y="398">上下滑动浏览，使用返回键回到上一级。</text>
+<path d="M48 433h414" stroke="#a8b6a8"/><text class="head" x="48" y="466">音量反馈</text><text class="body" x="48" y="496">转动 VOL 显示扬声器图标、数值和进度条。</text><text class="body" x="48" y="520">静音期间持续显示静音标记。</text>
+<path d="M534 433h414" stroke="#a8b6a8"/><text class="head" x="534" y="466">灯带反馈</text><text class="body" x="534" y="496">转动 LIGHT 显示灯带亮度。</text><text class="body" x="534" y="520">灯带熄灭时，LCD 仍可使用。</text>
+<path d="M48 555h414" stroke="#a8b6a8"/><text class="head" x="48" y="588">操作浮层</text><text class="body" x="48" y="618">连续转动时，同一个浮层内更新数值。</text><text class="body" x="48" y="642">停止转动后，浮层逐渐淡出。</text>
+<path d="M534 555h414" stroke="#a8b6a8"/><text class="head" x="534" y="588">息屏与待机</text><text class="body" x="534" y="618">息屏时首次触摸用于唤醒屏幕。</text><text class="body" x="534" y="642">定时开机仅点亮屏幕。</text>
+<text class="mono" x="48" y="699">屏幕坐标 160 × 128 像素  /  手机竖屏工作台内保留横向 LCD</text></svg>

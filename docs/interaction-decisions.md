@@ -1,0 +1,100 @@
+# Interaction decisions / 草图走查决定
+
+## Confirmed / 已确认
+
+- D01. The sketch has independent walkthrough starts. / 草图走查起点独立于正式首启。
+- D02. Selecting a thumbnail holds that photo until slideshow is started. / 选择照片后停留，主动开启幻灯才续播。
+- D03. Host devices control music playback and pause. / 手机或电脑控制音乐的播放和暂停。
+
+## Open / 待确认
+
+### D04 六款表盘怎样挑选？
+
+- 关联：`module.clock`、`hardware.wireframe`
+- 现状：草图每页显示两个缩略图及名称，上下滑全屏可直接换款。
+- 建议：每页两款，在 1× 核对文字与勾选。
+- 另一种做法：每页四款，选中后显示全名。
+
+**How should people choose among six faces?** The sketch shows two named thumbnails per page. Swiping on a full face changes it immediately. Suggested: Keep two per page and check text and selection at native scale. Alternative: Show four per page with a full name on selection.
+
+### D05 随机播放时如何倒序？
+
+- 关联：`module.photos`、`photos.app`
+- 现状：同时启用时，草图反播当轮随机队列。
+- 建议：随机模式隐藏倒序，回到顺序模式恢复倒序选择。
+- 另一种做法：始终提供倒序，按生成的随机队列逐张倒回。
+
+**How should reverse order work with shuffle?** With both options enabled, the sketch reverses the current shuffled queue. Suggested: Hide reverse during shuffle and restore that choice when leaving shuffle. Alternative: Allow reverse at all times and walk back through the generated shuffle.
+
+### D06 播放一遍时静图停多久？
+
+- 关联：`module.pixel`、`prototype.fixtures`
+- 现状：动图走完一轮，静图停五秒。
+- 建议：静图继续停五秒，动画走完实际周期。
+- 另一种做法：将此档改名为自动，讨论静图十秒。
+
+**How long should a still last in Play once?** An animation runs one cycle and a still lasts five seconds. Suggested: Keep five seconds for stills and one cycle for animations. Alternative: Rename the option Automatic and trial ten seconds for stills.
+
+### D07 手动换歌词样式要关闭混合吗？
+
+- 关联：`module.lyrics`、`media.session`
+- 现状：上下滑或点选样式都会退出混合，下首仍用手选样式。
+- 建议：上下滑临时换本曲样式；列表点选才固定。
+- 另一种做法：两种操作均固定，立即给出反馈。
+
+**Should a manual lyric style change end mixing?** Swiping and picking a style both disable mixing for future songs. Suggested: Make a swipe temporary for this song and a list selection persistent. Alternative: Keep both as persistent choices and show immediate confirmation.
+
+### D08 哪些设置放组首页？
+
+- 关联：`module.settings`、`settings.sound`、`settings.rgb`
+- 现状：声音首页提供预设，RGB 首页提供开关和亮度。
+- 建议：保持现有入口，用换预设、调暗两项任务验证。
+- 另一种做法：RGB 首页优先展示模式或灯色，亮度由旋钮调节。
+
+**Which controls should lead each settings group?** Sound starts with presets. RGB starts with power and brightness. Suggested: Keep these entries and test changing a preset and dimming the strip. Alternative: Lead RGB with mode or color and use the knob for brightness.
+
+### D09 手动唤醒回到哪一层？
+
+- 关联：`control.power`、`review.wake-memory`
+- 现状：草图回原子页，音乐暂停，灯带恢复原开关与亮度。
+- 建议：回最近全屏内容，灯与音乐恢复策略另行确认。
+- 另一种做法：保留完整页面栈，继续原来的设置。
+
+**Where should a manual wake return?** The sketch returns to the last subpage with music paused and restores the strip. Suggested: Return to the last fullscreen content and review light and audio separately. Alternative: Restore the stack and resume the previous setting.
+
+### D10 定时开机亮哪一页？
+
+- 关联：`settings.time`、`review.wake-memory`
+- 现状：现在回原子页。只亮屏、灯带熄灭、音乐暂停已确定。
+- 建议：显示上次所选表盘。
+- 另一种做法：显示最近的全屏内容。
+
+**What page should scheduled wake show?** The sketch restores the subpage. The LCD-only wake with strip off and music paused is confirmed. Suggested: Show the previously selected face. Alternative: Show the most recent fullscreen content.
+
+### D11 重新上电保留哪些偏好？
+
+- 关联：`review.wake-memory`、`settings.system`、`settings.language`
+- 现状：刷新保留语言和表盘，音量回示例值。实际断电保存待固件验证。
+- 建议：保留语言、表盘、音量、灯光、格式和定时，音乐保持暂停。
+- 另一种做法：仅保留必要配置，音量和灯光采用约定开机值。
+
+**Which preferences survive a power cycle?** Reload keeps the language and face and restores fixture volume. Power-loss persistence needs firmware tests. Suggested: Keep language, face, volume, lighting, formats and schedules, with music paused. Alternative: Keep essential settings only and define safe startup volume and light levels.
+
+### D12 两行以外的译名如何阅读？
+
+- 关联：`hardware.font`、`hardware.wireframe`、`settings.language`
+- 现状：草图约每 2.4 秒在同一热区换下两行。
+- 建议：先提供母语短标题，仅少数名称续显。
+- 另一种做法：保留全称，在所有超长名称使用分段续显。
+
+**How should labels longer than two lines be read?** The sketch rotates two-line segments in the same hit area about every 2.4 seconds. Suggested: Prefer concise native labels and cycle only the remaining long names. Alternative: Retain full names and cycle all labels longer than two lines.
+
+### D13 选好语言要再选表盘吗？
+
+- 关联：`nav.onboarding`、`module.clock`
+- 现状：选语言后进入第一款大字横排，轻点可打开选择器。
+- 建议：直接进入表盘，想换时再轻点。
+- 另一种做法：选语言后先显示六款选择器。
+
+**Should first run include choosing a face?** Picking a language opens Wide digits. Tap the face for the picker. Suggested: Show the face immediately and allow switching on demand. Alternative: Open the six-face picker immediately after choosing a language.
+

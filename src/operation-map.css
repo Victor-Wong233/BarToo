@@ -1,0 +1,328 @@
+.opmap {
+  --op-action: #efd093;
+  --op-feedback: #a1d8bc;
+  --op-pending: #cdbbe9;
+  --op-wire: #5c6966;
+  --op-trace: #e4c180;
+  container-type: inline-size;
+  min-width: 0;
+  background: #171b1c;
+}
+
+.opmap [hidden] { display: none !important; }
+
+.opmap-toolbar, .opmap-controls, .opmap-camera-controls, .opmap-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.opmap-toolbar {
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 9px 16px;
+  border-bottom: 1px solid #353b39;
+  background: #1b1f20;
+}
+
+.opmap-controls, .opmap-camera-controls { gap: 5px; }
+
+.opmap-key {
+  gap: 13px;
+  color: #c3c9c4;
+  font-size: .76rem;
+}
+
+.opmap-key span { display: inline-flex; align-items: center; gap: 5px; }
+.opmap-key span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--op-action);
+}
+
+.opmap-key .opmap-key-feedback::before { background: var(--op-feedback); }
+.opmap-key .opmap-key-pending::before { background: var(--op-pending); }
+
+.opmap-command {
+  min-height: 30px;
+  border: 1px solid #4c5450;
+  border-radius: 5px;
+  padding: 4px 9px;
+  color: #e0e4de;
+  font-size: .78rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: #252a29;
+}
+
+.opmap-command:disabled { opacity: .5; cursor: default; }
+.opmap-command:enabled:hover { border-color: #858777; background: #323734; }
+
+.opmap-camera-controls {
+  flex-wrap: nowrap;
+  padding-inline-start: 9px;
+  margin-inline-start: 3px;
+  border-inline-start: 1px solid #414945;
+}
+
+.opmap-camera-controls .opmap-command { min-width: 31px; }
+.opmap-zoom-value { min-width: 4.7em; font-variant-numeric: tabular-nums; }
+.opmap-hint { color: #a6b2ab; font-size: .75rem; line-height: 1.4; }
+
+.opmap-viewport {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  height: clamp(350px, 63vh, 760px);
+  overflow: clip;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  cursor: grab;
+  background-color: #171b1c;
+  background-image: radial-gradient(circle, #383f3b 1px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+.opmap-viewport[data-space-pan], .opmap-viewport[data-space-pan] * { cursor: grab; }
+.opmap-viewport[data-dragging], .opmap-viewport[data-dragging] * { cursor: grabbing; }
+.opmap-viewport:focus-visible { outline: 2px solid #e9c486; outline-offset: -3px; }
+
+.opmap-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: 0 0;
+}
+
+.opmap-tree, .opmap-children, .opmap-sections, .opmap-trail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.opmap-tree {
+  --op-edge: 30px;
+  --op-gap: 10px;
+  --op-elbow: 9px;
+  width: max-content;
+  font-size: 14px;
+  line-height: 1.43;
+}
+
+.opmap-item { position: relative; display: flex; align-items: center; }
+
+.opmap-tree > .opmap-item {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  align-items: center;
+}
+
+.opmap-item[data-depth="0"] > .opmap-node { grid-column: 2; grid-row: 1; }
+.opmap-root-branches { display: contents; }
+.opmap-wing { grid-row: 1; }
+.opmap-wing[data-side="left"] { grid-column: 1; direction: rtl; }
+.opmap-wing[data-side="right"] { grid-column: 3; }
+.opmap-wing { --op-edge: 48px; --op-gap: 40px; --op-elbow: 13px; }
+.opmap-wing .opmap-item .opmap-children { --op-edge: 30px; --op-gap: 10px; --op-elbow: 9px; }
+
+.opmap-sections, .opmap-children:not(.opmap-root-branches) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  gap: var(--op-gap);
+  padding-inline-start: var(--op-edge);
+}
+
+/* Each parent meets its subtree at the midpoint. Logical insets mirror the
+   lines along with the columns while button text retains its reading order. */
+.opmap-sections::before, .opmap-children:not(.opmap-root-branches)::before,
+.opmap-wing .opmap-item::before, .opmap-wing .opmap-item::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.opmap-sections::before, .opmap-children:not(.opmap-root-branches)::before {
+  inset-inline-start: 0;
+  top: 50%;
+  width: calc(var(--op-edge) / 2);
+  border-top: 1.5px solid var(--op-wire);
+}
+
+.opmap-wing .opmap-item::before {
+  inset-inline-start: calc(var(--op-edge) / -2);
+  top: 0;
+  bottom: calc(-1 * var(--op-gap));
+  border-inline-start: 1.5px solid var(--op-wire);
+}
+
+.opmap-wing .opmap-item::after {
+  inset-inline-start: calc(var(--op-edge) / -2);
+  top: 50%;
+  width: calc(var(--op-edge) / 2);
+  border-top: 1.5px solid var(--op-wire);
+}
+
+.opmap-wing .opmap-item:first-child::before { top: calc(50% + var(--op-elbow)); }
+.opmap-wing .opmap-item:last-child::before { bottom: calc(50% + var(--op-elbow)); }
+.opmap-wing .opmap-item:first-child:not(:only-child)::after {
+  height: var(--op-elbow);
+  border-inline-start: 1.5px solid var(--op-wire);
+  border-start-start-radius: var(--op-elbow);
+}
+.opmap-wing .opmap-item:last-child:not(:only-child)::after {
+  top: auto;
+  bottom: 50%;
+  height: var(--op-elbow);
+  border-top: 0;
+  border-bottom: 1.5px solid var(--op-wire);
+  border-inline-start: 1.5px solid var(--op-wire);
+  border-end-start-radius: var(--op-elbow);
+}
+.opmap-wing .opmap-item:only-child::before { display: none; }
+
+.opmap-item[data-trail] > .opmap-children:not(.opmap-root-branches)::before,
+.opmap-wing .opmap-item[data-trail]::after { border-color: var(--op-trace); }
+
+.opmap-node {
+  position: relative;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 9px;
+  direction: ltr;
+  width: max-content;
+  min-width: 74px;
+  max-width: 163px;
+  min-height: 37px;
+  margin: 0;
+  border: 1px solid #525f59;
+  border-radius: 8px;
+  padding: 7px 11px;
+  background: #232a29;
+  color: #e7e9e0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opmap-node:focus-visible { outline: 2px solid #ffe2a3; outline-offset: 3px; }
+.opmap-node:hover { filter: brightness(1.15); }
+.opmap-label { overflow-wrap: anywhere; }
+
+.opmap-node[aria-expanded]::after {
+  content: '+';
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #ffffff32;
+  border-radius: 50%;
+  color: #d1d6cb;
+  font: 14px/1 var(--bt-ui-font);
+}
+
+.opmap-node[aria-expanded=true]::after { content: '−'; }
+.opmap-wing[data-side="left"] .opmap-node { flex-direction: row-reverse; }
+
+.opmap-item[data-depth="0"] > .opmap-node {
+  max-width: none;
+  min-height: 56px;
+  padding: 12px 17px;
+  border-radius: 16px;
+  border-color: #efcc91;
+  background: #efce92;
+  color: #2b261c;
+  font-size: 1.12rem;
+  font-weight: 750;
+  box-shadow: 0 3px 12px #0004;
+}
+.opmap-item[data-depth="0"] > .opmap-node::after { border-color: #6c593799; color: #473b29; }
+
+.opmap-item:has(> [data-op-node="modules"]) { --op-branch: #9bcab6; }
+.opmap-item:has(> [data-op-node="navigation"]) { --op-branch: #9abbd2; }
+.opmap-item:has(> [data-op-node="power"]) { --op-branch: #c0afd7; }
+.opmap-item:has(> [data-op-node="controls"]) { --op-branch: #e2bd7c; }
+
+.opmap-item[data-depth="1"] > .opmap-node {
+  min-height: 45px;
+  max-width: 185px;
+  padding: 9px 13px;
+  border-color: color-mix(in srgb, var(--op-branch, #b6c8b7) 70%, #232726);
+  background: color-mix(in srgb, var(--op-branch, #b6c8b7) 12%, #1e2322);
+  color: var(--op-branch, #dbe4d9);
+  font-size: .95rem;
+  font-weight: 650;
+}
+.opmap-item[data-depth="1"] .opmap-children { --op-wire: color-mix(in srgb, var(--op-branch, #a6b4a7) 48%, #212b29); }
+.opmap-item[data-depth="2"] > .opmap-node { font-weight: 600; }
+.opmap-node:not([aria-expanded]) { max-width: 210px; }
+.opmap-node[data-kind=action] { color: var(--op-action); border-color: #6b5d43; background: #2e2b24; }
+.opmap-node[data-kind=feedback] { color: var(--op-feedback); border-color: #4a6858; background: #202e28; }
+.opmap-node[data-pending] { color: var(--op-pending); border-color: #6d5c7e; background: #2c2731; }
+.opmap-item[data-trail] > .opmap-node { border-color: #b89b69; }
+.opmap-node[aria-current=true] { outline: 2px solid var(--op-trace); outline-offset: 2px; }
+
+.opmap-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-height: 39px;
+  border-top: 1px solid #353c39;
+  padding: 8px 16px;
+  color: #bac5be;
+  background: #1c2120;
+  font-size: .77rem;
+  line-height: 1.45;
+}
+
+.opmap-crumb { overflow-wrap: anywhere; }
+.opmap-crumb + .opmap-crumb::before { content: '›'; margin-right: 7px; color: #8e9990; }
+.opmap-crumb:last-child { color: #efe8d9; font-weight: 600; }
+
+@container (max-width: 700px) {
+  .opmap-toolbar { gap: 7px 12px; padding: 8px 10px; }
+  .opmap-controls { gap: 5px; }
+  .opmap-key { gap: 9px; }
+  .opmap-hint { font-size: .72rem; }
+  .opmap-viewport { height: clamp(320px, 58vh, 600px); }
+  .opmap-trail { padding-inline: 10px; }
+}
+
+@container (max-width: 430px) {
+  .opmap-controls { width: 100%; }
+  .opmap-command { padding-inline: 6px; }
+  .opmap-camera-controls { margin-inline-start: auto; border: 0; padding: 0; gap: 3px; }
+  .opmap-wing { --op-edge: 24px; --op-gap: 32px; }
+  .opmap-item[data-depth="0"] > .opmap-node { max-width: 123px; padding: 9px 11px; font-size: 1rem; }
+  .opmap-item[data-depth="1"] > .opmap-node { max-width: 108px; padding: 7px 9px; gap: 5px; }
+}
+
+@container (max-width: 1000px) {
+  .opmap[data-overview] .opmap-label { text-wrap: balance; }
+  .opmap[data-overview] .opmap-wing { --op-edge: 23px; --op-gap: 20px; }
+  .opmap[data-overview] .opmap-wing .opmap-children { --op-edge: 18px; --op-gap: 6px; }
+  .opmap[data-overview] .opmap-node { padding: 3px 7px; gap: 4px; min-height: 32px; }
+  .opmap[data-overview] [data-depth="0"] > .opmap-node { max-width: 120px; padding: 9px; }
+  .opmap[data-overview] [data-depth="1"] > .opmap-node { max-width: 120px; }
+  .opmap[data-overview] [data-depth="2"] > .opmap-node { max-width: 143px; }
+}
+@container (max-width: 500px) {
+  .opmap[data-overview] .opmap-wing { --op-edge: 12px; --op-gap: 12px; --op-elbow: 5px; }
+  .opmap[data-overview] .opmap-wing .opmap-children { --op-edge: 10px; --op-gap: 5px; --op-elbow: 5px; }
+  .opmap[data-overview] .opmap-node { min-width: 0; padding: 4px 5px; gap: 3px; font-size: 14px; line-height: 1.3; }
+  .opmap[data-overview] .opmap-node[aria-expanded]::after { width: 12px; height: 12px; font-size: 12px; }
+  .opmap[data-overview] [data-depth="0"] > .opmap-node { max-width: 80px; padding: 7px; }
+  .opmap[data-overview] [data-depth="1"] > .opmap-node { max-width: 79px; }
+  .opmap[data-overview] [data-depth="2"] > .opmap-node { max-width: 83px; }
+}

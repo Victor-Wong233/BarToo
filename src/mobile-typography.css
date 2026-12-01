@@ -1,0 +1,27 @@
+/* The phone shell can use native text independently of the device's LCD raster. */
+:root[data-mobile-ui-font="system"] {
+  --bt-ui-font: -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, "Microsoft YaHei UI", sans-serif;
+  font-family: var(--bt-ui-font);
+}
+
+/* A 16px base also keeps the optional pixel face on its native glyph grid. */
+.mobile .mobile-device :is(
+  .mobile-header h1 span, .bt-device-state, .mobile-heading h2,
+  [data-screen-geometry], .bt-lcd-caption, .bt-module-notice, .bt-hint, .mobile-help,
+  .mobile-dial-label > span, .mobile-dial output, .mobile-buttons button,
+  .mobile-display-settings summary span, .mobile-tools label, .mobile-match-notice,
+  .mobile-size [data-lcd-size], .mobile-environment label, .bt-calibration p,
+  .bt-calibration-actions label, .bt-calibration button, .bt-ruler,
+  .bt-source-transport, .bt-telemetry
+) {
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.mobile .mobile-device .mobile-header h1 {
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+

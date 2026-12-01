@@ -1,0 +1,361 @@
+import frontPanelSvg from './front-panel.svg?raw'
+import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
+import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, holdSeconds, menu, moduleKeys, modules, regions, scenarios, sourceName } from './model.js';
+import { screenLabel, screenMarkup } from './screen.js';
+import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
+
+const icons={
+  previous:'<path d="M4 5v14m14-14L7 12l11 7z"/>',
+  next:'<path d="M20 5v14M6 5l11 7-11 7z"/>',
+  power:'<path d="M12 2v10m-5-7a8 8 0 1 0 10 0"/>',
+  mute:'<path d="M3 9h4l5-4v14l-5-4H3zm13 0q3 3 0 6m3-9q6 6 0 12"/>',
+  lamp:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>',
+  source:'<path d="M5 6h12l-3-3m3 15H5l3 3m11-8v5M5 11V6"/>'
+};
+export const hardwareIcon=id=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[id]+'</svg>';
+const icon=hardwareIcon;
+const hwTitles={previous:'@上一首',next:'@下一首',source:'sourceToggle',power:'power',mute:'muteToggle',lamp:'lampToggle'};
+const idForModule=k=>'module.'+(k==='photo'?'photos':k);
+const hwId={previous:'previous',next:'next',source:'source',powerShort:'power',powerHold:'power',volume:'volume',mute:'volume',light:'light',lamp:'light'};
+const moduleActions={
+  clock:['表盘列表','表盘设置'], photo:['照片','切换相簿'], pixel:['像素分类','像素设置'],
+  lyrics:['歌词主题','歌词设置'], settings:['更多']
+};
+function touchHint(s) {
+  if(s.standby || s.screenOff)return '';
+  if(!s.setupComplete)return ui('swipeHint');
+  if(menu(s) && menu(s).page!=='settings')return ui('menuHint');
+  const [tap,hold]=moduleActions[s.module];
+  return [ui('swipeHint'), ui('tap')+' · '+word(tap), hold && ui('hold')+' · '+word(hold)].filter(Boolean).join('  |  ');
+}
+
+export function hardwareButton(action, live=false){
+  const key=hwTitles[action];
+  const label=live ? (action==='source'?'SRC':icon(action)) : icon(action)+'<span data-ui="'+key+'">'+ui(key)+'</span>';
+  const prefix = live && action === 'source' ? ' data-ui-aria-prefix="SRC"' : '';
+  return '<button type="button"'+prefix+' data-act="'+action+'" data-ui-title="'+key+'" data-ui-aria="'+key+'" aria-label="'+ui(key)+'">'+label+'</button>';
+}
+function knob(type, action) {
+  return '<button type="button" class="bt-knob-row" data-ui-aria-prefix="'+(type==='volume'?'VOL':'LIGHT')+'" data-knob="'+type+'" data-act="'+action+'" data-ui-title="dialHint" data-ui-aria="'+hwTitles[action]+'"><i aria-hidden="true"></i></button>'
+}
+function slider(type,title,code,action){
+  return '<div class="bt-dial-line"><span class="bt-control-icon">'+icon(action)+'</span><div class="bt-control-name"><b data-ui="@'+title+'"></b><small>'+code+'</small></div><div class="bt-stepper"><button data-dial="'+type+'" data-step="-1" title="−" aria-label="− '+word(title)+'">−</button><output data-val="'+type+'"></output><button data-dial="'+type+'" data-step="1" title="+" aria-label="+ '+word(title)+'">＋</button></div>'+hardwareButton(action)+'</div>';
+}
+function touchHit(target) {
+  const command=target.closest('[data-screen-command]');
+  if(command)return 'command/'+command.dataset.screenCommand;
+  const row=target.closest('[data-action-row]');
+  if(row)return Number(row.dataset.actionRow);
+  return target.closest('[data-screen-back]')?'back':'background';
+}
+let panelInstance = 0
+function enclosure() {
+  // Each embedded SVG owns its gradients and patterns, even when two simulators share a page.
+  const prefix = 'panel' + (++panelInstance) + '-'
+  const artwork = frontPanelSvg.replaceAll('id="fp-', 'id="' + prefix).replaceAll('#fp-', '#' + prefix)
+  return '<div class="bt-chassis"><div class="bt-panel-art" aria-hidden="true">'+artwork+'</div>'+
+    '<div class="bt-mini-screen" data-touch="mini" role="application" tabindex="0" data-ui-aria="screen"></div>'+
+    '<div class="bt-knobs">'+knob('volume','mute')+knob('light','lamp')+'</div>'+
+    '<div class="bt-keys">'+['previous','next','source','power'].map(action=>hardwareButton(action,true)).join('')+'</div>'+
+    '<div class="bt-strip" aria-hidden="true"></div></div>'
+}
+export function environmentControls(){
+  // First-run replay has its own control in the independent wireframe workspace.
+  const scenarioOptions=Object.fromEntries(Object.entries(scenarios).filter(([id])=>id!=='first-boot'));
+  const keys={'lyrics-enabled':'withLyrics',basic:'basic',desk:'desk',bluetooth:'pairing',empty:'empty',night:'night','no-metadata':'noMetadata'};
+  const options=labels=>Object.keys(labels).map(value=>'<option value="'+value+'" data-ui="'+keys[value]+'">'+ui(keys[value])+'</option>').join('');
+  return '<label><span data-ui="profile"></span> <select data-region>'+options(regions)+'</select></label><label><span data-ui="scenario"></span> <select data-scenario>'+options(scenarioOptions)+'</select></label><div class="bt-source-transport" role="group" data-ui-aria="external"><span data-ui="external"></span><button type="button" data-external-playback></button></div>';
+}
+function template(rules){
+  return '<section class="bt-device" data-testid="device" tabindex="0" data-ui-aria="studio">'+
+    '<div class="bt-labs"><section class="bt-card"><header><h2 data-ui="screen"></h2><span data-screen-geometry></span></header><p class="bt-module-notice" role="status" hidden></p><div class="bt-modules" role="group" data-ui-aria="map"></div>'+lcdToolsMarkup+'<div class="bt-touch-lab">'+lcdViewportMarkup+'<div class="bt-gesture-set"><div class="bt-pad"><button data-gesture="up" data-ui-title="up" data-ui-aria="up">↑</button><button data-gesture="left" data-ui-title="left" data-ui-aria="left">←</button><button data-gesture="tap" data-ui-title="tap" data-ui-aria="tap">●</button><button data-gesture="right" data-ui-title="right" data-ui-aria="right">→</button><button data-gesture="down" data-ui-title="down" data-ui-aria="down">↓</button></div><div class="bt-minor"><button data-gesture="hold" data-ui="hold"></button><button data-gesture="back" data-ui="back"></button></div></div></div><p class="bt-hint" data-touch-hint></p></section>'+
+    '<section class="bt-card"><header><h2 data-ui="hardware"></h2></header>'+slider('volume','音量','VOL','mute')+slider('light','灯带亮度','LIGHT','lamp')+'<div class="bt-buttons">'+['previous','next','source','power'].map(x=>hardwareButton(x)).join('')+'</div><div class="bt-telemetry"><span data-status-source></span><span data-status-media></span><span data-status-lamp></span></div><p class="bt-hint"><span data-ui="dialHint"></span> <span data-ui="wheel"></span> <span data-power-hint></span></p></section></div>'+
+    '<section class="bt-stage"><header class="bt-stage-head"><span class="bt-plate-label"><i></i> <b data-ui="front"></b></span><span class="bt-device-state"></span></header><div class="bt-product">'+enclosure()+'</div><footer class="bt-stage-foot"><span>BarToo</span><div>'+environmentControls()+'</div></footer></section></section>';
+}
+
+function ensureStyle(){
+  const href=new URL('./device.css',import.meta.url).href;
+  if([...document.styleSheets].some(sheet=>sheet.href===href) || [...document.querySelectorAll('link[rel=stylesheet]')].some(el=>el.href===href))return;
+  const style=document.createElement('link'); style.rel='stylesheet';style.href=href;document.head.append(style);
+}
+
+export function mountDevice(root,options={}){
+  ensureStyle();
+  let savedProfile=null;
+  if(options.storageKey){
+    try{savedProfile=JSON.parse(localStorage.getItem(options.storageKey));}catch{}
+  }
+  const model=new DeviceModel(Date.now(),options.spec,options.storageKey?{profile:savedProfile}:undefined);
+  const rules=model.rules, controller=new AbortController();
+  if(options.wireframe && options.initialState)Object.assign(model.state,options.initialState);
+  let lastProfile=JSON.stringify(model.getProfile());
+  function persistProfile(){
+    if(!options.storageKey)return;
+    const next=JSON.stringify(model.getProfile());
+    if(next===lastProfile)return;
+    try{localStorage.setItem(options.storageKey,next);lastProfile=next;}catch{}
+  }
+  const listen=(el,event,fn,more={})=>el.addEventListener(event,fn,{...more,signal:controller.signal});
+  root.innerHTML=(options.renderLayout ?? template)(rules);
+  const host=root.querySelector('.bt-device'), $=sel=>host.querySelector(sel), all=sel=>Array.from(host.querySelectorAll(sel));
+  function localizeControls(){
+    translateShell(host);
+    const powerHint=$('[data-power-hint]');
+    if(powerHint)powerHint.textContent=ui('power')+' · '+word('按住约 '+holdSeconds(rules)+' 秒待机')+' · '+ui('shortPower');
+    for(const b of all('[data-dial]'))b.setAttribute('aria-label',(b.dataset.step==='-1'?'−':'+')+' '+word(b.dataset.dial==='volume'?'音量':'灯带亮度'));
+  }
+  localizeControls();
+  const miniScreen=$('[data-touch=mini]'), hitLayer=$('.bt-lcd-hit');
+  const moduleBar=$('.bt-modules'), moduleNotice=$('.bt-module-notice');
+  const step={volume:rules.model?.volumeStep ?? 5,light:rules.model?.lightStep ?? 5};
+  const geom=rules.screen || {width:160,height:128};
+  const raster=mountLcdPreview(host,geom,controller.signal,options.lcdStorageKey ?? (options.wireframe?'bartoo.wireframe.lcd-preview.v1':undefined),rules.mobileDisplays);
+  const feedbackMs=rules.overlayMs ?? 1000;
+  let previousFeedback=null;
+  $('[data-screen-geometry]').textContent=geom.width+' × '+geom.height+' PX';
+  host.style.setProperty('--bt-screen-ratio',geom.width+'/'+geom.height);
+  let pointer=null, powerFrame=0, holdTimer=0, lastSvg='', lastModules='', audioCtx=null, lastSignal='', destroyed=false, active=true;
+  const featureList=(options.spec?.groups || []).flatMap(g=>g.features);
+  const announce=(id,title)=>options.onContext?.({featureId:id,title:featureList.find(f=>f.id===id)?.title || title});
+  function render(){
+    if(destroyed || !active)return;
+    const s=model.state, el=$('.bt-device-state'), keys=moduleKeys(s), state=s.standby?word('待机'):s.screenOff?word('息屏'):ui('active');
+    const currentMenu=menu(s);
+    const hint=touchHint(s);
+    const hintEl=$('[data-touch-hint]');
+    hintEl.hidden=!hint;
+    if(hintEl.textContent!==hint)hintEl.textContent=hint;
+    host.dataset.page=currentMenu?.page || s.module;
+    host.dataset.cursor=String(currentMenu?.cursor ?? '');
+    for(const field of ['module','volume','source','playing','standby','screenOff','muted','lightOn','light','region','locale','faceId','clockFace','setupComplete'])host.dataset[field]=s[field];
+    el.textContent=state;
+    const notice=s.standby?ui('standbyNotice'):s.screenOff?ui('wake'):!s.setupComplete?ui('onboard'):'';
+    if(moduleNotice.textContent!==notice)moduleNotice.textContent=notice;
+    moduleNotice.hidden=!notice;
+    if(moduleBar)moduleBar.hidden=Boolean(notice);
+    const sig=getUiLocale()+'/'+keys.join('/');
+    if(moduleBar && sig!==lastModules){
+      moduleBar.innerHTML=keys.map(k=>'<button data-module-key="'+k+'">'+word(modules[k])+'</button>').join('');lastModules=sig;
+    }
+    all('[data-module-key]').forEach(b=>{b.setAttribute('aria-pressed',String(s.setupComplete && s.module===b.dataset.moduleKey));b.disabled=!s.setupComplete || s.standby || s.screenOff;});
+    $('[data-scenario]').disabled=!s.setupComplete;
+    const transport=$('[data-external-playback]'), playbackAction=!s.setupComplete?word('选择语言'):s.standby?word('待机'):word(externalPlaybackAction(s));
+    transport.disabled=!canControlPlayback(s);
+    if(transport.textContent!==playbackAction)transport.textContent=playbackAction;
+    $('[data-region]').value=s.region;$('[data-scenario]').value=s.scenario;
+    for(const type of ['volume','light']){
+      const out=$('[data-val="'+type+'"]');out.textContent=String(s[type]).padStart(2,'0');
+      const k=$('[data-knob="'+type+'"]');k.style.setProperty('--bt-angle',(-132+264*dialRatio(s,s[type]))+'deg');
+    }
+    for(const [act,b] of [['mute',s.muted],['lamp',s.lightOn]])all('[data-act="'+act+'"]').forEach(el=>el.setAttribute('aria-pressed',String(b)));
+    const color=colorValues[s.color], lvl=s.lightOn&&!s.standby?dialRatio(s,s.light):0;
+    host.style.setProperty('--bt-lamp-color',color);host.style.setProperty('--bt-lamp-power',lvl);
+    host.style.setProperty('--bt-lamp-speed',(4.4-s.lightSpeed*.8)+'s');host.dataset.lightMode=s.lightMode;
+    host.style.setProperty('--bt-lcd-intensity',String(s.screenOff||s.standby?1:Math.max(.08,s.displayBrightness/100)));
+    const progress=pointer?.kind==='power' && !pointer.completed && !s.standby ? Math.min(1,(performance.now()-pointer.at)/(rules.powerHoldMs ?? 1000)):null;
+    const svg=screenMarkup(s,progress,{sketch:options.wireframe===true});
+    const svgChanged=svg!==lastSvg;
+    if(svgChanged){
+      if(miniScreen)miniScreen.innerHTML=svg;
+      hitLayer.innerHTML=svg;lastSvg=svg;
+      const visible=Array.from(hitLayer.querySelectorAll('desc'),item=>item.textContent).filter(Boolean).join('，');
+      for(const screen of all('[data-touch]'))screen.setAttribute('aria-label',ui('screen')+' · '+(visible || state));
+    }
+    raster.update(hitLayer.firstElementChild,{feedbackUntil:s.overlay?.until,feedbackMs});
+    if(s.overlay && (svgChanged || s.overlay!==previousFeedback)){
+      // Keep both LCD views on the same deadline even when their content redraws.
+      const elapsed=Math.max(0,feedbackMs-(s.overlay.until-Math.max(s.now,Date.now())));
+      for(const layer of all('[data-feedback-overlay]')){
+        for(const running of layer.getAnimations())running.cancel();
+        layer.animate([{opacity:1,offset:0},{opacity:1,offset:0.75},{opacity:0,offset:1}],
+          {duration:feedbackMs,delay:-elapsed,fill:'both'});
+      }
+    }
+    previousFeedback=s.overlay;
+    $('.bt-lcd-caption').textContent=screenLabel({...s,locale:getUiLocale()});
+    $('[data-status-source]').textContent=word(sourceName(s));
+    $('[data-status-media]').textContent=s.standby?ui('audioOff'):s.muted?word('已静音'):s.playing?ui('playing'):ui('paused');
+    $('[data-status-lamp]').textContent=!s.standby&&s.lightOn?word('灯带')+' '+Math.round(dialRatio(s,s.light)*100)+'%':ui('lampOff');
+    const eventSig=[s.standby,s.screenOff,s.module,s.volume,s.light,s.muted,s.lightOn,s.source,s.playing,s.region,s.scenario,s.overlay?.text,s.photoIndex,currentMenu?.page,currentMenu?.cursor,s.event,s.locale,s.faceId,s.setupComplete,s.work[s.category],s.lyricTheme].join('|');
+    if(eventSig!==lastSignal){lastSignal=eventSig;options.onChange?.(model.getState());}
+  }
+  function audition(s){
+    if(s.muted || !s.volume || s.standby)return;
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+      audioCtx??=new Audio();void audioCtx.resume().catch(()=>{});
+      const t=audioCtx.currentTime, amp=audioCtx.createGain(), osc=audioCtx.createOscillator();
+      osc.type=['sine','triangle','sine','square','sawtooth'][s.preset] || 'sine';
+      osc.frequency.setValueAtTime(220,t);osc.frequency.setValueAtTime(329.63,t+.11);
+      amp.gain.setValueAtTime(.001,t);amp.gain.linearRampToValueAtTime(.05*s.volume/100,t+.018);amp.gain.exponentialRampToValueAtTime(.001,t+.32);
+      osc.connect(amp).connect(audioCtx.destination);osc.start(t);osc.stop(t+.33);osc.onended=()=>{osc.disconnect();amp.disconnect();};
+    }catch{/* Web Audio may be unavailable on the current host. */}
+  }
+  function dispatch(type,value) {
+    if(destroyed)return model.getState();
+    const prior=model.state, was=menu(prior), wasDark=prior.screenOff;
+    if(type!=='tick')model.tick(Date.now());
+    model.dispatch(type,value);
+    const s=model.state;
+    if(!wasDark && was?.page==='preset' && (type==='select'||(type==='gesture'&&value==='tap')))audition(s);
+    if(type!=='tick'){
+      const layer=s.stack.find(item=>['sound','display','rgb','connection','time','system'].includes(item.page));
+      let id=hwId[type]?'control.'+hwId[type]:layer?'settings.'+layer.page:idForModule(s.module);
+      if(!hwId[type] && (!s.setupComplete || was?.page==='setupLanguage'))id='nav.onboarding';
+      if(was?.page==='language' || menu(s)?.page==='language')id='settings.language';
+      if(type==='region')id='nav.modules';if(type==='scenario')id='prototype.fixtures';
+      if(wasDark && type==='gesture')id='screen.sleep';
+      if(type==='externalPlayback')id='media.session';
+      announce(id,modules[s.module]);
+      persistProfile();
+      lastSignal='';
+    }
+    render();return model.getState();
+  }
+  function stopPointer(){
+    const p=pointer;pointer=null;
+    if(p?.el && p.id!==undefined && p.el.hasPointerCapture?.(p.id))p.el.releasePointerCapture(p.id);
+    clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);render();
+  }
+  function delta(p,e){
+    const x=e.clientX-p.x,y=e.clientY-p.y,m=p.inverse;
+    return m?[m.a*x+m.c*y,m.b*x+m.d*y]:[x,y];
+  }
+  function startPower(e,el){
+    pointer={kind:'power',id:e.pointerId,el,at:performance.now(),completed:false};
+    if(!model.state.standby){
+      const draw=()=>{
+        if(pointer?.kind!=='power')return;
+        if(performance.now()-pointer.at>=(rules.powerHoldMs ?? 1000)){
+          pointer.completed=true;dispatch('powerHold');
+        }else{render();powerFrame=requestAnimationFrame(draw);}
+      };powerFrame=requestAnimationFrame(draw);
+    }
+  }
+  listen(host,'pointerdown',e=>{
+    if(e.button!==0 || pointer)return;
+    const el=e.target.closest('[data-touch],[data-knob],[data-act=power]');if(!el)return;
+    el.focus({preventScroll:true});el.setPointerCapture(e.pointerId);
+    if(el.dataset.act==='power')return startPower(e,el);
+    if(el.dataset.knob){
+      // The icon shares the dial's axes. Ignore its SVG scale so each tick
+      // still spans nine CSS pixels even when the whole panel is turned.
+      const matrix=el.querySelector('svg')?.getScreenCTM()?.inverse();
+      const scale=matrix && Math.hypot(matrix.a,matrix.b);
+      const inverse=scale?{a:matrix.a/scale,b:matrix.b/scale,c:matrix.c/scale,d:matrix.d/scale}:null;
+      pointer={kind:'knob',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,ticks:0,moved:false};return;
+    }
+    // Measure swipes in the LCD drawing's coordinates at every preview size.
+    const inverse=el.querySelector('svg')?.getScreenCTM()?.inverse();
+    pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(e.target),page:menu(model.state)?.page,moved:false,held:false};
+    holdTimer=setTimeout(()=>{if(!pointer || pointer.moved || pointer.kind!=='touch')return;pointer.held=true;dispatch('gesture','hold');},620);
+  });
+  listen(host,'pointermove',e=>{
+    if(!pointer || pointer.id!==e.pointerId || pointer.kind==='power')return;
+    const [dx,dy]=delta(pointer,e);
+    if(Math.max(Math.abs(dx),Math.abs(dy))>7){pointer.moved=true;clearTimeout(holdTimer);}
+    if(pointer.kind==='knob'){
+      const ticks=Math.trunc((Math.abs(dy)>=Math.abs(dx)?-dy:dx)/9);
+      if(ticks!==pointer.ticks){dispatch(pointer.el.dataset.knob,(ticks-pointer.ticks)*step[pointer.el.dataset.knob]);pointer.ticks=ticks;}
+    }
+  });
+  listen(host,'pointerup',e=>{
+    if(!pointer || pointer.id!==e.pointerId)return;
+    const p=pointer,[dx,dy]=delta(p,e);
+    if(p.kind==='power' && !p.completed)dispatch('powerShort');
+    if(p.kind==='knob' && !p.moved)dispatch(p.el.dataset.act);
+    if(p.kind==='touch' && !p.held){
+      const x=Math.abs(dx),y=Math.abs(dy);
+      if(Math.max(x,y)>=12){
+        if(x>=y*1.25)dispatch('gesture',dx<0?'left':'right');
+        else if(y>=x*1.25){
+          if(p.page && p.page!=='settings')dispatch('command',dy<0?'next':'previous');
+          else dispatch('gesture',dy<0?'up':'down');
+        }
+      }else if(!p.moved && Math.max(x,y)<=7)tapScreen(p,e);
+    }
+    stopPointer();
+  });
+  function tapScreen(press,event){
+    // Pointer capture retargets pointerup to the screen, even when released off the row.
+    const released=press.el.ownerDocument.elementFromPoint(event.clientX,event.clientY);
+    if(!released || !press.el.contains(released))return;
+    if(model.state.screenOff)return dispatch('gesture','tap');
+    const page=menu(model.state)?.page;
+    if(page!==press.page || touchHit(released)!==press.hit)return;
+    if(typeof press.hit==='number')return dispatch('select',press.hit);
+    if(press.hit.startsWith('command/'))return dispatch('command',press.hit.slice(8));
+    if(press.hit==='back' || page==='quick' || page==='photoMenu')return dispatch('gesture','back');
+    if(!page)dispatch('gesture','tap');
+  }
+  for(const event of ['pointercancel','lostpointercapture'])listen(host,event,e=>{if(pointer?.id===e.pointerId)stopPointer();});
+  listen(window,'blur',stopPointer);
+  listen(host,'wheel',e=>{
+    const el=e.target.closest('[data-knob],[data-touch]');
+    if(!el || !e.deltaY || (el.dataset.touch==='zoom' && (e.shiftKey || e.ctrlKey || Math.abs(e.deltaX)>Math.abs(e.deltaY))))return;e.preventDefault();
+    if(el.dataset.knob)dispatch(el.dataset.knob,(e.deltaY<0?1:-1)*step[el.dataset.knob]);
+    else dispatch('gesture',e.deltaY>0?'up':'down');
+  },{passive:false});
+  listen(host,'click',e=>{
+    const btn=e.target.closest('button');if(!btn)return;
+    if(btn.dataset.moduleKey)return dispatch('module',btn.dataset.moduleKey);
+    if(btn.dataset.gesture)return dispatch('gesture',btn.dataset.gesture);
+    if(btn.dataset.dial)return dispatch(btn.dataset.dial,Number(btn.dataset.step)*step[btn.dataset.dial]);
+    if(btn.hasAttribute('data-external-playback'))return dispatch('externalPlayback',!model.state.playing);
+    if(!btn.dataset.act)return;
+    if(btn.dataset.knob || btn.dataset.act==='power'){if(e.detail===0)dispatch(btn.dataset.act==='power'?'powerShort':btn.dataset.act);return;}
+    dispatch(btn.dataset.act);
+  });
+  listen(host,'change',e=>{
+    if(e.target.matches('[data-lcd-mode],[data-lcd-length],[data-lcd-adjust]'))announce('hardware.screen','横向显示区');
+    if(e.target.matches('[data-region]'))dispatch('region',e.target.value);
+    if(e.target.matches('[data-scenario]'))dispatch('scenario',e.target.value);
+  });
+  listen(host,'keydown',e=>{
+    if(e.target.matches('select,input,textarea,[data-lcd-scroll]') || e.target.closest('.bt-preview-tools,.bt-calibration') || e.ctrlKey||e.metaKey||e.altKey)return;
+    if((e.code==='Space'||e.code==='Enter') && e.target.closest('[data-act=power]')){
+      e.preventDefault();if(!e.repeat && !pointer)startPower({},e.target.closest('button'));return;
+    }
+    if(e.target.closest('button') && ['Space','Enter'].includes(e.code))return;
+    const knob=e.target.closest('[data-knob]')?.dataset.knob;
+    if(knob && ['ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.key)){
+      e.preventDefault();dispatch(knob,(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*step[knob]);return;
+    }
+    const gestures={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'tap',Escape:'back'};
+    if(gestures[e.key]){e.preventDefault();dispatch('gesture',gestures[e.key]);return;}
+    const key=e.key.toLowerCase();
+    if(key==='+'||key==='='||key==='-'){e.preventDefault();dispatch('volume',(key==='-'?-1:1)*step.volume);}
+    if(key==='['||key===']'){e.preventDefault();dispatch('light',(key==='['?-1:1)*step.light);}
+    if(!e.repeat && ['m','l','s'].includes(key)){e.preventDefault();dispatch({m:'mute',l:'lamp',s:'source'}[key]);}
+    if(key==='p'){e.preventDefault();if(!e.repeat && !pointer)startPower({},host);}
+  });
+  listen(host,'keyup',e=>{
+    if(pointer?.kind==='power' && pointer.id===undefined && ['KeyP','Space','Enter'].includes(e.code)){
+      e.preventDefault();if(!pointer.completed)dispatch('powerShort');stopPointer();
+    }
+  });
+  listen(window,'bartoo:ui-language',()=>{localizeControls();lastSvg='';render();});
+  render();
+  const timer=setInterval(()=>{model.tick(Date.now());render();},220);
+  function restartOnboarding(){
+    if(!options.wireframe)return;
+    stopPointer();dispatch('scenario','first-boot');
+  }
+  function jumpTo(key){
+    if(!options.wireframe || !moduleKeys(model.state).includes(key))return;
+    if(!model.state.setupComplete)model.dispatch('select',0);
+    if(model.state.standby)model.dispatch('powerShort');
+    if(model.state.screenOff)model.dispatch('gesture','tap');
+    dispatch('module',key);
+  }
+  function setActive(visible){
+    if(active===visible)return;
+    active=visible;
+    if(active)render();else stopPointer();
+  }
+  function cancelGesture(){
+    if(pointer)stopPointer();
+  }
+  return {getState:()=>model.getState(),dispatch,jumpTo,restartOnboarding,setActive,cancelGesture,destroy(){destroyed=true;controller.abort();clearInterval(timer);clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);if(audioCtx)void audioCtx.close().catch(()=>{});root.replaceChildren();}};
+}
+

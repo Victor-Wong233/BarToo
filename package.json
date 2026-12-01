@@ -1,0 +1,46 @@
+{
+  "name": "bartoo-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4836 --strictPort",
+    "dev:background": "node scripts/preview.mjs",
+    "mobile:lan": "node scripts/mobile-lan.mjs",
+    "build": "node scripts/spec.mjs check && vite build",
+    "spec": "node scripts/spec.mjs",
+    "map:export": "node scripts/export-outline.mjs",
+    "check": "node scripts/sync-front-panel.mjs && node scripts/spec.mjs check && node --test tests/*.test.mjs",
+    "verify:controls": "node scripts/check-control-feedback.mjs",
+    "verify:touch": "node scripts/check-touch-hit.mjs",
+    "verify:mobile": "node scripts/check-mobile.mjs",
+    "verify:mobile-ruler": "node scripts/check-mobile-ruler.mjs",
+    "verify:mobile-share": "node scripts/check-mobile-share.mjs",
+    "verify:mobile-refresh": "node scripts/check-mobile-refresh.mjs",
+    "verify:lcd": "node scripts/check-lcd-preview.mjs",
+    "verify:wake": "node scripts/check-scheduled-wake.mjs",
+    "verify:workbench": "node scripts/check-workbench.mjs",
+    "verify:wireframe": "node scripts/check-wireframe.mjs",
+    "verify:decisions": "node scripts/check-confirmed-interactions.mjs",
+    "verify:fingers": "node scripts/check-finger-paths.mjs",
+    "verify:admin": "node scripts/check-admin.mjs",
+    "verify:release": "npm run check && npm run verify:admin && npm run verify:fingers && npm run build && node scripts/verify-release.mjs",
+    "verify:public": "node scripts/check-public.mjs",
+    "audit:public": "node scripts/audit-public.mjs",
+    "panel:sync": "node scripts/sync-front-panel.mjs --write"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "jsqr": "1.4.0",
+    "playwright": "1.60.0",
+    "vite": "8.3.8"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "license": "MIT",
+  "description": "A local-first workbench for a pixel-display speaker simulator."
+}

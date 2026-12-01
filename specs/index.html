@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="bartoo-root" content="../">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts/typography.css">
+  <title>BarToo Standards</title>
+</head>
+<body class="admin">
+  <a data-admin-text="跳到正文" class="skip" href="#admin-main">Skip to content</a>
+  <header class="admin-header"><div><a href="../#device" class="admin-brand"><img src="/mark.svg" width="31" height="31" alt="">BarToo</a><span data-admin-text="项目规范后台">Standards workspace</span></div><div><select data-admin-language data-admin-aria="模拟器语言" aria-label="Workspace language"><option value="en" lang="en">English</option><option value="zh-Hans" lang="zh-Hans">简体中文</option></select><a data-admin-text="草图框架" href="../#wireframe">Wireframes</a><a data-admin-text="返回模拟器 ↗" href="../#device">Back to simulator ↗</a></div></header>
+  <div class="admin-shell">
+    <nav class="admin-nav" data-admin-aria="规范后台工作区" aria-label="Standards navigation" id="admin-nav"></nav>
+    <main id="admin-main" tabindex="-1"><p role="status">Loading standards…</p></main>
+  </div>
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

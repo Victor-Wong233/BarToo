@@ -1,0 +1,13 @@
+@font-face {
+  font-family: "BarToo Pixel";
+  src: url("./bartoo-pixel.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --bt-ui-font: "BarToo Pixel", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font-family: var(--bt-ui-font);
+  font-synthesis: none;
+}
