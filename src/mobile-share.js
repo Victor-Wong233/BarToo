@@ -1,5 +1,10 @@
 import { ui } from './shell-i18n.js'
-const metadata = new URL('mobile-share.json', new URL(import.meta.env.BASE_URL, document.baseURI))
+const root = new URL(import.meta.env.BASE_URL, document.baseURI)
+const metadata = new URL('mobile-share.json', root)
+// A static deployment (GitHub Pages) has no LAN preview service. Its
+// mobile-share.json says so with `public: true`, and the code then points at
+// the deployed phone simulator next to this page.
+const publicAddress = () => new URL('mobile/?auto=1', root).href
 
 function readAddress(value) {
   if (typeof value !== 'string') return null
@@ -7,7 +12,7 @@ function readAddress(value) {
     const url = new URL(value)
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
         /^(localhost|127\.|0\.0\.0\.0$|\[::1\]$)/i.test(url.hostname) ||
-        url.pathname !== '/mobile/' || url.searchParams.get('auto') !== '1') return null
+        !url.pathname.endsWith('/mobile/') || url.searchParams.get('auto') !== '1') return null
     return url.href
   } catch { return null }
 }
@@ -59,7 +64,9 @@ export function mountMobileShare() {
         throw Error('Preview status unavailable')
       }
       const data = await response.json()
-      const current = data.available && readAddress(data.url)
+      const current = data.available ? readAddress(data.url) : data.public === true ? readAddress(publicAddress()) : null
+      // The public link works from any network, so the same-Wi-Fi hint does not apply.
+      dialog.querySelector('[data-ui=wifi]')?.toggleAttribute('hidden', !data.available && data.public === true)
       if (!current) {
         clearCode()
         start.hidden = !data.canStart

@@ -1,1 +1,1 @@
-{"available":false,"canStart":false,"message":"请在电脑的本地开发工作台中打开扫码入口。"}
+{"available":false,"canStart":false,"public":true,"message":"公开站点的二维码指向线上手机模拟器；局域网预览请在电脑的本地开发工作台中打开。"}

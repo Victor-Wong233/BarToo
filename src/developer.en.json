@@ -108,8 +108,8 @@
     "en": "Mobile scale and touch"
   },
   "hardware.mobile-preview.description": {
-    "sourceHash": "cb9d7bc4",
-    "en": "The desktop QR code opens a stable LAN URL. All three phone profiles use one portrait column, with the LCD above the controls. Match the screen profile or default to iPhone 16 Plus. Use system or pixel UI type and calibrated physical or integer pixel size. Refreshing the URL loads the current workspace."
+    "sourceHash": "b0eddef6",
+    "en": "The desktop QR code opens a stable LAN URL; on the public site it opens the deployed phone simulator on the same site. All three phone profiles use one portrait column, with the LCD above the controls. Match the screen profile or default to iPhone 16 Plus. Use system or pixel UI type and calibrated physical or integer pixel size. Refreshing the URL loads the current workspace."
   },
   "hardware.mobile-preview.check.1": {
     "sourceHash": "04a6eaef",
