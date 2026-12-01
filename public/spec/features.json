@@ -61,10 +61,10 @@
       "Gaming"
     ],
     "appearance": {
-      "accent": "#ffbf63",
-      "text": "#f6f0d9",
-      "muted": "#abab99",
-      "selection": "#20352f"
+      "accent": "#5eead4",
+      "text": "#eef3fa",
+      "muted": "#94a3b8",
+      "selection": "#123b38"
     },
     "locales": [
       {
@@ -171,15 +171,15 @@
       }
     ],
     "wireframeLayout": {
-      "headerHeight": 36,
+      "headerHeight": 32,
       "backWidth": 36,
       "actionWidth": 36,
       "contentX": 4,
-      "contentY": 40,
-      "rowHeight": 38,
-      "rowGap": 4,
-      "gridCellWidth": 74,
-      "gridColumnGap": 4,
+      "contentY": 34,
+      "rowHeight": 44,
+      "rowGap": 2,
+      "gridCellWidth": 75,
+      "gridColumnGap": 2,
       "templates": [
         {
           "id": "fullscreen",

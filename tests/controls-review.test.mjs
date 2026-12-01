@@ -9,9 +9,8 @@ const wakeAt = new Date(2026, 10, 26, 8, 0).getTime()
 function deviceWithMorningTimer() {
   const device = new DeviceModel(wakeAt - 60000, spec)
   device.dispatch('module', 'settings')
-  device.dispatch('select', 4) // 时间与定时
-  device.dispatch('select', 4) // 定时开机，默认 08:00
-  device.dispatch('select', 0)
+  for (let i = 0; i < 5; i++) device.dispatch('gesture', 'up') // 第六组：定时
+  device.dispatch('command', 'part:0:1') // 定时开机开关，默认 08:00
   device.dispatch('module', 'photo')
   return device
 }
@@ -50,7 +49,7 @@ test('手动唤醒沿用灯带开关，运行中的设备到开机时刻保持�
 
   device.dispatch('module', 'settings')
   device.dispatch('externalPlayback', true) // 外部音源发起播放
-  device.dispatch('select', 1) // 显示
+  for (let i = 0; i < 4; i++) device.dispatch('gesture', 'down') // 回到第二组：显示
   device.dispatch('select', 2) // 立即息屏
   const running = device.dispatch('tick', wakeAt)
   assert.equal(running.screenOff, true)

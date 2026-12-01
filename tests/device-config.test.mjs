@@ -6,25 +6,26 @@ import { screenMarkup } from '../src/device/screen.js'
 
 const source = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
 
-test('rotary input, settings rows, selection and feedback share the configured range', () => {
+test('rotary input, on-screen steppers and feedback share the configured range', () => {
   const spec = structuredClone(source)
   Object.assign(spec.behavior.model, { rangeMin: 10, rangeMax: 20 })
   for (const control of ['volume', 'light']) {
     const device = new DeviceModel(0, spec)
     device.dispatch('module', 'settings')
-    device.dispatch('select', control === 'volume' ? 0 : 2)
-    device.dispatch('select', 1)
-    assert.equal(menu(device.state).page, control)
-    assert.deepEqual(menu(device.state).rows, Array.from({ length: 11 }, (_, i) => String(i + 10)))
+    if (control === 'light') { device.dispatch('gesture', 'up'); device.dispatch('gesture', 'up') }
+    const row = control === 'volume' ? 1 : 0, minus = control === 'volume' ? 0 : 1, plus = minus + 1
+    assert.equal(menu(device.state).controls[row].key, control)
     assert.equal(device.state[control], 20)
-
+    device.dispatch('command', 'part:' + row + ':' + plus)
+    assert.equal(device.state[control], 20)
     device.dispatch(control, -100)
     assert.equal(device.state[control], 10)
-    assert.equal(menu(device.state).checked, 0)
-    assert.equal(menu(device.state).cursor, 0)
     assert.equal(dialRatio(device.state, device.state.overlay.value), 0)
-    device.dispatch('select', 7)
-    assert.equal(device.state[control], 17)
+    device.dispatch('command', 'part:' + row + ':' + minus)
+    assert.equal(device.state[control], 10)
+    device.dispatch('command', 'part:' + row + ':' + plus)
+    assert.equal(device.state[control], 15)
+    assert.equal(menu(device.state).controls[row].value, 15)
     device.dispatch(control, 100)
     assert.equal(device.state[control], 20)
     assert.equal(dialRatio(device.state, device.state.overlay.value), 1)
