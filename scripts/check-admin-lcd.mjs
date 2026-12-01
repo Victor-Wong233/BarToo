@@ -32,7 +32,7 @@ export async function checkAdminLcd(page, base, spec) {
     async function matchingFrame(label, expectedColors = []) {
       await studio.waitForFunction(({selector, previous})=>{
         const canvas = document.querySelector(selector)
-        return canvas && canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255 && canvas.toDataURL() !== previous
+        return canvas && !canvas.dataset.moving && canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255 && canvas.toDataURL() !== previous
       }, {selector:deviceCanvas, previous})
       const expected = await device.evaluate(c=>c.toDataURL())
       await admin.waitForFunction(({selector, expected})=>document.querySelector(selector)?.toDataURL() === expected,
@@ -51,7 +51,7 @@ export async function checkAdminLcd(page, base, spec) {
       assert(painted, label + ' 应绘出指定的候选颜色')
       previous = expected
     }
-    const roles = {clock:['accent'], photo:[], pixel:['text','muted'], lyrics:['accent','text'], settings:['selection','accent','text']}
+    const roles = {clock:['accent'], photo:[], pixel:['text','muted'], lyrics:['accent','text'], settings:['accent','text']}
     for (const [key, colors] of Object.entries(roles)) {
       await studio.locator('[data-module-key=' + key + ']').click()
       await admin.goto(base + '/specs/#pages/' + key)

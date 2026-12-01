@@ -109,6 +109,8 @@ export async function checkLcdFonts(browser, url, appearance) {
       const before = await canvas.evaluate(el => el.toDataURL())
       await control.click()
       await page.waitForFunction(({before, screen}) => document.querySelector(screen + ' canvas').toDataURL() !== before, {before, screen})
+      // Page transitions blend two frames; sample only the settled frame.
+      await page.waitForFunction(screen => !document.querySelector(screen + ' canvas').dataset.moving, screen)
     }
     // The default face is covered by the full-frame/DPR comparisons. Check
     // the other faces too: their large text used a different drawing path.
@@ -117,25 +119,24 @@ export async function checkLcdFonts(browser, url, appearance) {
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:02Z'))
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-    await sampleLabel(page, '15', 0x171b17, text)
-    await sampleLabel(page, '33', 0x171b17, accent)
+    await sampleLabel(page, '15', 0x0a0e14, text)
+    await sampleLabel(page, '33', 0x0a0e14, accent)
     await show(nextFace)
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:04Z'))
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-    await sampleLabel(page, '15:33', 0x171b17, text)
+    await sampleLabel(page, '15:33', 0x0a0e14, text)
     await show(module('photo'))
-    await sampleLabel(page, '全部照片  1/4', 0x665246, 0xfff4dc)
+    await sampleLabel(page, '全部照片  1/4', 0x0a0e14, text)
     await show(module('pixel'))
-    await sampleLabel(page, '我的创作', 0x18312a, 0xa7bb9d)
-    await sampleLabel(page, '1/2', 0x18312a, muted)
+    await sampleLabel(page, '我的创作', 0x0a0e14, muted)
+    await sampleLabel(page, '1/2', 0x0a0e14, muted)
     await show(module('lyrics'))
-    await sampleLabel(page, '晚风经过窗边', 0x162b26, accent)
+    await sampleLabel(page, '晚风经过窗边', 0x0b1220, accent)
     await show(module('settings'))
-    await sampleLabel(page, '声音', 0x192c28, text)
-    await show(page.locator(screen+' [data-screen-command=group]'))
+    await sampleLabel(page, '声音', 0x1d2635, text)
     const volume = page.locator('[data-val=volume]')
-    await sampleLabel(page, '音量 · ' + Number(await volume.textContent()), 0x172923, text)
+    await sampleLabel(page, '声音预设', 0x141b26, text)
     await show(row(0))
     const native = await sampleLabel(page, '中', selection, accent)
     // Golden masks transcribed from the upstream 17.0.05 HEX distinguish the
@@ -145,7 +146,7 @@ export async function checkLcdFonts(browser, url, appearance) {
       '#....#....#', '#....#....#', '#....#....#', '###########', '#....#....#', '.....#.....', '.....#.....',
       '.....#.....', '.....#.....'
     ], '实际 LCD 的「中」须匹配字库')
-    const latin = await sampleLabel(page, 'A0', 0x172923, text)
+    const latin = await sampleLabel(page, 'A0', 0x141b26, text)
     assert.deepEqual(trimInk(latin), [
       '..##......##..', '.#..#....#..#.', '.#..#...#....#', '#....#..#...##', '#....#..#..#.#',
       '######..#.#..#', '#....#..##...#', '#....#..#....#', '#....#...#..#.', '#....#....##..'
@@ -164,7 +165,7 @@ export async function checkLcdFonts(browser, url, appearance) {
     assert.deepEqual(twice, native.flatMap(line => Array(2).fill([...line].map(pixel => pixel + pixel).join(''))), '2× 中文每点覆盖同色的 2×2 块')
     await mode.selectOption('1')
     await show(page.locator('[data-dial=volume][data-step="1"]'))
-    await sampleLabel(page, String(Number(await volume.textContent())), 0x263b33, accent)
+    await sampleLabel(page, String(Number(await volume.textContent())), 0x1d2635, accent)
     await checkStudioFont(page)
     console.log('PASS · 真实 LCD 五模块、旋钮和混排预设使用点阵字形，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
   } finally { await page.close() }

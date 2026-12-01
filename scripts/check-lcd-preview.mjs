@@ -107,7 +107,7 @@ async function compareTile(page, canvas, scale, dpr, watchface = null) {
 async function readWatchface(canvas) {
   return canvas.evaluate((el, accent) => {
     if (el.width !== 160 || el.height !== 128) throw Error('需要读取原生 1× 表盘')
-    const palette = [0x171b17, 0xadae95, accent, 0x4d5141, 0xd3ceba]
+    const palette = [0x0a0e14, 0x94a3b8, accent, 0x2b3648, 0xeef3fa]
     const regions = [
       {name:'星期和日期', top:0, bottom:32, minWidth:40, minHeight:5},
       {name:'时间点阵', top:32, bottom:87, minWidth:100, minHeight:30},
@@ -271,7 +271,6 @@ async function checkDisplay(browser, reference) {
     const row = n => lcd.locator(`[data-action-row="${n}"]`)
     assert.equal(await mode.inputValue(), '2')
     await within('[data-module-key=settings]').click()
-    await lcd.locator('[data-screen-command=group]').click()
     const before = await caption.textContent(), playing = await media.textContent()
     assert.match(before, /声音/)
     const miniWidth = (await within('[data-touch=mini] svg').boundingBox()).width

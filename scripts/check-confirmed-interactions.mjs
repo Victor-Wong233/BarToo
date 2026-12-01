@@ -92,13 +92,9 @@ try {
   assert.deepEqual(await main.locator('.bt-knobs button').evaluateAll(nodes=>nodes.map(n=>n.dataset.knob)),['volume','light'])
   assert.equal(await main.locator('.bt-labs [data-external-playback],.bt-product [data-external-playback]').count(),0)
   await module('settings')
-  await screen.locator('[data-screen-command=group]').click()
-  await at(main,'sound')
-  const soundRows=new Set()
-  for(let i=0;i<6;i++){
-    for(const label of await screen.locator('[data-action-row]').allTextContents())soundRows.add(label)
-    await gesture('up')
-  }
+  await at(main,'settings')
+  // Sound is the first carousel group; every control sits on that one screen.
+  const soundRows=new Set(await screen.locator('[data-sketch-region=content] desc').allTextContents())
   assert.ok([...soundRows].some(s=>s.includes('静音')))
   assert.ok(![...soundRows].some(s=>/播放音乐|暂停音乐/.test(s)),'机内声音设置只有声音相关控件')
 
@@ -122,11 +118,8 @@ try {
   assert(await external.isDisabled(),'未连接的手机不能播放')
   await module('settings')
   for(let i=0;i<3;i++)await gesture('up')
-  await screen.locator('[data-screen-command=group]').click()
-  await at(main,'connection')
-  await row(1).click()
-  await at(main,'bt')
-  await row(0).click() // 配对模拟手机
+  assert.match(await main.locator('.bt-lcd-caption').textContent(),/^连接/)
+  await row(1).click() // 蓝牙设备：配对模拟手机
   assert(await external.isEnabled())
   assert.equal(await playing(),'false')
   await external.click()

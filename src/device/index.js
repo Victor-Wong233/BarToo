@@ -1,6 +1,6 @@
 import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
-import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, holdSeconds, menu, moduleKeys, modules, regions, scenarios, sourceName } from './model.js';
+import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, gridPages, holdSeconds, menu, moduleKeys, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
 
@@ -19,14 +19,14 @@ const idForModule=k=>'module.'+(k==='photo'?'photos':k);
 const hwId={previous:'previous',next:'next',source:'source',powerShort:'power',powerHold:'power',volume:'volume',mute:'volume',light:'light',lamp:'light'};
 const moduleActions={
   clock:['表盘列表','表盘设置'], photo:['照片','切换相簿'], pixel:['像素分类','像素设置'],
-  lyrics:['歌词主题','歌词设置'], settings:['更多']
+  lyrics:['歌词主题','歌词设置'], settings:[]
 };
 function touchHint(s) {
   if(s.standby || s.screenOff)return '';
   if(!s.setupComplete)return ui('swipeHint');
   if(menu(s) && menu(s).page!=='settings')return ui('menuHint');
   const [tap,hold]=moduleActions[s.module];
-  return [ui('swipeHint'), ui('tap')+' · '+word(tap), hold && ui('hold')+' · '+word(hold)].filter(Boolean).join('  |  ');
+  return [ui('swipeHint'), tap && ui('tap')+' · '+word(tap), hold && ui('hold')+' · '+word(hold)].filter(Boolean).join('  |  ');
 }
 
 export function hardwareButton(action, live=false){
@@ -40,6 +40,41 @@ function knob(type, action) {
 }
 function slider(type,title,code,action){
   return '<div class="bt-dial-line"><span class="bt-control-icon">'+icon(action)+'</span><div class="bt-control-name"><b data-ui="@'+title+'"></b><small>'+code+'</small></div><div class="bt-stepper"><button data-dial="'+type+'" data-step="-1" title="−" aria-label="− '+word(title)+'">−</button><output data-val="'+type+'"></output><button data-dial="'+type+'" data-step="1" title="+" aria-label="+ '+word(title)+'">＋</button></div>'+hardwareButton(action)+'</div>';
+}
+// Spatial model for motion: modules sit side by side, same-level content is
+// stacked vertically, and quick sheets push in from the right.
+function motionKey(s){
+  const m=menu(s);
+  return {dark:s.screenOff||s.standby,module:s.module,depth:s.stack.length,page:m?.page,group:s.settingsGroup,
+    pageIndex:m?Math.floor(m.cursor/(gridPages.has(m.page)?4:2)):0,content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme].join('/'),
+    keys:moduleKeys(s)};
+}
+function motionKind(a,b,type,value){
+  if(a.dark!==b.dark)return b.dark?null:'fade';
+  if(b.dark)return null;
+  if(a.module!==b.module){
+    if(type==='gesture')return value==='left'?'left':'right';
+    return b.keys.indexOf(b.module)>a.keys.indexOf(a.module)?'left':'right';
+  }
+  if(b.depth>a.depth)return 'push';
+  if(b.depth<a.depth)return 'pop';
+  if(a.page!==b.page)return 'fade';
+  if(a.group!==b.group)return b.group>a.group?'up':'down';
+  if(a.pageIndex!==b.pageIndex)return b.pageIndex>a.pageIndex?'up':'down';
+  if(a.content!==b.content && type==='gesture' && (value==='up'||value==='down'))return value;
+  return 'fade';
+}
+// The front-panel screen is also its own touch surface, so it only fades:
+// moving it would shift live targets under a finger mid-gesture.
+function animateMini(svg,kind){
+  if(!svg?.animate || matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  svg.animate([{opacity:kind==='fade'?.5:.3},{opacity:1}],{duration:kind==='fade'?140:240,easing:'cubic-bezier(.22,1,.36,1)'});
+}
+function hitRect(target){
+  const el=target?.closest?.('[data-screen-command],[data-action-row],[data-screen-back]');
+  const r=el?.querySelector(':scope > rect');
+  if(!r)return null;
+  return {x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height')};
 }
 function touchHit(target) {
   const command=target.closest('[data-screen-command]');
@@ -114,6 +149,7 @@ export function mountDevice(root,options={}){
   let previousFeedback=null;
   $('[data-screen-geometry]').textContent=geom.width+' × '+geom.height+' PX';
   host.style.setProperty('--bt-screen-ratio',geom.width+'/'+geom.height);
+  let transition=null, transitionCount=0, miniTransition=0;
   let pointer=null, powerFrame=0, holdTimer=0, lastSvg='', lastModules='', audioCtx=null, lastSignal='', destroyed=false, active=true;
   const featureList=(options.spec?.groups || []).flatMap(g=>g.features);
   const announce=(id,title)=>options.onContext?.({featureId:id,title:featureList.find(f=>f.id===id)?.title || title});
@@ -161,7 +197,11 @@ export function mountDevice(root,options={}){
       const visible=Array.from(hitLayer.querySelectorAll('desc'),item=>item.textContent).filter(Boolean).join('，');
       for(const screen of all('[data-touch]'))screen.setAttribute('aria-label',ui('screen')+' · '+(visible || state));
     }
-    raster.update(hitLayer.firstElementChild,{feedbackUntil:s.overlay?.until,feedbackMs});
+    raster.update(hitLayer.firstElementChild,{feedbackUntil:s.overlay?.until,feedbackMs,transition});
+    if(svgChanged && transition && transition.id!==miniTransition){
+      miniTransition=transition.id;
+      animateMini(miniScreen?.firstElementChild,transition.kind);
+    }
     if(s.overlay && (svgChanged || s.overlay!==previousFeedback)){
       // Keep both LCD views on the same deadline even when their content redraws.
       const elapsed=Math.max(0,feedbackMs-(s.overlay.until-Math.max(s.now,Date.now())));
@@ -195,12 +235,17 @@ export function mountDevice(root,options={}){
     if(destroyed)return model.getState();
     const prior=model.state, was=menu(prior), wasDark=prior.screenOff;
     if(type!=='tick')model.tick(Date.now());
+    const before=motionKey(model.state);
     model.dispatch(type,value);
     const s=model.state;
+    if(type!=='tick'){
+      const kind=motionKind(before,motionKey(s),type,value);
+      if(kind)transition={kind,id:++transitionCount};
+    }
     if(!wasDark && was?.page==='preset' && (type==='select'||(type==='gesture'&&value==='tap')))audition(s);
     if(type!=='tick'){
-      const layer=s.stack.find(item=>['sound','display','rgb','connection','time','system'].includes(item.page));
-      let id=hwId[type]?'control.'+hwId[type]:layer?'settings.'+layer.page:idForModule(s.module);
+      const settingsId=settingsFeature(s);
+      let id=hwId[type]?'control.'+hwId[type]:settingsId || idForModule(s.module);
       if(!hwId[type] && (!s.setupComplete || was?.page==='setupLanguage'))id='nav.onboarding';
       if(was?.page==='language' || menu(s)?.page==='language')id='settings.language';
       if(type==='region')id='nav.modules';if(type==='scenario')id='prototype.fixtures';
@@ -214,6 +259,7 @@ export function mountDevice(root,options={}){
   }
   function stopPointer(){
     const p=pointer;pointer=null;
+    raster.setPress?.(null);
     if(p?.el && p.id!==undefined && p.el.hasPointerCapture?.(p.id))p.el.releasePointerCapture(p.id);
     clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);render();
   }
@@ -248,12 +294,14 @@ export function mountDevice(root,options={}){
     // Measure swipes in the LCD drawing's coordinates at every preview size.
     const inverse=el.querySelector('svg')?.getScreenCTM()?.inverse();
     pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(e.target),page:menu(model.state)?.page,moved:false,held:false};
+    const pressed=hitRect(e.target);
+    if(pressed)raster.setPress?.(pressed);
     holdTimer=setTimeout(()=>{if(!pointer || pointer.moved || pointer.kind!=='touch')return;pointer.held=true;dispatch('gesture','hold');},620);
   });
   listen(host,'pointermove',e=>{
     if(!pointer || pointer.id!==e.pointerId || pointer.kind==='power')return;
     const [dx,dy]=delta(pointer,e);
-    if(Math.max(Math.abs(dx),Math.abs(dy))>7){pointer.moved=true;clearTimeout(holdTimer);}
+    if(Math.max(Math.abs(dx),Math.abs(dy))>7){pointer.moved=true;clearTimeout(holdTimer);raster.setPress?.(null);}
     if(pointer.kind==='knob'){
       const ticks=Math.trunc((Math.abs(dy)>=Math.abs(dx)?-dy:dx)/9);
       if(ticks!==pointer.ticks){dispatch(pointer.el.dataset.knob,(ticks-pointer.ticks)*step[pointer.el.dataset.knob]);pointer.ticks=ticks;}

@@ -84,8 +84,8 @@
     "en": "Wireframe templates"
   },
   "hardware.wireframe.description": {
-    "sourceHash": "201d0ab5",
-    "en": "The independent 160 × 128 sketch links templates and touch regions to operation paths. D01 provides direct entry into modules and scenarios. Four templates and two-row lists remain under review before visual refinement."
+    "sourceHash": "a2a208de",
+    "en": "The independent 160 × 128 sketch links templates and touch regions to operation paths. D01 provides direct entry into modules and scenarios. Four templates and two-row lists remain under review before visual refinement. The interaction and visual standard (palette, targets, safe area, type, icons, motion and language checks) is docs/lcd-standard.md."
   },
   "hardware.wireframe.check.1": {
     "sourceHash": "4e637aea",
@@ -176,8 +176,8 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "0dddc3a4",
-    "en": "Horizontal swipes navigate top-level modules. Vertical swipes browse content, groups or the current list. Taps and holds depend on the active target. Back and right-swipe return to the actual entry point. Blank areas keep the selection."
+    "sourceHash": "7c368ea0",
+    "en": "Level one moves between modules with left and right swipes only. Up and down switch content at the same level: face, photo, pixel work, lyric style or settings group. A tap opens the module's quick sheet and a hold opens its settings. Sub-pages keep a top bar; the back key at left and a right swipe both return one level, and vertical swipes page through lists. Blank space never selects the focused item."
   },
   "nav.touch.check.1": {
     "sourceHash": "b80baf04",
@@ -196,8 +196,8 @@
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "644f9f4f",
-    "en": "Tap Clock for faces, Photos for four photo actions, Pixel for categories and Lyrics for styles. Photo actions cover library, albums, slideshow and settings. The phone or computer controls music playback."
+    "sourceHash": "cf77cd02",
+    "en": "A tap opens each module's quick sheet: a face list with previews, a four-tile photo menu (My photos, Now playing, Single/Slideshow, Photo settings), pixel categories or lyric styles. The gear at top right of the face, pixel and lyric sheets opens that module's settings. Slideshow controls photos only; the host controls music."
   },
   "nav.quick.check.1": {
     "sourceHash": "1651ad64",
@@ -232,8 +232,8 @@
     "en": "Clock faces"
   },
   "module.clock.description": {
-    "sourceHash": "47441261",
-    "en": "Six built-in faces are available. Tap for thumbnails and names, open the gear or hold for date format (including yyyy-mm-dd), 12/24-hour time and temperature units. The sketch immediately applies vertical swipes and remembers the last face."
+    "sourceHash": "4ba7e6f3",
+    "en": "Six built-in faces. A tap opens the face list with previews and names; the gear and a hold on the face open the same face settings, where date format (including yyyy-mm-dd) cycles in place, 24-hour time is a switch and the temperature unit toggles °C/°F. Vertical swipes change the face immediately and the choice persists after refresh."
   },
   "module.clock.check.1": {
     "sourceHash": "8bd84346",
@@ -252,8 +252,8 @@
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "1eeba9e2",
-    "en": "Tap for library, album, slideshow and settings. Swipe vertically inside an album. Hold for albums. Selecting a thumbnail stops on that photo (D02). Starting the slideshow waits a full interval. Opening a menu pauses the timer. Queue order, themes and overlays remain under review."
+    "sourceHash": "33d1c921",
+    "en": "A tap opens four tiles: My photos (albums, then a photo grid), Now playing (album names), Single/Slideshow and Photo settings (speed, theme, order, reverse, clock, weather; theme and order cycle in place, the rest are switches). Swipe vertically inside an album; hold for the album list. Selecting a thumbnail stops on that photo (D02); starting the slideshow waits a full interval, and menus pause the timer."
   },
   "module.photos.check.1": {
     "sourceHash": "657c58a3",
@@ -272,8 +272,8 @@
     "en": "Pixel art"
   },
   "module.pixel.description": {
-    "sourceHash": "592784f4",
-    "en": "Tap to pick a category. Open settings by gear or hold for borders and durations: one cycle or 3, 5, 10, 15, 30 or 60 seconds. The sketch can play a category or one piece. A still uses five seconds for one cycle."
+    "sourceHash": "8070fe2a",
+    "en": "A tap opens play categories; the gear or a hold opens pixel settings: duration (play once, or 3, 5, 10, 15, 30 or 60 seconds) and border, each showing its current value. Choosing a category plays it all; a single work can be chosen too. Vertical swipes change the work. Play once follows the animation cycle; stills use 5 seconds."
   },
   "module.pixel.check.1": {
     "sourceHash": "36a0e561",
@@ -292,8 +292,8 @@
     "en": "Lyrics"
   },
   "module.lyrics.description": {
-    "sourceHash": "a1c41bd8",
-    "en": "The lyrics-enabled profile offers fixed styles and automatic mixing. Tap for styles or use gear/hold for settings. Mixing changes styles at new tracks. Manual selection fixes the style without interrupting the track."
+    "sourceHash": "5bee79af",
+    "en": "Shown in the lyrics profile. A tap opens lyric styles; the gear or a hold opens playback settings, where Fixed style (default) or Auto mix is chosen on one page. Auto mix changes style on each valid track change; a manual style choice ends mixing. Track and progress continue."
   },
   "module.lyrics.check.1": {
     "sourceHash": "8b2dab18",
@@ -308,16 +308,16 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "ac7aa347",
-    "en": "Browse Sound, Display, RGB, Connection, Time and timers, and System. The sketch exposes common controls first with further settings under More. Return preserves the group. Review the shortcuts group by group."
+    "sourceHash": "3b267c70",
+    "en": "Settings are a vertical carousel of seven groups: Sound, Display, RGB lights, Connection, Time, Timers and System, with vertical dots in the title band. Each group fits one screen; switches, steppers, segments and cycling values apply in place. Only presets, clock setting, timer details, language, device info and reset open a second level, and back returns to the same group."
   },
   "module.settings.check.1": {
-    "sourceHash": "9ef90300",
-    "en": "Browse all six groups without applying the focused value. Open details or confirmation and return to the original group."
+    "sourceHash": "8a1e693a",
+    "en": "Swipe through all seven groups without applying anything; return from a second-level page or confirmation to the same group."
   },
   "module.settings.check.2": {
-    "sourceHash": "9bcfb71d",
-    "en": "Toggle or dim the strip in RGB and select a static color or animation. Turn the physical knob and compare values."
+    "sourceHash": "fbab2c56",
+    "en": "In the RGB group operate power, brightness, static/animated, swatches and effects in place; turning the knob keeps the group and value in sync."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
@@ -448,8 +448,8 @@
     "en": "Sound"
   },
   "settings.sound.description": {
-    "sourceHash": "960dd67c",
-    "en": "Choose Original (default), Hi-Fi, Outdoor, Retro or Gaming. Settings also offer volume and mute. The host controls play/pause (D03)."
+    "sourceHash": "a9c2612d",
+    "en": "One screen: preset (opens a list with audition), volume (− / +) and a mute switch. Presets are Original (default), Hi-Fi, Outdoor, Retro and Gaming. The host controls play/pause (D03)."
   },
   "settings.sound.check.1": {
     "sourceHash": "67db3cd9",
@@ -464,8 +464,8 @@
     "en": "Display"
   },
   "settings.display.description": {
-    "sourceHash": "6a3b5121",
-    "en": "Set LCD brightness, always on, automatic sleep or immediate screen-off. Screen-off preserves music and strip state."
+    "sourceHash": "3d888043",
+    "en": "One screen: screen brightness (− / +, 10–100), auto-off (always on, 30 s or 60 s, cycling) and Turn off now. Music and lights continue while the screen is off."
   },
   "settings.display.check.1": {
     "sourceHash": "b68a605c",
@@ -480,16 +480,16 @@
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "734eb7dd",
-    "en": "The group exposes strip power and brightness. Static mode applies colors directly. Dynamic presets may offer speed. Keep controls synchronized with LIGHT. App tuning needs hardware validation."
+    "sourceHash": "70c1bcf1",
+    "en": "One screen: power and brightness (− / +, same step as LIGHT), a static/animated segment, then five colour swatches or the preset effects (breathe, flow) with a speed step. Choices apply at once and turn the strip on; animated mode remembers the last effect. LIGHT stays in sync. App tuning and real output need integration."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "467ca6fe",
-    "en": "Select two different static swatches. Check their selection and the strip color."
+    "sourceHash": "98cd59d1",
+    "en": "Tap each of the five swatches and check the selection ring and strip colour."
   },
   "settings.rgb.check.2": {
-    "sourceHash": "4de25f2d",
-    "en": "In dynamic mode check the available speed options, then turn LIGHT and compare the brightness value."
+    "sourceHash": "790b47b3",
+    "en": "Switch to animated, pick both effects and change speed; turn LIGHT and check the on-screen value follows."
   },
   "settings.rgb.check.3": {
     "sourceHash": "161511db",
@@ -500,8 +500,8 @@
     "en": "Connection"
   },
   "settings.connection.description": {
-    "sourceHash": "d8ca1e2b",
-    "en": "Select USB or Bluetooth and inspect status. Pair or disconnect from the Bluetooth page. An unconnected source shows waiting."
+    "sourceHash": "f631ed50",
+    "en": "Source is a USB/Bluetooth segment. The Bluetooth row shows the connection state; tapping pairs the simulated phone or disconnects it. Choosing an unpaired Bluetooth source shows Waiting."
   },
   "settings.connection.check.1": {
     "sourceHash": "bba2d420",
@@ -512,8 +512,8 @@
     "en": "Time and schedules"
   },
   "settings.time.description": {
-    "sourceHash": "8e33293d",
-    "en": "Sync or set time, 12/24-hour format and date including yyyy-mm-dd. Wake and standby have times and repeat days and may cross midnight. A separate 30/60-minute timer triggers once. Scheduled wake lights the LCD only."
+    "sourceHash": "6564ee09",
+    "en": "Time group: sync or set the clock, a 24-hour switch and date format (cycling). Timers group: power-on and standby timers show their time and a switch, and open for time and repeat days (overnight allowed); one-time standby cycles off, 30 or 60 minutes. A scheduled wake lights only the screen. Face settings share time format and date format, including yyyy-mm-dd."
   },
   "settings.time.check.1": {
     "sourceHash": "5fd934aa",
@@ -528,8 +528,8 @@
     "en": "System"
   },
   "settings.system.description": {
-    "sourceHash": "abe749ed",
-    "en": "View language, device information and simulated firmware. Factory reset discloses its scope and requires confirmation before restarting first-run setup."
+    "sourceHash": "15c32a8a",
+    "en": "Language, device information (including simulated firmware) and factory reset. Reset discloses its scope and requires confirmation before restarting first-run setup."
   },
   "settings.system.check.1": {
     "sourceHash": "897177f7",
@@ -868,8 +868,8 @@
     "en": "Tap for the four photo actions"
   },
   "path.modules.photos.quick.list": {
-    "sourceHash": "a7ebafc7",
-    "en": "Tap Switch album"
+    "sourceHash": "67e7564a",
+    "en": "Tap Now playing · album names"
   },
   "path.modules.photos.quick.list.pick": {
     "sourceHash": "0fb177a0",
@@ -1152,8 +1152,8 @@
     "en": "Show that this source has no lyrics when unavailable"
   },
   "path.modules.settings": {
-    "sourceHash": "93cef784",
-    "en": "Settings: swipe to switch groups"
+    "sourceHash": "30eabbbd",
+    "en": "Settings · seven groups, one screen each"
   },
   "path.modules.settings.sound": {
     "sourceHash": "40e77494",
@@ -1228,8 +1228,8 @@
     "en": "Turn off or restore the strip and update the switch"
   },
   "path.modules.settings.rgb.brightness": {
-    "sourceHash": "25aed81e",
-    "en": "Select strip brightness"
+    "sourceHash": "effe8807",
+    "en": "Adjust strip brightness with − / +"
   },
   "path.modules.settings.rgb.brightness.result": {
     "sourceHash": "779d003b",
@@ -1292,8 +1292,8 @@
     "en": "Show disconnected and wait for a Bluetooth source"
   },
   "path.modules.settings.time": {
-    "sourceHash": "c49c694f",
-    "en": "Time and timers"
+    "sourceHash": "f5dedc1a",
+    "en": "Time · Timers"
   },
   "path.modules.settings.time.calibrate": {
     "sourceHash": "7a7683fa",
