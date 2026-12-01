@@ -1,9 +1,10 @@
 import { useInitializedDevice } from './initialized-device.mjs'
+import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { checkDefaultOverview, checkMapCanvas, checkMobileCanvas } from './check-map-canvas.mjs'
 
-const base = process.argv[2] ?? 'http://127.0.0.1:4836/'
+const base = process.argv[2] ?? localUrl('/')
 const url = new URL(base)
 assert(['localhost', '127.0.0.1', '[::1]'].includes(url.hostname), '使用本地工作台网址')
 let browser

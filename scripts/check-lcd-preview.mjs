@@ -1,9 +1,10 @@
 import { useInitializedDevice } from './initialized-device.mjs'
+import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { checkLcdFonts } from './check-lcd-fonts.mjs'
 
-const base = new URL(process.argv[2] ?? 'http://127.0.0.1:4836/')
+const base = new URL(process.argv[2] ?? localUrl('/'))
 assert(['http:', 'https:'].includes(base.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))
 const url = new URL('#device', base).href
 const deskUrl = new URL('reference/index.html', base).href
