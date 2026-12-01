@@ -2,6 +2,7 @@ import { useChineseUi } from './initialized-device.mjs'
 import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const base = new URL(process.argv[2] || localUrl('/'))
@@ -129,5 +130,25 @@ try {
   await page.locator('#mobile-share-retry').click()
   assert.equal(await decoded(page,'#mobile-share-large'),fixtureUrl)
   assert.equal(await page.locator('#mobile-share-fallback').isVisible(), false, '兼容只提供主地址的服务')
-  console.log('通过 · 标题和大图实际解码固定链接、主备分别复制、窄屏和原图对照入口、工作区切换以及不可用后重试')
+  // A static deployment: the page is served from a public host and its
+  // mobile-share.json only says it is public. The code is the phone simulator next to it.
+  const pages = 'https://bartoo-pages.test/'
+  const pagesContext = await browser.newContext({viewport:{width:980,height:820}})
+  await pagesContext.route(pages + '**', async route => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/mobile-share.json') return route.fulfill({json:JSON.parse(await readFile(new URL('../public/mobile-share.json', import.meta.url), 'utf8'))})
+    const response = await route.fetch({url: new URL(url.pathname + url.search, base).href})
+    return route.fulfill({response})
+  })
+  const pagesPage = await pagesContext.newPage()
+  await useChineseUi(pagesPage)
+  await pagesPage.goto(pages)
+  const publicMobile = pages + 'mobile/?auto=1'
+  assert.equal(await decoded(pagesPage, '#mobile-share-thumb'), publicMobile, '公开站点标题旁的小图指向线上手机模拟器')
+  await pagesPage.locator('#mobile-share-open').click()
+  assert.equal(await decoded(pagesPage, '#mobile-share-large'), publicMobile)
+  assert.equal(await pagesPage.locator('#mobile-share-url').getAttribute('href'), publicMobile)
+  assert.equal(await pagesPage.locator('#mobile-share-retry').isVisible(), false)
+  await pagesContext.close()
+  console.log('通过 · 标题和大图实际解码固定链接、主备分别复制、窄屏和原图对照入口、工作区切换、不可用后重试，以及公开站点指向线上手机页')
 } finally { await browser.close() }
