@@ -22,7 +22,8 @@ Key source areas:
 - `src/locales/*.js`, `src/shell-words.js`, `src/device/device-words.js`: UI and LCD strings for 19 languages (order in `docs/languages.md`).
 - `src/developer.en.json`: English translations of Simplified Chinese spec text, each tied to a source hash.
 - `scripts/`: dev-server middleware (`spec-admin.mjs`, `admin-audit.mjs`, `mobile-share-service.mjs`) and Playwright check scripts (`check-*.mjs`).
-- `docs/`: workflow, decisions register (`interaction-decisions.md`), roadmap, admin, fonts.
+- `docs/`: workflow, decisions register (`interaction-decisions.md`), LCD interaction and visual standard (`lcd-standard.md`), roadmap, admin, fonts.
+- `src/device/lcd-theme.js`: LCD colour tokens and metrics; `tests/lcd-standard.test.mjs` checks contrast, touch targets and text fit in 19 languages.
 
 ## Commands / 常用命令
 
@@ -48,6 +49,7 @@ In the cloud container, Playwright's Chromium is preinstalled; do not run `playw
 - Spec source text is authored in Simplified Chinese. When it changes, update the English entry in `src/developer.en.json` with `node scripts/check-developer-language.mjs --set <field-id> <text-file>`.
 - If you edit `src/device/front-panel.svg` or diagram sources, run `npm run panel:sync` and keep the digests in `features.json` in sync (`npm run check` fails otherwise).
 - When changing a control, check both the desktop workbench and the portrait mobile simulator.
+- LCD screens follow `docs/lcd-standard.md`: left/right only between modules, up/down within a level, targets of at least 32 px, 1× pixel text. New device copy needs all 19 locales in `src/device/device-labels.js`.
 - Distinguish simulated behavior from observations on a physical device in notes and acceptance records.
 - Only add assets that can be redistributed under the stated licenses. No PNG metadata, no embedded images/scripts in SVGs, no local paths or credentials (enforced by `audit:public`).
 - Docs are bilingual (English + Simplified Chinese); keep both in step when editing them.
