@@ -1,10 +1,11 @@
 import { useChineseUi } from './initialized-device.mjs'
+import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium, devices, webkit } from 'playwright'
 
-const address = new URL(process.argv[2] ?? 'http://127.0.0.1:4836/mobile/')
+const address = new URL(process.argv[2] ?? localUrl('/mobile/'))
 address.searchParams.delete('auto')
 address.searchParams.delete('model')
 const spec = JSON.parse(await readFile(new URL('../public/spec/features.json', import.meta.url), 'utf8'))

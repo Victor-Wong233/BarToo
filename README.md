@@ -17,6 +17,8 @@ npm run dev
 
 Open [the simulator](http://127.0.0.1:4836/), [the side-by-side reference diagrams](http://127.0.0.1:4836/reference/), or [the specification workbench](http://127.0.0.1:4836/specs/). The desktop server binds to loopback. Open the QR control on the desktop and start mobile preview, or run `npm run mobile:lan`. On a phone connected to the same LAN, scan the QR or type the address printed by that command. Refresh that address to load the current version. A network address change can change the numeric fallback.
 
+Working on several tasks at once in separate clones or git worktrees? Each checkout gets its own port: the first takes 4836, the next free one takes 4838, then 4840, and the terminal prints the address. The phone preview uses the desktop port plus one. Set `BARTOO_PORT` to choose a port yourself. The `verify:*` checks find the current checkout's port automatically.
+
 ## Try it
 
 1. Use the interface language selector to change the desktop or mobile controls. On the simulated display, choose a device language separately at first boot. Both selectors follow the same [19-language order](docs/languages.md).

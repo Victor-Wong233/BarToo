@@ -1,4 +1,5 @@
 import { useInitializedDevice } from './initialized-device.mjs'
+import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -9,7 +10,7 @@ import { lampColors } from '../src/device/model.js'
 const { values, positionals } = parseArgs({
   options: { url: { type: 'string' }, report: { type: 'string' } }, allowPositionals: true,
 })
-const base = new URL(values.url ?? positionals[0] ?? 'http://127.0.0.1:4836/')
+const base = new URL(values.url ?? positionals[0] ?? localUrl('/'))
 assert(['http:', 'https:'].includes(base.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))
 const specPath = base.pathname.includes('/reference') ? '/spec/features.json' : './spec/features.json'
 const res = await fetch(new URL(specPath, base))

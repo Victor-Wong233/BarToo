@@ -1,8 +1,9 @@
 import { useInitializedDevice } from './initialized-device.mjs'
+import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
-const url = new URL(process.argv[2] ?? 'http://127.0.0.1:4836/reference/index.html')
+const url = new URL(process.argv[2] ?? localUrl('/reference/index.html'))
 assert(['http:', 'https:'].includes(url.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
 const start = new Date('2026-01-05T08:00:05Z')
 const due = new Date('2026-01-05T08:01:00Z').getTime()

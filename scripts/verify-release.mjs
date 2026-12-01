@@ -20,7 +20,7 @@ const { values } = parseArgs({ options: {
   report: { type: 'string' }, help: { type: 'boolean', short: 'h' }
 } })
 if (values.help) {
-  console.log('node scripts/verify-release.mjs [--minutes 10] [--url http://127.0.0.1:4836/] [--report PATH]')
+  console.log('node scripts/verify-release.mjs [--minutes 10] [--url http://127.0.0.1:<port>/] [--report PATH]')
   process.exit(0)
 }
 const minutes = Number(values.minutes)

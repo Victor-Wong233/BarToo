@@ -9,11 +9,12 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { contentTypes, createMobileBuilds, mobileEntry } from './mobile-build.mjs'
 import { isLanAddress, lanAddress, mobileIdentity } from './mobile-network.mjs'
+import { mobilePort } from './dev-port.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const identity = mobileIdentity(root)
 const { values } = parseArgs({ options: {
-  host: { type: 'string' }, port: { type: 'string', default: '4837' }, serve: { type: 'boolean' }
+  host: { type: 'string' }, port: { type: 'string', default: String(mobilePort()) }, serve: { type: 'boolean' }
 } })
 const port = Number(values.port)
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('请输入有效的 TCP 端口')
