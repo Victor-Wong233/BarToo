@@ -407,12 +407,12 @@ function Toast({message}) {
     <${Text} x=${12} y=${95} value=${first} maxWidth=${maxWidth}/><${Text} x=${12} y=${114} value=${second} maxWidth=${maxWidth}/>`;
 }
 function KnobMeter({s,o}) {
-  const top=s.muted?26:6, bottom=110, railY=top+28, railHeight=bottom-railY;
+  const top=s.muted?26:6, bottom=110, railY=top+44, railHeight=bottom-railY;
   const ratio=Math.max(0,Math.min(1,(o.value-(s.rules?.model?.rangeMin ?? 0))/Math.max(1,(s.rules?.model?.rangeMax ?? 100)-(s.rules?.model?.rangeMin ?? 0))));
   const fill=Math.round(railHeight*ratio);
   return html`<${Rect} x=${104} y=${top} w=${52} h=${122-top} fill=${tone.raised} r=${12} stroke=${tone.line}/>
     <g data-feedback-icon=${o.kind} transform=${'translate(112 '+(top+5)+')'} fill="none" stroke=${tone.accent} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" dangerouslySetInnerHTML=${{__html:o.kind==='light'?'<circle cx="8" cy="8" r="3"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.5 1.5m7 7L13 13m0-10-1.5 1.5m-7 7L3 13"/>':'<path d="M1 5h3l4-3v12l-4-3H1z"/><path d="M11 5q3 3 0 6m2-8q5 5 0 10"/>'}}/>
-    <${Text} x=${128} y=${top+18} value=${say(s,o.text)} maxWidth=${26}/>
+    <${Text} x=${130} y=${top+37} value=${say(s,o.text)} anchor="middle" maxWidth=${46}/>
     <${Rect} x=${112} y=${railY} w=${8} h=${railHeight} fill=${tone.track} r=${4} data-meter-track="1"/>
     <${Rect} x=${112} y=${bottom-fill} w=${8} h=${fill} fill=${tone.accent} r=${4} data-meter-fill="1"/>
     <${Text} x=${150} y=${bottom+6} value=${String(o.value)} fill=${tone.accent} anchor="end" data-meter-value="1"/>`;
