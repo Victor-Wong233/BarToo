@@ -8,6 +8,7 @@
 - D08. Each settings group shows all its controls on one screen; groups switch up and down (spec 0.4.0, see [lcd-standard.md](lcd-standard.md)). / 设置每组一屏展示全部功能，上下切组（规范 0.4.0）。
 - D14. Left and right only move between modules; up and down switch content at the same level; tap opens a quick sheet, hold opens settings (spec 0.4.0). / 左右只切模块，上下切同级；轻点快捷页，长按直达设置。
 - D15. Position within the same level is vertical: a rail at the right edge stays on lists and settings and appears briefly after an up/down switch on content pages; the bottom page bar is removed. The module position is a capsule at the top (icon, name, five dots). Confirmed by the product owner on 2026-12-01. / 同级位置改为竖向表示：屏幕右侧位置条在列表与设置常驻，内容页上下切换后短暂浮现；取消底部横条。模块位置由顶部胶囊（图标、名称、五格点）提示。产品负责人 2026-12-01 确认。
+- D16. Pages that hold only list rows scroll continuously under the finger, with velocity-driven gliding and a rubber band at the ends; their position is a scroll bar. Pages split into whole screens (settings groups, faces, photos, works, lyric styles) show carousel dots, and outline frames mark the function levels. The module capsule moves to the bottom, switching watch faces shows no text overlay, text uses a smaller 12 px strike and icons are redrawn as unified pixel bitmaps. Requested by the product owner on 2026-12-01; this supersedes the rail and top capsule in D15. / 只有列表项的页面改为手指连续拖动滚动，带随速度滑行与两端回弹，位置用滑动条表示；按整屏划分的功能（设置组、表盘、照片、作品、歌词样式）用轮播点表示，并用线框划分功能层级。模块胶囊移到底部，切换表盘不弹文字浮层，文字改用更小的 12 px 点阵，图标重绘为统一的像素位图。产品负责人 2026-12-01 提出，取代 D15 中的位置条与顶部胶囊。
 
 ## Open / 待确认
 

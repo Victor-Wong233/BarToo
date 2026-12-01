@@ -1,5 +1,7 @@
 // LCD primitives: shapes, 1× pixel text, icons, touch targets and the
 // shared position rail. Every coordinate is a whole native pixel.
+import { createContext } from 'preact'
+import { useContext } from 'preact/hooks'
 import { html } from './html.js'
 import { textGeometry, textWidth } from '../lcd-text.js'
 import { tone, metrics } from '../lcd-theme.js'
@@ -16,52 +18,350 @@ export function Text({x, y, value, fill = tone.text, scale = 1, anchor = 'start'
   return html`<g data-lcd-text="1" ...${rest} fill=${fill} transform=${'translate(' + g.left + ' ' + g.top + ') scale(' + g.scale + ')'}><desc>${g.original}</desc>${g.glyphs.map(glyph => html`<path transform=${'translate(' + glyph.x + ' ' + glyph.y + ')'} d=${glyph.d}/>`)}</g>`
 }
 
-// 16 px icon grid, 2 px strokes. Every icon sits centred in a target of at least 32 px.
-export const iconPaths = {
-  volume: '<path d="M1 5h3l4-3v12l-4-3H1z"/><path d="M11 5q3 3 0 6m2-8q5 5 0 10"/>',
-  mute: '<path d="M1 5h3l4-3v12l-4-3H1z"/><path d="m11 6 4 4m0-4-4 4"/>',
-  light: '<circle cx="8" cy="8" r="3"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.5 1.5m7 7L13 13m0-10-1.5 1.5m-7 7L3 13"/>',
-  sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.5 1.5m7 7L13 13m0-10-1.5 1.5m-7 7L3 13"/>',
-  lamp: '<path d="M5 10a4.5 4.5 0 1 1 6 0v2H5z"/><path d="M6 14.5h4"/>',
-  back: '<path d="M10 3 5 8l5 5"/>',
-  gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2m0 9v2M1.5 8h2m9 0h2M3.4 3.4l1.4 1.4m6.4 6.4 1.4 1.4m0-9.2-1.4 1.4M4.8 11.2l-1.4 1.4"/>',
-  chevron: '<path d="m6 4 4 4-4 4"/>',
-  cycle: '<path d="M5 6 8 3l3 3M5 10l3 3 3-3"/>',
-  check: '<path d="m3 8 3.5 3.5L13 5"/>',
-  minus: '<path d="M4 8h8"/>',
-  plus: '<path d="M4 8h8M8 4v8"/>',
-  folder: '<path d="M1.5 13V3h4l1.5 2h7.5v8z"/>',
-  albums: '<path d="M2 4h9v9H2z"/><path d="M5 1.5h9.5V11"/>',
-  play: '<path d="M4 2.5v11l9-5.5z"/>',
-  single: '<path d="M2 3h12v10H2z"/><path d="m2 11 4-4 3 3 2-2 3 3"/>',
-  sliders: '<path d="M2 4h12M2 8h12M2 12h12"/><path d="M5 2.5v3m6 1v3M7 10.5v3"/>',
-  // Module glyphs for the module capsule.
-  clock: '<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/>',
-  photo: '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="m2 12 4-4 3 3 2-2 3.5 3.5"/><circle cx="11" cy="6" r=".8"/>',
-  pixel: '<path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/>',
-  lyrics: '<path d="M6 12V3l8-1.5v9"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10.5" r="2"/>',
-  settings: '<path d="M2 4h12M2 12h12"/><circle cx="5.5" cy="4" r="1.6"/><circle cx="10.5" cy="12" r="1.6"/><path d="M2 8h12"/><circle cx="8" cy="8" r="1.6"/>'
+// Pixel icons: 12 × 12 one-colour bitmaps centred in the 16 px icon box,
+// drawn as whole-pixel runs so edges stay crisp at every integer zoom.
+// Every icon sits centred in a target of at least 32 px.
+const bitmaps = {
+  volume: [
+    '............',
+    '.....#......',
+    '....##...#..',
+    '...###.#..#.',
+    '######..#.#.',
+    '######..#.#.',
+    '######..#.#.',
+    '######..#.#.',
+    '...###.#..#.',
+    '....##...#..',
+    '.....#......',
+    '............',
+  ],
+  mute: [
+    '............',
+    '.....#......',
+    '....##......',
+    '...###......',
+    '######.#...#',
+    '######..#.#.',
+    '######...#..',
+    '######..#.#.',
+    '...###.#...#',
+    '....##......',
+    '.....#......',
+    '............',
+  ],
+  light: [
+    '.....##.....',
+    '.#........#.',
+    '....####....',
+    '...######...',
+    '...######...',
+    '##.######.##',
+    '##.######.##',
+    '...######...',
+    '...######...',
+    '....####....',
+    '.#........#.',
+    '.....##.....',
+  ],
+  lamp: [
+    '....####....',
+    '...######...',
+    '..##....##..',
+    '..#......#..',
+    '..#......#..',
+    '..##....##..',
+    '...##..##...',
+    '....####....',
+    '....####....',
+    '............',
+    '....####....',
+    '.....##.....',
+  ],
+  back: [
+    '............',
+    '............',
+    '.......##...',
+    '......##....',
+    '.....##.....',
+    '....##......',
+    '....##......',
+    '.....##.....',
+    '......##....',
+    '.......##...',
+    '............',
+    '............',
+  ],
+  chevron: [
+    '............',
+    '............',
+    '...##.......',
+    '....##......',
+    '.....##.....',
+    '......##....',
+    '......##....',
+    '.....##.....',
+    '....##......',
+    '...##.......',
+    '............',
+    '............',
+  ],
+  gear: [
+    '.....##.....',
+    '.##.####.##.',
+    '.##########.',
+    '..###..###..',
+    '.###....###.',
+    '####....####',
+    '####....####',
+    '.###....###.',
+    '..###..###..',
+    '.##########.',
+    '.##.####.##.',
+    '.....##.....',
+  ],
+  cycle: [
+    '............',
+    '.....##.....',
+    '....####....',
+    '...######...',
+    '..###..###..',
+    '............',
+    '............',
+    '..###..###..',
+    '...######...',
+    '....####....',
+    '.....##.....',
+    '............',
+  ],
+  check: [
+    '............',
+    '............',
+    '..........##',
+    '.........##.',
+    '........##..',
+    '.##....##...',
+    '..##..##....',
+    '...####.....',
+    '....##......',
+    '............',
+    '............',
+    '............',
+  ],
+  minus: [
+    '............',
+    '............',
+    '............',
+    '............',
+    '............',
+    '..########..',
+    '..########..',
+    '............',
+    '............',
+    '............',
+    '............',
+    '............',
+  ],
+  plus: [
+    '............',
+    '............',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '..########..',
+    '..########..',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '............',
+    '............',
+  ],
+  folder: [
+    '............',
+    '............',
+    '#####.......',
+    '#...#.......',
+    '#...########',
+    '#..........#',
+    '#..........#',
+    '#..........#',
+    '#..........#',
+    '#..........#',
+    '############',
+    '............',
+  ],
+  albums: [
+    '............',
+    '...#########',
+    '...#.......#',
+    '#########..#',
+    '#.......#..#',
+    '#.......#..#',
+    '#.......#..#',
+    '#.......####',
+    '#.......#...',
+    '#.......#...',
+    '#########...',
+    '............',
+  ],
+  play: [
+    '............',
+    '..#.........',
+    '..###.......',
+    '..#####.....',
+    '..#######...',
+    '..#########.',
+    '..#########.',
+    '..#######...',
+    '..#####.....',
+    '..###.......',
+    '..#.........',
+    '............',
+  ],
+  single: [
+    '............',
+    '############',
+    '#..........#',
+    '#.......##.#',
+    '#.......##.#',
+    '#..........#',
+    '#...#......#',
+    '#..###..#..#',
+    '#.#####.##.#',
+    '############',
+    '............',
+    '............',
+  ],
+  sliders: [
+    '..##........',
+    '############',
+    '..##........',
+    '............',
+    '.......##...',
+    '############',
+    '.......##...',
+    '............',
+    '....##......',
+    '############',
+    '....##......',
+    '............',
+  ],
+  clock: [
+    '....####....',
+    '..##....##..',
+    '.#........#.',
+    '.#...#....#.',
+    '#....#.....#',
+    '#....#.....#',
+    '#....####..#',
+    '#..........#',
+    '.#........#.',
+    '.#........#.',
+    '..##....##..',
+    '....####....',
+  ],
+  photo: [
+    '............',
+    '############',
+    '#..........#',
+    '#......##..#',
+    '#......##..#',
+    '#..#.......#',
+    '#.###......#',
+    '#####...#..#',
+    '######.###.#',
+    '############',
+    '............',
+    '............',
+  ],
+  pixel: [
+    '###...###...',
+    '###...###...',
+    '###...###...',
+    '...###...###',
+    '...###...###',
+    '...###...###',
+    '###...###...',
+    '###...###...',
+    '###...###...',
+    '...###...###',
+    '...###...###',
+    '...###...###',
+  ],
+  lyrics: [
+    '.....#######',
+    '.....#######',
+    '.....#.....#',
+    '.....#.....#',
+    '.....#.....#',
+    '.....#.....#',
+    '.....#...###',
+    '..####..####',
+    '.#####..####',
+    '.#####...##.',
+    '..###.......',
+    '............',
+  ],
 }
+bitmaps.sun = bitmaps.light
+bitmaps.settings = bitmaps.gear
+function runsOf(rows) {
+  let d = ''
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length;) {
+      if (row[x] !== '#') { x++; continue }
+      const start = x
+      while (row[x] === '#') x++
+      d += 'M' + (start + 2) + ' ' + (y + 2) + 'h' + (x - start) + 'v1h-' + (x - start) + 'z'
+    }
+  })
+  return d
+}
+export const iconBitmaps = bitmaps
+export const iconPaths = Object.fromEntries(Object.entries(bitmaps).map(([kind, rows]) => [kind, runsOf(rows)]))
 
-export const Icon = ({kind, x, y, color = tone.accent, width = 2, ...rest}) =>
-  html`<g ...${rest} transform=${'translate(' + x + ' ' + y + ')'} fill="none" stroke=${color} stroke-width=${width} stroke-linecap="round" stroke-linejoin="round" dangerouslySetInnerHTML=${{__html: iconPaths[kind]}}/>`
+export const Icon = ({kind, x, y, color = tone.accent, width: _stroke, ...rest}) =>
+  html`<path data-icon=${kind} ...${rest} transform=${'translate(' + x + ' ' + y + ')'} fill=${color} d=${iconPaths[kind]}/>`
 
 /** A touch target: the first child rect is the exact hit box (tests and hit
  * testing read it), the rest is the drawing inside it. */
-export const Hit = ({attrs, x, y, w, h, children}) =>
-  html`<g ...${attrs}><rect x=${x} y=${y} width=${w} height=${h} fill="transparent"/>${children}</g>`
+export function Hit({attrs, x, y, w, h, children}) {
+  // Rows sliding past a list edge keep their drawing but carry no target.
+  if (!useContext(Targets)) return html`<g>${children}</g>`
+  return html`<g ...${attrs}><rect x=${x} y=${y} width=${w} height=${h} fill="transparent"/>${children}</g>`
+}
+const Targets = createContext(true)
+export const HitsOff = ({children}) => html`<${Targets.Provider} value=${false}>${children}</${Targets.Provider}>`
 
-/** Vertical position rail at the right edge: one meaning everywhere,
- * "where am I among the items of this level". */
-export function Rail({index, count, top, bottom, opacity, backdrop = false}) {
-  if (count < 2) return null
-  const height = bottom - top, thumb = Math.max(6, Math.round(height / count))
-  const y = top + Math.round((height - thumb) * index / (count - 1))
+/** Scroll bar for continuous lists: the thumb's length is the visible share
+ * of the list, its position the scroll offset. An overscroll shortens it. */
+export function Scrollbar({scroll, max, viewport, content, top, bottom}) {
+  if (max <= 0) return null
+  const track = bottom - top, over = scroll < 0 ? -scroll : scroll > max ? scroll - max : 0
+  const thumb = Math.max(6, Math.round(track * viewport / content) - Math.round(over))
+  const y = top + Math.round((track - thumb) * Math.min(1, Math.max(0, scroll / max)))
   const x = metrics.rail
-  return html`<g data-position-rail=${index + 1 + '/' + count} opacity=${opacity}>
-    ${backdrop ? html`<${Rect} x=${x - 3} y=${top - 3} w=${8} h=${height + 6} fill=${tone.bg} r=${4} fill-opacity=".72"/>` : null}
-    <${Rect} x=${x} y=${top} w=${2} h=${height} fill=${tone.track} r=${1}/>
-    <${Rect} x=${x} y=${y} w=${2} h=${thumb} fill=${tone.accent} r=${1} data-rail-thumb="1"/>
+  return html`<g data-scrollbar=${Math.round(Math.min(max, Math.max(0, scroll))) + '/' + max}>
+    <${Rect} x=${x} y=${top} w=${2} h=${track} fill=${tone.track} r=${1}/>
+    <${Rect} x=${x} y=${y} w=${2} h=${thumb} fill=${tone.accent} r=${1} data-scroll-thumb="1"/>
+  </g>`
+}
+
+/** Carousel dots for screens that switch as whole pages (settings groups,
+ * watch faces, photos): one dot per screen, the current one a lime bar. */
+export function Dots({index, count, cy = 76, opacity, backdrop = false}) {
+  if (count < 2) return null
+  const pitch = count > 8 ? 4 : 6, active = 8, height = (count - 1) * pitch + active
+  const top = Math.round(cy - height / 2), x = metrics.rail - 1
+  let y = top
+  const dots = Array.from({length: count}, (_, i) => {
+    const on = i === index, at = y
+    y += on ? active + pitch - 3 : pitch
+    return html`<${Rect} x=${x} y=${at} w=${3} h=${on ? active : 3} fill=${on ? tone.accent : tone.track} data-dot=${on ? 'on' : 'off'}/>`
+  })
+  return html`<g data-carousel-dots=${index + 1 + '/' + count} opacity=${opacity}>
+    ${backdrop ? html`<${Rect} x=${x - 2} y=${top - 3} w=${7} h=${height + 6} fill=${tone.bg} r=${3}/>` : null}
+    ${dots}
   </g>`
 }
 

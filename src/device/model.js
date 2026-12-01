@@ -10,6 +10,17 @@ export const localeList = s => s.rules?.locales ?? [{id:'en',label:'English'},{i
 export const photoSpeeds=[3000,5000,10000,15000,30000,60000];
 export const pixelDurations=[0,3000,5000,10000,15000,30000,60000];
 export const gridPages=new Set(['photoMenu','photoGrid']);
+// List pages scroll continuously under the finger; rows are one 32 px target tall.
+export const defaultLayout={headerHeight:32,backWidth:36,actionWidth:36,contentX:4,contentY:32,rowHeight:32,rowGap:0,gridRowHeight:44,gridCellWidth:75,gridColumnGap:2};
+export const layoutOf=s=>({...defaultLayout,...s.rules?.wireframeLayout});
+/** Scroll geometry of one list page, in native LCD pixels. */
+export function listGeometry(s,page,count) {
+  const g=layoutOf(s), grid=gridPages.has(page), columns=grid?2:1;
+  const row=grid?g.gridRowHeight:g.rowHeight, pitch=row+(grid?g.gridColumnGap:g.rowGap);
+  const top=g.contentY, viewport=(s.rules?.screen?.height ?? 128)-top;
+  const lines=Math.ceil(count/columns), content=Math.max(0,lines*pitch-(lines?pitch-row:0));
+  return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport)};
+}
 const moduleSettings={clock:'clockSettings',photo:'photoSettings',pixel:'pixelSettings',lyrics:'lyricSettings'};
 const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'themes'};
 export const albums = ['全部照片', '家人', '旅行'];
@@ -251,10 +262,31 @@ export class DeviceModel {
   }
   open(page) {
     const s=this.state;
-    s.stack.push({page,cursor:0});
+    s.stack.push({page,cursor:0,scroll:0});
     const m=menu(s);
     if (m.checked>0) s.stack.at(-1).cursor=m.checked;
+    this.reveal(true);
     s.overlay=null;
+  }
+  // Scroll the top list so its focused row is fully visible; `centre` opens a
+  // list with the checked row in the middle of the viewport where possible.
+  reveal(centre=false) {
+    const s=this.state, layer=s.stack.at(-1), m=menu(s);
+    if(!layer || !m || m.page==='settings')return;
+    const g=listGeometry(s,m.page,m.rows.length), top=Math.floor(m.cursor/g.columns)*g.pitch;
+    let scroll=Math.min(g.max,Math.max(0,layer.scroll ?? 0));
+    if(centre)scroll=top-Math.round((g.viewport-g.row)/2/g.pitch)*g.pitch;
+    if(top<scroll)scroll=top;
+    if(top+g.row>scroll+g.viewport)scroll=top+g.row-g.viewport;
+    layer.scroll=Math.min(g.max,Math.max(0,scroll));
+  }
+  /** Finger scroll. `free` keeps an overscroll (rubber band) while dragging. */
+  scrollList(px,free=false) {
+    const s=this.state, layer=s.stack.at(-1), m=menu(s);
+    if(!layer || !m || m.page==='settings' || !Number.isFinite(px))return;
+    const g=listGeometry(s,m.page,m.rows.length);
+    layer.scroll=free?Math.round(px*100)/100:Math.min(g.max,Math.max(0,Math.round(px)));
+    s.lastTouch=s.now;
   }
   changeModule(key) {
     const s=this.state;
@@ -306,7 +338,7 @@ export class DeviceModel {
     const m=menu(s);
     if(m) {
       if(key==='tap') return this.select(m.cursor);
-      if(key==='up'||key==='down') layer.cursor=clamp(m.cursor+(key==='up'?1:-1),0,Math.max(0,m.rows.length-1));
+      if(key==='up'||key==='down'){layer.cursor=clamp(m.cursor+(key==='up'?1:-1),0,Math.max(0,m.rows.length-1));this.reveal();}
       return;
     }
     if(key==='tap') return this.open(modulePicker[s.module]);
@@ -316,7 +348,7 @@ export class DeviceModel {
     // Content pages show the same-level position rail briefly after a switch.
     s.levelAt=s.now;
     switch(s.module){
-      case 'clock': this.setFace(cycle(s.clockFace+step,faceList(s).length)); this.note(faceList(s)[s.clockFace].title);break;
+      case 'clock': this.setFace(cycle(s.clockFace+step,faceList(s).length));s.overlay=null;break;
       case 'photo': advancePhoto(s,step);s.photoAt=s.now;break;
       case 'pixel': s.work[s.category]=cycle(s.work[s.category]+step,workCount(s));s.pixelAt=s.now;break;
       case 'lyrics': s.lyricTheme=cycle(s.lyricTheme+step,themes.length);s.lyricMixed=false;this.note(themes[s.lyricTheme]);break;
@@ -328,9 +360,13 @@ export class DeviceModel {
     s.lastTouch=s.now;
     if(key==='settings' && ['faces','categories','themes'].includes(m.page))return this.open(moduleSettings[s.module]);
     if(key==='next'||key==='previous') {
-      const step=gridPages.has(m.page)?4:2;
-      const cursor=clamp((Math.floor(m.cursor/step)+(key==='next'?1:-1))*step,0,Math.max(0,m.rows.length-1));
-      if(s.stack.length)s.stack.at(-1).cursor=cursor;
+      // One viewport further; the focus lands on the first fully visible row.
+      const layer=s.stack.at(-1), g=listGeometry(s,m.page,m.rows.length);
+      if(!layer)return;
+      const lines=Math.max(1,Math.floor(g.viewport/g.pitch));
+      const line=clamp(Math.floor(m.cursor/g.columns)+(key==='next'?lines:-lines),0,Math.max(0,Math.ceil(m.rows.length/g.columns)-1));
+      layer.cursor=clamp(line*g.columns,0,Math.max(0,m.rows.length-1));
+      layer.scroll=Math.min(g.max,line*g.pitch);
       return;
     }
     // A settings row can hold several targets: `part:<row>:<target>`.
@@ -538,6 +574,7 @@ export class DeviceModel {
       else if(type==='gesture')this.gesture(value);
       else if(type==='select' && !s.screenOff)this.select(value);
       else if(type==='command' && !s.screenOff)this.command(value);
+      else if(type==='scroll' && !s.screenOff)this.scrollList(Number(value));
       else this.hardware(type,value);
     }
     if(photoMenuWasOpen && this.state.module==='photo' && !this.state.stack.length)this.state.photoAt=this.state.now;

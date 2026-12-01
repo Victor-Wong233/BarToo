@@ -60,8 +60,9 @@ try {
       const p = await point(x, y)
       await page.mouse.click(p.x, p.y)
     }
-    async function checkBlank(title) {
-      await tap(80, 126)
+    // Lists scroll edge to edge; only short lists leave blank space below.
+    async function checkBlank(title, below = true) {
+      if (below) await tap(80, 126)
       assert.equal(await pageTitle(), title)
       await tap(80, 14)
       assert.equal(await pageTitle(), title)
@@ -74,10 +75,10 @@ try {
     assert.equal(await touch.locator('[data-action-row]').count(), 0)
     await tap(80, 126)
     assert.equal(await pageTitle(), '表盘列表')
-    await tap(80, 126)
+    await tap(80, 14)
     assert.equal(await pageTitle(), '表盘列表')
     await touch.press('ArrowUp')
-    await checkBlank('表盘列表')
+    await checkBlank('表盘列表', false)
     await touch.press('Enter')
     assert.equal(await pageTitle(), '表盘')
     await root.locator('[data-gesture=tap]').click()

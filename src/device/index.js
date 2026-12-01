@@ -1,6 +1,7 @@
 import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
-import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, gridPages, holdSeconds, menu, moduleKeys, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
+import { animate } from 'motion';
+import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
 
@@ -46,7 +47,7 @@ function slider(type,title,code,action){
 function motionKey(s){
   const m=menu(s);
   return {dark:s.screenOff||s.standby,module:s.module,depth:s.stack.length,page:m?.page,group:s.settingsGroup,
-    pageIndex:m?Math.floor(m.cursor/(gridPages.has(m.page)?4:2)):0,content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme].join('/'),
+    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme].join('/'),
     keys:moduleKeys(s)};
 }
 function motionKind(a,b,type,value){
@@ -60,9 +61,16 @@ function motionKind(a,b,type,value){
   if(b.depth<a.depth)return 'pop';
   if(a.page!==b.page)return 'fade';
   if(a.group!==b.group)return b.group>a.group?'up':'down';
-  if(a.pageIndex!==b.pageIndex)return b.pageIndex>a.pageIndex?'up':'down';
   if(a.content!==b.content && type==='gesture' && (value==='up'||value==='down'))return value;
   return 'fade';
+}
+// Lists follow the finger. Past either end the strip stretches with a
+// rubber band that tends to 24 px, however far the finger travels.
+const stretch=over=>24*(1-1/(over/40+1));
+function rubber(value,max){
+  if(value<0)return -stretch(-value);
+  if(value>max)return max+stretch(value-max);
+  return value;
 }
 // The front-panel screen is also its own touch surface, so it only fades:
 // moving it would shift live targets under a finger mid-gesture.
@@ -150,6 +158,7 @@ export function mountDevice(root,options={}){
   $('[data-screen-geometry]').textContent=geom.width+' × '+geom.height+' PX';
   host.style.setProperty('--bt-screen-ratio',geom.width+'/'+geom.height);
   let transition=null, transitionCount=0, miniTransition=0;
+  let scrollMotion=null;
   let pointer=null, powerFrame=0, holdTimer=0, lastSvg='', lastModules='', audioCtx=null, lastSignal='', destroyed=false, active=true;
   const featureList=(options.spec?.groups || []).flatMap(g=>g.features);
   const announce=(id,title)=>options.onContext?.({featureId:id,title:featureList.find(f=>f.id===id)?.title || title});
@@ -163,6 +172,8 @@ export function mountDevice(root,options={}){
     if(hintEl.textContent!==hint)hintEl.textContent=hint;
     host.dataset.page=currentMenu?.page || s.module;
     host.dataset.cursor=String(currentMenu?.cursor ?? '');
+    host.dataset.scroll=currentMenu && currentMenu.page!=='settings'?String(Math.round(s.stack.at(-1)?.scroll ?? 0)):'';
+    host.dataset.scrolling=scrollMotion?'true':'false';
     for(const field of ['module','volume','source','playing','standby','screenOff','muted','lightOn','light','region','locale','faceId','clockFace','setupComplete'])host.dataset[field]=s[field];
     el.textContent=state;
     const notice=s.standby?ui('standbyNotice'):s.screenOff?ui('wake'):!s.setupComplete?ui('onboard'):'';
@@ -235,9 +246,14 @@ export function mountDevice(root,options={}){
     if(destroyed)return model.getState();
     const prior=model.state, was=menu(prior), wasDark=prior.screenOff;
     if(type!=='tick')model.tick(Date.now());
-    const before=motionKey(model.state);
+    if(type!=='tick')stopScroll();
+    const before=motionKey(model.state), beforeLayer=model.state.stack.at(-1), beforeScroll=beforeLayer?.scroll ?? 0;
     model.dispatch(type,value);
     const s=model.state;
+    const afterLayer=s.stack.at(-1);
+    if(type!=='tick' && afterLayer && afterLayer===beforeLayer && (afterLayer.scroll ?? 0)!==beforeScroll){
+      const target=afterLayer.scroll;glide(beforeScroll,target);
+    }
     if(type!=='tick'){
       const kind=motionKind(before,motionKey(s),type,value);
       if(kind)transition={kind,id:++transitionCount};
@@ -256,6 +272,60 @@ export function mountDevice(root,options={}){
       lastSignal='';
     }
     render();return model.getState();
+  }
+  // Scrolling the top list: drags write the offset directly, releases and
+  // focus moves hand it to a spring that starts at the finger's velocity.
+  function listScroll(){
+    const s=model.state, m=menu(s), layer=s.stack.at(-1);
+    if(!m || !layer || m.page==='settings' || s.screenOff || s.standby)return null;
+    return {layer,geo:listGeometry(s,m.page,m.rows.length)};
+  }
+  function stopScroll(){
+    if(!scrollMotion)return false;
+    const running=scrollMotion;scrollMotion=null;running.stop();
+    const list=listScroll();
+    if(list && list.layer===running.layer)model.scrollList(list.layer.scroll);
+    return true;
+  }
+  function glide(from,to,velocity=0){
+    const list=listScroll();
+    if(!list)return;
+    stopScroll();
+    const {layer}=list;
+    if(Math.abs(to-from)<0.5 && Math.abs(velocity)<20){model.scrollList(to);render();return;}
+    if(matchMedia?.('(prefers-reduced-motion: reduce)').matches){model.scrollList(to);render();return;}
+    model.scrollList(from,true);
+    const running=animate(from,to,{type:'spring',velocity,stiffness:170,damping:26,restDelta:.5,restSpeed:8,
+      onUpdate:value=>{
+        if(scrollMotion!==running || model.state.stack.at(-1)!==layer)return;
+        model.scrollList(rubber(value,list.geo.max),true);render();
+      },
+      onComplete:()=>{
+        if(scrollMotion!==running)return;
+        scrollMotion=null;
+        if(model.state.stack.at(-1)===layer){model.scrollList(to);render();}
+      }});
+    scrollMotion=running;running.layer=layer;
+    render();
+  }
+  function fling(p){
+    const list=listScroll();
+    if(!list)return;
+    const {geo,layer}=list, now=performance.now();
+    // Release velocity from the last 80 ms of samples, in LCD px per second.
+    const recent=p.samples.filter(sample=>now-sample.t<=80);
+    let velocity=0;
+    if(recent.length>1){
+      const a=recent[0], b=recent.at(-1), dt=(b.t-a.t)/1000;
+      if(dt>0)velocity=-(b.y-a.y)/dt;
+    }
+    velocity=Math.max(-2400,Math.min(2400,velocity));
+    const from=layer.scroll ?? 0;
+    // Momentum carries the strip about a third of a second further, then the
+    // rest lands on a row boundary inside the list.
+    const projected=from+velocity*0.32;
+    const target=Math.min(geo.max,Math.max(0,Math.round(projected/geo.pitch)*geo.pitch));
+    glide(from,Math.min(geo.max,Math.max(0,target)),velocity);
   }
   function stopPointer(){
     const p=pointer;pointer=null;
@@ -293,7 +363,11 @@ export function mountDevice(root,options={}){
     }
     // Measure swipes in the LCD drawing's coordinates at every preview size.
     const inverse=el.querySelector('svg')?.getScreenCTM()?.inverse();
-    pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(e.target),page:menu(model.state)?.page,moved:false,held:false};
+    const caught=stopScroll();
+    const list=listScroll();
+    pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(e.target),page:menu(model.state)?.page,moved:false,held:false,
+      caught,list:list?{layer:list.layer,start:list.layer.scroll ?? 0}:null,dragging:false,samples:[]};
+    if(caught){render();return;}
     const pressed=hitRect(e.target);
     if(pressed)raster.setPress?.(pressed);
     holdTimer=setTimeout(()=>{if(!pointer || pointer.moved || pointer.kind!=='touch')return;pointer.held=true;dispatch('gesture','hold');},620);
@@ -302,6 +376,16 @@ export function mountDevice(root,options={}){
     if(!pointer || pointer.id!==e.pointerId || pointer.kind==='power')return;
     const [dx,dy]=delta(pointer,e);
     if(Math.max(Math.abs(dx),Math.abs(dy))>7){pointer.moved=true;clearTimeout(holdTimer);raster.setPress?.(null);}
+    if(pointer.kind==='touch' && pointer.list && !pointer.held){
+      if(!pointer.dragging && pointer.moved && Math.abs(dy)>=Math.abs(dx))pointer.dragging=true;
+      const list=listScroll();
+      if(pointer.dragging && list && list.layer===pointer.list.layer){
+        model.scrollList(rubber(pointer.list.start-dy,list.geo.max),true);
+        pointer.samples.push({t:performance.now(),y:dy});
+        if(pointer.samples.length>12)pointer.samples.shift();
+        render();
+      }
+    }
     if(pointer.kind==='knob'){
       const ticks=Math.trunc((Math.abs(dy)>=Math.abs(dx)?-dy:dx)/9);
       if(ticks!==pointer.ticks){dispatch(pointer.el.dataset.knob,(ticks-pointer.ticks)*step[pointer.el.dataset.knob]);pointer.ticks=ticks;}
@@ -312,14 +396,12 @@ export function mountDevice(root,options={}){
     const p=pointer,[dx,dy]=delta(p,e);
     if(p.kind==='power' && !p.completed)dispatch('powerShort');
     if(p.kind==='knob' && !p.moved)dispatch(p.el.dataset.act);
-    if(p.kind==='touch' && !p.held){
+    if(p.kind==='touch' && p.dragging){stopPointer();fling(p);return;}
+    if(p.kind==='touch' && !p.held && !p.caught){
       const x=Math.abs(dx),y=Math.abs(dy);
       if(Math.max(x,y)>=12){
         if(x>=y*1.25)dispatch('gesture',dx<0?'left':'right');
-        else if(y>=x*1.25){
-          if(p.page && p.page!=='settings')dispatch('command',dy<0?'next':'previous');
-          else dispatch('gesture',dy<0?'up':'down');
-        }
+        else if(y>=x*1.25 && !(p.page && p.page!=='settings'))dispatch('gesture',dy<0?'up':'down');
       }else if(!p.moved && Math.max(x,y)<=7)tapScreen(p,e);
     }
     stopPointer();

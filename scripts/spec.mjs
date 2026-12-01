@@ -109,9 +109,11 @@ function validateBehavior(behavior, owners, features) {
   }
   if (Object.hasOwn(behavior,'wireframeLayout')) {
     const layout=behavior.wireframeLayout
-    const lengths=['headerHeight','backWidth','actionWidth','contentX','contentY','rowHeight','rowGap','gridCellWidth','gridColumnGap']
-    shape(layout,[...lengths,'templates'],[],'草图标准框')
+    const lengths=['headerHeight','backWidth','actionWidth','contentX','contentY','rowHeight','gridRowHeight','gridCellWidth','gridColumnGap']
+    shape(layout,[...lengths,'rowGap','templates'],[],'草图标准框')
     for (const field of lengths) positive(layout[field],field)
+    assert(Number.isSafeInteger(layout.rowGap) && layout.rowGap >= 0,'rowGap 应为非负整数')
+    assert(layout.rowHeight >= 32 && layout.gridRowHeight >= 32,'列表行与宫格行需至少 32 px 触区')
     assert(layout.backWidth+layout.actionWidth < behavior.screen.width && layout.headerHeight <= layout.contentY &&
       layout.contentY + 2*layout.rowHeight + layout.rowGap <= behavior.screen.height &&
       2*(layout.gridCellWidth + layout.contentX) + layout.gridColumnGap <= behavior.screen.width,'草图标准框超出画布')

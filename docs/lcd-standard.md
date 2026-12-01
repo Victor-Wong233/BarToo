@@ -18,7 +18,7 @@ One spatial model, so every gesture has one meaning. / 一套空间模型，每�
 | Axis / 方向 | Meaning / 含义 | Motion / 动效 |
 | --- | --- | --- |
 | Left / right · 左右 | Level one only: move between the modules Clock, Photos, Pixel, Lyrics, Settings. 仅一级页面：在表盘、照片、像素、歌词、设置之间切换。 | Horizontal slide, 280 ms. 横向滑动。 |
-| Up / down · 上下 | Same level: next face, photo, work, lyric style, settings group; page through a list. 同级切换：表盘、照片、作品、歌词样式、设置组；列表内翻页。 | Vertical slide, 240 ms. 纵向滑动。 |
+| Up / down · 上下 | Same level: next face, photo, work, lyric style, settings group. In a list the finger drags the list itself (see Scrolling). 同级切换：表盘、照片、作品、歌词样式、设置组；列表中手指直接拖动列表（见“滚动”）。 | Vertical slide, 240 ms; lists follow the finger. 纵向滑动；列表跟手。 |
 | Tap · 轻点 | Open the module's quick sheet. 打开当前模块的快捷页。 | Sheet pushes in from the right, 300 ms. 从右侧推入。 |
 | Hold · 长按 (620 ms) | Go straight to the module's settings (Photos: album list). 直达模块设置（照片为相簿列表）。 | Push. 推入。 |
 | Back key / right swipe · 返回键 / 右滑 | Return one level, to the real entry point. 返回上一级、回到真实入口。 | Pop, 260 ms. 退出。 |
@@ -37,31 +37,45 @@ Settings is a vertical carousel of seven groups, each one screen: Sound, Display
 
 RGB group / RGB 组: row 1 power + brightness (− / +), row 2 Static | Animated, row 3 five swatches (static) or Breathe / Flow + speed (animated). 第一行开关与亮度，第二行静态/动态，第三行五色块或预设灯效与速度。
 
+### Scrolling / 滚动
+
+A page that holds only list rows is one continuous strip. 只有列表项的页面是一条连续的长条。
+
+- The list follows the finger 1:1. Past either end it stretches like a rubber band that tends to 24 px. 列表 1:1 跟手；越过两端时像橡皮筋一样拉伸，最多约 24 px。
+- On release the list keeps the finger's speed (measured over the last 80 ms), glides about a third of a second further on a spring and rests on a whole row. A slow drag held before release does not glide. 松手时沿用最后 80 ms 的手指速度，用弹簧再滑行约三分之一秒，停在整行上；慢拖后停住再松手则不滑行。
+- A drag never moves the focus and never selects. Touching a gliding list stops it without a tap. 拖动不移动焦点、不触发选择；触碰滑行中的列表只会让它停下。
+- Only rows fully inside the viewport are touch targets; a row cut by an edge stays drawn but is inert. 只有完整显示的行才有热区，被边缘切开的行只显示、不响应。
+- Keys and the encoder still move the focus one row; the list scrolls smoothly to keep it in view. 按键与旋钮仍逐行移动焦点，列表平滑滚动保持其可见。
+
 ### Position / 位置提示
+
+Two indicators, two concepts. 两种提示，对应两种概念。
 
 | What / 什么 | Shape / 形式 | When / 何时 |
 | --- | --- | --- |
-| Same level · 同级 | Vertical rail at the right edge, lime thumb on a track. 屏幕右侧竖向位置条，青柠色滑块。 | Always on lists and settings; on clock, photo, pixel and lyrics pages it floats in after an up/down switch, holds 0.9 s and fades in 0.6 s. 列表与设置常驻；四个内容页上下切换后浮现 0.9 秒，再 0.6 秒淡出。 |
-| Module · 模块 | Capsule at the top: module glyph, name and five dots in the module hue. 顶部胶囊：模块图标、名称与五格点，使用模块色。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
+| Scroll bar · 滑动条 | 2 px bar at x 157; thumb length = visible share of the list, thumb position = scroll offset; an overscroll shortens the thumb. x 157 处 2 px 滑动条：滑块长度为可见比例，位置为滚动量，越界时滑块缩短。 | Lists that are longer than the screen. 超过一屏的列表。 |
+| Carousel dots · 轮播点 | A vertical column of 3 px dots at the right edge; the current screen is an 8 px lime bar. 右侧竖排 3 px 圆点，当前屏为 8 px 青柠竖条。 | Pages split into whole screens: settings groups (always on), and the face, photo, work and lyric-style screens (float in after an up/down switch, hold 0.9 s, fade in 0.6 s). 按整屏划分的功能：设置组常驻；表盘、照片、作品、歌词样式上下切换后浮现 0.9 秒，再 0.6 秒淡出。 |
+| Level · 层级 | Wireframe hierarchy: level one is the bare screen; a settings group is an outlined frame with its name on the top edge; list headers show a rising three-bar gradient with the levels reached lit in the module hue. 线框分级：一级为整屏；设置组是带标题的线框；列表页头显示三格递增的层级梯度，已到达的层级以模块色点亮。 | Settings groups and every list header. 设置组与所有列表页头。 |
+| Module · 模块 | Capsule at the bottom: module glyph, name and five dots in the module hue. 底部胶囊：模块图标、名称与五格点，使用模块色。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
 
-There is no horizontal page bar: up/down is the same-level axis, so its indicator is vertical. 不再使用底部横条：上下是同级方向，提示也竖向排列。
+There is no horizontal page bar: up/down is the same-level axis, so its indicators are vertical. Switching watch faces shows no text overlay; the face itself is the feedback. 不使用底部横条：上下是同级方向，提示也竖向排列。切换表盘不弹文字浮层，表盘本身就是反馈。
 
 ## 2. Frames / 标准框
 
 | Frame / 框 | Geometry (px) / 尺寸 | Use / 用途 |
 | --- | --- | --- |
 | Full screen 全屏 | 160 × 128 | Clock, photo, pixel, lyrics content. 内容页。 |
-| List 列表 | Header 32; rows 44 at y 34 and 80; gap 2; position rail x 157 | Selection lists, module settings. 选择列表与模块设置。 |
-| Grid 宫格 | Cells 75 × 44, gap 2 | Photo tiles, photo grid. 照片四格与照片宫格。 |
-| Settings panel 设置面板 | Title band 24; rows 34 at y 24, 59, 94 | Seven settings groups. 七个设置组。 |
-| Feedback 反馈 | Toast capsule 148 wide at bottom; knob meter 52 wide at right; module capsule top centre | Overlays. 浮层。 |
-| Position rail 位置条 | 2 px wide at x 157; thumb = height ÷ items | Same-level position. 同级位置。 |
+| List 列表 | Header 32; rows 32 from y 32, no gap (three rows visible); scroll bar x 157 | Selection lists, module settings. 选择列表与模块设置。 |
+| Grid 宫格 | Cells 75 × 44 from y 32, gap 2 | Photo tiles, photo grid. 照片四格与照片宫格。 |
+| Settings panel 设置面板 | Title band 24; group frame x 2–152, y 24–127; rows 32 at y 26, 59, 92; dots x 156 | Seven settings groups. 七个设置组。 |
+| Feedback 反馈 | Toast capsule 148 wide at bottom; knob meter 52 wide at right; module capsule bottom centre | Overlays. 浮层。 |
+| Scroll bar / dots 滑动条与轮播点 | 2 px bar at x 157 / 3 px dots at x 156 | Position in a list / among screens. 列表位置 / 整屏位置。 |
 
-Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right, title from x 38. The mute badge has one fixed place (134, 2) on every page; only a gear moves it left. 返回键与齿轮各 36 × 32；静音标记全局固定在 (134, 2)，仅有齿轮时左移。
+Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right, level bars from x 38, title from x 48. The mute badge has one fixed place (134, 2) on every page; only a gear moves it left. 返回键与齿轮各 36 × 32；静音标记全局固定在 (134, 2)，仅有齿轮时左移。
 
 ## 3. Touch targets and safe area / 热区与安全区
 
-- Minimum target 32 × 32 px (≈ 7 mm); list rows 44 px (≈ 9.6 mm); settings rows 34 px (≈ 7.4 mm). 最小热区 32 px，列表行 44 px，设置行 34 px。
+- Minimum target 32 × 32 px (≈ 7 mm); list rows and settings rows 32 px; grid cells 44 px. 最小热区 32 px，列表行与设置行 32 px，宫格 44 px。
 - Targets never overlap; the visual card is inset 1 px inside its target so neighbours read as separate. 热区互不重叠，视觉卡片内缩 1 px。
 - Edge targets run to the screen edge (Fitts): the five swatches share the full 160 px as contiguous 32 px targets. 贴边目标延伸到屏幕边缘，五个色块共用 160 px。
 - Safe area gradient / 安全区梯度: outer 2 px guard (no essential ink), 4 px card inset, 6 px text inset. 外沿 2 px 不放关键内容，卡片 4 px，文字 6 px。
@@ -70,11 +84,11 @@ Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right, title from x
 
 ## 4. Type and icons / 字体与图标
 
-- One size: BarToo Pixel at 1× (16 px cell). Never scaled down. Integer 2×–4× only for clock numerals and the lyric line. 统一 1× 点阵字；仅表盘数字与歌词主句使用 2×–4×。
+- One size: the 12 px LCD strike at 1× (Han glyphs 12 px wide on the 16-row line; scripts it lacks fall back to Unifont). Never scaled down. Integer 2×–4× only for clock numerals and the lyric line. 统一 1× 的 12 px 点阵字（汉字宽 12 px，缺字回退 Unifont）；仅表盘数字与歌词主句使用 2×–4×。
 - A label takes one line, or two lines in the same target. Longer copy pages through two-line frames every 2.4 s with frame marks. 标签一行或同一热区两行；更长时每 2.4 秒分段显示。
 - Setting rows: label and value on one line when they fit; otherwise label on line 1 and value on line 2. Values never truncate. 设置行放不下时标签在上、数值在下，数值不截断。
 - A break inside a Latin or Cyrillic word draws a 3 px hyphen; CJK and Thai break without one. 拉丁、西里尔单词内断行绘制连字符；中日韩与泰文不加。
-- Icons: 16 px grid, 2 px round strokes, centred in their target. Chevron = opens a page; up/down chevron = cycles in place; switch = on/off. 图标 16 px、2 px 圆角描边；› 表示进入下一级，⇕ 表示就地循环，开关表示开/关。
+- Icons: 12 × 12 one-colour pixel bitmaps drawn in whole pixels inside a 16 px box, centred in their target; one style, coloured by role (text, module hue, lime, danger). Chevron = opens a page; up/down arrows = cycles in place; switch = on/off. 图标为 12 × 12 单色像素位图（整像素绘制，居中于 16 px 框和热区），统一风格，按角色着色；› 表示进入下一级，上下箭头表示就地循环，开关表示开/关。
 
 ## 5. Colour: Pixel Glow / 配色：像素微光
 
@@ -105,7 +119,8 @@ Clock numerals are a 5 × 7 dot matrix in lime over unlit `dim` cells; the colon
 
 - Page changes are springs (Motion) sampled on the native grid in whole pixels, so they stay crisp like a real LCD. 页面切换为弹簧动效（Motion），按整像素采样到原生网格。
 - Module slides 0.32 s, bounce 0.14; same-level slides 0.28 s, bounce 0.12; push 0.34 s, pop 0.28 s; a page change without direction fades in 0.16 s. 模块横滑 0.32 秒，同级纵滑 0.28 秒，推入 0.34 秒，退出 0.28 秒，无方向的换页淡入 0.16 秒。
-- Overlays spring in from their edge (capsule from the top, knob meter from the right, toast from the bottom), hold for 75% of their time, then fade. 浮层从所在边缘弹入，停留 75% 后淡出。
+- Overlays spring in from their edge (module capsule and toast from the bottom, knob meter from the right), hold for 75% of their time, then fade. 浮层从所在边缘弹入（模块胶囊与提示从底部，旋钮从右侧），停留 75% 后淡出。
+- List scrolling follows the finger, then glides on a spring (stiffness 170, damping 26) that starts at the release velocity and rests on a row. 列表滚动跟手，松手后以初速度进入弹簧滑行并停在整行。
 - Press feedback: the pressed target takes a lime tint until release or until the finger moves. 按下即显示青柠高亮，移动或抬起即消失。
 - The front-panel screen only fades, because it is also a touch surface. 机身小屏只做淡入，避免热区移动。
 - `prefers-reduced-motion` turns transitions and entrances off. 系统减弱动态时关闭过渡与入场动效。
@@ -125,5 +140,5 @@ Clock numerals are a 5 × 7 dot matrix in lime over unlit `dim` cells; the colon
 - [ ] One accent per screen state; colour never the only signal (switch position, check mark, segment fill). 状态不只靠颜色。
 - [ ] Second levels only where a list is unavoidable; back returns to the real entry. 二级页最少，返回回到真实入口。
 - [ ] Motion explains direction (module = horizontal, same level = vertical, depth = push/pop). 动效表达方向。
-- [ ] Position indicators follow the axis: same level on the vertical rail, module in the top capsule. 位置提示与方向一致：同级用竖向位置条，模块用顶部胶囊。
+- [ ] Position indicators follow the concept: scroll bar for continuous lists, carousel dots for whole screens, module in the bottom capsule. 位置提示与概念一致：连续列表用滑动条，整屏用轮播点，模块用底部胶囊。
 - [ ] Simulated observations are labelled separately from hardware observations. 模拟观察与样机观察分开记录。

@@ -29,7 +29,7 @@ try {
   await write('mobile/index.html','<!doctype html><html><head></head><body><script type="module" src="../src/mobile.js"></script></body></html>')
   await write('src/mobile.js','document.body.textContent = "first-mobile-edit"')
   await write('dist/index.html','desktop candidate')
-  for (const file of ['mark.svg','licenses/BarToo.txt','licenses/qr-notices.txt','licenses/runtime.txt','fonts/typography.css','fonts/OFL.txt','fonts/bartoo-pixel.woff2','fonts/bartoo-pixel-16.bin','spec/features.json']) {
+  for (const file of ['mark.svg','licenses/BarToo.txt','licenses/qr-notices.txt','licenses/runtime.txt','fonts/typography.css','fonts/OFL.txt','fonts/OFL-lcd-12.txt','fonts/bartoo-pixel.woff2','fonts/bartoo-lcd-12.bin','spec/features.json']) {
     await write('public/'+file,file==='spec/features.json'?'{"step":1}':'fixture')
   }
   const host = await lanAddress(), probe = createServer()

@@ -1,6 +1,6 @@
 import { createPixelFont } from './pixel-font.js'
 
-const fontFile = 'bartoo-pixel-16.bin'
+const fontFile = 'bartoo-lcd-12.bin'
 async function readFont() {
   if (typeof document === 'undefined') {
     // The model's Node tests render the same SVG using the shipping BIN.

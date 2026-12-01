@@ -54,12 +54,12 @@ export const metrics = {
   safeEdge: 2,        // outer guard: no essential ink in the outer 2 px
   textInset: 6,       // text starts 6 px from a card edge
   minTarget: 32,      // smallest touch target (~7 mm)
-  listRow: 44,        // selection list row (~9.6 mm)
+  listRow: 32,        // selection list row (~7 mm), lists scroll under the finger
   panelHeader: 24,    // settings carousel title band
-  panelRow: 34,       // settings carousel row (~7.4 mm)
+  panelRow: 32,       // settings carousel row (~7 mm)
   panelGap: 1,
   radius: 6,          // tiles and buttons
   pill: 8,            // focus pill
-  rail: 157,          // x of the 2 px vertical position rail
-  icon: 16            // icon grid; strokes 2 px
+  rail: 157,          // x of the scroll bar and carousel dots
+  icon: 16            // icon box; pixel icons are 12 × 12 bitmaps inside it
 }

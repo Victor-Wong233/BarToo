@@ -14,7 +14,7 @@ function enter(d, ...indices) {
   for (const index of indices) d.dispatch('select', index)
 }
 
-test('首次开机必须选语言，十九种自称分十页，最后一页空白不选中', () => {
+test('首次开机必须选语言，十九种自称连续滚动，越界选择不生效', () => {
   const d = newDevice({})
   assert.equal(shown(d), 'setupLanguage')
   assert.equal(d.state.locale, 'en')
@@ -25,19 +25,34 @@ test('首次开机必须选语言，十九种自称分十页，最后一页空�
     assert.equal(shown(d), 'setupLanguage')
   }
   assert.doesNotMatch(screenMarkup(d.state), /data-screen-back/)
-  for (let start = 0; start < 18; start += 2) {
-    assert.deepEqual(rows(d), [start, start + 1])
+  for (let start = 0; start < 16; start += 3) {
+    assert.deepEqual(rows(d), [start, start + 1, start + 2])
     d.dispatch('command', 'next')
   }
-  assert.deepEqual(rows(d), [18])
-  assert.match(screenLabel(d.state), /10\/10$/)
+  assert.deepEqual(rows(d), [16, 17, 18])
+  assert.match(screenLabel(d.state), /19\/19$/)
   assert.match(screenMarkup(d.state), /<desc>Polski<\/desc>/)
   d.dispatch('command', 'next')
+  assert.deepEqual(rows(d), [16, 17, 18])
   enter(d, 19)
   assert.equal(shown(d), 'setupLanguage')
   assert.equal(d.getProfile().setupComplete, false)
   d.dispatch('command', 'previous')
-  assert.deepEqual(rows(d), [16, 17])
+  assert.deepEqual(rows(d), [15, 16, 17])
+  // Finger scroll: rows cut by an edge stay drawn but lose their targets.
+  d.dispatch('scroll', 40)
+  assert.equal(d.state.stack.at(-1).scroll, 40)
+  assert.deepEqual(rows(d), [2, 3])
+  assert.match(screenMarkup(d.state), /data-row-partial="1"/)
+  assert.match(screenMarkup(d.state), /data-scrollbar="40\/512"/)
+  d.dispatch('scroll', 9999)
+  assert.equal(d.state.stack.at(-1).scroll, 512)
+  d.dispatch('scroll', -50)
+  assert.equal(d.state.stack.at(-1).scroll, 0)
+  assert.equal(menu(d.state).cursor, 15)
+  d.dispatch('gesture', 'down')
+  assert.equal(d.state.stack.at(-1).scroll, 384)
+  assert.deepEqual(rows(d), [12, 13, 14])
   enter(d, 18)
   assert.equal(shown(d), 'clock')
   assert.deepEqual(d.getProfile(), { setupComplete: true, locale: 'pl', faceId: 'digital' })
@@ -50,7 +65,6 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   assert.deepEqual(faceList(d.state).map(face => face.id), ids)
   for (let i = 0; i < ids.length; i++) {
     d.dispatch('gesture', 'tap')
-    if (i % 2 === 0 && i) d.dispatch('command', 'next')
     assert.ok(rows(d).includes(i))
     enter(d, i)
     assert.equal(d.state.faceId, ids[i])
@@ -76,7 +90,7 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   assert.equal(newDevice({ setupComplete: true, locale: 'pl', faceId: 'retired' }).state.clockFace, 0)
 })
 
-test('标准两行、四宫格、间隔、原生触区与草图共用同一批按钮', () => {
+test('列表 32 px 行、四宫格、原生触区与草图共用同一批按钮', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('gesture', 'tap')
   d.dispatch('mute')
@@ -84,13 +98,15 @@ test('标准两行、四宫格、间隔、原生触区与草图共用同一批�
   assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="32"/)
   assert.match(svg, /data-screen-command="settings"><rect x="124" y="0" width="36" height="32"/)
   assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="100" y="2" width="22"/)
-  assert.match(svg, /data-action-row="0"><rect x="4" y="34" width="152" height="44"/)
-  assert.match(svg, /data-action-row="1"><rect x="4" y="80" width="152" height="44"/)
+  assert.match(svg, /data-action-row="0"><rect x="4" y="32" width="152" height="32"/)
+  assert.match(svg, /data-action-row="1"><rect x="4" y="64" width="152" height="32"/)
+  assert.match(svg, /data-action-row="2"><rect x="4" y="96" width="152" height="32"/)
+  assert.doesNotMatch(svg, /data-action-row="3"/)
   d.dispatch('module', 'photo')
   d.dispatch('gesture', 'tap')
   for (const sketch of [true, false]) {
     const grid = screenMarkup(d.state, null, { sketch })
-    for (const [i, x, y] of [[0, 4, 34], [1, 81, 34], [2, 4, 80], [3, 81, 80]]) {
+    for (const [i, x, y] of [[0, 4, 32], [1, 81, 32], [2, 4, 78], [3, 81, 78]]) {
       assert.ok(grid.includes('data-action-row="' + i + '"><rect x="' + x + '" y="' + y + '" width="75" height="44"'))
     }
     assert.equal(grid.includes('data-sketch-guides'), sketch)
@@ -322,13 +338,13 @@ test('十九种语言的照片格与紧凑页头逐段完整显示，保留返�
     d.dispatch('module','photo')
     d.dispatch('gesture','tap')
     for(let i=0;i<4;i++){
-      const selector=svg=>svg.split('data-action-row="'+i+'"')[1].split('data-action-row=')[0]
+      const selector=svg=>svg.split('data-action-row="'+i+'"')[1].split('data-action-row=')[0].split('data-sketch-region="header"')[0]
       check(d,selector,localizeDevice(menu(d.state).rows[i],locale),i%2?156:78)
     }
     d.dispatch('module','clock')
     d.dispatch('mute')
     d.dispatch('gesture','tap')
-    const header=svg=>svg.split('data-sketch-region="header"')[1].split('data-sketch-region="content"')[0]
+    const header=svg=>svg.split('data-sketch-region="header"')[1].split('data-sketch-region="feedback"')[0]
     check(d,header,localizeDevice(menu(d.state).title,locale),96)
   }
 })
