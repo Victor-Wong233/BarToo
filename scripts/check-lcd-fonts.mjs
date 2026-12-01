@@ -1,5 +1,6 @@
 import { useInitializedDevice } from './initialized-device.mjs'
 import assert from 'node:assert/strict'
+import { palette } from '../src/device/lcd-theme.js'
 
 const screen = '[data-touch=zoom]'
 const family = 'BarToo Pixel'
@@ -90,6 +91,7 @@ export async function checkLcdFonts(browser, url, appearance) {
   const selection = rgb(appearance?.selection ?? '#20352f')
   const text = rgb(appearance?.text ?? '#f6f0d9')
   const muted = rgb(appearance?.muted ?? '#abab99')
+  const bg = rgb(palette.bg), surface = rgb(palette.surface), raised = rgb(palette.raised)
   try {
     // Editable presets provide a full-size Han glyph, Latin/numerals, and an
     // out-of-range codepoint via the same entry point as a real edited spec.
@@ -119,24 +121,25 @@ export async function checkLcdFonts(browser, url, appearance) {
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:02Z'))
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-    await sampleLabel(page, '15', 0x0a0e14, text)
-    await sampleLabel(page, '33', 0x0a0e14, accent)
+    // The stacked face draws its numerals as a dot matrix; its weekday is pixel text.
+    await sampleLabel(page, '周四', bg, muted)
     await show(nextFace)
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:04Z'))
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-    await sampleLabel(page, '15:33', 0x0a0e14, text)
+    await sampleLabel(page, '15:33', bg, text)
     await show(module('photo'))
-    await sampleLabel(page, '全部照片  1/4', 0x0a0e14, text)
+    await sampleLabel(page, '全部照片', bg, text)
+    await sampleLabel(page, '1/4', bg, muted)
     await show(module('pixel'))
-    await sampleLabel(page, '我的创作', 0x0a0e14, muted)
-    await sampleLabel(page, '1/2', 0x0a0e14, muted)
+    await sampleLabel(page, '我的创作', surface, muted)
+    await sampleLabel(page, '1/2', bg, muted)
     await show(module('lyrics'))
-    await sampleLabel(page, '晚风经过窗边', 0x0b1220, accent)
+    await sampleLabel(page, '晚风经过窗边', bg, accent)
     await show(module('settings'))
-    await sampleLabel(page, '声音', 0x1d2635, text)
+    await sampleLabel(page, '声音', bg, text)
     const volume = page.locator('[data-val=volume]')
-    await sampleLabel(page, '声音预设', 0x141b26, text)
+    await sampleLabel(page, '声音预设', bg, text)
     await show(row(0))
     const native = await sampleLabel(page, '中', selection, accent)
     // Golden masks transcribed from the upstream 17.0.05 HEX distinguish the
@@ -146,7 +149,7 @@ export async function checkLcdFonts(browser, url, appearance) {
       '#....#....#', '#....#....#', '#....#....#', '###########', '#....#....#', '.....#.....', '.....#.....',
       '.....#.....', '.....#.....'
     ], '实际 LCD 的「中」须匹配字库')
-    const latin = await sampleLabel(page, 'A0', 0x141b26, text)
+    const latin = await sampleLabel(page, 'A0', bg, text)
     assert.deepEqual(trimInk(latin), [
       '..##......##..', '.#..#....#..#.', '.#..#...#....#', '#....#..#...##', '#....#..#..#.#',
       '######..#.#..#', '#....#..##...#', '#....#..#....#', '#....#...#..#.', '#....#....##..'
@@ -165,7 +168,7 @@ export async function checkLcdFonts(browser, url, appearance) {
     assert.deepEqual(twice, native.flatMap(line => Array(2).fill([...line].map(pixel => pixel + pixel).join(''))), '2× 中文每点覆盖同色的 2×2 块')
     await mode.selectOption('1')
     await show(page.locator('[data-dial=volume][data-step="1"]'))
-    await sampleLabel(page, String(Number(await volume.textContent())), 0x1d2635, accent)
+    await sampleLabel(page, String(Number(await volume.textContent())), raised, accent)
     await checkStudioFont(page)
     console.log('PASS · 真实 LCD 五模块、旋钮和混排预设使用点阵字形，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
   } finally { await page.close() }

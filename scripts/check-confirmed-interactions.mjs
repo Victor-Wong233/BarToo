@@ -71,7 +71,8 @@ try {
   await at(main,'photoGrid')
   await row(1).click()
   await at(main,'photo')
-  const photoLabel = () => screen.locator('[data-lcd-text] desc').allTextContents().then(items=>items.find(s=>s.includes('全部照片')))
+  // Album caption and position are separate labels on the photo bar.
+  const photoLabel = () => screen.locator('[data-lcd-text] desc').allTextContents().then(items=>items.filter(s=>s.includes('全部照片')||/^\d+\/\d+$/.test(s)).join('  '))
   const selected = await photoLabel()
   assert.match(selected,/2\/4$/)
   for(let i=0;i<3;i++){

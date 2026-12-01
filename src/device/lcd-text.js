@@ -70,7 +70,7 @@ export function textWidth(value) {
 
 // Positions and scaling are in whole native LCD pixels. Row 12 is the
 // Latin baseline in the supplied strike, and descenders can use rows 13–15.
-export function pixelText(x, baseline, value, fill, {scale = 1, anchor = 'start', maxWidth, attribute = ''} = {}) {
+function layout(x, baseline, value, {scale = 1, anchor = 'start', maxWidth} = {}) {
   const original = String(value)
   const limit = maxWidth ?? (anchor === 'end' ? x : anchor === 'middle' ? 2 * Math.min(x, 160 - x) : 160 - x)
   let clusters=shapedText(original)
@@ -88,6 +88,11 @@ export function pixelText(x, baseline, value, fill, {scale = 1, anchor = 'start'
     width = used
   }
   const left = Math.round(x - (anchor === 'end' ? width * scale : anchor === 'middle' ? width * scale / 2 : 0))
+  return {original, clusters, scale, left, top: baseline - 13 * scale, width}
+}
+
+export function pixelText(x, baseline, value, fill, options = {}) {
+  const {original, clusters, scale, left, top} = layout(x, baseline, value, options)
   let pen = 0, paths = ''
   for (const cluster of clusters) {
     for(const {glyph,x,y} of cluster.positions){
@@ -96,5 +101,21 @@ export function pixelText(x, baseline, value, fill, {scale = 1, anchor = 'start'
     }
     pen+=cluster.advance
   }
-  return `<g data-lcd-text="" ${attribute} fill="${fill}" transform="translate(${left} ${baseline - 13 * scale}) scale(${scale})"><desc>${escape(original)}</desc>${paths}</g>`
+  return `<g data-lcd-text="" ${options.attribute ?? ''} fill="${fill}" transform="translate(${left} ${top}) scale(${scale})"><desc>${escape(original)}</desc>${paths}</g>`
+}
+
+/** Same layout as pixelText, as data for the component renderer: one
+ * outline per glyph cell, offset by its pen position. */
+export function textGeometry(x, baseline, value, options = {}) {
+  const {original, clusters, scale, left, top, width} = layout(x, baseline, value, options)
+  let pen = 0
+  const glyphs = []
+  for (const cluster of clusters) {
+    for (const {glyph, x: gx, y: gy} of cluster.positions) {
+      const d = outline(glyph)
+      if (d) glyphs.push({x: pen + gx, y: gy, d})
+    }
+    pen += cluster.advance
+  }
+  return {original, scale, left, top, width, glyphs}
 }

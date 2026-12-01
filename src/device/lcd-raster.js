@@ -1,3 +1,5 @@
+import { animate } from 'motion';
+
 // Rasterize each SVG layer at the LCD's native resolution, even on high-DPI
 // displays. Only these bitmaps are ever drawn onto the enlarged output.
 function layerCache(width, height) {
@@ -32,12 +34,21 @@ export function createLcdRaster(canvas, { width, height }) {
   const loadFeedback = layerCache(width, height);
   let layers, source, revision = 0, destroyed = false;
   let until, duration, timer, frame;
-  // Motion: page transitions run on the native grid in whole-pixel steps, so
-  // the slide stays crisp like a real LCD. `press` is the touch highlight.
-  let motion = null, lastTransition = 0, press = null;
+  // Motion: page transitions are springs (Motion) sampled onto the native
+  // grid in whole-pixel steps, so the slide stays crisp like a real LCD.
+  // Feedback overlays spring in from their edge. `press` is the touch highlight.
+  let motion = null, lastTransition = 0, press = null, spring = null;
+  let enter = null, enterSpring = null, feedbackKey = '';
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const durations = { left: 280, right: 280, up: 240, down: 240, push: 300, pop: 260, fade: 140 };
-  const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 4);
+  const springs = {
+    left: { visualDuration: 0.32, bounce: 0.14 }, right: { visualDuration: 0.32, bounce: 0.14 },
+    up: { visualDuration: 0.28, bounce: 0.12 }, down: { visualDuration: 0.28, bounce: 0.12 },
+    push: { visualDuration: 0.34, bounce: 0.12 }, pop: { visualDuration: 0.28, bounce: 0.06 }
+  };
+  // Where each overlay enters from: module capsule from the top, knob meter
+  // from the right, toasts and the power bar from the bottom.
+  const entrances = { module: [0, -14], volume: [22, 0], light: [22, 0], toast: [0, 14] };
+  const glass = '#0b0c10';
 
   function stopAnimation() {
     clearTimeout(timer);
@@ -50,21 +61,14 @@ export function createLcdRaster(canvas, { width, height }) {
     if (!layers || destroyed) return;
     const [base, feedback] = layers;
     lcd.clearRect(0, 0, width, height);
-    let moving = false;
-    if (motion) {
-      const t = (performance.now() - motion.start) / motion.duration;
-      if (t >= 1) motion = null;
-      else {
-        moving = true;
-        drawTransition(motion.kind, motion.from, base, ease(t));
-      }
-    }
-    if (!moving) lcd.drawImage(base, 0, 0);
-    if (moving) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
+    const moving = Boolean(motion);
+    if (moving) drawTransition(motion.kind, motion.from, base, motion.p);
+    else lcd.drawImage(base, 0, 0);
+    if (moving || enter) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
     if (press && !moving) {
-      lcd.fillStyle = 'rgba(238,243,250,0.16)';
+      lcd.fillStyle = 'rgba(198,244,50,0.16)';
       lcd.beginPath();
-      lcd.roundRect ? lcd.roundRect(press.x, press.y + 1, press.w, press.h - 2, 4) : lcd.rect(press.x, press.y + 1, press.w, press.h - 2);
+      lcd.roundRect ? lcd.roundRect(press.x, press.y + 1, press.w, press.h - 2, 8) : lcd.rect(press.x, press.y + 1, press.w, press.h - 2);
       lcd.fill();
     }
     if (feedback) {
@@ -72,8 +76,9 @@ export function createLcdRaster(canvas, { width, height }) {
       const remaining = until - Date.now();
       const fadeMs = duration / 4;
       if (remaining > 0) {
-        lcd.globalAlpha = Math.min(1, remaining / fadeMs);
-        lcd.drawImage(feedback, 0, 0);
+        const [dx, dy] = enter ? [Math.round(enter.dx * (1 - enter.p)), Math.round(enter.dy * (1 - enter.p))] : [0, 0];
+        lcd.globalAlpha = Math.min(1, remaining / fadeMs, enter ? Math.max(0, Math.min(1, enter.p * 1.6)) : 1);
+        lcd.drawImage(feedback, dx, dy);
         lcd.globalAlpha = 1;
         if (remaining > fadeMs) timer = setTimeout(paint, remaining - fadeMs);
         else frame = requestAnimationFrame(paint);
@@ -82,11 +87,30 @@ export function createLcdRaster(canvas, { width, height }) {
     output.clearRect(0, 0, canvas.width, canvas.height);
     output.imageSmoothingEnabled = false;
     output.drawImage(native, 0, 0, activeWidth, activeHeight);
-    if (moving && !frame) frame = requestAnimationFrame(() => { frame = 0; paint(); });
+  }
+
+  function startTransition(kind, from) {
+    spring?.stop();
+    press = null;
+    motion = { kind, from, p: 0 };
+    const finish = () => { motion = null; spring = null; paint(); };
+    const options = kind === 'fade' ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { type: 'spring', ...springs[kind] };
+    spring = animate(0, 1, { ...options, onUpdate: value => { if (motion) { motion.p = value; paint(); } }, onComplete: finish });
+  }
+
+  function startEntrance(kind) {
+    enterSpring?.stop();
+    const [dx, dy] = entrances[kind] ?? [0, 10];
+    enter = { dx, dy, p: 0 };
+    enterSpring = animate(0, 1, { type: 'spring', visualDuration: 0.26, bounce: 0.22,
+      onUpdate: value => { if (enter) { enter.p = value; paint(); } },
+      onComplete: () => { enter = null; enterSpring = null; paint(); } });
   }
 
   function drawTransition(kind, from, to, p) {
-    const dim = alpha => { lcd.fillStyle = 'rgba(5,7,10,' + alpha + ')'; lcd.fillRect(0, 0, width, height); };
+    const dim = alpha => { lcd.fillStyle = 'rgba(5,6,8,' + alpha + ')'; lcd.fillRect(0, 0, width, height); };
+    lcd.fillStyle = glass;
+    lcd.fillRect(0, 0, width, height);
     if (kind === 'left' || kind === 'right') {
       const sign = kind === 'left' ? -1 : 1, dx = Math.round(width * p) * sign;
       lcd.drawImage(from, dx, 0);
@@ -98,15 +122,15 @@ export function createLcdRaster(canvas, { width, height }) {
     } else if (kind === 'push') {
       // The sheet slides in from the right over a receding, dimmed page.
       lcd.drawImage(from, -Math.round(width * 0.3 * p), 0);
-      dim(0.55 * p);
+      dim(Math.max(0, 0.55 * Math.min(1, p)));
       lcd.drawImage(to, Math.round(width * (1 - p)), 0);
     } else if (kind === 'pop') {
       lcd.drawImage(to, -Math.round(width * 0.3 * (1 - p)), 0);
-      dim(0.55 * (1 - p));
+      dim(Math.max(0, 0.55 * (1 - p)));
       lcd.drawImage(from, Math.round(width * p), 0);
     } else {
       lcd.drawImage(from, 0, 0);
-      lcd.globalAlpha = p;
+      lcd.globalAlpha = Math.max(0, Math.min(1, p));
       lcd.drawImage(to, 0, 0);
       lcd.globalAlpha = 1;
     }
@@ -157,11 +181,14 @@ export function createLcdRaster(canvas, { width, height }) {
       // replace a newer image after navigation, standby, or unmount.
       if (destroyed || request !== revision) return;
       const previous = layers?.[0];
-      if (wanted && previous && previous !== bitmaps[0]) {
-        motion = { kind: wanted.kind, from: previous, start: performance.now(), duration: durations[wanted.kind] ?? 200 };
-        press = null;
-      }
       layers = bitmaps;
+      if (wanted && previous && previous !== bitmaps[0]) startTransition(wanted.kind, previous);
+      const kind = top ? feedback.getAttribute('data-feedback-kind') : '';
+      if (kind !== feedbackKey) {
+        // A new overlay springs in; an updated one (another knob step) stays put.
+        feedbackKey = kind;
+        if (kind && !reduceMotion) startEntrance(kind);
+      }
       paint();
     }).catch(error => {
       if (!destroyed && request === revision) console.error('LCD 位图绘制失败', error);
@@ -170,6 +197,8 @@ export function createLcdRaster(canvas, { width, height }) {
 
   function destroy() {
     destroyed = true;
+    spring?.stop();
+    enterSpring?.stop();
     stopAnimation();
     layers = source = null;
   }

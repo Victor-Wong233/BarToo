@@ -76,13 +76,15 @@ export async function checkAdminLcd(page, base, spec) {
     await matchingFrame('旋钮浮层', [appearance.accent, appearance.text])
     const until = start.getTime() + candidate.behavior.overlayMs
     const setTime = ms=>Promise.all([studio.clock.setFixedTime(new Date(ms)), admin.clock.setFixedTime(new Date(ms))])
-    await setTime(until + 1)
+    // The clock colon blinks with the seconds: compare on the next even second.
+    const settled = Math.ceil((until + 1) / 2000) * 2000
+    await setTime(settled)
     await matchingFrame('浮层自动清除')
     assert.equal(previous, idle, '浮层到期后应恢复原表盘')
     await studio.locator('[data-knob=volume]').click()
     await admin.getByRole('button', {name:'静音', exact:true}).click()
     await matchingFrame('静音提示')
-    await setTime(until + candidate.behavior.overlayMs + 2)
+    await setTime(settled + candidate.behavior.overlayMs + 2)
     await matchingFrame('静音常驻图标')
     assert.notEqual(previous, idle, '静音标记在提示消退后仍可见')
     const scenePanel = admin.locator('.adm-scene-controls')

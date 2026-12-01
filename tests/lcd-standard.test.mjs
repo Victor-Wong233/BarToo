@@ -88,7 +88,7 @@ test('多语言自查：19 种语言的菜单与设置面板文字完整落在�
       for (let frame = 0; frame < 6; frame++) {
         d.state.now = d.state.lastTouch + frame * 2400
         const svg = screenMarkup(d.state)
-        for (const m of svg.matchAll(/data-lcd-text=""[^>]* transform="translate\((-?\d+) (-?\d+)\) scale\((\d+)\)"[^>]*><desc>([^<]*)<\/desc>/g)) {
+        for (const m of svg.matchAll(/data-lcd-text(?:="[^"]*")?[^>]* transform="translate\((-?\d+) (-?\d+)\) scale\((\d+)\)"[^>]*><desc>([^<]*)<\/desc>/g)) {
           const [x, scale, label] = [+m[1], +m[3], unescape(m[4])]
           if (scale !== 1) problems.push(locale + ' ' + name + ': scaled ' + label)
           if (x < metrics.safeEdge || x + textWidth(label) > 160 - metrics.safeEdge) problems.push(locale + ' ' + name + ': ' + label + ' @' + x)

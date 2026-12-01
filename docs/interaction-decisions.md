@@ -7,6 +7,7 @@
 - D03. Host devices control music playback and pause. / 手机或电脑控制音乐的播放和暂停。
 - D08. Each settings group shows all its controls on one screen; groups switch up and down (spec 0.4.0, see [lcd-standard.md](lcd-standard.md)). / 设置每组一屏展示全部功能，上下切组（规范 0.4.0）。
 - D14. Left and right only move between modules; up and down switch content at the same level; tap opens a quick sheet, hold opens settings (spec 0.4.0). / 左右只切模块，上下切同级；轻点快捷页，长按直达设置。
+- D15. Position within the same level is vertical: a rail at the right edge stays on lists and settings and appears briefly after an up/down switch on content pages; the bottom page bar is removed. The module position is a capsule at the top (icon, name, five dots). Confirmed by the product owner on 2026-12-01. / 同级位置改为竖向表示：屏幕右侧位置条在列表与设置常驻，内容页上下切换后短暂浮现；取消底部横条。模块位置由顶部胶囊（图标、名称、五格点）提示。产品负责人 2026-12-01 确认。
 
 ## Open / 待确认
 
