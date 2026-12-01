@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-Hans.md)
 
+**Try it online** · [Desktop simulator](https://victor-wong233.github.io/BarToo/) · [Phone simulator (portrait)](https://victor-wong233.github.io/BarToo/mobile/?auto=1)
+
 BarToo Studio simulates a speaker with a 160 × 128 landscape touchscreen, two rotary encoders and four front-panel buttons. Try first boot, switch between six clock faces, adjust volume and light, and inspect the same interactions in the feature map or an isolated wireframe.
 
 ## Run locally

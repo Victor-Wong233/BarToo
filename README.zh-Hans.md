@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+**在线体验** · [电脑模拟器](https://victor-wong233.github.io/BarToo/) · [手机模拟器（竖屏）](https://victor-wong233.github.io/BarToo/mobile/?auto=1)
+
 这个模拟器提供一块 160 × 128 的横向触屏、两个旋钮和四个实体按键。可以从首次开机开始操作，切换六款表盘，对照图解观察音量、静音和灯带的屏幕反馈，也可以进入功能导图或独立草图检查操作路径。
 
 ## 在本机启动
