@@ -33,6 +33,6 @@ npx playwright install chromium webkit
 npm run verify:public
 ```
 
-The build outputs a static site in `dist/`. Specification editing and LAN QR startup are available on the local development server. See [contributing](CONTRIBUTING.md), the [feature specification](public/spec/features.json) and the [font build notes](docs/fonts.md).
+The build outputs a static site in `dist/`. Specification editing and LAN QR startup are available on the local development server. See [contributing](CONTRIBUTING.md), the [feature specification](public/spec/features.json), the [LCD interaction and visual standard](docs/lcd-standard.md) and the [font build notes](docs/fonts.md).
 
 Project code and original diagrams use the [MIT License](LICENSE). The pixel font uses the [SIL Open Font License](public/fonts/OFL.txt).

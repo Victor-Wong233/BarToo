@@ -5,6 +5,8 @@
 - D01. The sketch has independent walkthrough starts. / 草图走查起点独立于正式首启。
 - D02. Selecting a thumbnail holds that photo until slideshow is started. / 选择照片后停留，主动开启幻灯才续播。
 - D03. Host devices control music playback and pause. / 手机或电脑控制音乐的播放和暂停。
+- D08. Each settings group shows all its controls on one screen; groups switch up and down (spec 0.4.0, see [lcd-standard.md](lcd-standard.md)). / 设置每组一屏展示全部功能，上下切组（规范 0.4.0）。
+- D14. Left and right only move between modules; up and down switch content at the same level; tap opens a quick sheet, hold opens settings (spec 0.4.0). / 左右只切模块，上下切同级；轻点快捷页，长按直达设置。
 
 ## Open / 待确认
 
@@ -43,15 +45,6 @@
 - 另一种做法：两种操作均固定，立即给出反馈。
 
 **Should a manual lyric style change end mixing?** Swiping and picking a style both disable mixing for future songs. Suggested: Make a swipe temporary for this song and a list selection persistent. Alternative: Keep both as persistent choices and show immediate confirmation.
-
-### D08 哪些设置放组首页？
-
-- 关联：`module.settings`、`settings.sound`、`settings.rgb`
-- 现状：声音首页提供预设，RGB 首页提供开关和亮度。
-- 建议：保持现有入口，用换预设、调暗两项任务验证。
-- 另一种做法：RGB 首页优先展示模式或灯色，亮度由旋钮调节。
-
-**Which controls should lead each settings group?** Sound starts with presets. RGB starts with power and brightness. Suggested: Keep these entries and test changing a preset and dimming the strip. Alternative: Lead RGB with mode or color and use the knob for brightness.
 
 ### D09 手动唤醒回到哪一层？
 

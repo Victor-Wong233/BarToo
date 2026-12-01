@@ -3,7 +3,7 @@ import { shellMessages } from './shell-words.js'
 import { localizeDevice } from './device/device-words.js'
 import './wireframe.css'
 import { mountDevice } from './device/index.js'
-import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albumPhotos, works, gridPages, localeList, faceList, pixelDurations } from './device/model.js'
+import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albumPhotos, works, gridPages, localeList, faceList, pixelDurations, lampColors, effects, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
 import { flatten, operationRoot } from './workbench.js'
 
 const prefix = 'bartoo.wireframe.v1.'
@@ -64,15 +64,12 @@ function saveProgress(storage, version, state) {
 function loadProgress(storage, spec) {
   const saved = readJson(storage, prefix + 'progress')
   const state = saved?.state
-  // Only these reviewed revisions can share stored device state.
-  const compatibleMenuVersions = ['0.3.4','0.3.5','0.3.6','0.3.7','0.3.8','0.3.9','0.3.10','0.3.11']
+  // Only these reviewed revisions can share stored device state. 0.4.0 rebuilt
+  // the menus (settings carousel, inline values), so 0.3.x progress starts fresh.
+  const compatibleMenuVersions = ['0.4.0']
   const currentRevision = compatibleMenuVersions.indexOf(spec.version)
   const savedRevision = compatibleMenuVersions.indexOf(saved?.version)
-  const currentMenuFormat = currentRevision >= 0
-  const removedPlaybackRow = currentMenuFormat && ['0.3.2','0.3.3'].includes(saved?.version)
-  const sameStateFormat = saved?.version === spec.version || removedPlaybackRow ||
-    (saved?.version === '0.3.2' && spec.version === '0.3.3') ||
-    (savedRevision >= 0 && savedRevision <= currentRevision)
+  const sameStateFormat = saved?.version === spec.version || (savedRevision >= 0 && savedRevision <= currentRevision)
   if (!state || !sameStateFormat || !Object.hasOwn(modules, state.module) ||
     !Object.hasOwn(regions,state.region) || !Object.hasOwn(scenarios,state.scenario) || !Array.isArray(state.stack) || state.stack.length > 32 ||
     !state.stack.every(layer => typeof layer?.page === 'string' && Number.isInteger(layer.cursor) && layer.cursor >= 0) ||
@@ -88,13 +85,6 @@ function loadProgress(storage, spec) {
   if (Object.entries(base).some(([key, initial]) => !temporary.has(key) && !matches(state[key], initial))) return
   const index = (value, count) => Number.isSafeInteger(value) && value >= 0 && value < count
   const view = {...base,...state,rules:base.rules}
-  if (removedPlaybackRow) {
-    const removedRows = {sound:3, quick:view.module === 'photo' ? 2 : 1}
-    view.stack = state.stack.map(layer => {
-      const removed = removedRows[layer.page]
-      return layer.cursor === removed ? {...layer,cursor:removed-1} : layer
-    })
-  }
   if (!localeList(view).some(l=>l.id===view.locale) || faceList(view)[view.clockFace]?.id!==view.faceId ||
       !moduleKeys(view).includes(view.module) || !index(view.album,albumPhotos.length) || !index(view.browseAlbum,albumPhotos.length) ||
       !index(view.photoIndex,albumPhotos[view.album].length) || !index(view.category,works.length) ||
@@ -103,11 +93,11 @@ function loadProgress(storage, spec) {
   // Some submenus read the owning timer or parent page while calculating their rows.
   function rowsAt(stack) { return menu({...view,stack})?.rows ?? [] }
   try {
-    for (const [key,page] of Object.entries({color:'color',lightMode:'lightMode',lightSpeed:'lightSpeed',
-      preset:'preset',lyricTheme:'themes',pixelBorder:'pixelBorder',photoTheme:'photoTheme',photoOrder:'photoOrder',
-      dateFormat:'dateFormat',settingsCursor:'settings'})) {
-      if (!index(view[key],rowsAt([{page,cursor:0}]).length)) return
-    }
+    const counts = {color:lampColors.length, lightMode:effects.length+1, lightEffect:effects.length+1, lightSpeed:lightSpeeds.length,
+      preset:rowsAt([{page:'preset',cursor:0}]).length, lyricTheme:rowsAt([{page:'themes',cursor:0}]).length, pixelBorder:borderNames.length,
+      photoTheme:photoThemes.length, photoOrder:photoOrders.length, dateFormat:dateFormats.length, settingsGroup:settingGroups.length}
+    for (const [key,count] of Object.entries(counts)) if (!index(view[key],count)) return
+    if (!index(view.settingsCursor,settingsPanel(view).length)) return
     if (!view.stack.every((layer,i) => {
       const page = layer.page, owner = view.stack[i-1]?.page
       if (['hour','minute','days'].includes(page) && !['powerOnTimer','powerOffTimer',...(page==='days'?[]:['calibrate'])].includes(owner)) return false
@@ -122,11 +112,10 @@ function loadProgress(storage, spec) {
 function screenContext(state, spec, featureById) {
   const row = menu(state)
   const page = state.setupComplete === false ? 'setupLanguage' : row?.page || state.module
-  const parent = state.stack.find(item => ['sound','display','rgb','connection','time','system'].includes(item.page))
   let featureId = moduleFeature(state.module)
   if (page === 'setupLanguage') featureId = 'nav.onboarding'
   else if (page === 'language') featureId = 'settings.language'
-  else if (parent) featureId = 'settings.' + parent.page
+  else if (settingsFeature(state)) featureId = settingsFeature(state)
   const templateId = state.overlay || state.standby || state.screenOff ? 'feedback'
     : gridPages.has(page) ? 'grid' : row || page === 'setupLanguage' ? 'list' : 'fullscreen'
   return {page, title:page === 'setupLanguage' ? dt("首启语言", "First-run language") : localizeDevice(row?.title || modules[state.module],developerLanguage()),locale:state.locale,deviceRegion:state.region,scenario:state.scenario,

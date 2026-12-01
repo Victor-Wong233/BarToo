@@ -64,15 +64,11 @@ function motionKind(a,b,type,value){
   if(a.content!==b.content && type==='gesture' && (value==='up'||value==='down'))return value;
   return 'fade';
 }
-const miniFrames={
-  left:[{transform:'translateX(100%)'},{transform:'none'}], right:[{transform:'translateX(-100%)'},{transform:'none'}],
-  up:[{transform:'translateY(100%)'},{transform:'none'}], down:[{transform:'translateY(-100%)'},{transform:'none'}],
-  push:[{transform:'translateX(100%)'},{transform:'none'}], pop:[{transform:'translateX(-30%)',opacity:.5},{transform:'none',opacity:1}],
-  fade:[{opacity:.4},{opacity:1}]
-};
+// The front-panel screen is also its own touch surface, so it only fades:
+// moving it would shift live targets under a finger mid-gesture.
 function animateMini(svg,kind){
   if(!svg?.animate || matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-  svg.animate(miniFrames[kind] ?? miniFrames.fade,{duration:kind==='fade'?140:280,easing:'cubic-bezier(.22,1,.36,1)'});
+  svg.animate([{opacity:kind==='fade'?.5:.3},{opacity:1}],{duration:kind==='fade'?140:240,easing:'cubic-bezier(.22,1,.36,1)'});
 }
 function hitRect(target){
   const el=target?.closest?.('[data-screen-command],[data-action-row],[data-screen-back]');

@@ -83,7 +83,7 @@ test('标准两行、四宫格、间隔、原生触区与草图共用同一批�
   const svg = screenMarkup(d.state)
   assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="32"/)
   assert.match(svg, /data-screen-command="settings"><rect x="124" y="0" width="36" height="32"/)
-  assert.match(svg, /data-status-muted=""[^>]*><rect x="102" y="6" width="20"/)
+  assert.match(svg, /data-status-muted=""[^>]*><rect x="100" y="2" width="22"/)
   assert.match(svg, /data-action-row="0"><rect x="4" y="34" width="152" height="44"/)
   assert.match(svg, /data-action-row="1"><rect x="4" y="80" width="152" height="44"/)
   d.dispatch('module', 'photo')

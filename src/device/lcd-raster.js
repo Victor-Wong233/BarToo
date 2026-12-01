@@ -60,6 +60,7 @@ export function createLcdRaster(canvas, { width, height }) {
       }
     }
     if (!moving) lcd.drawImage(base, 0, 0);
+    if (moving) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
     if (press && !moving) {
       lcd.fillStyle = 'rgba(238,243,250,0.16)';
       lcd.beginPath();

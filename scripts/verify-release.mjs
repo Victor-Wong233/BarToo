@@ -203,15 +203,13 @@ function checkModel() {
   act('select', spec.behavior.soundPresets.length - 1)
   assert.equal(m.getState().preset, spec.behavior.soundPresets.length - 1)
   act('module', 'settings')
-  act('select', 3)
+  for (let i = 0; i < 3; i++) act('gesture', 'up') // Connection group
   act('select', 1)
-  act('select', 0)
   assert.equal(m.getState().btConnected, true)
   act('source')
   act('next')
   assert.notEqual(m.getState().trackIndex, 0)
   act('select', 1)
-  act('select', 0)
   assert.equal(m.getState().btConnected, false)
   const lastTrack = m.getState().trackIndex
   assert.equal(act('next').trackIndex, lastTrack)
@@ -248,16 +246,15 @@ function checkContentChoices(now) {
   assert.equal(m.getState().lyricTheme, 2)
   assert.equal(m.getState().trackIndex, track)
   act('module', 'settings')
-  act('select', 2)
-  act('select', 2)
-  act('select', 1)
-  act('select', 3)
-  assert.equal(menu(m.getState()).page, 'lightSpeed')
-  act('select', 4)
+  act('gesture', 'up')
+  act('gesture', 'up') // RGB group
+  act('command', 'part:1:1') // Animated
+  assert.equal(menu(m.getState()).controls[2].kind, 'effects')
+  for (let i = 0; i < 2; i++) act('command', 'part:2:2')
   assert.equal(m.getState().lightSpeed, 4)
   act('module', 'settings')
-  act('select', 5)
-  act('select', 3)
+  for (let i = 0; i < 4; i++) act('gesture', 'up') // System group
+  act('select', 2)
   act('select', 2)
   assert.equal(menu(m.getState()).page, 'confirmReset')
   act('select', 0)
@@ -272,9 +269,9 @@ function checkScheduledPower(now) {
   const m = new DeviceModel(now, spec)
   const select = i => m.dispatch('select', i)
   m.dispatch('module', 'settings')
-  select(4) // 时间与定时
-  for (const [row, hour, minute] of [[5, 23, 55], [4, 0, 5]]) {
-    select(row)
+  for (let i = 0; i < 5; i++) m.dispatch('gesture', 'up') // 定时 group
+  for (const [row, hour, minute] of [[1, 23, 55], [0, 0, 5]]) {
+    select(row) // timer detail page
     select(0) // 开启
     select(1)
     select(hour)
@@ -292,12 +289,11 @@ function checkScheduledPower(now) {
   assert.equal(awake.screenOff, false, 'Scheduled wake must turn on the display')
   assert.equal(awake.lightOn, false, 'Scheduled wake must keep the light strip off')
   assert.equal(awake.playing, false)
-  for (const [row, minutes] of [[1, 30], [2, 60]]) {
+  for (const minutes of [30, 60]) {
     m.dispatch('scenario', 'desk')
     m.dispatch('module', 'settings')
-    select(4)
-    select(6)
-    select(row)
+    for (let i = 0; i < 5; i++) m.dispatch('gesture', 'up') // 定时 group
+    for (let step = 0; step < minutes / 30; step++) select(2) // 单次待机: off -> 30 -> 60 minutes
     const due = m.getState().now + minutes * 60000
     assert.equal(m.dispatch('tick', due - 1).standby, false)
     assert.equal(m.dispatch('tick', due).standby, true)

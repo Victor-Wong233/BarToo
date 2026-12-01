@@ -129,7 +129,7 @@ try {
   assert.equal(await main.getAttribute('data-face-id'), 'stacked')
   const formalProfile = await page.evaluate(()=>localStorage.getItem('bartoo.device.profile.v1'))
   // Pin the reviewed transitions even when the current project version advances.
-  let fixtureVersion='0.3.2'
+  let fixtureVersion='0.4.0'
   await page.route('**/spec/features.json',async route=>{
     const response=await route.fetch()
     const spec=await response.json()
@@ -150,26 +150,16 @@ try {
   const progressKey='bartoo.wireframe.v1.progress'
   const readProgress=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),progressKey)
   const previousProgress=await readProgress()
-  assert.equal(previousProgress.version,'0.3.2')
-  fixtureVersion='0.3.3'
+  assert.equal(previousProgress.version,'0.4.0')
   await go('checks')
   await page.reload()
   await go('wireframe')
   await waitPage('browseAlbums')
   const restored=await readProgress()
-  assert.equal(restored.version,'0.3.3')
   assert.deepEqual(restored.state.stack,previousProgress.state.stack)
   assert.equal(restored.state.locale,previousProgress.state.locale)
   assert.equal(restored.state.region,'basic')
   assert.equal(restored.state.faceId,'stacked')
-  await go('checks')
-  await wf.waitFor({state:'hidden'})
-  await page.evaluate(({key,old})=>{
-    old.state.album=999
-    localStorage.setItem(key,JSON.stringify(old))
-  },{key:progressKey,old:previousProgress})
-  await go('wireframe')
-  await waitPage('clock')
   async function restoreFixture(fixture) {
     await go('checks')
     await wf.waitFor({state:'hidden'})
@@ -177,60 +167,24 @@ try {
     await page.reload()
     await go('wireframe')
   }
-  fixtureVersion='0.3.4'
-  await restoreFixture(previousProgress)
-  await waitPage('browseAlbums')
-  const resumed = await readProgress()
-  assert.equal(resumed.version,'0.3.4')
-  assert.deepEqual(resumed.state.stack,previousProgress.state.stack)
-  assert.equal(resumed.state.locale,'zh-Hans')
-  assert.equal(resumed.state.faceId,'stacked')
-  for (const [module,pageName,oldCursor,newCursor] of [['settings','sound',3,2],['photo','quick',2,1],['clock','quick',1,0]]) {
-    const fixture={version:'0.3.3',state:{...restored.state,module,stack:[{page:pageName,cursor:oldCursor}]}}
-    await restoreFixture(fixture)
-    await waitPage(pageName)
-    assert.equal(await host.getAttribute('data-cursor'),String(newCursor))
-    assert.equal(await host.getAttribute('data-region'),'basic')
-    assert.deepEqual((await readProgress()).state.stack,[{page:pageName,cursor:newCursor}])
-  }
-  await restoreFixture({version:'0.3.3',state:{...restored.state,module:'settings',stack:[{page:'sound',cursor:4}]}})
+  await restoreFixture({version:'0.4.0',state:{...restored.state,album:999}})
   await waitPage('clock')
-  fixtureVersion='0.3.5'
-  await restoreFixture(resumed)
-  await waitPage('browseAlbums')
-  assert.equal((await readProgress()).version,'0.3.5')
-  const previousMobileRevision = await readProgress()
-  fixtureVersion='0.3.6'
-  await restoreFixture(previousMobileRevision)
-  await waitPage('browseAlbums')
-  assert.equal((await readProgress()).version,'0.3.6')
-  fixtureVersion='0.3.7'
-  await restoreFixture(previousMobileRevision)
-  await waitPage('browseAlbums')
-  assert.equal((await readProgress()).version,'0.3.7')
-  fixtureVersion='0.3.8'
-  await restoreFixture(previousMobileRevision)
-  await waitPage('browseAlbums')
-  assert.equal((await readProgress()).version,'0.3.8')
-  fixtureVersion='0.3.9'
-  await restoreFixture(previousMobileRevision)
-  await waitPage('browseAlbums')
-  assert.equal((await readProgress()).version,'0.3.9')
-  fixtureVersion='0.3.10'
-  await restoreFixture(previousMobileRevision)
-  await waitPage('browseAlbums')
-  assert.equal((await readProgress()).version,'0.3.10')
-  fixtureVersion='0.3.11'
-  await restoreFixture(previousMobileRevision)
-  await waitPage('browseAlbums')
-  assert.equal((await readProgress()).version,'0.3.11')
-  fixtureVersion='0.3.12'
-  await restoreFixture(resumed)
+  // The settings carousel keeps its group across reloads.
+  await restoreFixture({version:'0.4.0',state:{...restored.state,module:'settings',stack:[],settingsGroup:2,settingsCursor:1}})
+  await waitPage('settings')
+  assert.equal((await readProgress()).state.settingsGroup,2)
+  await restoreFixture({version:'0.4.0',state:{...restored.state,module:'settings',stack:[],settingsGroup:9,settingsCursor:0}})
+  await waitPage('clock')
+  // 0.3.x menus (group pages, number lists) are not carried into the rebuilt menus.
+  await restoreFixture({version:'0.3.11',state:{...restored.state,module:'settings',stack:[{page:'sound',cursor:2}]}})
+  await waitPage('clock')
+  fixtureVersion='0.4.1'
+  await restoreFixture(restored)
   await waitPage('clock')
   await go('device')
   assert.equal(await main.getAttribute('data-locale'),'zh-Hans')
   assert.equal(await main.getAttribute('data-face-id'),'stacked')
   assert.equal(await page.evaluate(()=>localStorage.getItem('bartoo.device.profile.v1')),formalProfile)
   assert.deepEqual(errors,[])
-  console.log('PASS · 独立首启、走查起点提示、页面与场景、窄屏、标注与草稿、0.3.2/3/4 进度恢复、已删除菜单行迁移、无效与未知版本回退、正式语言与表盘隔离。')
+  console.log('PASS · 独立首启、走查起点提示、页面与场景、窄屏、标注与草稿、0.4.0 进度恢复、设置轮播位置、0.3.x 旧菜单不迁移、无效与未知版本回退、正式语言与表盘隔离。')
 } finally {await browser.close()}

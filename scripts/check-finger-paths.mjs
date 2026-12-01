@@ -94,7 +94,7 @@ async function gestures(w, dpr) {
       await f.tap(80,64)
       await expected(h.host,{page:'faces'},task+' 点开列表')
       const before=await snapshot(h.host)
-      await f.tap(76,124)
+      await f.tap(76,126)
       await expected(h.host,{page:'faces',cursor:before.cursor},task+' 底部空白')
       await f.stroke([[60,boundary-1.5],[60,second+1.5]])
       await expected(h.host,{page:'faces',cursor:before.cursor},task+' 跨行释放')

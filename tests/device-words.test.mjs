@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { deviceLabels, languageColumns } from '../src/device/device-labels.js';
 import { localizeDevice } from '../src/device/device-words.js';
-import { DeviceModel, menu, modules, works } from '../src/device/model.js';
+import { DeviceModel, menu, modules, settingGroups, works } from '../src/device/model.js';
 
 const spec = JSON.parse(await readFile(new URL('../public/spec/features.json', import.meta.url), 'utf8'));
 const autonyms = new Set(spec.behavior.locales.map(item => item.label));
@@ -24,13 +24,12 @@ test('every device label supplies a value in every registered locale', () => {
 });
 
 const pages = [
-  'setupLanguage', 'faces', 'clockSettings', 'temperature', 'photoMenu', 'browseAlbums', 'photoGrid',
-  'photoSettings', 'photoSpeed', 'photoTheme', 'photoOrder', 'albums', 'categories', 'pixelSettings',
-  'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings', 'lyricMode', 'settings',
-  'sound', 'display', 'rgb', 'connection', 'time', 'system', 'preset', 'volume', 'displayBrightness',
-  'displayTimeout', 'light', 'lightMode', 'color', 'lightSpeed', 'source', 'bt', 'dateFormat',
-  'calibrate', 'hour', 'minute', 'powerOnTimer', 'powerOffTimer', 'days', 'sleepAt',
-  'language', 'about', 'version', 'reset', 'confirmReset', 'lightEffect', 'quick'
+  'setupLanguage', 'faces', 'clockSettings', 'photoMenu', 'browseAlbums', 'photoGrid',
+  'photoSettings', 'photoSpeed', 'albums', 'categories', 'pixelSettings',
+  'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings', 'preset',
+  'calibrate', 'hour', 'minute', 'powerOnTimer', 'powerOffTimer', 'days',
+  'language', 'about', 'reset', 'confirmReset', 'quick',
+  ...settingGroups.map((_, group) => 'settings/' + group)
 ];
 
 test('actual menu titles, content rows and alternate states have device translations', () => {
@@ -46,10 +45,14 @@ test('actual menu titles, content rows and alternate states have device translat
     for (const page of pages) {
       for (const moduleName of page === 'quick' ? ['clock', 'photo', 'pixel', 'lyrics'] : ['settings']) {
         state.module = moduleName;
-        state.stack = ['days', 'hour', 'minute'].includes(page) ? [{page: 'powerOnTimer'}, {page}] : [{page}];
+        if (page.startsWith('settings/')) { state.settingsGroup = Number(page.split('/')[1]); state.stack = []; }
+        else state.stack = ['days', 'hour', 'minute'].includes(page) ? [{page: 'powerOnTimer'}, {page}] : [{page}];
         const current = menu(state);
         labels.add(current.title);
         for (const row of current.rows) labels.add(row);
+        for (const control of current.controls ?? []) {
+          for (const value of [control.label, control.value, ...(control.options ?? [])]) if (typeof value === 'string' && !control.raw) labels.add(value);
+        }
       }
     }
   }

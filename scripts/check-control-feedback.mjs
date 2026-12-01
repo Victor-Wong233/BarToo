@@ -132,7 +132,7 @@ const iconProbes = {
 function checkPaintedIcon(kind) {
   const { origin, ink, gaps } = iconProbes[kind]
   const points = [...ink, ...gaps].map(([x, y]) => [x + origin[0], y + origin[1]])
-  const background = kind === 'mute' ? [34, 49, 42] : [38, 59, 51]
+  const background = [29, 38, 53] // palette.raised behind both badges
   return waitForPixels(points, colors => colors.every((color, index) => hasAccent(color, background) === (index < ink.length)), kind + ' icon missing from visible LCD')
 }
 
@@ -217,14 +217,12 @@ try {
     await muteIcon()
     await device.locator('[data-module-key=settings]').click()
     await muteIcon()
-    await lcd.locator('[data-screen-command=group]').click()
-    await muteIcon()
     await wheel('volume')
     assert.equal(await device.getAttribute('data-muted'), 'false')
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
     assert((await caption()).includes('声音'))
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
-    await waitForPixels([[149, 11], [151, 13]], colors => colors.every(c => !hasAccent(c, [21, 37, 34])), 'Mute X remained painted after restoring volume')
+    await waitForPixels([[149, 11], [151, 13]], colors => colors.every(c => !hasAccent(c, [29, 38, 53])), 'Mute X remained painted after restoring volume')
   })
   await check('04 · 连续旋转重置淡出时间，切换旋钮只显示最新浮层', checkFade)
   await check('05 · 短按和长按的不同入口、逐级返回与内容选择', async () => {
@@ -251,14 +249,13 @@ try {
     await device.locator('[data-module-key=settings]').click()
     await swipe('up')
     await swipe('up')
-    await lcd.locator('[data-screen-command=group]').click()
-    for (let n = 0; !await row(3).count() && n < 6; n++) await swipe('up')
+    assert((await caption()).includes('RGB'))
     const colors = []
-    await row(3).click()
     for (const [i, name] of lampColors.entries()) {
-      for (let n = 0; !await row(i).count() && n < lampColors.length; n++) await swipe('up')
-      assert((await row(i).textContent()).includes(name))
-      const swatch = row(i).locator('[data-color-swatch]')
+      // RGB group, third row: five swatches on one screen, each its own target.
+      const target = lcd.locator('[data-screen-command="part:2:' + i + '"]')
+      assert.equal(await target.getAttribute('aria-label'), name)
+      const swatch = target.locator('[data-color-swatch]')
       await swatch.waitFor({ state: 'visible' })
       const paint = await swatch.evaluate(el => getComputedStyle(el).fill)
       await swatch.click()
@@ -282,7 +279,7 @@ try {
       const early = patterns.indexOf('100'), middle = patterns.indexOf('110'), late = patterns.indexOf('111')
       assert(early >= 0 && middle > early && late > middle, 'Visible standby progress bar failed to grow')
       await app.waitForFunction(() => document.querySelector('[data-testid=device]').dataset.standby === 'true')
-      await waitForPixels(points, colors => colors.every(([r, g, b, a]) => r === 8 && g === 12 && b === 11 && a === 255), 'Standby progress bar remained visible')
+      await waitForPixels(points, colors => colors.every(([r, g, b, a]) => r === 5 && g === 7 && b === 10 && a === 255), 'Standby progress bar remained visible')
     } finally { await page.mouse.up() }
   })
   if (report.runtimeErrors.length) process.exitCode = 1

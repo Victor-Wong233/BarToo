@@ -31,6 +31,6 @@ npx playwright install chromium webkit
 npm run verify:public
 ```
 
-静态站点生成在 `dist/`。本地开发服务提供规范写入和启动局域网预览的能力。详见[共创说明](CONTRIBUTING.zh-Hans.md)、[功能规范](public/spec/features.json)与[字体构建说明](docs/fonts.md)。
+静态站点生成在 `dist/`。本地开发服务提供规范写入和启动局域网预览的能力。详见[共创说明](CONTRIBUTING.zh-Hans.md)、[功能规范](public/spec/features.json)、[屏幕交互与视觉规范](docs/lcd-standard.md)与[字体构建说明](docs/fonts.md)。
 
 项目代码与新绘制的图解采用 [MIT 许可证](LICENSE)。点阵字体采用 [SIL 开放字体许可证](public/fonts/OFL.txt)。

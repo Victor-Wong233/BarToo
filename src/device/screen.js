@@ -4,7 +4,7 @@ import { localizeDevice } from './device-words.js';
 import { tone, moduleHue, metrics } from './lcd-theme.js';
 
 // Signature "aurora" hairline (mint -> violet -> pink): the one gradient in the
-// system, used for header edges and the clock rule.
+// system, used for header edges and sheet edges.
 const aurora='url(#lcd-aurora)';
 const defs='<defs><linearGradient id="lcd-aurora" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="'+moduleHue.settings+'"/><stop offset=".55" stop-color="'+moduleHue.pixel+'"/><stop offset="1" stop-color="'+moduleHue.lyrics+'"/></linearGradient></defs>';
 const gold=tone.accent, fg=tone.text, gray=tone.muted, panel=tone.focus;
@@ -40,7 +40,7 @@ function lcdIcon(kind,x,y) {
 function knobMeter(s,o) {
   const top=s.muted?26:6, bottom=112, railY=top+26, railHeight=bottom-railY;
   const fill=railHeight*dialRatio(s,o.value);
-  return rect(106,top,54,122-top,tone.raised,metrics.radius,'stroke="'+tone.line+'"')+lcdIcon(o.kind,110,top+5)+pixelText(127,top+18,say(s,o.text),fg,{maxWidth:32})
+  return rect(106,top,54,122-top,tone.raised,metrics.radius,'stroke="'+tone.line+'"')+lcdIcon(o.kind,112,top+5)+pixelText(128,top+18,say(s,o.text),fg,{maxWidth:32})
     +rect(116,railY,7,railHeight,tone.track,3,'data-meter-track=""')
     +rect(116,bottom-fill,7,fill,gold,3,'data-meter-fill=""')
     +pixelText(152,bottom,o.value,gold,{anchor:'end',attribute:'data-meter-value=""'});
@@ -82,7 +82,7 @@ function clockArtwork(s){
   if(face==='status')return bg+pixelText(9,21,date,gray,{maxWidth:77})+pixelText(88,21,say(s,temperatureText(s)),fg,{maxWidth:s.muted?44:68})+pixelText(9,75,str,gold,{scale:4,maxWidth:144})+
     rect(8,90,144,1,tone.line)+pixelText(9,114,s.source,fg,{maxWidth:50})+pixelText(63,114,'VOL '+s.volume,fg,{maxWidth:86});
   return bg+pixelText(12,20,header,gray)+pixelText(12,78,str,gold,{scale:4,maxWidth:144})+
-    rect(12,94,136,1,aurora)+pixelText(12,113,date,fg);
+    rect(12,94,136,1,tone.line)+pixelText(12,113,date,fg);
 }
 function clock(s) {
   const ink=clockArtwork(s), period=clockPeriod(s);
@@ -91,7 +91,7 @@ function clock(s) {
   const [x,y]=position[s.faceId] ?? [149,113];
   return ink+pixelText(x,y,period,gray,{anchor:'end',maxWidth:48});
 }
-const scrim='fill-opacity=".82"';
+const scrim='';
 function photo(s){
   if(!photoCount(s))return emptyScreen(say(s,'空相簿'),say(s,'去 App 添加照片'));
   const i=albumPhotos[s.album][s.photoIndex],colors=[['#efd391','#e6bc73','#b08259','#665246'],['#adcfc3','#ffe1a3','#709886','#3f6259'],['#d6aaaa','#ffe3c4','#ad7d86','#6f536d'],['#90a7bc','#f5d2ac','#677992','#3a515e']][i];
@@ -217,13 +217,13 @@ function settingsHeader(s) {
   const h=metrics.panelHeader, n=settingGroups.length;
   let out=rect(0,0,160,h,tone.raised)+rect(0,h-1,160,1,aurora);
   out+=rect(metrics.textInset,7,3,9,moduleHue.settings,1);
-  out+=labelBlock(metrics.textInset+7,0,say(s,settingGroups[s.settingsGroup]),fg,160-metrics.textInset-7-14-(s.muted?24:0),s.now-s.lastTouch,0,h);
+  out+=labelBlock(metrics.textInset+7,0,say(s,settingGroups[s.settingsGroup]),fg,160-metrics.textInset-7-14-(s.muted?26:0),s.now-s.lastTouch,0,h);
   // Vertical dots: the active group is a 2 x 5 bar, others 2 x 2.
   const total=(n-1)*3+5, y0=Math.round((h-1-total)/2);
   let y=y0;
   for(let i=0;i<n;i++){
     const active=i===s.settingsGroup;
-    out+=rect(151,y,3,active?5:2,active?gold:tone.track,1,'data-carousel-dot="'+i+'"');
+    out+=rect(s.muted?128:151,y,3,active?5:2,active?gold:tone.track,1,'data-carousel-dot="'+i+'"');
     y+=active?6:3;
   }
   return area('header',out);
@@ -356,22 +356,26 @@ function list(s,m){
     if(m.page==='faces'){ink+=faceThumb(faceList(s)[i].id,x+5,y+8);tx=x+46;}
     if(grid){
       // Tile: symbol or thumbnail on top, one label line below that pages if long.
+      // Label that fits one line: symbol on top, label below. Longer label:
+      // symbol inline and two lines, so short phrases still read in full.
+      const stacked=textWidth(label)<=w-10, top=stacked?5:6;
       if(m.page==='photoMenu'){
         const kind=i===2?(s.photoPaused?'play':'single'):photoSymbols[i];
-        ink+=icon(kind,tx,y+5,focus?gold:moduleHue.photo);
+        ink+=icon(kind,x+5,y+top,focus?gold:moduleHue.photo);
       }else{
-        const f=albumPhotos[s.browseAlbum][i];
-        ink+=rect(tx,y+5,24,15,['#c59c72','#7ea49b','#c68e89','#8c92b4'][f],2)+line(tx+2,y+17,tx+10,y+10,fg,2)+line(tx+10,y+10,tx+21,y+17,fg,2);
+        const f=albumPhotos[s.browseAlbum][i], px=x+5, py=y+top+(stacked?0:1);
+        ink+=rect(px,py,20,14,['#c59c72','#7ea49b','#c68e89','#8c92b4'][f],2)+line(px+2,py+11,px+8,py+5,fg,2)+line(px+8,py+5,px+17,py+11,fg,2);
       }
-      ink+=lineFrames(x+5,y+38,label,focus?gold:fg,w-10,s.now-s.lastTouch,y+h-3);
-      if(selected)ink+=icon('check',x+w-20,y+4,gold);
+      ink+=stacked?lineFrames(x+5,y+38,label,focus?gold:fg,w-10,s.now-s.lastTouch,y+h-3)
+        :labelBlock(x+5,y,label,focus?gold:fg,w-10,s.now-s.lastTouch,m.page==='photoMenu'?20:24,h);
+      if(selected)ink+=icon('check',x+w-20,y+4,gold,'data-checked=""');
       body+=action('data-action-row="'+i+'"',x,y,w,h,ink);
       continue;
     }
     const width=x+w-tx-(selected?22:metrics.textInset);
     const color=m.page==='about'?(i%2?gray:fg):focus?gold:fg;
     ink+=labelBlock(tx,y,label,color,width,s.now-s.lastTouch,inset,h);
-    if(selected)ink+=icon('check',x+w-20,y+Math.round(h/2)-8,gold);
+    if(selected)ink+=icon('check',x+w-20,y+Math.round(h/2)-8,gold,'data-checked=""');
     body+=action('data-action-row="'+i+'"',x,y,w,h,ink);
   }
   if(!m.rows.length)body+=pixelText(80,82,say(s,m.page==='works'?'在 App 添加作品':'空相簿'),gray,{anchor:'middle'});
@@ -413,9 +417,10 @@ export function screenMarkup(s, progress=null, {sketch=false}={}) {
     if(s.muted){
       const g=s.rules?.wireframeLayout ?? defaultLayout;
       const settings=m?.page==='settings';
-      const x=settings?126:m?(hasGear(m.page)?160-g.actionWidth-22:136):136;
-      const y=settings?2:m?Math.round(g.headerHeight/2)-10:2;
-      inside+='<g data-status-muted="" data-sketch-region="feedback" style="pointer-events:none">'+rect(x,y,20,20,tone.raised,metrics.radius)+lcdIcon('mute',x+2,y+2)+'</g>';
+      // One fixed status position on every page; only a gear moves it left.
+      const x=m && !settings && hasGear(m.page)?160-g.actionWidth-24:134;
+      const y=2;
+      inside+='<g data-status-muted="" data-sketch-region="feedback" style="pointer-events:none">'+rect(x,y,22,20,tone.raised,metrics.radius)+lcdIcon('mute',x+3,y+2)+'</g>';
     }
     if(progress!==null){
       inside+='<g data-power-progress="" data-sketch-region="feedback" pointer-events="none">'+rect(6,82,148,40,tone.raised,metrics.radius,'stroke="'+tone.line+'"')+pixelText(12,99,say(s,'按住待机'),fg)+rect(12,108,135,4,tone.track,2)+rect(12,108,Math.round(135*progress),4,gold,2)+'</g>';
@@ -438,7 +443,7 @@ export function screenMarkup(s, progress=null, {sketch=false}={}) {
     const top=m?.page==='settings'?metrics.panelHeader:g.headerHeight;
     inside+='<g data-sketch-guides="" pointer-events="none" fill="none" stroke="#9edaba" stroke-dasharray="2 2"><rect x="1" y="1" width="158" height="126"/>'+(m?'<path d="M0 '+top+'h160"/>':'')+'</g>';
   }
-  return '<svg width="'+Number(width)+'" height="'+Number(height)+'" viewBox="0 0 160 128" data-device-page="'+esc(m?.page ?? s.module)+'" data-device-module="'+esc(s.module)+'" data-setup-complete="'+Boolean(s.setupComplete)+'" style="'+palette+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+defs+rect(0,0,160,128,'#05070a')+inside+'</svg>';
+  return '<svg width="'+Number(width)+'" height="'+Number(height)+'" viewBox="0 0 160 128" data-device-page="'+esc(m?.page ?? s.module)+'" data-device-module="'+esc(s.module)+'" data-setup-complete="'+Boolean(s.setupComplete)+'" style="'+palette+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+rect(0,0,160,128,'#05070a')+(inside?defs+inside:'')+'</svg>';
 }
 export function screenLabel(s){
   if(s.standby || s.screenOff)return say(s,s.standby?'待机':'息屏');
