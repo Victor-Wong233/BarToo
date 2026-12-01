@@ -313,6 +313,8 @@ export class DeviceModel {
     if(key==='hold') return this.open(s.module==='photo'?'albums':moduleSettings[s.module]);
     if(key!=='up' && key!=='down') return;
     const step=key==='up'?1:-1;
+    // Content pages show the same-level position rail briefly after a switch.
+    s.levelAt=s.now;
     switch(s.module){
       case 'clock': this.setFace(cycle(s.clockFace+step,faceList(s).length)); this.note(faceList(s)[s.clockFace].title);break;
       case 'photo': advancePhoto(s,step);s.photoAt=s.now;break;

@@ -3,6 +3,7 @@ import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { checkLcdFonts } from './check-lcd-fonts.mjs'
+import { palette } from '../src/device/lcd-theme.js'
 
 const base = new URL(process.argv[2] ?? localUrl('/'))
 assert(['http:', 'https:'].includes(base.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))
@@ -105,14 +106,16 @@ async function compareTile(page, canvas, scale, dpr, watchface = null) {
 // Read the production face before enlarging it. Size alone cannot detect
 // antialiasing that was baked into the 160 × 128 frame in the first place.
 async function readWatchface(canvas) {
-  return canvas.evaluate((el, accent) => {
+  return canvas.evaluate((el, {accent, colors}) => {
     if (el.width !== 160 || el.height !== 128) throw Error('需要读取原生 1× 表盘')
-    const palette = [0x0a0e14, 0x94a3b8, accent, 0x2b3648, 0xeef3fa]
+    // Background, then one ink set per region: muted weekday, lit and unlit
+    // matrix dots, the one-pixel hairline and the date in body text.
+    const palette = [colors.bg, colors.muted, accent, colors.line, colors.text, colors.dim]
     const regions = [
-      {name:'星期和日期', top:0, bottom:32, minWidth:40, minHeight:5},
-      {name:'时间点阵', top:32, bottom:87, minWidth:100, minHeight:30},
-      {name:'一像素分隔线', top:87, bottom:100, minWidth:136, minHeight:1},
-      {name:'底栏日期', top:100, bottom:128, minWidth:20, minHeight:5}
+      {name:'星期和日期', top:0, bottom:32, minWidth:40, minHeight:5, inks:[1]},
+      {name:'时间点阵', top:32, bottom:87, minWidth:100, minHeight:30, inks:[2, 5]},
+      {name:'一像素分隔线', top:87, bottom:100, minWidth:136, minHeight:1, inks:[3]},
+      {name:'底栏日期', top:100, bottom:128, minWidth:20, minHeight:5, inks:[4]}
     ]
     const {data} = el.getContext('2d').getImageData(0, 0, 160, 128)
     const indices = new Uint8Array(160 * 128)
@@ -121,11 +124,13 @@ async function readWatchface(canvas) {
       for (let y = region.top; y < region.bottom; y++) for (let x = 0; x < 160; x++) {
         const pos = y * 160 + x, i = pos * 4
         const rgb = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2]
-        if (data[i + 3] !== 255 || (rgb !== palette[0] && rgb !== palette[section + 1])) {
+        const ink = region.inks.find(index => palette[index] === rgb)
+        if (data[i + 3] !== 255 || (rgb !== palette[0] && ink === undefined)) {
           throw Error(`${region.name}原生像素 (${x}, ${y}) 出现过渡色 #${rgb.toString(16)}`)
         }
         if (rgb === palette[0]) continue
-        indices[pos] = section + 1
+        indices[pos] = ink
+        if (ink === 5) continue
         left = Math.min(left, x); right = Math.max(right, x)
         top = Math.min(top, y); bottom = Math.max(bottom, y)
       }
@@ -138,7 +143,8 @@ async function readWatchface(canvas) {
       indices: btoa(String.fromCharCode(...indices)),
       palette: palette.map(n => [n >> 16, (n >> 8) & 255, n & 255])
     }
-  }, parseInt((appearance?.accent ?? '#ffbf63').slice(1), 16))
+  }, {accent: parseInt((appearance?.accent ?? '#ffbf63').slice(1), 16),
+    colors: Object.fromEntries(['bg', 'muted', 'line', 'text', 'dim'].map(key => [key, parseInt(palette[key].slice(1), 16)]))})
 }
 
 async function checkWatchface(browser, dpr, referenceDesk = false) {
@@ -153,7 +159,7 @@ async function checkWatchface(browser, dpr, referenceDesk = false) {
     const canvas = frame.locator(screenCanvas), mode = frame.locator('[data-lcd-mode]')
     await mode.selectOption('1')
     const description = await frame.locator('[data-touch=zoom] svg').textContent()
-    for (const text of ['周四 / 11.26', '15:33', '11月26日']) assert(description.includes(text), text)
+    for (const text of ['周四 · 11.26', '15:33', '11月26日']) assert(description.includes(text), text)
     await canvas.scrollIntoViewIfNeeded()
     await frame.waitForFunction(selector => {
       const canvas = document.querySelector(selector)
@@ -173,7 +179,7 @@ async function checkWatchface(browser, dpr, referenceDesk = false) {
       await page.waitForFunction(before => {
         const lcd = document.querySelector('[data-touch=zoom]')
         const text = lcd.querySelector('svg').textContent
-        return text.includes('07:08') && text.includes('周二 / 12.01') && text.includes('12月1日')
+        return text.includes('07:08') && text.includes('周二 · 12.01') && text.includes('12月1日')
           && lcd.querySelector('canvas').toDataURL() !== before
       }, before, {timeout:5000})
       const december = await readWatchface(canvas)

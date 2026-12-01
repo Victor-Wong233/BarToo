@@ -6,6 +6,7 @@ import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { lampColors } from '../src/device/model.js'
+import { palette } from '../src/device/lcd-theme.js'
 
 const { values, positionals } = parseArgs({
   options: { url: { type: 'string' }, report: { type: 'string' } }, allowPositionals: true,
@@ -119,9 +120,12 @@ async function waitForPixels(points, condition, message) {
 }
 
 const accent = (behavior.appearance?.accent ?? '#ffbf63').slice(1).match(/../g).map(byte => parseInt(byte, 16))
-function hasAccent(pixel, background) {
+const rgb = hex => hex.slice(1).match(/../g).map(byte => parseInt(byte, 16))
+const raised = rgb(palette.raised) // behind both badges
+const danger = rgb(palette.danger) // the mute badge draws its speaker in the warning colour
+function hasAccent(pixel, background, ink = accent) {
   const squaredDistance = color => color.reduce((sum, channel, i) => sum + (pixel[i] - channel) ** 2, 0)
-  return pixel[3] === 255 && squaredDistance(accent) < squaredDistance(background)
+  return pixel[3] === 255 && squaredDistance(ink) < squaredDistance(background)
 }
 const sameAccent = pixel => pixel[3] === 255 && accent.every((channel, i) => channel === pixel[i])
 const iconProbes = {
@@ -133,8 +137,8 @@ const iconProbes = {
 function checkPaintedIcon(kind) {
   const { origin, ink, gaps } = iconProbes[kind]
   const points = [...ink, ...gaps].map(([x, y]) => [x + origin[0], y + origin[1]])
-  const background = [29, 38, 53] // palette.raised behind both badges
-  return waitForPixels(points, colors => colors.every((color, index) => hasAccent(color, background) === (index < ink.length)), kind + ' icon missing from visible LCD')
+  const color = kind === 'mute' ? danger : accent
+  return waitForPixels(points, colors => colors.every((pixel, index) => hasAccent(pixel, raised, color) === (index < ink.length)), kind + ' icon missing from visible LCD')
 }
 
 async function verifyMeter(kind) {
@@ -223,7 +227,7 @@ try {
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
     assert((await caption()).includes('声音'))
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
-    await waitForPixels([[149, 11], [151, 13]], colors => colors.every(c => !hasAccent(c, [29, 38, 53])), 'Mute X remained painted after restoring volume')
+    await waitForPixels([[149, 11], [151, 13]], colors => colors.every(c => !hasAccent(c, raised, danger)), 'Mute X remained painted after restoring volume')
   })
   await check('04 · 连续旋转重置淡出时间，切换旋钮只显示最新浮层', checkFade)
   await check('05 · 短按和长按的不同入口、逐级返回与内容选择', async () => {

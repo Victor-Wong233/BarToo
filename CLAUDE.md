@@ -4,9 +4,9 @@ Guidance for Claude Code when working in this repository. / 供 Claude Code 在�
 
 ## What this is / 项目概览
 
-BarToo Studio is a static, local-first web simulator for a speaker with a 160 × 128 landscape LCD touchscreen, two rotary encoders (volume, light) and four front-panel buttons. Plain ES modules + Vite, no framework, no backend and no LLM/API calls at runtime. The built site is deployed to GitHub Pages.
+BarToo Studio is a static, local-first web simulator for a speaker with a 160 × 128 landscape LCD touchscreen, two rotary encoders (volume, light) and four front-panel buttons. Plain ES modules + Vite; the LCD screens are Preact + htm components (rendered to SVG strings) animated with Motion. No backend and no LLM/API calls at runtime. The built site is deployed to GitHub Pages.
 
-BarToo Studio 是纯前端的音箱模拟器(160 × 128 横屏触摸 LCD、两个旋钮、四个按键)。原生 ES 模块 + Vite,无框架、无后端,运行时不调用任何模型 API。
+BarToo Studio 是纯前端的音箱模拟器(160 × 128 横屏触摸 LCD、两个旋钮、四个按键)。原生 ES 模块 + Vite；LCD 屏幕用 Preact + htm 组件渲染为 SVG 字符串，并用 Motion 做动效。无后端，运行时不调用任何模型 API。
 
 Vite entry pages (`vite.config.js`):
 
@@ -17,7 +17,7 @@ Vite entry pages (`vite.config.js`):
 
 Key source areas:
 
-- `src/device/`: device model (`model.js`), LCD rendering (`screen.js`, `lcd-*.js`, `pixel-font.js`), front panel SVG.
+- `src/device/`: device model (`model.js`), LCD rendering (`screen.js` pages, `lcd/` components and watch faces, `lcd-raster.js` native raster and springs, `lcd-text.js`, `pixel-font.js`), front panel SVG.
 - `public/spec/features.json`: the feature specification, the single source of truth for behavior. Validated by `scripts/spec.mjs`.
 - `src/locales/*.js`, `src/shell-words.js`, `src/device/device-words.js`: UI and LCD strings for 19 languages (order in `docs/languages.md`).
 - `src/developer.en.json`: English translations of Simplified Chinese spec text, each tied to a source hash.

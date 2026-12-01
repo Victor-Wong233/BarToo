@@ -42,9 +42,12 @@ test('edited sound preset labels render as text in the menu and selection notice
   for (const selected of [false, true]) {
     if (selected) device.dispatch('select', 1)
     const rendered = screenMarkup(device.state)
+    const decode = value => value.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')
     const labels = [...rendered.matchAll(/<desc>(.*?)<\/desc>/g)].map(match => match[1])
-    const joined = labels.join('').replaceAll(' ', '')
-    assert.ok(joined.includes('&lt;gonclick=&quot;x&quot;&gt;&amp;&#39;studio&#39;&lt;/g&gt;'))
+    // Markup characters are escaped inside the label text and decode back to the edited label.
+    assert.ok(labels.every(label => !label.includes('<')))
+    const joined = labels.map(decode).join('').replaceAll(' ', '')
+    assert.ok(joined.includes('<gonclick="x">&\'studio\'</g>'))
     assert.ok(!rendered.includes('<g onclick='))
   }
   assert.equal(device.state.preset, 1)

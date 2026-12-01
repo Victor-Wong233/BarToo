@@ -1,33 +1,36 @@
-// BarToo LCD visual tokens ("Night Aurora").
-// Raw hex values are the contract checked by tests/lcd-theme.test.mjs.
+// BarToo LCD visual tokens ("Pixel Glow" / 像素微光).
+// Raw hex values are the contract checked by tests/lcd-standard.test.mjs.
 // Rendering uses the CSS variables so behavior.appearance can retune the
 // four editable roles (accent, text, muted, selection) without code changes.
 
 export const palette = {
-  // Surface ladder: each step is one tonal stop brighter than the last.
-  bg: '#0a0e14',       // L0 screen base
-  surface: '#141b26',  // L1 idle row / card
-  raised: '#1d2635',   // L2 header band, buttons, toast
-  line: '#2b3648',     // hairlines, separators
-  track: '#3a4659',    // switch off track, meter rail
-  // Content
-  text: '#eef3fa',
-  muted: '#94a3b8',
-  // Highlight ladder: focus tint -> accent ink -> solid accent fill
-  selection: '#123b38',
-  accent: '#5eead4',
-  ink: '#04231e',      // text and icons drawn on a solid accent fill
-  danger: '#ff8a7a'
+  // Near-black glass. Each surface step is one tonal stop brighter.
+  bg: '#0b0c10',       // L0 screen base
+  surface: '#15171c',  // L1 tiles, idle controls
+  raised: '#20232a',   // L2 buttons, capsules, overlays
+  line: '#2c3039',     // hairlines, separators
+  track: '#3d424d',    // switch off track, rails, unlit meter
+  // Content: warm white on glass.
+  text: '#f6f2ea',
+  muted: '#a9a498',
+  // Highlight ladder: focus tint -> accent ink -> solid accent fill.
+  selection: '#232c10',
+  accent: '#c6f432',   // electric lime
+  ink: '#141a05',      // text and icons drawn on a solid accent fill
+  danger: '#ff7b6b',
+  // Unlit dot-matrix cells behind the clock numerals.
+  dim: '#15171c'
 }
 
-// Module identity hues, used only by the module indicator so that
-// the five level-one pages can be told apart at a glance.
+// Module identity hues: the module capsule, the module glyphs and the
+// ambient glow at the top of each module, so the five level-one pages can
+// be told apart at a glance.
 export const moduleHue = {
-  clock: '#ffc266',
-  photo: '#ff9e7a',
-  pixel: '#b49cff',
-  lyrics: '#ff85be',
-  settings: '#5eead4'
+  clock: '#ffb547',    // amber
+  photo: '#ff8a70',    // coral
+  pixel: '#a78bfa',    // violet
+  lyrics: '#ff6fb1',   // pink
+  settings: '#4fd9e8'  // cyan
 }
 
 export const tone = {
@@ -36,6 +39,7 @@ export const tone = {
   raised: palette.raised,
   line: palette.line,
   track: palette.track,
+  dim: palette.dim,
   text: 'var(--lcd-text,' + palette.text + ')',
   muted: 'var(--lcd-muted,' + palette.muted + ')',
   accent: 'var(--lcd-accent,' + palette.accent + ')',
@@ -54,6 +58,8 @@ export const metrics = {
   panelHeader: 24,    // settings carousel title band
   panelRow: 34,       // settings carousel row (~7.4 mm)
   panelGap: 1,
-  radius: 4,
+  radius: 6,          // tiles and buttons
+  pill: 8,            // focus pill
+  rail: 157,          // x of the 2 px vertical position rail
   icon: 16            // icon grid; strokes 2 px
 }

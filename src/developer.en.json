@@ -176,8 +176,8 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "7c368ea0",
-    "en": "Level one moves between modules with left and right swipes only. Up and down switch content at the same level: face, photo, pixel work, lyric style or settings group. A tap opens the module's quick sheet and a hold opens its settings. Sub-pages keep a top bar; the back key at left and a right swipe both return one level, and vertical swipes page through lists. Blank space never selects the focused item."
+    "sourceHash": "8f25bf23",
+    "en": "Level one moves between modules with left and right swipes only. Up and down switch content at the same level: face, photo, pixel work, lyric style or settings group. A tap opens the module's quick sheet and a hold opens its settings. Sub-pages keep a top bar; the back key at left and a right swipe both return one level, and vertical swipes page through lists. A vertical position rail at the right edge shows the place within the same level: it stays on screen for lists and settings, and on the clock, photo, pixel and lyrics pages it appears for about a second after an up or down switch, then fades. When the module changes left or right, a capsule at the top shows the module icon, name and five position dots. Blank space never selects the focused item."
   },
   "nav.touch.check.1": {
     "sourceHash": "b80baf04",
@@ -308,8 +308,8 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "3b267c70",
-    "en": "Settings are a vertical carousel of seven groups: Sound, Display, RGB lights, Connection, Time, Timers and System, with vertical dots in the title band. Each group fits one screen; switches, steppers, segments and cycling values apply in place. Only presets, clock setting, timer details, language, device info and reset open a second level, and back returns to the same group."
+    "sourceHash": "5d785fcf",
+    "en": "Settings are a vertical carousel of seven groups: Sound, Display, RGB lights, Connection, Time, Timers and System, with a vertical position rail at the right edge marking the group. Each group fits one screen; switches, steppers, segments and cycling values apply in place. Only presets, clock setting, timer details, language, device info and reset open a second level, and back returns to the same group."
   },
   "module.settings.check.1": {
     "sourceHash": "8a1e693a",
