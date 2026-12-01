@@ -19,4 +19,4 @@ This report covers the public simulator and its reference sheets. The first [scr
 
 ## Release run · 发布长测
 
-The frozen interaction build completed 600.231 seconds and 1,422 cycles. All nine phases passed with zero page errors, failed requests or HTTP errors. The final package adds license and packaging files. Its UI source, front-panel vector, fonts and feature rules match the soak. A separate nine-phase check passed against the final build. [Timed run](soak.json) · [Final build verification](browser-check.json)
+The frozen interaction build completed 600.231 seconds and 1,422 cycles. All nine phases passed with zero page errors, failed requests or HTTP errors. The final package adds license and packaging files. Git normalized text line endings in ten files. A clean checkout passed the same nine release checks, including the front-panel controls, fonts and feature rules. [Timed run](soak.json) · [Final build verification](browser-check.json)

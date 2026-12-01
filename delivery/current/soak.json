@@ -55,7 +55,7 @@
     }
   ],
   "snapshotSha256": "904cea4ed8c5b374ef119ec6a97705f4e62006c7703c88249f421a17d0659659",
-  "finalSourceSha256": "b244cc516fb749eafa9117520d9bf29c22bc3fc4377b1b7f196c35abdbed4d7b",
-  "finalBuildSha256": "c071350666debe4aaaca29512fb9314864c9441167e65f1917e074a64f844aee",
-  "scope": "Simulator source, SVGs, fonts and specification are identical in the soak and the final source set. The final set also includes updated distribution notices and their packaging, fixture and audit changes. See browser-check.json for the final build verification."
+  "finalSourceSha256": "4f48914df6f9a53211f01efb911e3622513255829dca9990c5f06fc4cf7c6a4a",
+  "finalBuildSha256": "6d81fcd333b82c726d6df430e22f09e9b4eabebdbbebb58bd12e3ca2248117cc",
+  "scope": "The final checkout retains the tested interactions, front-panel vector, font assets and feature rules. Git normalized text line endings to LF. The package also updates distribution notices and their packaging, fixture and audit checks. See browser-check.json for verification in a fresh Git checkout."
 }
