@@ -58,7 +58,16 @@ function finger(harness, surface) {
   return {stroke,tap:(x,y)=>stroke([[x,y]])}
 }
 const snapshot = host => host.evaluate(el=>({page:el.dataset.page,face:el.dataset.faceId,module:el.dataset.module,
-  cursor:el.dataset.cursor,setup:el.dataset.setupComplete,locale:el.dataset.locale}))
+  cursor:el.dataset.cursor,setup:el.dataset.setupComplete,locale:el.dataset.locale,scroll:el.dataset.scroll}))
+// Lists glide after a release; wait until the strip rests on a row.
+async function settled(host) {
+  const start=Date.now()
+  while(await host.evaluate(el=>el.dataset.scrolling==='true')) {
+    assert.ok(Date.now()-start<3000,'列表滑动未在 3 秒内停下')
+    await new Promise(resolve=>setTimeout(resolve,30))
+  }
+  return host.evaluate(el=>Number(el.dataset.scroll || 0))
+}
 async function expected(host, values, reason) {
   const actual=await snapshot(host)
   for(const [key,value] of Object.entries(values)) assert.equal(actual[key],String(value),reason+' · '+key)
@@ -94,16 +103,25 @@ async function gestures(w, dpr) {
       await f.tap(80,64)
       await expected(h.host,{page:'faces'},task+' 点开列表')
       const before=await snapshot(h.host)
-      await f.tap(76,126)
-      await expected(h.host,{page:'faces',cursor:before.cursor},task+' 底部空白')
+      await f.tap(90,14)
+      await expected(h.host,{page:'faces',cursor:before.cursor},task+' 页头空白')
       await f.stroke([[60,boundary-1.5],[60,second+1.5]])
       await expected(h.host,{page:'faces',cursor:before.cursor},task+' 跨行释放')
       await f.stroke([[60,contentY+13]],{cancel:true,hold:60})
       await new Promise(resolve=>setTimeout(resolve,680))
       await expected(h.host,{page:'faces',cursor:before.cursor},task+' 取消不提交且不遗留长按')
-      const pageStart=Math.floor(Number(before.cursor)/2)*2
+      // Drag the list: the strip follows the finger, the focus stays put, and a
+      // fast flick carries on with momentum until it rests on a row boundary.
+      await f.stroke([[80,118],[80,100],[80,82],[80,64],[80,46]])
+      let scroll=await settled(h.host)
+      assert.ok(scroll>0 && scroll%rowHeight===0,task+' 拖动后停在整行 '+scroll)
+      await expected(h.host,{page:'faces',cursor:before.cursor},task+' 拖动不改焦点')
+      await f.stroke([[80,40],[80,70],[80,100],[80,124]])
+      scroll=await settled(h.host)
+      assert.equal(scroll,0,task+' 下拉回到顶部')
+      const visible=Math.floor((second+9-contentY)/rowHeight)
       await f.stroke([[contentX+8,second+9],[contentX+10,second+11]])
-      await expected(h.host,{page:'clock',face:spec.behavior.watchfaces[pageStart+1].id},task+' 行边缘轻微抖动')
+      await expected(h.host,{page:'clock',face:spec.behavior.watchfaces[visible].id},task+' 行边缘轻微抖动')
       report.matrix.push({width:w,dpr,surface,factor,status:'pass'})
     }
     assert.ok(await h.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'工作台整页横向溢出 '+w)
@@ -117,9 +135,15 @@ async function languages() {
     try {
       const f=finger(h,'zoom')
       await expected(h.host,{page:'setupLanguage',setup:false},'全新上下文 '+locale.id)
-      for(let offset=0;offset+2<=i;offset+=2) await f.stroke([[75,103],[75,82],[75,49]])
-      await expected(h.host,{page:'setupLanguage',setup:false,cursor:Math.floor(i/2)*2},'仅滚动 '+locale.id)
-      const y=overlays.contentY+(i%2)*(overlays.rowHeight+overlays.rowGap)+overlays.rowHeight/2
+      // Slow drags of three rows each, held before release so nothing flings.
+      for(let offset=0;offset+3<=i;offset+=3) {
+        await f.stroke([[75,124],[75,100],[75,76],[75,52],[75,28]],{hold:160})
+        await settled(h.host)
+      }
+      const scroll=await settled(h.host)
+      await expected(h.host,{page:'setupLanguage',setup:false,cursor:0},'仅滚动不改焦点 '+locale.id)
+      const y=overlays.contentY+i*(overlays.rowHeight+overlays.rowGap)-scroll+overlays.rowHeight/2
+      assert.ok(y>=overlays.contentY+overlays.rowHeight/2 && y<=128-overlays.rowHeight/2,'目标行完整可见 '+locale.id+' '+y)
       await f.tap(65,y)
       await expected(h.host,{page:'clock',setup:true,face:spec.behavior.watchfaces[0].id,locale:locale.id},'首次选择 '+locale.id)
       await h.page.reload()
@@ -144,9 +168,11 @@ async function faces() {
     await mkdir(output,{recursive:true})
     for(const [index,face] of spec.behavior.watchfaces.entries()) {
       await f.tap(75,60)
-      const cursor=Number((await snapshot(h.host)).cursor)
-      if(Math.floor(cursor/2)<Math.floor(index/2)) await f.stroke([[80,105],[80,78],[80,46]])
-      await f.tap(65,overlays.contentY+(index%2)*(overlays.rowHeight+overlays.rowGap)+12)
+      // The list opens with the current face centred, so the next one is in view.
+      const scroll=await settled(h.host)
+      const y=overlays.contentY+index*(overlays.rowHeight+overlays.rowGap)-scroll+12
+      assert.ok(y>overlays.contentY && y<128-12,'表盘行可见 '+face.id)
+      await f.tap(65,y)
       await expected(h.host,{page:'clock',face:face.id},'选择表盘 '+face.id)
       await h.page.reload();await h.host.waitFor()
       await expected(h.host,{page:'clock',face:face.id},'表盘记忆 '+face.id)

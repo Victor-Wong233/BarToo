@@ -32,7 +32,7 @@ export const adminCatalog = [
     aliases: ['BarToo Pixel', t('字库'), t('字号'), t('文字'), t('点阵'), t('字体规范')], document: screenReview,
     references: ['docs/product-evidence.md', 'docs/workflow.md'],
     featureIds: ['hardware.font', 'hardware.screen', 'module.clock'],
-    consumers: ['public/fonts/bartoo-pixel-16.bin', 'src/device/lcd-text.js', 'public/fonts/typography.css', 'scripts/build-ui-font.py'],
+    consumers: ['public/fonts/bartoo-lcd-12.bin', 'public/fonts/bartoo-pixel-16.bin', 'src/device/lcd-text.js', 'public/fonts/typography.css', 'scripts/build-ui-font.py'],
     commands: ['npm run verify:lcd', 'npm run check']
   },
   {

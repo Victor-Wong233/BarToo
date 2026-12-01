@@ -199,7 +199,7 @@ function render() {
     panel(t('旋钮、实体键与屏幕反馈'),featureLinks(spec,['control.volume','control.light','control.previous','control.next','control.source','control.power','overlay.feedback']))),
     parameters(spec,['overlayMs','powerHoldMs','model.volumeStep','model.lightStep'],afterSave)]
   else if (area==='resources') content=[iconGallery(),cards(['icons','assets','device-data']),panel(t('素材来源'),link(t('查阅参考图与功能引用 →'),'#sources')),
-    panel(t('设备字库'),el('div',{class:'adm-tools'},link(t('设备点阵 BIN'),'../fonts/bartoo-pixel-16.bin'),link(t('桌面 WOFF2'),'../fonts/bartoo-pixel.woff2'),link('SIL OFL 1.1','../fonts/OFL.txt')))]
+    panel(t('设备字库'),el('div',{class:'adm-tools'},link(t('设备点阵 BIN'),'../fonts/bartoo-lcd-12.bin'),link(t('桌面 WOFF2'),'../fonts/bartoo-pixel.woff2'),link('SIL OFL 1.1','../fonts/OFL.txt'),link('LCD 12 px · OFL','../fonts/OFL-lcd-12.txt')))]
   else if (area==='pages') content=pages(spec,key)
   else if (area==='layout') content=layout(spec)
   else if (area==='changes') content=[changesView({render,run})]

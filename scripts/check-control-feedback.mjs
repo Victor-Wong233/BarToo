@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { lampColors } from '../src/device/model.js'
 import { palette } from '../src/device/lcd-theme.js'
+import { iconBitmaps } from '../src/device/lcd/ui.js'
 
 const { values, positionals } = parseArgs({
   options: { url: { type: 'string' }, report: { type: 'string' } }, allowPositionals: true,
@@ -128,11 +129,21 @@ function hasAccent(pixel, background, ink = accent) {
   return pixel[3] === 255 && squaredDistance(ink) < squaredDistance(background)
 }
 const sameAccent = pixel => pixel[3] === 255 && accent.every((channel, i) => channel === pixel[i])
+// Pixel icons are 12 × 12 bitmaps drawn 2 px inside a 16 px box. Probe a
+// spread of lit cells and of unlit cells enclosed by lit ones in the same row.
+function probesFor(kind, origin) {
+  const rows = iconBitmaps[kind], lit = [], holes = []
+  rows.forEach((row, y) => [...row].forEach((cell, x) => {
+    if (cell === '#') lit.push([x + 2, y + 2])
+    else if (row.slice(0, x).includes('#') && row.slice(x + 1).includes('#')) holes.push([x + 2, y + 2])
+  }))
+  const spread = (list, n) => Array.from({ length: n }, (_, i) => list[Math.floor(i * list.length / n)])
+  return { origin, ink: spread(lit, 5), gaps: spread(holes, 3) }
+}
 const iconProbes = {
-  // Speaker cone, mouth and sound waves; sun rays and ring; speaker and X.
-  volume: { origin: [112, 11], ink: [[7, 7], [1, 8], [12, 7], [15, 8]], gaps: [[5, 8], [9, 8], [4, 12]] },
-  light:  { origin: [112, 11], ink: [[7, 1], [5, 8], [10, 8], [2, 7]], gaps: [[7, 7], [12, 5], [15, 9]] },
-  mute:   { origin: [137, 4], ink: [[7, 7], [1, 8], [11, 6], [12, 7], [14, 9]], gaps: [[9, 7], [15, 8], [10, 8]] },
+  volume: probesFor('volume', [122, 11]),
+  light: probesFor('light', [122, 11]),
+  mute: probesFor('mute', [137, 4]),
 }
 function checkPaintedIcon(kind) {
   const { origin, ink, gaps } = iconProbes[kind]
@@ -148,7 +159,7 @@ async function verifyMeter(kind) {
     const meter = surface.locator('[data-feedback-overlay]')
     const icon = meter.locator('[data-feedback-icon="' + kind + '"]')
     await icon.waitFor({ state: 'visible' })
-    assert(await icon.locator('path,circle,polygon').count() > 0, 'Icon is missing painted geometry')
+    assert(((await icon.getAttribute('d')) ?? '').length > 0, 'Icon is missing painted geometry')
     assert.equal(Number(await meter.locator('[data-meter-value]').textContent()), value)
     const track = await meter.locator('[data-meter-track]').evaluate(el => ({ w: el.getBBox().width, h: el.getBBox().height }))
     const fill = await meter.locator('[data-meter-fill]').evaluate(el => el.getBBox().height)

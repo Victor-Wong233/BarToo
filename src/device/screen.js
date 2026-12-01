@@ -2,17 +2,15 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, gridPages, settingGroups, faceList, lightSpeeds, themes } from './model.js';
+import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, lightSpeeds, themes, layoutOf, listGeometry } from './model.js';
 import { textWidth } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { tone, moduleHue, metrics } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
-import { Rect, Line, Text, Icon, Hit, Rail, Switch } from './lcd/ui.js';
+import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch } from './lcd/ui.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 
 const say=(s,text)=>localizeDevice(String(text),s.locale ?? 'zh-Hans');
-const defaultLayout={headerHeight:32,backWidth:36,actionWidth:36,contentX:4,contentY:34,rowHeight:44,rowGap:2,gridCellWidth:75,gridColumnGap:2};
-const layoutOf=s=>s.rules?.wireframeLayout ?? defaultLayout;
 const Area=({name,children})=>html`<g data-sketch-region=${name}>${children}</g>`;
 
 // Every glyph, dot and hairline sits on a solid surface in whole pixels, so
@@ -166,8 +164,8 @@ function Lyrics({s}) {
     <${Rect} x=${8+progress} y=${108} w=${5} h=${6} fill=${lead} r=${2}/>`;
 }
 
-// Same-level position for content pages: the rail floats in after an
-// up/down switch and fades out. Lists and settings keep it on screen.
+// Same-level position for content pages: carousel dots float in after an
+// up/down switch and fade out. Settings keep their dots on screen.
 const railHold=900, railFade=600;
 function contentPosition(s) {
   switch(s.module){
@@ -178,18 +176,18 @@ function contentPosition(s) {
   }
   return [0,0];
 }
-function ContentRail({s}) {
+function ContentDots({s}) {
   const age=s.now-(s.levelAt ?? -Infinity);
   if(!(age>=0 && age<railHold+railFade))return null;
   const [index,count]=contentPosition(s);
   const opacity=age<railHold?1:Math.max(0,Math.round((1-(age-railHold)/railFade)*4)/4);
-  return html`<${Rail} index=${index} count=${count} top=${34} bottom=${94} opacity=${opacity} backdrop=${true}/>`;
+  return html`<${Dots} index=${index} count=${count} cy=${64} opacity=${opacity} backdrop=${true}/>`;
 }
 
 function Content({s}) {
   const body=s.module==='photo'?html`<${Photo} s=${s}/>`:s.module==='pixel'?html`<${Pixel} s=${s}/>`:
     s.module==='lyrics'?html`<${Lyrics} s=${s}/>`:html`<${Backdrop}/><${Clock} s=${s}/>`;
-  return html`<${Area} name="content">${body}<${ContentRail} s=${s}/></${Area}>`;
+  return html`<${Area} name="content">${body}<${ContentDots} s=${s}/></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -197,14 +195,27 @@ function Content({s}) {
 const hasGear=page=>['faces','categories','themes'].includes(page);
 function RoundKey({x,y,w,h,kind}) {
   const cx=x+Math.round(w/2), cy=y+Math.round(h/2);
-  return html`<${Rect} x=${cx-12} y=${cy-12} w=${24} h=${24} fill=${tone.raised} r=${12}/><${Icon} kind=${kind} x=${cx-8} y=${cy-8} color=${tone.text}/>`;
+  return html`<${Rect} x=${cx-11} y=${cy-11} w=${22} h=${22} fill=${tone.raised} r=${11}/><${Icon} kind=${kind} x=${cx-8} y=${cy-8} color=${tone.text}/>`;
+}
+// Level gradient: one bar per menu level, rising left to right; the levels
+// reached so far are lit in the module hue. Level one (content) has none.
+function LevelMark({x,cy,depth,hue}) {
+  const n=Math.max(depth,3);
+  return html`<g data-level=${String(depth)}>${Array.from({length:n},(_,i)=>{
+    const h=3+i*3;
+    return html`<${Rect} x=${x+i*3} y=${cy+5-h} w=${2} h=${h} fill=${i<depth?hue:tone.track}/>`;
+  })}</g>`;
 }
 function Header({s,m,g}) {
   const back=m.page!=='setupLanguage', gear=hasGear(m.page);
   const bw=g.backWidth, aw=g.actionWidth, height=g.headerHeight;
-  const left=back?bw+2:metrics.textInset;
-  const right=(gear?160-aw:160-metrics.textInset)-(s.muted?24:0);
+  const depth=Math.max(1,s.stack.length), marks=Math.max(depth,3)*3-1;
+  const left=(back?bw+2:metrics.textInset)+marks+2;
+  const right=(gear?160-aw:160-metrics.textInset)-(s.muted?28:0);
   return html`<${Area} name="header">
+    <${Rect} x=${0} y=${0} w=${160} h=${height} fill=${tone.bg}/>
+    <${Rect} x=${back?bw:0} y=${height-1} w=${160-(back?bw:0)-(gear?aw:0)} h=${1} fill=${tone.line}/>
+    <${LevelMark} x=${left-marks-2} cy=${Math.round(height/2)} depth=${depth} hue=${moduleHue[s.module] ?? tone.accent}/>
     ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${RoundKey} x=${0} y=${0} w=${bw} h=${height} kind="back"/></${Hit}>`:null}
     ${gear?html`<${Hit} attrs=${{'data-screen-command':'settings'}} x=${160-aw} y=${0} w=${aw} h=${height}><${RoundKey} x=${160-aw} y=${0} w=${aw} h=${height} kind="gear"/></${Hit}>`:null}
     <${LabelBlock} x=${left} top=${0} value=${say(s,m.title)} color=${tone.text} width=${right-left} elapsed=${s.now-s.lastTouch} height=${height}/>
@@ -271,58 +282,64 @@ function Tile({s,m,i,x,y,w,h,label,focus,selected}) {
   </${Hit}>`;
 }
 
+// A list is one continuous strip under the finger. Rows scroll by `layer.scroll`
+// pixels; only rows fully inside the viewport carry touch targets, so every
+// target stays at least 32 px tall. The header is drawn last and masks rows
+// that slide beneath it.
 function List({s,m}) {
-  const g=layoutOf(s);
-  const grid=gridPages.has(m.page), capacity=grid?4:2;
-  const start=Math.floor(m.cursor/capacity)*capacity;
-  const pages=Math.ceil(m.rows.length/capacity);
-  // With a rail on screen, row drawings stop 4 px short of it.
-  const railGap=pages>1?4:0;
+  const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
+  const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0;
+  const bottom=geo.top+geo.viewport;
+  const railGap=geo.max>0?4:0;
   const items=[];
-  for(let i=start;i<Math.min(m.rows.length,start+capacity);i++){
-    const slot=i-start;
-    const x=g.contentX+(grid?(slot%2)*(g.gridCellWidth+g.gridColumnGap):0);
-    const y=g.contentY+(grid?Math.floor(slot/2):slot)*(g.rowHeight+g.rowGap);
-    const w=grid?g.gridCellWidth:160-2*g.contentX, h=g.rowHeight;
+  for(let i=0;i<m.rows.length;i++){
+    const line=Math.floor(i/geo.columns), col=i%geo.columns;
+    const x=g.contentX+(grid?col*(g.gridCellWidth+g.gridColumnGap):0);
+    const y=Math.round(geo.top+line*geo.pitch-scroll), h=geo.row;
+    if(y+h<=geo.top || y>=bottom)continue;
+    const live=y>=geo.top && y+h<=bottom;
+    const w=grid?g.gridCellWidth:160-2*g.contentX;
     const selected=i===m.checked,focus=i===m.cursor;
     const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='preset' && !presets.includes(m.rows[i]));
     const label=raw?m.rows[i]:say(s,m.rows[i]);
-    if(m.controls?.[i]){
-      items.push(html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus} divider=${slot>0} visual=${w-railGap}/>`);
-      continue;
+    let item;
+    if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus} divider=${i>0} visual=${w-railGap}/>`;
+    else if(grid)item=html`<${Tile} s=${s} m=${m} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`;
+    else {
+      const visual=w-railGap;
+      let tx=x+metrics.textInset+(focus?4:0);
+      const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+(focus?9:5)} y=${y+2}/>`:null;
+      if(thumb)tx=x+(focus?50:46);
+      const width=x+visual-tx-(selected?22:metrics.textInset);
+      const color=m.page==='about'?(i%2?tone.muted:tone.text):focus?tone.accent:tone.text;
+      item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
+        ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:i>0?html`<${Rect} x=${x+metrics.textInset} y=${y} w=${visual-metrics.textInset*2} h=${1} fill=${tone.line}/>`:null}
+        ${thumb}
+        <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
+        ${selected?html`<${Rect} x=${x+visual-20} y=${y+Math.round(h/2)-7} w=${14} h=${14} fill=${tone.accent} r=${7}/><${Icon} kind="check" x=${x+visual-21} y=${y+Math.round(h/2)-8} color=${tone.ink} data-checked="1"/>`:null}
+      </${Hit}>`;
     }
-    if(grid){
-      items.push(html`<${Tile} s=${s} m=${m} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`);
-      continue;
-    }
-    const visual=w-railGap;
-    let tx=x+metrics.textInset+(focus?4:0);
-    const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+(focus?9:5)} y=${y+8}/>`:null;
-    if(thumb)tx=x+(focus?50:46);
-    const width=x+visual-tx-(selected?24:metrics.textInset);
-    const color=m.page==='about'?(i%2?tone.muted:tone.text):focus?tone.accent:tone.text;
-    items.push(html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-      ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:slot>0?html`<${Rect} x=${x+metrics.textInset} y=${y-1} w=${visual-metrics.textInset*2} h=${1} fill=${tone.line}/>`:null}
-      ${thumb}
-      <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
-      ${selected?html`<${Rect} x=${x+visual-23} y=${y+Math.round(h/2)-8} w=${16} h=${16} fill=${tone.accent} r=${8}/><${Icon} kind="check" x=${x+visual-23} y=${y+Math.round(h/2)-8} color=${tone.ink} data-checked="1"/>`:null}
-    </${Hit}>`);
+    // Rows sliding past an edge are drawn but not touchable.
+    items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
   }
   const empty=!m.rows.length?html`<${Text} x=${80} y=${82} value=${say(s,m.page==='works'?'在 App 添加作品':'空相簿')} fill=${tone.muted} anchor="middle"/>`:null;
   return html`<${Backdrop}/>
-    <${Header} s=${s} m=${m} g=${g}/>
-    <${Area} name="content">${items}${empty}<${Rail} index=${Math.floor(start/capacity)} count=${pages} top=${36} bottom=${122}/></${Area}>`;
+    <${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>
+    <${Header} s=${s} m=${m} g=${g}/>`;
 }
-
 // ---------------------------------------------------------------------------
 // Settings: seven groups in a vertical carousel, each one screen.
+// Wireframe hierarchy: the module (level one) is the bare screen, each group
+// is an outlined frame whose name sits on its top edge like a legend, and the
+// controls inside the frame are the group's items.
 function SettingsHeader({s}) {
   const h=metrics.panelHeader;
   return html`<${Area} name="header">
-    <${Rect} x=${metrics.textInset} y=${9} w=${6} h=${6} fill=${moduleHue.settings} r=${3}/>
-    <${LabelBlock} x=${metrics.textInset+10} top=${0} value=${say(s,settingGroups[s.settingsGroup])} color=${tone.text} width=${160-metrics.textInset-10-8-(s.muted?26:0)} elapsed=${s.now-s.lastTouch} height=${h}/>
+    <${Icon} kind="settings" x=${1} y=${4} color=${moduleHue.settings}/>
+    <${LabelBlock} x=${20} top=${0} value=${say(s,settingGroups[s.settingsGroup])} color=${tone.text} width=${160-20-10-(s.muted?26:0)} elapsed=${s.now-s.lastTouch} height=${h}/>
   </${Area}>`;
 }
+const PanelFrame=({y,h})=>html`<g data-wireframe="group"><${Rect} x=${2} y=${y} w=${150} h=${h} fill="none" stroke=${tone.line} r=${metrics.radius} transform="translate(.5 .5)"/></g>`;
 const Part=({i,j,x,y,w,h,label,children})=>html`<${Hit} attrs=${label?{'data-screen-command':'part:'+i+':'+j,'aria-label':label}:{'data-screen-command':'part:'+i+':'+j}} x=${x} y=${y} w=${w} h=${h}>${children}</${Hit}>`;
 function StepKey({i,j,x,y,w,h,kind}) {
   return html`<${Part} i=${i} j=${j} x=${x} y=${y} w=${w} h=${h}><${Rect} x=${x+2} y=${y+3} w=${w-4} h=${h-6} fill=${tone.raised} r=${metrics.pill}/><${Icon} kind=${kind} x=${x+Math.round(w/2)-8} y=${y+Math.round(h/2)-8} color=${tone.text}/></${Part}>`;
@@ -351,7 +368,7 @@ function Segments({s,c,i,x,y,w,h,options,active,labelOf}) {
     })}`;
 }
 function SettingsPanel({s,m}) {
-  const H=metrics.panelHeader, R=metrics.panelRow, G=metrics.panelGap, x=4, W=150;
+  const H=metrics.panelHeader+2, R=metrics.panelRow, G=metrics.panelGap, x=4, W=146;
   const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
   const rows=m.controls.map((c,i)=>{
     const y=H+i*(R+G);
@@ -376,7 +393,8 @@ function SettingsPanel({s,m}) {
         // that reach the screen edges, each drawn 24 px wide inside its target.
         const n=c.options.length, hw=Math.floor(160/n);
         return html`<g data-row-kind="swatches" data-row=${i}>${c.options.map((option,j)=>{
-          const hx=j*hw, cx=hx+4, cw=hw-8, on=j===c.index;
+          // Drawn swatches stay inside the group frame; targets reach the edges.
+          const hx=j*hw, cx=x+1+j*29, cw=26, on=j===c.index;
           return html`<${Part} i=${i} j=${j} x=${hx} y=${y} w=${hw} h=${R} label=${say(s,option)}>
             ${on?html`<${Rect} x=${cx-2} y=${y+1} w=${cw+4} h=${R-2} fill="none" stroke=${tone.text} stroke-width="2" r=${8}/>`:null}
             <${Rect} x=${cx+(on?2:0)} y=${y+3+(on?2:0)} w=${cw-(on?4:0)} h=${R-6-(on?4:0)} fill=${colorValues[j]} r=${on?4:6} data-color-swatch=${String(j)}/>
@@ -394,7 +412,7 @@ function SettingsPanel({s,m}) {
     }
   });
   return html`<${Backdrop}/><${SettingsHeader} s=${s}/>
-    <${Area} name="content">${rows}<${Rail} index=${s.settingsGroup} count=${settingGroups.length} top=${26} bottom=${124}/></${Area}>`;
+    <${Area} name="content"><${PanelFrame} y=${metrics.panelHeader} h=${103}/>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${76}/></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -411,13 +429,14 @@ function KnobMeter({s,o}) {
   const ratio=Math.max(0,Math.min(1,(o.value-(s.rules?.model?.rangeMin ?? 0))/Math.max(1,(s.rules?.model?.rangeMax ?? 100)-(s.rules?.model?.rangeMin ?? 0))));
   const fill=Math.round(railHeight*ratio);
   return html`<${Rect} x=${104} y=${top} w=${52} h=${122-top} fill=${tone.raised} r=${12} stroke=${tone.line}/>
-    <g data-feedback-icon=${o.kind} transform=${'translate(112 '+(top+5)+')'} fill="none" stroke=${tone.accent} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" dangerouslySetInnerHTML=${{__html:o.kind==='light'?'<circle cx="8" cy="8" r="3"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.5 1.5m7 7L13 13m0-10-1.5 1.5m-7 7L3 13"/>':'<path d="M1 5h3l4-3v12l-4-3H1z"/><path d="M11 5q3 3 0 6m2-8q5 5 0 10"/>'}}/>
+    <${Icon} kind=${o.kind==='light'?'light':'volume'} x=${122} y=${top+5} color=${tone.accent} data-feedback-icon=${o.kind}/>
     <${Text} x=${130} y=${top+37} value=${say(s,o.text)} anchor="middle" maxWidth=${46}/>
     <${Rect} x=${112} y=${railY} w=${8} h=${railHeight} fill=${tone.track} r=${4} data-meter-track="1"/>
     <${Rect} x=${112} y=${bottom-fill} w=${8} h=${fill} fill=${tone.accent} r=${4} data-meter-fill="1"/>
     <${Text} x=${150} y=${bottom+6} value=${String(o.value)} fill=${tone.accent} anchor="end" data-meter-value="1"/>`;
 }
 // Module capsule: glyph, name and five position dots in the module hue.
+// It rises from the bottom edge, where the thumb already is.
 function ModuleChip({s,name}) {
   const keys=moduleKeys(s), hue=moduleHue[s.module] ?? tone.accent;
   const label=say(s,name), dotsWidth=8+(keys.length-1)*5;
@@ -432,16 +451,16 @@ function ModuleChip({s,name}) {
   };
   if(one<=152){
     const x=Math.round((160-one)/2);
-    return html`<${Rect} x=${x} y=${4} w=${one} h=${24} fill=${tone.raised} r=${12} stroke=${hue} stroke-opacity=".5"/>
-      <${Icon} kind=${s.module} x=${x+6} y=${8} color=${hue}/>
-      <${Text} x=${x+27} y=${21} value=${label} maxWidth=${textWidth(label)}/>
-      <g transform=${'translate(0 15)'}>${dots(x+one-8-dotsWidth)}</g>`;
+    return html`<${Rect} x=${x} y=${100} w=${one} h=${24} fill=${tone.raised} r=${12} stroke=${hue} stroke-opacity=".5"/>
+      <${Icon} kind=${s.module} x=${x+6} y=${104} color=${hue}/>
+      <${Text} x=${x+27} y=${117} value=${label} maxWidth=${textWidth(label)}/>
+      <g transform=${'translate(0 111)'}>${dots(x+one-8-dotsWidth)}</g>`;
   }
   const width=Math.min(152,Math.max(textWidth(label)+27+8,dotsWidth+16)), x=Math.round((160-width)/2);
-  return html`<${Rect} x=${x} y=${4} w=${width} h=${36} fill=${tone.raised} r=${12} stroke=${hue} stroke-opacity=".5"/>
-    <${Icon} kind=${s.module} x=${x+6} y=${8} color=${hue}/>
-    <${Text} x=${x+27} y=${21} value=${label} maxWidth=${width-35}/>
-    <g transform=${'translate(0 32)'}>${dots(Math.round(80-dotsWidth/2))}</g>`;
+  return html`<${Rect} x=${x} y=${88} w=${width} h=${36} fill=${tone.raised} r=${12} stroke=${hue} stroke-opacity=".5"/>
+    <${Icon} kind=${s.module} x=${x+6} y=${92} color=${hue}/>
+    <${Text} x=${x+27} y=${105} value=${label} maxWidth=${width-35}/>
+    <g transform=${'translate(0 116)'}>${dots(Math.round(80-dotsWidth/2))}</g>`;
 }
 function Overlay({s,progress}) {
   if(progress!==null)return html`<g data-power-progress="1" data-sketch-region="feedback" pointer-events="none">
@@ -460,7 +479,7 @@ function MutedBadge({s,m}) {
   const x=m && m.page!=='settings' && hasGear(m.page)?160-g.actionWidth-24:134, y=2;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
     <${Rect} x=${x} y=${y} w=${22} h=${20} fill=${tone.raised} r=${10}/>
-    <g data-status-icon="mute" transform=${'translate('+(x+3)+' '+(y+2)+')'} fill="none" stroke=${tone.danger} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h3l4-3v12l-4-3H1z"/><path d="m11 6 4 4m0-4-4 4"/></g>
+    <${Icon} kind="mute" x=${x+3} y=${y+2} color=${tone.danger} data-status-icon="mute"/>
   </g>`;
 }
 
@@ -493,6 +512,6 @@ export function screenLabel(s){
   const m=menu(s);
   if(!m)return say(s,modules[s.module])+' · '+(moduleKeys(s).indexOf(s.module)+1)+'/'+moduleKeys(s).length;
   if(m.page==='settings')return say(s,m.title)+' · '+(s.settingsGroup+1)+'/'+settingGroups.length;
-  const capacity=gridPages.has(m.page)?4:2, pages=Math.ceil(m.rows.length/capacity);
-  return say(s,m.title)+(pages>1?' · '+(Math.floor(m.cursor/capacity)+1)+'/'+pages:'');
+  const geo=listGeometry(s,m.page,m.rows.length);
+  return say(s,m.title)+(geo.max>0?' · '+(m.cursor+1)+'/'+m.rows.length:'');
 }

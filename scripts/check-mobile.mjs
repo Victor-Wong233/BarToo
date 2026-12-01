@@ -24,8 +24,9 @@ const physicalWidth = screen.diagonalInches * 25.4 * screen.width / Math.hypot(s
 const outputWidth = ppi => physicalWidth * ppi / 25.4
 const evidenceDir = new URL('../.bartoo/qa/mobile/', import.meta.url)
 const errors = []
-const fontBin = await readFile(new URL('../public/fonts/bartoo-pixel-16.bin', import.meta.url))
-const hanColumns = Array.from({length:16}, (_,column) =>
+const fontBin = await readFile(new URL('../public/fonts/bartoo-lcd-12.bin', import.meta.url))
+const hanWidth = fontBin[16 + '中'.charCodeAt(0)*33]
+const hanColumns = Array.from({length:hanWidth}, (_,column) =>
   fontBin.readUInt16LE(16 + '中'.charCodeAt(0)*33 + 1 + column*2))
 
 function closeTo(actual, expected, tolerance, reason) {
@@ -408,7 +409,7 @@ async function checkChineseScreenshot(page, kind, phone) {
     for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
       const colour=[null,null]
       let mismatch=0
-      for(let py=0;py<64;py++) for(let px=0;px<64;px++){
+      for(let py=0;py<64;py++) for(let px=0;px<columns.length*4;px++){
         const col=Math.floor(px/4), row=Math.floor(py/4)
         const bit=(columns[col] >> row) & 1
         const pixel=rgb(px+2+dx,py+2+dy)
@@ -419,7 +420,7 @@ async function checkChineseScreenshot(page, kind, phone) {
     }
     return best
   },{png:png.toString('base64'),glyph,columns:hanColumns})
-  assert.equal(result,0,'手机截屏「中」的全部 4096 个物理像素应与原始字库的 4× 实色点阵一致')
+  assert.equal(result,0,'手机截屏「中」的每个物理像素应与 LCD 字库的 4× 实色点阵一致')
 }
 
 async function runEngine(kind, phone, full) {

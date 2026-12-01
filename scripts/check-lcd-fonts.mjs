@@ -142,24 +142,23 @@ export async function checkLcdFonts(browser, url, appearance) {
     await sampleLabel(page, '声音预设', bg, text)
     await show(row(0))
     const native = await sampleLabel(page, '中', selection, accent)
-    // Golden masks transcribed from the upstream 17.0.05 HEX distinguish the
-    // actual Latin, Han and replacement shapes from generic pixel fonts.
+    // Golden masks from the 12 px LCD strike (Fusion Pixel 12 px with Unifont
+    // fallback) distinguish the actual Latin, Han and replacement shapes.
     assert.deepEqual(trimInk(native), [
-      '.....#.....', '.....#.....', '.....#.....', '.....#.....', '###########', '#....#....#', '#....#....#',
-      '#....#....#', '#....#....#', '#....#....#', '###########', '#....#....#', '.....#.....', '.....#.....',
-      '.....#.....', '.....#.....'
+      '.....#.....', '.....#.....', '###########', '#....#....#', '#....#....#', '#....#....#', '###########',
+      '.....#.....', '.....#.....', '.....#.....', '.....#.....'
     ], '实际 LCD 的「中」须匹配字库')
     const latin = await sampleLabel(page, 'A0', bg, text)
     assert.deepEqual(trimInk(latin), [
-      '..##......##..', '.#..#....#..#.', '.#..#...#....#', '#....#..#...##', '#....#..#..#.#',
-      '######..#.#..#', '#....#..##...#', '#....#..#....#', '#....#...#..#.', '#....#....##..'
-    ], '英文字母与数字须匹配 公开点阵')
+      '...#.....###.', '...#....#...#', '..#.#...#...#', '..#.#...#..##', '.#...#..#.#.#',
+      '.#####..##..#', '.#...#..#...#', '#.....#.#...#', '#.....#..###.'
+    ], '英文字母与数字须匹配 12 px 点阵')
     await show(nextFace)
     await show(nextFace)
     const replacement = await sampleLabel(page, '🪩', selection, accent)
     assert.deepEqual(trimInk(replacement), [
-      '######', '##..##', '#.##.#', '#.##.#', '####.#', '###.##', '###.##', '######', '###.##', '###.##',
-      '######'
+      '###########', '###....####', '##.####.###', '##.####.###', '#######.###', '######.####', '#####.#####',
+      '#####.#####', '###########', '#####.#####', '###########'
     ], '超出 BMP 的符号使用项目字库的替代字形')
     await show(page.locator('[data-gesture=down]'))
     await show(page.locator('[data-gesture=down]'))

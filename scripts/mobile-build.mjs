@@ -5,7 +5,7 @@ import { build } from 'vite'
 
 export const mobileEntry = 'mobile/index.html'
 const publicFiles = [
-  'mark.svg', 'licenses/BarToo.txt', 'licenses/qr-notices.txt','licenses/runtime.txt', 'spec/features.json', 'fonts/typography.css', 'fonts/OFL.txt', 'fonts/bartoo-pixel-16.bin', 'fonts/bartoo-pixel.woff2'
+  'mark.svg', 'licenses/BarToo.txt', 'licenses/qr-notices.txt','licenses/runtime.txt', 'spec/features.json', 'fonts/typography.css', 'fonts/OFL.txt', 'fonts/OFL-lcd-12.txt', 'fonts/bartoo-lcd-12.bin', 'fonts/bartoo-pixel.woff2'
 ]
 export const contentTypes = {
   '.txt':'text/plain; charset=utf-8', '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8',

@@ -176,8 +176,8 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "8f25bf23",
-    "en": "Level one moves between modules with left and right swipes only. Up and down switch content at the same level: face, photo, pixel work, lyric style or settings group. A tap opens the module's quick sheet and a hold opens its settings. Sub-pages keep a top bar; the back key at left and a right swipe both return one level, and vertical swipes page through lists. A vertical position rail at the right edge shows the place within the same level: it stays on screen for lists and settings, and on the clock, photo, pixel and lyrics pages it appears for about a second after an up or down switch, then fades. When the module changes left or right, a capsule at the top shows the module icon, name and five position dots. Blank space never selects the focused item."
+    "sourceHash": "7ac38709",
+    "en": "Level one moves between modules with left and right swipes only. Up and down switch content at the same level: face, photo, pixel work, lyric style or settings group. A tap opens the module's quick sheet and a hold opens its settings. Sub-pages keep a top bar; the back key at left and a right swipe both return one level. A page that holds only list rows follows the finger as one continuous strip: on release it keeps gliding at the finger's speed and rests on a whole row, and it stretches with a rubber band past either end. Dragging never moves the focus, and a scroll bar at the right shows the place in the list. Functions split into whole screens show a vertical column of carousel dots at the right: always on for settings groups, and on the clock, photo, pixel and lyrics pages for about a second after an up or down switch before fading. Switching watch faces shows no text overlay. A rising three-bar mark in list headers and the outlined frame of each settings group show the function level. When the module changes left or right, a capsule at the bottom shows the module icon, name and five position dots. Blank space in the settings carousel and in lists never selects the focused item."
   },
   "nav.touch.check.1": {
     "sourceHash": "b80baf04",
@@ -188,8 +188,8 @@
     "en": "Try taps, jitter, holds, diagonals, cancellation, cross-row release and blank taps. Each triggers at most one action, including on reset confirmation."
   },
   "nav.touch.check.3": {
-    "sourceHash": "d9017f0e",
-    "en": "Select active content or icons directly. Swipe a list without confirming and check the applied option stays unchanged."
+    "sourceHash": "49f56d1e",
+    "en": "Tap a valid item directly on its content or icon and check the selection feedback. In a list, drag slowly, flick fast and pull past both ends; check that it follows the finger, glides with momentum, bounces back and rests on a whole row, and that nothing applies without confirmation."
   },
   "nav.quick.title": {
     "sourceHash": "6e1e07c1",
@@ -308,8 +308,8 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "5d785fcf",
-    "en": "Settings are a vertical carousel of seven groups: Sound, Display, RGB lights, Connection, Time, Timers and System, with a vertical position rail at the right edge marking the group. Each group fits one screen; switches, steppers, segments and cycling values apply in place. Only presets, clock setting, timer details, language, device info and reset open a second level, and back returns to the same group."
+    "sourceHash": "88624427",
+    "en": "Settings is a vertical carousel of seven groups: Sound, Display, RGB lights, Connection, Time, Timers and System; carousel dots at the right edge mark the current group. Each group shows all of its controls on one screen inside an outlined frame named after the group. Switches, steppers, segments and cycling values apply in place. Only sound preset, set clock, timer details, language, device info and factory reset open a second level, and back returns to the same group."
   },
   "module.settings.check.1": {
     "sourceHash": "8a1e693a",

@@ -117,7 +117,7 @@ export async function runAdminAudit(root) {
       detailEn:`${passed[1]} tests passed in ${suites.length} suites covering knobs, profiles, fonts, the specification tools, admin and drafts.`}
   })
   await check('设备点阵字库与工作台字体文件', async () => {
-    const bin = 'public/fonts/bartoo-pixel-16.bin', web = 'public/fonts/bartoo-pixel.woff2'
+    const bin = 'public/fonts/bartoo-lcd-12.bin', web = 'public/fonts/bartoo-pixel.woff2'
     const [raw, woff] = await Promise.all([bin, web].map(file => readFile(join(root,file))))
     if (!createPixelFont(raw).getGlyph('中') || woff.length < 48 || woff.toString('ascii',0,4) !== 'wOF2' ||
         woff.readUInt32BE(8) !== woff.length) throw new Error('中文字形或 WOFF2 文件结构不完整')
