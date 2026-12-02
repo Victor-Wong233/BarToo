@@ -176,16 +176,16 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "7ac38709",
-    "en": "Level one moves between modules with left and right swipes only. Up and down switch content at the same level: face, photo, pixel work, lyric style or settings group. A tap opens the module's quick sheet and a hold opens its settings. Sub-pages keep a top bar; the back key at left and a right swipe both return one level. A page that holds only list rows follows the finger as one continuous strip: on release it keeps gliding at the finger's speed and rests on a whole row, and it stretches with a rubber band past either end. Dragging never moves the focus, and a scroll bar at the right shows the place in the list. Functions split into whole screens show a vertical column of carousel dots at the right: always on for settings groups, and on the clock, photo, pixel and lyrics pages for about a second after an up or down switch before fading. Switching watch faces shows no text overlay. A rising three-bar mark in list headers and the outlined frame of each settings group show the function level. When the module changes left or right, a capsule at the bottom shows the module icon, name and five position dots. Blank space in the settings carousel and in lists never selects the focused item."
+    "sourceHash": "cba9dff6",
+    "en": "On level one, left/right swipes only switch modules and up/down swipes change content within the module: next face, next photo, next pixel work, next lyric theme, next settings group. A tap opens the module's local popup; a long press goes straight to the module's settings. Popups have no title and no back key; a tap outside the popup closes it. The face and lyric popups keep a small colour gear fixed at the top right that opens the module's settings. Sub pages keep a centred function title without an icon; the back mark at the top left is smaller, but its target stays 36 × 32 px, and a right swipe also goes back one level. Only list pages follow the finger continuously; after release they glide with the finger's speed, stop on a whole row and bounce past either end. Dragging does not move the focus, and a 1 px line on the right shows the list position. Switching modules shows only a row of small dots at the bottom, with the current module as a short bar in its colour; settings groups use small vertical dots on the right; changing faces with up/down shows no dots. Blank space in the settings carousel and in lists does not select the focused item."
   },
   "nav.touch.check.1": {
-    "sourceHash": "b80baf04",
-    "en": "Enter a setting by gear and by hold. Return to each origin and verify a child-page gesture never changes the main module."
+    "sourceHash": "07e036b1",
+    "en": "Enter the same settings page from the popup gear and from a long press; Back returns to the real entry point each time. A tap outside a popup closes it, and sub page gestures do not leak to level one."
   },
   "nav.touch.check.2": {
-    "sourceHash": "215ffce0",
-    "en": "Try taps, jitter, holds, diagonals, cancellation, cross-row release and blank taps. Each triggers at most one action, including on reset confirmation."
+    "sourceHash": "09141e59",
+    "en": "Compare a tap, a shaky tap, a long press, a diagonal swipe, a cancel, a release on another row and a tap on blank sub page space; each triggers at most one action. Before running factory reset again, check the second confirmation and the blank-space guard."
   },
   "nav.touch.check.3": {
     "sourceHash": "49f56d1e",
@@ -196,16 +196,16 @@
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "cf77cd02",
-    "en": "A tap opens each module's quick sheet: a face list with previews, a four-tile photo menu (My photos, Now playing, Single/Slideshow, Photo settings), pixel categories or lyric styles. The gear at top right of the face, pixel and lyric sheets opens that module's settings. Slideshow controls photos only; the host controls music."
+    "sourceHash": "900ee696",
+    "en": "A tap on each module opens its own local popup over the current content, without a title: the face list with the current face checked; for photos, a row of four colour icons without text at the top (albums, album now playing, single/slideshow toggle, settings); for pixel art, a three-item list (My works, Recommended, Pixel settings); for lyrics, the theme list. The gear at the top right of the face and lyric popups opens the module's settings. A tap outside the popup closes it. The photo single/slideshow toggle only controls photos; music play and pause are controlled from the phone or computer."
   },
   "nav.quick.check.1": {
-    "sourceHash": "1651ad64",
-    "en": "Open each menu, check its heading and current item, and identify all four photo entries."
+    "sourceHash": "215af380",
+    "en": "Tap each module and check the popup content and the current selection; the four photo icons are recognisable without text."
   },
   "nav.quick.check.2": {
-    "sourceHash": "9efb337a",
-    "en": "Back out of an album reached from the menu, then exit the menu. A long-press album entry returns directly to content. Blank list taps keep the selection."
+    "sourceHash": "da05efcc",
+    "en": "Open the album list from the photo popup and go back: first to the photo popup, then a tap outside it returns to the photo content. Blank space in sub page lists does not change the option; entering albums with a long press on the content returns to that content in one step."
   },
   "nav.onboarding.title": {
     "sourceHash": "d76edf14",
@@ -232,16 +232,16 @@
     "en": "Clock faces"
   },
   "module.clock.description": {
-    "sourceHash": "4ba7e6f3",
-    "en": "Six built-in faces. A tap opens the face list with previews and names; the gear and a hold on the face open the same face settings, where date format (including yyyy-mm-dd) cycles in place, 24-hour time is a switch and the temperature unit toggles °C/°F. Vertical swipes change the face immediately and the choice persists after refresh."
+    "sourceHash": "a57d8e89",
+    "en": "The device ships six switchable watch faces. Swiping up or down on the face changes it directly, with no text overlay and no dots. A tap opens an untitled face list popup used only for quick switching, with the current face checked. The popup's top-right gear and a long press on the full screen open the same face settings: 24-hour time is a switch; date format (month day, MM/DD, yyyy-mm-dd) and temperature unit (°C/°F) open an option list. The sketch trials the default face and six designs (see behavior.watchfaces); a selection goes full screen and a refresh keeps the last face."
   },
   "module.clock.check.1": {
     "sourceHash": "8bd84346",
     "en": "Browse all six names and previews. Swipe, choose from the picker, leave the module and refresh to check the selected face."
   },
   "module.clock.check.2": {
-    "sourceHash": "ae76bb1f",
-    "en": "Enter settings from the picker and from fullscreen. Return to each origin. Change date, time and °C/°F and check affected values."
+    "sourceHash": "c1877ff7",
+    "en": "Enter from the popup's settings icon and return to the popup; enter with a long press on the full screen and return to the full screen. Switch 12/24-hour time, date format and °C/°F, and check the values and where they apply."
   },
   "module.clock.check.3": {
     "sourceHash": "dbb1924f",
@@ -252,16 +252,16 @@
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "33d1c921",
-    "en": "A tap opens four tiles: My photos (albums, then a photo grid), Now playing (album names), Single/Slideshow and Photo settings (speed, theme, order, reverse, clock, weather; theme and order cycle in place, the rest are switches). Swipe vertically inside an album; hold for the album list. Selecting a thumbnail stops on that photo (D02); starting the slideshow waits a full interval, and menus pause the timer."
+    "sourceHash": "aa3394de",
+    "en": "A tap on photos opens a local overlay at the top with four colour pixel icons and no text: albums (My photos: album → photo grid), album now playing (album name list), single/slideshow toggle, and photo settings (playback speed, slideshow theme, order, reverse order, show clock, show weather; theme and order open an option list, the last three are switches). A tap outside the overlay closes it. On the content page, up/down pages through the current album; a long press goes straight to the now-playing album list. D02: picking a thumbnail in My photos shows that photo full screen and holds it; after switching to slideshow manually it continues from that photo and changes after one full interval. Browsing in the overlay and menus pauses the slideshow, and the timer restarts on return."
   },
   "module.photos.check.1": {
-    "sourceHash": "657c58a3",
-    "en": "Compare album entry from a menu and a hold. During a slideshow pick a different thumbnail. After two intervals it must still be selected. Start the slideshow and wait one full interval for the next photo."
+    "sourceHash": "7f36e83f",
+    "en": "Switch albums from the overlay and with a long press, and compare the back stacks. During a slideshow, pick another photo in My photos and wait more than two intervals; it stays full screen on that photo. After tapping the slideshow icon the timer restarts from that photo and the next photo in the queue appears after one interval."
   },
   "module.photos.check.2": {
-    "sourceHash": "d39675fb",
-    "en": "Enter a menu just before a transition. After two intervals return to the original photo and wait another full interval. A single photo stays in place."
+    "sourceHash": "d11f4546",
+    "en": "Just before a slideshow change, open the overlay and stay longer than two intervals; on return the same photo shows and it changes only after a full interval. In single mode, waiting the same time keeps the photo."
   },
   "module.photos.check.3": {
     "sourceHash": "761fe68a",
@@ -272,8 +272,8 @@
     "en": "Pixel art"
   },
   "module.pixel.description": {
-    "sourceHash": "8070fe2a",
-    "en": "A tap opens play categories; the gear or a hold opens pixel settings: duration (play once, or 3, 5, 10, 15, 30 or 60 seconds) and border, each showing its current value. Choosing a category plays it all; a single work can be chosen too. Vertical swipes change the work. Play once follows the animation cycle; stills use 5 seconds."
+    "sourceHash": "6a8ad8d4",
+    "en": "A tap opens the pixel popup with three items only: My works, Recommended and Pixel settings. The first two switch the playing category; the third opens the pixel settings sub page: playback duration (play once, or 3, 5, 10, 15, 30, 60 seconds) and playback border, with only an entry mark on the right of each row. A long press also opens pixel settings. The sketch trials playing a whole category when it is picked, picking a single work, and swiping up/down through works in the current category. Play once follows the animation cycle; stills use 5 seconds for that option for now."
   },
   "module.pixel.check.1": {
     "sourceHash": "36a0e561",
@@ -284,16 +284,16 @@
     "en": "A category advances after the chosen interval. One cycle completes the animation or waits five seconds for a still. Single-piece playback retains that piece."
   },
   "module.pixel.check.3": {
-    "sourceHash": "6522ee3b",
-    "en": "Enter by gear and by hold. Check all seven durations, border preview and return to each origin."
+    "sourceHash": "355dff2d",
+    "en": "Enter the same settings with a long press on the content and from the popup's third item; check the seven duration options, the border preview and returning the way you came."
   },
   "module.lyrics.title": {
     "sourceHash": "c12e7692",
     "en": "Lyrics"
   },
   "module.lyrics.description": {
-    "sourceHash": "5bee79af",
-    "en": "Shown in the lyrics profile. A tap opens lyric styles; the gear or a hold opens playback settings, where Fixed style (default) or Auto mix is chosen on one page. Auto mix changes style on each valid track change; a manual style choice ends mixing. Track and progress continue."
+    "sourceHash": "1b2f506c",
+    "en": "Lyrics configurations show lyrics with no theme name or icon at the top, leaving room for the lyrics; a thin progress line at the bottom shows the song's progress without a time code. Swiping up or down on the lyrics changes the lyric theme directly, without a toast. A tap opens the theme list popup; its top-right gear or a long press opens lyric playback settings, where one page chooses fixed style (default) or auto mix. The sketch trials rotating the theme on each valid track change, keeping it within a song, and leaving auto mix after a manual theme choice. Changing the theme keeps the track and progress."
   },
   "module.lyrics.check.1": {
     "sourceHash": "8b2dab18",
@@ -308,16 +308,16 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "88624427",
-    "en": "Settings is a vertical carousel of seven groups: Sound, Display, RGB lights, Connection, Time, Timers and System; carousel dots at the right edge mark the current group. Each group shows all of its controls on one screen inside an outlined frame named after the group. Switches, steppers, segments and cycling values apply in place. Only sound preset, set clock, timer details, language, device info and factory reset open a second level, and back returns to the same group."
+    "sourceHash": "5744be47",
+    "en": "Settings is a vertical carousel of seven groups: sound, display, RGB light, connection, time, timers and system, with a column of small dots on the right marking the group. Groups show no name; icons and block layouts make each function clear: a single-item group uses one large block, multi-item groups use rounded colour rows. Switches, steppers and segments apply in place. Option rows with text on both sides show no current value on the right, only an entry mark; tapping the row opens an option list or sub page, and Back keeps the group. Volume, mute, light on/off and brightness, source switching and screen on/off are handled by the physical buttons and knobs, so they are no longer in settings and only show button feedback."
   },
   "module.settings.check.1": {
-    "sourceHash": "8a1e693a",
-    "en": "Swipe through all seven groups without applying anything; return from a second-level page or confirmation to the same group."
+    "sourceHash": "62234553",
+    "en": "Browse the seven groups up and down; moving the focus applies nothing. Confirm settings has no volume, mute, light switch, source or screen-off-now. After a sub page or second confirmation, Back returns to the same group."
   },
   "module.settings.check.2": {
-    "sourceHash": "fbab2c56",
-    "en": "In the RGB group operate power, brightness, static/animated, swatches and effects in place; turning the knob keeps the group and value in sync."
+    "sourceHash": "a54bbf97",
+    "en": "In the RGB group, operate static/dynamic, colour swatches and preset effects directly; turning the physical LIGHT knob keeps the strip and the overlay value in step."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
@@ -340,16 +340,16 @@
     "en": "VOL volume knob"
   },
   "control.volume.description": {
-    "sourceHash": "7df8ba0e",
-    "en": "Turn to show the speaker, value and meter. Press to mute or restore. Mute stays visible on all lit pages and menus. Turning VOL while muted restores sound at the new value."
+    "sourceHash": "f4d1bb9f",
+    "en": "Turning VOL changes the volume; a small capsule overlay at the bottom shows a colour speaker icon, a thin bar and the value. A short press mutes or restores, with a mute icon as feedback. The mute icon stays on every lit page, including popups, option lists and settings. A second short press restores sound and removes the icon; turning VOL while muted restores sound at the new volume and removes the icon."
   },
   "control.volume.check.1": {
-    "sourceHash": "9b7e46d6",
-    "en": "Turn VOL and check the speaker icon, number and changing meter together."
+    "sourceHash": "4a0b2d78",
+    "en": "Turn VOL and check the capsule shows a recognisable speaker icon, the current value and a thin bar that changes with it."
   },
   "control.volume.check.2": {
-    "sourceHash": "fa852a1b",
-    "en": "Mute on Clock, wait for the overlay to fade and visit menus, lists and settings. Mute stays visible."
+    "sourceHash": "f83711d3",
+    "en": "Mute on the face with a short press, wait for the feedback to leave, then open a popup, a list and settings and confirm the mute icon is visible on each."
   },
   "control.volume.check.3": {
     "sourceHash": "d387f5f0",
@@ -360,12 +360,12 @@
     "en": "LIGHT strip knob"
   },
   "control.light.description": {
-    "sourceHash": "7eccea14",
-    "en": "Turn to show the lighting icon, strip brightness and meter. Press to turn off or restore the last lighting state. LCD brightness is independent."
+    "sourceHash": "4e45081f",
+    "en": "Turning LIGHT changes the strip brightness; a small capsule overlay at the bottom shows a light icon, a thin bar and the value. A short press turns the light off and a second press restores the last light, each with a light icon as feedback. Screen brightness is set separately."
   },
   "control.light.check.1": {
-    "sourceHash": "a29c9533",
-    "en": "Record LCD brightness, turn LIGHT and compare icon, number, meter and strip. LCD brightness stays fixed."
+    "sourceHash": "ca4385d5",
+    "en": "Note the screen brightness, turn LIGHT and check the light icon, brightness value, thin bar and strip respond together while the screen brightness stays the same."
   },
   "control.light.check.2": {
     "sourceHash": "c5544a1c",
@@ -400,12 +400,12 @@
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "9f503448",
-    "en": "Press to switch USB audio and Bluetooth. Show connected or waiting. Pair a new phone from Connection."
+    "sourceHash": "341aa8ab",
+    "en": "A short press switches between USB audio and Bluetooth, with a small USB or Bluetooth icon at the bottom of the screen; while Bluetooth is unpaired the icon is grey, meaning waiting to connect. Pair a new phone from the connection entry in settings."
   },
   "control.source.check.1": {
-    "sourceHash": "9a46d48f",
-    "en": "From USB switch to disconnected Bluetooth. Verify waiting, pair and check connected, then press SRC to return to USB."
+    "sourceHash": "5034dcb7",
+    "en": "From USB, press SRC to switch to unpaired Bluetooth and check the grey Bluetooth icon (waiting to connect); after pairing the icon is in colour again, then press again to return to USB."
   },
   "control.power.title": {
     "sourceHash": "51a243a5",
@@ -448,12 +448,12 @@
     "en": "Sound"
   },
   "settings.sound.description": {
-    "sourceHash": "a9c2612d",
-    "en": "One screen: preset (opens a list with audition), volume (− / +) and a mute switch. Presets are Original (default), Hi-Fi, Outdoor, Retro and Gaming. The host controls play/pause (D03)."
+    "sourceHash": "2ce4dbef",
+    "en": "The sound group has one large block: sound preset, which opens a list to pick and audition. Presets are Original (default), Hi-Fi, Outdoor, Retro and Gaming. Volume and mute are on the VOL knob and are not repeated in settings. D03 leaves music play and pause to the phone or computer; sound settings do not offer that action."
   },
   "settings.sound.check.1": {
-    "sourceHash": "67db3cd9",
-    "en": "Select Gaming from Original and check the selection. Verify only preset, volume and mute appear. Mute using VOL while track progress continues."
+    "sourceHash": "cb6643fe",
+    "en": "Scroll from Original to Gaming and pick it; check the tick. Confirm sound settings has only the preset; a short press on VOL mutes or restores while the source keeps playing."
   },
   "settings.sound.check.2": {
     "sourceHash": "3ae2fedf",
@@ -464,32 +464,32 @@
     "en": "Display"
   },
   "settings.display.description": {
-    "sourceHash": "3d888043",
-    "en": "One screen: screen brightness (− / +, 10–100), auto-off (always on, 30 s or 60 s, cycling) and Turn off now. Music and lights continue while the screen is off."
+    "sourceHash": "c41b2802",
+    "en": "The display group has two items: screen brightness (− / +, 10–100) and auto screen-off (the row opens an option list: always on, 30 seconds, 60 seconds). Screen-off-now is no longer in settings; after screen-off a tap wakes the screen. Music and the light strip continue as before while the screen is off."
   },
   "settings.display.check.1": {
-    "sourceHash": "b68a605c",
-    "en": "Adjust the LCD without changing the strip. Wait in always-on mode and retest in auto mode."
+    "sourceHash": "07ed0acd",
+    "en": "Change the screen brightness and check the strip does not change; choose always on and wait one auto screen-off period, then choose 30 seconds and verify the screen turns off."
   },
   "settings.display.check.2": {
-    "sourceHash": "8297dab2",
-    "en": "Turn the screen off immediately and check audio and strip remain active."
+    "sourceHash": "6bfba6da",
+    "en": "After auto screen-off, check audio and the light strip continue, then tap to wake the screen."
   },
   "settings.rgb.title": {
     "sourceHash": "aaa21298",
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "70c1bcf1",
-    "en": "One screen: power and brightness (− / +, same step as LIGHT), a static/animated segment, then five colour swatches or the preset effects (breathe, flow) with a speed step. Choices apply at once and turn the strip on; animated mode remembers the last effect. LIGHT stays in sync. App tuning and real output need integration."
+    "sourceHash": "935a2d8e",
+    "en": "The RGB group has two rows: a static/dynamic segment, then five colour swatches in static mode or preset effects (breathe, flow) with a speed level in dynamic mode. Light on/off and brightness are on the LIGHT knob and are not repeated here. Swatches and effects apply at once and turn the strip on; dynamic mode remembers the last effect. Fine tuning in the app and real strip output need joint testing."
   },
   "settings.rgb.check.1": {
     "sourceHash": "98cd59d1",
     "en": "Tap each of the five swatches and check the selection ring and strip colour."
   },
   "settings.rgb.check.2": {
-    "sourceHash": "790b47b3",
-    "en": "Switch to animated, pick both effects and change speed; turn LIGHT and check the on-screen value follows."
+    "sourceHash": "17f34b0a",
+    "en": "Switch to dynamic, choose two effects and change the speed; turn LIGHT and check the strip brightness and the overlay value stay in step."
   },
   "settings.rgb.check.3": {
     "sourceHash": "161511db",
@@ -500,20 +500,20 @@
     "en": "Connection"
   },
   "settings.connection.description": {
-    "sourceHash": "f631ed50",
-    "en": "Source is a USB/Bluetooth segment. The Bluetooth row shows the connection state; tapping pairs the simulated phone or disconnects it. Choosing an unpaired Bluetooth source shows Waiting."
+    "sourceHash": "9bb6e1ad",
+    "en": "The connection group has one large Bluetooth device block with a status dot; tapping pairs the simulated phone or disconnects it. Source switching is on the SRC key; choosing Bluetooth while unpaired shows a grey Bluetooth icon for waiting to connect."
   },
   "settings.connection.check.1": {
-    "sourceHash": "bba2d420",
-    "en": "Select disconnected Bluetooth, pair, disconnect and check each status. Switch back to USB with SRC."
+    "sourceHash": "a55815ac",
+    "en": "Bluetooth unpaired → pair the test device → disconnect; after each change check the status dot and the icon feedback. Use SRC to switch back to USB."
   },
   "settings.time.title": {
     "sourceHash": "c49c694f",
     "en": "Time and schedules"
   },
   "settings.time.description": {
-    "sourceHash": "6564ee09",
-    "en": "Time group: sync or set the clock, a 24-hour switch and date format (cycling). Timers group: power-on and standby timers show their time and a switch, and open for time and repeat days (overnight allowed); one-time standby cycles off, 30 or 60 minutes. A scheduled wake lights only the screen. Face settings share time format and date format, including yyyy-mm-dd."
+    "sourceHash": "40f90ba4",
+    "en": "Time group: sync device time or set it manually, a 24-hour switch, and date format (the row opens an option list). Timer group: scheduled power-on and scheduled standby each have a switch; tapping the row sets the time and repeat days, across midnight too. One-off standby opens off, 30 and 60 minute options. A scheduled power-on from standby only lights the screen; the strip stays off and music stays paused. Face settings share the time format and date format with this group, including yyyy-mm-dd."
   },
   "settings.time.check.1": {
     "sourceHash": "5fd934aa",
@@ -2098,5 +2098,9 @@
   "title": {
     "sourceHash": "1ceef3fd",
     "en": "BarToo functional specification"
+  },
+  "template.popup": {
+    "sourceHash": "46917829",
+    "en": "Popup sheet"
   }
 }

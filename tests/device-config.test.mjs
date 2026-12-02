@@ -6,30 +6,27 @@ import { screenMarkup } from '../src/device/screen.js'
 
 const source = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
 
-test('rotary input, on-screen steppers and feedback share the configured range', () => {
+test('rotary input and its feedback share the configured range; knob functions are not settings', () => {
   const spec = structuredClone(source)
   Object.assign(spec.behavior.model, { rangeMin: 10, rangeMax: 20 })
   for (const control of ['volume', 'light']) {
     const device = new DeviceModel(0, spec)
-    device.dispatch('module', 'settings')
-    if (control === 'light') { device.dispatch('gesture', 'up'); device.dispatch('gesture', 'up') }
-    const row = control === 'volume' ? 1 : 0, minus = control === 'volume' ? 0 : 1, plus = minus + 1
-    assert.equal(menu(device.state).controls[row].key, control)
-    assert.equal(device.state[control], 20)
-    device.dispatch('command', 'part:' + row + ':' + plus)
     assert.equal(device.state[control], 20)
     device.dispatch(control, -100)
     assert.equal(device.state[control], 10)
     assert.equal(dialRatio(device.state, device.state.overlay.value), 0)
-    device.dispatch('command', 'part:' + row + ':' + minus)
-    assert.equal(device.state[control], 10)
-    device.dispatch('command', 'part:' + row + ':' + plus)
+    device.dispatch(control, 5)
     assert.equal(device.state[control], 15)
-    assert.equal(menu(device.state).controls[row].value, 15)
     device.dispatch(control, 100)
     assert.equal(device.state[control], 20)
     assert.equal(dialRatio(device.state, device.state.overlay.value), 1)
   }
+  // Volume, mute, source, lamp power and lamp brightness live on the knobs and keys only.
+  const device = new DeviceModel(0, spec)
+  device.dispatch('module', 'settings')
+  const keys = []
+  for (let i = 0; i < 7; i++) { keys.push(...menu(device.state).controls.map(c => c.key ?? c.label)); device.dispatch('gesture', 'up') }
+  for (const gone of ['volume', 'light', '静音', '音源', '灯光', '立即息屏']) assert.ok(!keys.includes(gone), gone)
 })
 
 test('edited sound preset labels render as text in the menu and selection notice', () => {

@@ -50,7 +50,10 @@ test('手动唤醒沿用灯带开关，运行中的设备到开机时刻保持�
   device.dispatch('module', 'settings')
   device.dispatch('externalPlayback', true) // 外部音源发起播放
   for (let i = 0; i < 4; i++) device.dispatch('gesture', 'down') // 回到第二组：显示
-  device.dispatch('select', 2) // 立即息屏
+  device.dispatch('select', 1) // 自动息屏 → 选择列表
+  assert.equal(menu(device.state).page, 'choice')
+  device.dispatch('select', 1) // 30 秒
+  assert.equal(device.state.displayTimeout, 30)
   const running = device.dispatch('tick', wakeAt)
   assert.equal(running.screenOff, true)
   assert.equal(running.playing, true)

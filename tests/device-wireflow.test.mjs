@@ -90,14 +90,16 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   assert.equal(newDevice({ setupComplete: true, locale: 'pl', faceId: 'retired' }).state.clockFace, 0)
 })
 
-test('列表 32 px 行、四宫格、原生触区与草图共用同一批按钮', () => {
+test('弹窗 32 px 行、照片四图标、原生触区与草图共用同一批按钮', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('gesture', 'tap')
   d.dispatch('mute')
   const svg = screenMarkup(d.state)
-  assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="32"/)
+  // A popup has no title and no back key: a tap outside it closes it.
+  assert.match(svg, /data-popup="1"/)
+  assert.doesNotMatch(svg, /data-screen-back/)
   assert.match(svg, /data-screen-command="settings"><rect x="124" y="0" width="36" height="32"/)
-  assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="100" y="2" width="22"/)
+  assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="111" y="1" width="14"/)
   assert.match(svg, /data-action-row="0"><rect x="4" y="32" width="152" height="32"/)
   assert.match(svg, /data-action-row="1"><rect x="4" y="64" width="152" height="32"/)
   assert.match(svg, /data-action-row="2"><rect x="4" y="96" width="152" height="32"/)
@@ -105,12 +107,20 @@ test('列表 32 px 行、四宫格、原生触区与草图共用同一批按钮'
   d.dispatch('module', 'photo')
   d.dispatch('gesture', 'tap')
   for (const sketch of [true, false]) {
-    const grid = screenMarkup(d.state, null, { sketch })
-    for (const [i, x, y] of [[0, 4, 32], [1, 81, 32], [2, 4, 78], [3, 81, 78]]) {
-      assert.ok(grid.includes('data-action-row="' + i + '"><rect x="' + x + '" y="' + y + '" width="75" height="44"'))
+    const bar = screenMarkup(d.state, null, { sketch })
+    for (const [i, x] of [[0, 4], [1, 42], [2, 80], [3, 118]]) {
+      assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="4" width="38" height="36"'))
     }
-    assert.equal(grid.includes('data-sketch-guides'), sketch)
+    assert.match(bar, /data-icon="album"/)
+    assert.match(bar, /data-icon="gear"/)
+    assert.equal(bar.includes('data-sketch-guides'), sketch)
   }
+  d.dispatch('gesture', 'back')
+  d.dispatch('gesture', 'hold')
+  // Sub pages keep a small back mark in a full 36 × 32 target and list rows of 32 px.
+  const sub = screenMarkup(d.state)
+  assert.match(sub, /data-screen-back="1"><rect x="0" y="0" width="36" height="32"/)
+  assert.match(sub, /data-action-row="0"><rect x="4" y="32" width="152" height="32"/)
 })
 
 test('点缩略图停留单张，手滑与切相簿保留模式，主动开幻灯片从当前图重新计时', () => {
@@ -191,7 +201,7 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.progress, 4)
   d.dispatch('externalPlayback', false)
   d.dispatch('module', 'settings')
-  assert.deepEqual(menu(d.state).rows, ['声音预设 · Original', '音量 · 32', '静音 · 开启'])
+  assert.deepEqual(menu(d.state).rows, ['声音预设 · Original'])
   assert.equal(d.state.muted, true)
   assert.equal(d.state.playing, false)
   d.dispatch('scenario', 'bluetooth')
@@ -199,7 +209,7 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.playing, false)
   d.dispatch('module', 'settings')
   for (let i = 0; i < 3; i++) d.dispatch('gesture', 'up')
-  enter(d, 1)
+  enter(d, 0)
   assert.equal(d.state.btConnected, true)
   d.dispatch('externalPlayback', true)
   assert.equal(d.state.playing, true)
@@ -209,7 +219,7 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.standby, true)
 })
 
-test('像素默认静态停五秒、动画播一遍、上下切作品，单件循环不跳其它作品', () => {
+test('像素默认静态停五秒、动画播一遍、上下切作品，弹窗三项：两类作品与像素设置', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'pixel')
   d.dispatch('tick', 4999)
@@ -225,9 +235,11 @@ test('像素默认静态停五秒、动画播一遍、上下切作品，单件�
   d.dispatch('gesture', 'up')
   assert.deepEqual([d.state.category, d.state.work[0]], [0, 1])
   d.dispatch('gesture', 'tap')
-  enter(d, 2, 1)
-  d.dispatch('tick', 60001)
-  assert.equal(d.state.work[0], 1)
+  assert.deepEqual(menu(d.state).rows, ['我的创作', '推荐', '像素设置'])
+  enter(d, 2)
+  assert.equal(shown(d), 'pixelSettings')
+  d.dispatch('gesture', 'back')
+  d.dispatch('gesture', 'back')
   d.dispatch('gesture', 'hold')
   enter(d, 0, 6, 1, 2)
   assert.equal(d.state.pixelDuration, 6)
@@ -279,33 +291,35 @@ test('设置七组上下轮播、每组一屏操作；RGB 灯光开关、亮度�
   assert.equal(d.state.overlay.kind, 'module')
   d.dispatch('gesture', 'left')
   assert.equal(menu(d.state).title, 'RGB 灯光')
-  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['lamp', 'segment', 'swatches'])
-  d.dispatch('command', 'part:0:0')
-  assert.equal(d.state.lightOn, false)
-  d.dispatch('command', 'part:0:2')
-  assert.deepEqual([d.state.lightOn, d.state.light], [true, 55])
-  d.dispatch('command', 'part:0:1')
-  assert.equal(d.state.light, 50)
-  d.dispatch('command', 'part:2:3')
-  assert.equal(d.state.color, 3)
+  // Lamp power and brightness are on the LIGHT knob, so the group starts with the mode.
+  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'swatches'])
+  d.dispatch('lamp')
+  d.dispatch('command', 'part:1:3')
+  assert.deepEqual([d.state.color, d.state.lightOn], [3, true])
   assert.equal(shown(d), 'settings')
-  d.dispatch('command', 'part:1:1')
-  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['lamp', 'segment', 'effects'])
+  d.dispatch('command', 'part:0:1')
+  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'effects'])
   assert.equal(d.state.lightMode, 1)
-  d.dispatch('command', 'part:2:1')
-  assert.equal(d.state.lightMode, 2)
-  d.dispatch('command', 'part:2:2')
-  assert.equal(d.state.lightSpeed, 3)
-  d.dispatch('command', 'part:1:0')
-  assert.equal(d.state.lightMode, 0)
   d.dispatch('command', 'part:1:1')
+  assert.equal(d.state.lightMode, 2)
+  d.dispatch('command', 'part:1:2')
+  assert.equal(d.state.lightSpeed, 3)
+  d.dispatch('command', 'part:0:0')
+  assert.equal(d.state.lightMode, 0)
+  d.dispatch('command', 'part:0:1')
   assert.equal(d.state.lightMode, 2, 'dynamic mode remembers the last preset effect')
-  // Inline values change in place; only lists that need it open a second level.
+  // Switches change in place; a value opens a short list that marks the current choice.
   d.dispatch('gesture', 'up'); d.dispatch('gesture', 'up')
   enter(d, 2)
+  assert.equal(shown(d), 'choice')
+  assert.equal(menu(d.state).title, '日期格式')
+  assert.equal(menu(d.state).checked, 0)
+  enter(d, 1)
   assert.equal(d.state.dateFormat, 1)
+  assert.equal(shown(d), 'settings')
+  assert.doesNotMatch(screenMarkup(d.state), /MM\/DD/, 'rows show no current value')
   d.dispatch('gesture', 'up')
-  enter(d, 2)
+  enter(d, 2, 1)
   assert.equal(menu(d.state).controls[2].value, '30 分钟')
   enter(d, 0)
   assert.equal(shown(d), 'powerOnTimer')
@@ -316,7 +330,7 @@ test('设置七组上下轮播、每组一屏操作；RGB 灯光开关、亮度�
   assert.equal(shown(d), 'language')
 })
 
-test('十九种语言的照片格与紧凑页头逐段完整显示，保留返回、静音与齿轮的位置', () => {
+test('十九种语言的子页居中标题逐段完整显示，照片弹窗只用图标', () => {
   const normalize = value => value.replace(/\s/gu, '').normalize('NFC')
   function check(d, selector, target, right) {
     const seen=[]
@@ -337,15 +351,18 @@ test('十九种语言的照片格与紧凑页头逐段完整显示，保留返�
     const d=newDevice({setupComplete:true,locale,faceId:'digital'})
     d.dispatch('module','photo')
     d.dispatch('gesture','tap')
-    for(let i=0;i<4;i++){
-      const selector=svg=>svg.split('data-action-row="'+i+'"')[1].split('data-action-row=')[0].split('data-sketch-region="header"')[0]
-      check(d,selector,localizeDevice(menu(d.state).rows[i],locale),i%2?156:78)
+    const bar=screenMarkup(d.state).split('data-sketch-region="popup"')[1]
+    assert.doesNotMatch(bar, /data-lcd-text/, locale + ': photo popup has no words')
+    for(let i=0;i<4;i++)assert.ok(bar.includes('<desc>'+localizeDevice(menu(d.state).rows[i],locale).replaceAll('&','&amp;')+'</desc>'), locale+' '+i)
+    for(const module of ['clock','photo','pixel']){
+      d.dispatch('module',module)
+      d.dispatch('mute')
+      d.dispatch('gesture','hold')
+      const header=svg=>svg.split('data-sketch-region="header"')[1].split('data-sketch-region="feedback"')[0]
+      check(d,header,localizeDevice(menu(d.state).title,locale),136)
+      d.dispatch('mute')
+      d.dispatch('gesture','back')
     }
-    d.dispatch('module','clock')
-    d.dispatch('mute')
-    d.dispatch('gesture','tap')
-    const header=svg=>svg.split('data-sketch-region="header"')[1].split('data-sketch-region="feedback"')[0]
-    check(d,header,localizeDevice(menu(d.state).title,locale),96)
   }
 })
 
@@ -353,7 +370,7 @@ test('系统与表盘按同一时制和日期显示，所有表盘 12 小时读�
   const time=new Date(2026,10,30,15,47,12).getTime()
   const d=new DeviceModel(time,spec,{profile:{setupComplete:true,locale:'en',faceId:'digital'}})
   d.dispatch('gesture','hold')
-  enter(d,0,0,1,2)
+  enter(d,0,2,1,2,1)
   assert.equal(clockText(d.state),'03:47')
   assert.equal(clockPeriod(d.state),'PM')
   assert.equal(dateText(d.state),'2026-11-30')

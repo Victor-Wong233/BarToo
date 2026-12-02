@@ -45,9 +45,9 @@ export function createLcdRaster(canvas, { width, height }) {
     up: { visualDuration: 0.28, bounce: 0.12 }, down: { visualDuration: 0.28, bounce: 0.12 },
     push: { visualDuration: 0.34, bounce: 0.12 }, pop: { visualDuration: 0.28, bounce: 0.06 }
   };
-  // Where each overlay enters from: the module capsule, toasts and the power
-  // bar rise from the bottom; the knob meter slides in from the right.
-  const entrances = { module: [0, 14], volume: [22, 0], light: [22, 0], toast: [0, 14] };
+  // Where each overlay enters from: module dots, toasts, the knob meter and
+  // the power bar all rise from the bottom edge.
+  const entrances = { module: [0, 14], volume: [0, 14], light: [0, 14], toast: [0, 14] };
   const glass = '#0b0c10';
 
   function stopAnimation() {

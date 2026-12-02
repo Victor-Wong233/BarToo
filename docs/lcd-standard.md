@@ -18,24 +18,27 @@ One spatial model, so every gesture has one meaning. / 一套空间模型，每�
 | Axis / 方向 | Meaning / 含义 | Motion / 动效 |
 | --- | --- | --- |
 | Left / right · 左右 | Level one only: move between the modules Clock, Photos, Pixel, Lyrics, Settings. 仅一级页面：在表盘、照片、像素、歌词、设置之间切换。 | Horizontal slide, 280 ms. 横向滑动。 |
-| Up / down · 上下 | Same level: next face, photo, work, lyric style, settings group. In a list the finger drags the list itself (see Scrolling). 同级切换：表盘、照片、作品、歌词样式、设置组；列表中手指直接拖动列表（见“滚动”）。 | Vertical slide, 240 ms; lists follow the finger. 纵向滑动；列表跟手。 |
-| Tap · 轻点 | Open the module's quick sheet. 打开当前模块的快捷页。 | Sheet pushes in from the right, 300 ms. 从右侧推入。 |
+| Up / down · 上下 | Same level: next face, photo, work, lyric theme, settings group. In a list the finger drags the list itself (see Scrolling). 同级切换：表盘、照片、作品、歌词主题、设置组；列表中手指直接拖动列表（见“滚动”）。 | Vertical slide, 240 ms; lists follow the finger. 纵向滑动；列表跟手。 |
+| Tap · 轻点 | Open the module's local popup over the content. 在内容上打开当前模块的局部弹窗。 | Popup rises over the content. 弹窗浮起覆盖内容。 |
+| Tap outside a popup · 点弹窗外 | Close the popup. 关闭弹窗。 | Pop. 退出。 |
 | Hold · 长按 (620 ms) | Go straight to the module's settings (Photos: album list). 直达模块设置（照片为相簿列表）。 | Push. 推入。 |
-| Back key / right swipe · 返回键 / 右滑 | Return one level, to the real entry point. 返回上一级、回到真实入口。 | Pop, 260 ms. 退出。 |
+| Back key / right swipe · 返回键 / 右滑 | Sub pages: return one level, to the real entry point. 子页：返回上一级、回到真实入口。 | Pop, 260 ms. 退出。 |
 
 | Module / 模块 | Tap / 轻点 | Hold / 长按 |
 | --- | --- | --- |
-| Clock 表盘 | Face list with previews and names; gear at top right → face settings. 带预览与名称的表盘列表，右上齿轮进入表盘设置。 | Face settings: date format (cycles, incl. yyyy-mm-dd), 24-hour switch, °C/°F. 表盘设置：日期格式循环、24 小时制开关、温度单位。 |
-| Photos 照片 | Four tiles: My photos, Now playing, Single/Slideshow, Photo settings. 四格：我的照片、当前播放、单张/幻灯片、照片设置。 | Now playing album list. 当前播放相簿列表。 |
-| Pixel 像素 | Play categories; gear → pixel settings. 播放分类，右上齿轮进入设置。 | Pixel settings: duration (play once, 3–60 s), border. 播放时长与边框。 |
-| Lyrics 歌词 | Lyric styles; gear → playback settings. 歌词样式，右上齿轮进入播放设置。 | Fixed style or Auto mix, one page. 固定样式或自动混合，一页完成。 |
+| Clock 表盘 | Untitled face list popup, current face checked; gear at top right → face settings. 无标题表盘列表弹窗，勾选当前款，右上齿轮进入表盘设置。 | Face settings: 24-hour switch; date format and °C/°F open option lists. 表盘设置：24 小时制开关；日期格式、温度单位进入选项列表。 |
+| Photos 照片 | Top overlay with four colour icons, no text: albums, album now playing, single/slideshow toggle, settings. 顶部浮层四个无文字彩色图标：相簿、当前播放相簿、单张/幻灯片切换、设置。 | Now playing album list. 当前播放相簿列表。 |
+| Pixel 像素 | Three items: My works, Recommended, Pixel settings. 三项：我的创作、推荐、像素设置。 | Pixel settings: duration (play once, 3–60 s), border. 播放时长与边框。 |
+| Lyrics 歌词 | Lyric theme popup; gear → playback settings. 歌词主题弹窗，右上齿轮进入播放设置。 | Fixed style or Auto mix, one page. 固定样式或自动混合，一页完成。 |
 | Settings 设置 | – | – |
 
-Settings is a vertical carousel of seven groups, each one screen: Sound, Display, RGB lights, Connection, Time, Timers, System. Switches, steppers, segments and cycling values apply in place. Only six items open a second level: sound preset, set clock, timer details, language, device info, factory reset.
+Popups / 弹窗: no title and no back key; a tap anywhere outside closes the popup. The face and lyric popups carry the shared settings gear, always at the top right (target 36 × 32 at x 124). Sub pages keep a centred title without an icon and a small back mark whose target stays 36 × 32. 弹窗不显示标题和返回键，点弹窗以外任意处关闭；表盘与歌词弹窗带统一的设置齿轮，固定在右上角（热区 36 × 32，x 124）。子页保留居中标题、不加图标，返回标记缩小但热区仍为 36 × 32。
 
-设置为上下轮播的七组，每组一屏：声音、显示、RGB 灯光、连接、时间、定时、系统。开关、加减、分段、循环值就地生效；只有声音预设、手动校时、定时详情、语言、设备信息、恢复出厂进入二级页。
+Settings is a vertical carousel of seven groups, each one screen: Sound, Display, RGB lights, Connection, Time, Timers, System. Groups carry no title; icons and blocks explain them. A group with one item is one large block; other rows are rounded colour cards, vertically centred. Switches, steppers and segments apply in place. Option rows with text on both sides show no value on the right, only a chevron, and open an option list. Functions the physical controls already do (volume, mute, light on/off and brightness, source, screen on/off) are not in settings; they only show button feedback.
 
-RGB group / RGB 组: row 1 power + brightness (− / +), row 2 Static | Animated, row 3 five swatches (static) or Breathe / Flow + speed (animated). 第一行开关与亮度，第二行静态/动态，第三行五色块或预设灯效与速度。
+设置为上下轮播的七组，每组一屏：声音、显示、RGB 灯光、连接、时间、定时、系统。各组不显示组名，用图标和色块说明功能；单项组为一个大块，其余为垂直居中的圆角色块行。开关、加减、分段就地生效；左右都有文字的选项行右侧不显示当前值，只留 ›，点行进入选项列表。实体按键与旋钮能完成的功能（音量、静音、灯光开关与亮度、音源、亮屏/息屏）不列入设置，只做按键反馈。
+
+RGB group / RGB 组: row 1 Static | Animated, row 2 five swatches (static) or Breathe / Flow + speed (animated). 第一行静态/动态，第二行五色块或预设灯效与速度。
 
 ### Scrolling / 滚动
 
@@ -53,12 +56,11 @@ Two indicators, two concepts. 两种提示，对应两种概念。
 
 | What / 什么 | Shape / 形式 | When / 何时 |
 | --- | --- | --- |
-| Scroll bar · 滑动条 | 2 px bar at x 157; thumb length = visible share of the list, thumb position = scroll offset; an overscroll shortens the thumb. x 157 处 2 px 滑动条：滑块长度为可见比例，位置为滚动量，越界时滑块缩短。 | Lists that are longer than the screen. 超过一屏的列表。 |
-| Carousel dots · 轮播点 | A vertical column of 3 px dots at the right edge; the current screen is an 8 px lime bar. 右侧竖排 3 px 圆点，当前屏为 8 px 青柠竖条。 | Pages split into whole screens: settings groups (always on), and the face, photo, work and lyric-style screens (float in after an up/down switch, hold 0.9 s, fade in 0.6 s). 按整屏划分的功能：设置组常驻；表盘、照片、作品、歌词样式上下切换后浮现 0.9 秒，再 0.6 秒淡出。 |
-| Level · 层级 | Wireframe hierarchy: level one is the bare screen; a settings group is an outlined frame with its name on the top edge; list headers show a rising three-bar gradient with the levels reached lit in the module hue. 线框分级：一级为整屏；设置组是带标题的线框；列表页头显示三格递增的层级梯度，已到达的层级以模块色点亮。 | Settings groups and every list header. 设置组与所有列表页头。 |
-| Module · 模块 | Capsule at the bottom: module glyph, name and five dots in the module hue. 底部胶囊：模块图标、名称与五格点，使用模块色。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
+| Scroll bar · 滑动条 | 1 px line at x 157; thumb length = visible share of the list, thumb position = scroll offset; an overscroll shortens the thumb. x 157 处 1 px 细线：滑块长度为可见比例，位置为滚动量，越界时滑块缩短。 | Lists that are longer than the screen. 超过一屏的列表。 |
+| Carousel dots · 轮播点 | A vertical column of 2 px dots at x 156, pitch 4; the current screen is a 2 × 5 lime bar. x 156 处竖排 2 px 小点，间距 4，当前屏为 2 × 5 青柠短条。 | Settings groups (always on); photo, work and lyric-theme screens (float in after an up/down switch, then fade). Faces show none. 设置组常驻；照片、作品、歌词主题上下切换后浮现再淡出；表盘不显示。 |
+| Module · 模块 | A row of 2 px dots at the bottom (y 121); the current module is a 6 × 2 bar in its hue. No name, no glyph. 底部 y 121 一排 2 px 小点，当前模块为模块色 6 × 2 短条，不显示名称与图标。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
 
-There is no horizontal page bar: up/down is the same-level axis, so its indicators are vertical. Switching watch faces shows no text overlay; the face itself is the feedback. 不使用底部横条：上下是同级方向，提示也竖向排列。切换表盘不弹文字浮层，表盘本身就是反馈。
+Indicators stay as small as they can while still visible. Switching watch faces shows no text overlay and no dots; the face itself is the feedback. 位置提示在可见前提下尽量小。切换表盘不弹文字、不显示轮播点，表盘本身就是反馈。
 
 ## 2. Frames / 标准框
 
@@ -66,16 +68,18 @@ There is no horizontal page bar: up/down is the same-level axis, so its indicato
 | --- | --- | --- |
 | Full screen 全屏 | 160 × 128 | Clock, photo, pixel, lyrics content. 内容页。 |
 | List 列表 | Header 32; rows 32 from y 32, no gap (three rows visible); scroll bar x 157 | Selection lists, module settings. 选择列表与模块设置。 |
-| Grid 宫格 | Cells 75 × 44 from y 32, gap 2 | Photo tiles, photo grid. 照片四格与照片宫格。 |
-| Settings panel 设置面板 | Title band 24; group frame x 2–152, y 24–127; rows 32 at y 26, 59, 92; dots x 156 | Seven settings groups. 七个设置组。 |
-| Feedback 反馈 | Toast capsule 148 wide at bottom; knob meter 52 wide at right; module capsule bottom centre | Overlays. 浮层。 |
-| Scroll bar / dots 滑动条与轮播点 | 2 px bar at x 157 / 3 px dots at x 156 | Position in a list / among screens. 列表位置 / 整屏位置。 |
+| Popup 弹窗 | Raised sheet from y 28 over the content, rows 32 from y 32; gear 36 × 32 at x 124 | Face, pixel and lyric-theme popups. 表盘、像素、歌词主题弹窗。 |
+| Photo overlay 照片浮层 | Raised panel y 0–44; four icon keys 38 × 36 at x 4, 42, 80, 118, y 4 | Photo popup. 照片弹窗。 |
+| Grid 宫格 | Cells 75 × 44 from y 32, gap 2 | Photo grid. 照片宫格。 |
+| Settings panel 设置面板 | No title; rows 32 with 4 gap, vertically centred, x 4–150; one-item groups a 146 × 92 block at y 18; dots x 156 | Seven settings groups. 七个设置组。 |
+| Feedback 反馈 | Text toast: capsule at bottom. Icon toast: 36 × 24 capsule at (62, 98). Knob meter: 92 × 22 capsule at (34, 100) with icon, 48 px bar and value | Overlays. 浮层。 |
+| Scroll bar / dots 滑动条与轮播点 | 1 px line at x 157 / 2 px dots at x 156 | Position in a list / among screens. 列表位置 / 整屏位置。 |
 
-Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right (icon only, no disc; the target keeps its size), level bars from x 38, title from x 48. The mute badge has one fixed place (134, 2) on every page; only a gear moves it left. 返回键与齿轮各 36 × 32（只画图标、不画圆底，热区不变）；静音标记全局固定在 (134, 2)，仅有齿轮时左移。
+Header / 顶栏 (sub pages only): small back mark in a 36 × 32 target at left; title centred when it fits in 88 px, otherwise from x 36; no icon, level bars or rule. The mute badge sits at (142, 0) on every page, and at (110, 0) where the gear is shown. 仅子页有顶栏：左侧小返回标记，热区 36 × 32；标题能放进 88 px 时居中，否则从 x 36 起排；不加图标、层级梯度和分隔线。静音标记全局在 (142, 0)，有齿轮时在 (110, 0)。
 
 ## 3. Touch targets and safe area / 热区与安全区
 
-- Minimum target 32 × 32 px (≈ 7 mm); list rows and settings rows 32 px; grid cells 44 px. 最小热区 32 px，列表行与设置行 32 px，宫格 44 px。
+- Minimum target 32 × 32 px (≈ 7 mm); list rows and settings rows 32 px; grid cells 44 px; photo overlay keys 38 × 36. 最小热区 32 px，列表行与设置行 32 px，宫格 44 px，照片浮层图标键 38 × 36。
 - Targets never overlap; the visual card is inset 1 px inside its target so neighbours read as separate. 热区互不重叠，视觉卡片内缩 1 px。
 - Edge targets run to the screen edge (Fitts): the five swatches share the full 160 px as contiguous 32 px targets. 贴边目标延伸到屏幕边缘，五个色块共用 160 px。
 - Safe area gradient / 安全区梯度: outer 2 px guard (no essential ink), 4 px card inset, 6 px text inset. 外沿 2 px 不放关键内容，卡片 4 px，文字 6 px。
@@ -92,7 +96,8 @@ Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right (icon only, n
 - A label takes one line, or two lines in the same target. Longer copy pages through two-line frames every 2.4 s with frame marks. 标签一行或同一热区两行；更长时每 2.4 秒分段显示。
 - Setting rows: label and value on one line when they fit; otherwise label on line 1 and value on line 2. Values never truncate. 设置行放不下时标签在上、数值在下，数值不截断。
 - A break inside a Latin or Cyrillic word draws a 3 px hyphen; CJK and Thai break without one. 拉丁、西里尔单词内断行绘制连字符；中日韩与泰文不加。
-- Icons: 12 × 12 one-colour pixel bitmaps drawn in whole pixels inside a 16 px box, centred in their target; one style, coloured by role (text, module hue, lime, danger). Chevron = opens a page; up/down arrows = cycles in place; switch = on/off. 图标为 12 × 12 单色像素位图（整像素绘制，居中于 16 px 框和热区），统一风格，按角色着色；› 表示进入下一级，上下箭头表示就地循环，开关表示开/关。
+- Icons: 12 × 12 colour pixel bitmaps in `src/device/lcd/icons.js`, drawn in whole pixels inside a 16 px box and centred in their target. The style is modern and slightly futuristic: a cyan/violet base with lime, amber and coral highlights from a small fixed palette. Structural marks (back, chevron, check, plus, minus) stay one colour and small. An icon is drawn one-colour grey when its function is off or waiting (for example Bluetooth not connected). Chevron = opens a page or option list; switch = on/off. 图标为 `src/device/lcd/icons.js` 中的 12 × 12 彩色像素位图，整像素绘制，居中于 16 px 框和热区；风格现代偏未来：青/紫为底色，配少量青柠、琥珀、珊瑚高光，取自固定小色板。返回、›、勾、加减等结构标记保持单色且小。功能关闭或等待中（如蓝牙未连接）时图标改为单色灰。› 表示进入下一级或选项列表，开关表示开/关。
+- Prefer icons to words: feedback for the physical controls is icon-only (mute, light, source, track, Bluetooth, sync); the photo overlay has no text. 优先用图标代替文字：实体按键反馈只用图标（静音、灯光、音源、切歌、蓝牙、同步）；照片浮层不显示文字。
 
 ## 5. Colour: Pixel Glow / 配色：像素微光
 
@@ -123,7 +128,7 @@ Clock numerals are a 5 × 7 dot matrix in lime over unlit `dim` cells; the colon
 
 - Page changes are springs (Motion) sampled on the native grid in whole pixels, so they stay crisp like a real LCD. 页面切换为弹簧动效（Motion），按整像素采样到原生网格。
 - Module slides 0.32 s, bounce 0.14; same-level slides 0.28 s, bounce 0.12; push 0.34 s, pop 0.28 s; a page change without direction fades in 0.16 s. 模块横滑 0.32 秒，同级纵滑 0.28 秒，推入 0.34 秒，退出 0.28 秒，无方向的换页淡入 0.16 秒。
-- Overlays spring in from their edge (module capsule and toast from the bottom, knob meter from the right), hold for 75% of their time, then fade. 浮层从所在边缘弹入（模块胶囊与提示从底部，旋钮从右侧），停留 75% 后淡出。
+- Overlays spring in from the bottom edge (module dots, toasts and the knob meter), hold for 75% of their time, then fade. 浮层从底部弹入（模块轮播点、提示和旋钮浮层），停留 75% 后淡出。
 - List scrolling follows the finger, then glides on a spring (stiffness 170, damping 26) that starts at the release velocity and rests on a row. 列表滚动跟手，松手后以初速度进入弹簧滑行并停在整行。
 - Press feedback: the pressed target takes a lime tint until release or until the finger moves. 按下即显示青柠高亮，移动或抬起即消失。
 - The front-panel screen only fades, because it is also a touch surface. 机身小屏只做淡入，避免热区移动。
@@ -131,9 +136,9 @@ Clock numerals are a 5 × 7 dot matrix in lime over unlit `dim` cells; the colon
 
 ## 7. Language self-check / 多语言自查
 
-`tests/lcd-standard.test.mjs` renders every reachable list, sheet and settings group in all 19 locales and walks every label frame. It fails when text is scaled, truncated or crosses the 2 px guard. When it fails, first shorten the translation in `src/device/device-labels.js`, then adjust layout.
+`tests/lcd-standard.test.mjs` renders every reachable list, popup and settings group in all 19 locales and walks every label frame. It fails when text is scaled, truncated or crosses the 2 px guard. When it fails, first shorten the translation in `src/device/device-labels.js`, then adjust layout.
 
-自查测试在 19 种语言下渲染所有可达列表、快捷页和设置组并遍历每个分段，出现缩小、截断或越过 2 px 外沿即失败。失败时先在 `device-labels.js` 精简译文，再调整布局。
+自查测试在 19 种语言下渲染所有可达列表、弹窗和设置组并遍历每个分段，出现缩小、截断或越过 2 px 外沿即失败。失败时先在 `device-labels.js` 精简译文，再调整布局。
 
 ## 8. Review checklist (HIG-style) / 审查清单
 
@@ -144,5 +149,6 @@ Clock numerals are a 5 × 7 dot matrix in lime over unlit `dim` cells; the colon
 - [ ] One accent per screen state; colour never the only signal (switch position, check mark, segment fill). 状态不只靠颜色。
 - [ ] Second levels only where a list is unavoidable; back returns to the real entry. 二级页最少，返回回到真实入口。
 - [ ] Motion explains direction (module = horizontal, same level = vertical, depth = push/pop). 动效表达方向。
-- [ ] Position indicators follow the concept: scroll bar for continuous lists, carousel dots for whole screens, module in the bottom capsule. 位置提示与概念一致：连续列表用滑动条，整屏用轮播点，模块用底部胶囊。
+- [ ] Position indicators follow the concept and stay small: scroll line for continuous lists, carousel dots for whole screens, bottom dots for modules. 位置提示与概念一致且尽量小：连续列表用细线，整屏用轮播点，模块用底部小点。
+- [ ] Nothing in settings repeats a physical control. 设置中不重复实体按键已有的功能。
 - [ ] Simulated observations are labelled separately from hardware observations. 模拟观察与样机观察分开记录。

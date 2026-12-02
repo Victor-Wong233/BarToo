@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, lightSpeeds, themes, layoutOf, listGeometry } from './model.js';
+import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, lightSpeeds, themes, layoutOf, listGeometry, popupPages, gearPages } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { tone, moduleHue, metrics } from './lcd-theme.js';
@@ -148,28 +148,28 @@ function Pixel({s}) {
 }
 
 const lyricLines=['晚风经过窗边','城市慢慢亮起','把今夜留给你'];
+// Lyrics: the whole screen is for the words. No title or style name; up and
+// down switch the style, a one-pixel line shows the song's progress.
 function Lyrics({s}) {
   if(!s.hasLyrics || (s.source==='BT'&&!s.btConnected))return html`<${Empty} title=${say(s,'暂无歌词')} hint=${say(s,'当前音源暂无歌词')} icon="lyrics" hue=${moduleHue.lyrics}/>`;
   const idx=Math.floor(s.progress/6)%lyricLines.length, mode=s.lyricTheme;
   const bg=['#0b0c10','#1d130e','#101217'][mode];
   const lead=mode===1?moduleHue.clock:mode===2?tone.text:tone.accent;
-  const progress=Math.round(s.progress/180*140);
+  const progress=Math.round(s.progress/180*136);
   return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${bg}/>
-    <${Icon} kind="lyrics" x=${10} y=${10} color=${moduleHue.lyrics}/>
-    <${Text} x=${32} y=${23} value=${trackName(s)} maxWidth=${118}/>
-    ${mode===2?html`<${Text} x=${10} y=${60} value=${lyricLines[idx]} fill=${lead}/><${Text} x=${10} y=${80} value=${lyricLines[(idx+1)%lyricLines.length]} fill=${tone.muted}/>`:
-      html`<${Text} x=${10} y=${66} value=${lyricLines[idx]} fill=${lead} scale=${2} maxWidth=${142}/><${Text} x=${10} y=${90} value=${lyricLines[(idx+1)%lyricLines.length]} fill=${tone.muted}/>`}
-    <${Rect} x=${10} y=${110} w=${140} h=${2} fill=${tone.track} r=${1}/>
-    <${Rect} x=${10} y=${110} w=${progress} h=${2} fill=${lead} r=${1}/>
-    <${Rect} x=${8+progress} y=${108} w=${5} h=${6} fill=${lead} r=${2}/>`;
+    ${mode===2?html`<${Text} x=${12} y=${54} value=${lyricLines[idx]} fill=${lead}/><${Text} x=${12} y=${76} value=${lyricLines[(idx+1)%lyricLines.length]} fill=${tone.muted}/>`:
+      html`<${Text} x=${12} y=${60} value=${lyricLines[idx]} fill=${lead} scale=${2} maxWidth=${140}/><${Text} x=${12} y=${86} value=${lyricLines[(idx+1)%lyricLines.length]} fill=${tone.muted}/>`}
+    <${Rect} x=${12} y=${114} w=${136} h=${1} fill=${tone.track} data-lyric-progress="1"/>
+    <${Rect} x=${12} y=${114} w=${progress} h=${1} fill=${lead}/>
+    <${Rect} x=${11+progress} y=${113} w=${2} h=${3} fill=${lead}/>`;
 }
 
-// Same-level position for content pages: carousel dots float in after an
-// up/down switch and fade out. Settings keep their dots on screen.
+// Same-level position for content pages: small carousel dots float in after
+// an up/down switch and fade out. Watch faces show none: the face itself is
+// the feedback. Settings keep their dots on screen.
 const railHold=900, railFade=600;
 function contentPosition(s) {
   switch(s.module){
-    case 'clock': return [s.clockFace,faceList(s).length];
     case 'photo': return [s.photoIndex,photoCount(s)];
     case 'pixel': return [s.work[s.category],workCount(s)];
     case 'lyrics': return [s.lyricTheme,themes.length];
@@ -191,104 +191,80 @@ function Content({s}) {
 }
 
 // ---------------------------------------------------------------------------
-// Lists and sheets.
-const hasGear=page=>['faces','categories','themes'].includes(page);
-function RoundKey({x,y,w,h,kind}) {
-  const cx=x+Math.round(w/2), cy=y+Math.round(h/2);
-  // Icon only: the 36 × 32 target stays, the glass around it stays quiet.
-  return html`<${Icon} kind=${kind} x=${cx-8} y=${cy-8} color=${kind==='gear'?tone.muted:tone.text}/>`;
-}
-// Level gradient: one bar per menu level, rising left to right; the levels
-// reached so far are lit in the module hue. Level one (content) has none.
-function LevelMark({x,cy,depth,hue}) {
-  const n=Math.max(depth,3);
-  return html`<g data-level=${String(depth)}>${Array.from({length:n},(_,i)=>{
-    const h=3+i*3;
-    return html`<${Rect} x=${x+i*3} y=${cy+5-h} w=${2} h=${h} fill=${i<depth?hue:tone.track}/>`;
-  })}</g>`;
-}
+// Sub pages and popups.
+// Sub page header: a small back mark in a full 36 × 32 target, the title
+// centred, no icon in front of it and no rule under it.
 function Header({s,m,g}) {
-  const back=m.page!=='setupLanguage', gear=hasGear(m.page);
-  const bw=g.backWidth, aw=g.actionWidth, height=g.headerHeight;
-  const depth=Math.max(1,s.stack.length), marks=Math.max(depth,3)*3-1;
-  const left=(back?bw+2:metrics.textInset)+marks+2;
-  const right=(gear?160-aw:160-metrics.textInset)-(s.muted?28:0);
+  const back=m.page!=='setupLanguage';
+  // Centred when it fits between the back target and its mirror; a longer
+  // title starts after the back mark and may use the right side too.
+  const bw=g.backWidth, height=g.headerHeight, title=say(s,m.title), room=160-2*bw, wide=160-bw-metrics.textInset;
+  const label=textWidth(title)<=room?html`<${Text} x=${80} y=${Math.round(height/2)+5} value=${title} fill=${tone.text} anchor="middle"/>`:
+    html`<${LabelBlock} x=${bw} top=${0} value=${title} color=${tone.text} width=${wide-(s.muted?18:0)} elapsed=${s.now-s.lastTouch} height=${height}/>`;
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${height} fill=${tone.bg}/>
-    <${Rect} x=${back?bw:0} y=${height-1} w=${160-(back?bw:0)-(gear?aw:0)} h=${1} fill=${tone.line}/>
-    <${LevelMark} x=${left-marks-2} cy=${Math.round(height/2)} depth=${depth} hue=${moduleHue[s.module] ?? tone.accent}/>
-    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${RoundKey} x=${0} y=${0} w=${bw} h=${height} kind="back"/></${Hit}>`:null}
-    ${gear?html`<${Hit} attrs=${{'data-screen-command':'settings'}} x=${160-aw} y=${0} w=${aw} h=${height}><${RoundKey} x=${160-aw} y=${0} w=${aw} h=${height} kind="gear"/></${Hit}>`:null}
-    <${LabelBlock} x=${left} top=${0} value=${say(s,m.title)} color=${tone.text} width=${right-left} elapsed=${s.now-s.lastTouch} height=${height}/>
+    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${8} y=${Math.round(height/2)-8} color=${tone.muted}/></${Hit}>`:null}
+    ${label}
   </${Area}>`;
 }
 
-// One focus language for every row: a lime-tinted pill, lime label and a
-// short lime bar. Idle rows sit on the glass, divided by hairlines.
+// The shared settings gear of a popup: one fixed place, the top right corner.
+function GearKey() {
+  return html`<${Area} name="header"><${Hit} attrs=${{'data-screen-command':'settings'}} x=${124} y=${0} w=${36} h=${32}>
+    <${Rect} x=${131} y=${5} w=${22} h=${22} fill=${tone.bg} r=${11}/>
+    <${Icon} kind="gear" x=${134} y=${8}/>
+  </${Hit}></${Area}>`;
+}
+
+// One focus language for every row: a lime-tinted pill and a short lime bar.
 function FocusPill({x,y,w,h}) {
-  return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/><${Rect} x=${x+3} y=${y+Math.round(h/2)-6} w=${2} h=${12} fill=${tone.accent} r=${1}/>`;
+  return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/><${Rect} x=${x+3} y=${y+Math.round(h/2)-5} w=${2} h=${10} fill=${tone.accent} r=${1}/>`;
 }
+const Check=({x,cy})=>html`<${Rect} x=${x} y=${cy-7} w=${14} h=${14} fill=${tone.accent} r=${7}/><${Icon} kind="check" x=${x-1} y=${cy-8} color=${tone.ink} data-checked="1"/>`;
 
-function Trailing({s,c,x,right,cy}) {
-  if(c.kind==='switch')return [html`<${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,30];
-  if(c.kind==='timer'){
-    return [html`<${Text} x=${right-31} y=${cy+5} value=${c.value} fill=${c.on?tone.text:tone.muted} anchor="end" size="small"/><${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,31+textWidth(c.value,'small')];
-  }
-  if(c.value===undefined)return c.kind==='link'||c.kind==='action'?[html`<${Icon} kind="chevron" x=${right-14} y=${cy-8} color=${c.danger?tone.danger:tone.muted}/>`,16]:[null,0];
-  const label=c.raw?String(c.value):say(s,c.value);
-  // Values are secondary: muted, and in the 10 px strike when it covers them.
-  // The lime arrows alone mark a value that cycles in place.
-  return [html`<${Text} x=${right-15} y=${cy+5} value=${label} fill=${tone.muted} anchor="end" maxWidth=${right-15-x} size="small"/><${Icon} kind=${c.kind==='cycle'?'cycle':'chevron'} x=${right-12} y=${cy-8} color=${c.kind==='cycle'?tone.accent:tone.muted}/>`,textWidth(label,'small')+15];
+// Rows show no values: only a switch, or a chevron that opens the list where
+// the current value is marked.
+function Trailing({c,right,cy}) {
+  if(c.kind==='switch'||c.kind==='timer')return [html`<${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,30];
+  return [html`<${Icon} kind="chevron" x=${right-13} y=${cy-8} color=${c.danger?tone.danger:tone.muted}/>`,14];
 }
-// Setting rows: one line when label and value fit; otherwise the label takes
-// the first line and the value the second (right-aligned). Values never truncate.
-function SettingRow({s,c,i,x,y,w,h,focus=false,divider=false,visual=w}) {
-  const color=c.danger?tone.danger:focus?tone.accent:tone.text, right=x+visual-metrics.textInset, lx=x+metrics.textInset+(focus?4:0);
-  const inner=visual-metrics.textInset*2-(focus?4:0);
-  const label=say(s,c.label), cy=y+Math.round(h/2);
-  let [tail,tw]=Trailing({s,c,x:lx,right,cy}), body;
-  if(textWidth(label)+tw+4<=inner || !tw || c.value===undefined)
-    body=html`<${LabelBlock} x=${lx} top=${y} value=${label} color=${color} width=${inner-tw-2} elapsed=${s.now-s.lastTouch} height=${h}/>${tail}`;
-  else {
-    const top=y+Math.max(0,Math.round((h-32)/2));
-    [tail]=Trailing({s,c,x:lx,right,cy:top+24});
-    body=html`<${LineFrames} x=${lx} y=${top+13} value=${label} color=${color} width=${inner} elapsed=${s.now-s.lastTouch} markY=${y+h-3}/>${tail}`;
-  }
+function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
+  const color=c.danger?tone.danger:focus?tone.accent:tone.text, right=x+visual-6;
+  const icon=c.icon && card;
+  const lx=x+(icon?24:metrics.textInset+(focus?4:0)), cy=y+Math.round(h/2);
+  const [tail,tw]=Trailing({c,right,cy});
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-    ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
-    ${divider&&!focus?html`<${Rect} x=${x+metrics.textInset} y=${y} w=${visual-metrics.textInset*2} h=${1} fill=${tone.line}/>`:null}
-    ${body}
+    ${card?html`<${Rect} x=${x} y=${y} w=${visual} h=${h} fill=${focus?tone.focus:tone.surface} r=${metrics.radius}/>`:focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
+    ${icon?html`<${Icon} kind=${c.icon} x=${x+4} y=${cy-8}/>`:null}
+    <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${color} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>
+    ${tail}
   </${Hit}>`;
 }
 
-const photoSymbols=['folder','albums','play','sliders'];
-function Tile({s,m,i,x,y,w,h,label,focus,selected}) {
-  // Tile: symbol or thumbnail on top, one label line below that pages if long.
-  // Longer label: symbol inline and two lines, so short phrases still read in full.
-  const stacked=textWidth(label)<=w-10, top=stacked?6:7;
-  let art;
-  if(m.page==='photoMenu'){
-    const kind=i===2?(s.photoPaused?'play':'single'):photoSymbols[i];
-    art=html`<${Icon} kind=${kind} x=${x+6} y=${y+top} color=${focus?tone.accent:moduleHue.photo}/>`;
-  }else{
-    const f=albumPhotos[s.browseAlbum][i], px=x+6, py=y+top+(stacked?0:1);
-    art=html`<${Rect} x=${px} y=${py} w=${20} h=${14} fill=${['#c59c72','#7ea49b','#c68e89','#8c92b4'][f]} r=${3}/><${Line} x1=${px+3} y1=${py+11} x2=${px+8} y2=${py+6} color=${tone.text} width=${2}/><${Line} x1=${px+8} y1=${py+6} x2=${px+17} y2=${py+11} color=${tone.text} width=${2}/>`;
-  }
-  const color=focus?tone.accent:tone.text;
-  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-    <${Rect} x=${x} y=${y+1} w=${w} h=${h-2} fill=${focus?tone.focus:tone.surface} r=${metrics.pill} stroke=${focus?tone.accent:'none'} stroke-opacity=".55"/>
-    ${art}
-    ${stacked?html`<${LineFrames} x=${x+6} y=${y+38} value=${label} color=${color} width=${w-10} elapsed=${s.now-s.lastTouch} markY=${y+h-3}/>`:
-      html`<${LabelBlock} x=${x+5} top=${y} value=${label} color=${color} width=${w-10} elapsed=${s.now-s.lastTouch} inset=${m.page==='photoMenu'?20:24} height=${h}/>`}
-    ${selected?html`<${Rect} x=${x+w-19} y=${y+5} w=${14} h=${14} fill=${tone.accent} r=${7}/><${Icon} kind="check" x=${x+w-20} y=${y+4} color=${tone.ink} width=${2} data-checked="1"/>`:null}
-  </${Hit}>`;
+// Photos popup: four icon keys across the top, no words. Album, now playing,
+// single / slideshow (shows the current mode) and settings.
+function PhotoBar({s,m}) {
+  const kinds=['album','nowPlaying',s.photoPaused?'single':'slideshow','gear'], w=38, top=4, h=36;
+  return html`<${Area} name="popup">
+    <${Rect} x=${0} y=${0} w=${160} h=${top+h+4} fill=${tone.raised} r=${metrics.radius}/>
+    <${Rect} x=${0} y=${0} w=${160} h=${8} fill=${tone.raised}/>
+    <${Rect} x=${0} y=${top+h+4} w=${160} h=${1} fill=${tone.line}/>
+    ${kinds.map((kind,i)=>{
+      const x=4+i*w, focus=i===m.cursor;
+      return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${top} w=${w} h=${h}><desc>${say(s,m.rows[i])}</desc>
+        <${Rect} x=${x+3} y=${top+2} w=${w-6} h=${h-4} fill=${focus?tone.focus:tone.surface} r=${metrics.pill} stroke=${focus?tone.accent:'none'} stroke-opacity=".6"/>
+        <${Icon} kind=${kind} x=${x+Math.round(w/2)-8} y=${top+Math.round(h/2)-8} color=${tone.text}/>
+      </${Hit}>`;
+    })}
+  </${Area}>`;
 }
 
 // A list is one continuous strip under the finger. Rows scroll by `layer.scroll`
 // pixels; only rows fully inside the viewport carry touch targets, so every
-// target stays at least 32 px tall. The header is drawn last and masks rows
-// that slide beneath it.
-function List({s,m}) {
+// target stays at least 32 px tall. Popups draw the content behind them and
+// sit as a sheet under the top strip; sub pages draw their header last, so it
+// masks rows that slide beneath it.
+function List({s,m,popup=false}) {
   const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
   const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0;
   const bottom=geo.top+geo.viewport;
@@ -302,11 +278,11 @@ function List({s,m}) {
     const live=y>=geo.top && y+h<=bottom;
     const w=grid?g.gridCellWidth:160-2*g.contentX;
     const selected=i===m.checked,focus=i===m.cursor;
-    const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='preset' && !presets.includes(m.rows[i]));
+    const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='preset' && !presets.includes(m.rows[i])) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
-    if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus} divider=${i>0} visual=${w-railGap}/>`;
-    else if(grid)item=html`<${Tile} s=${s} m=${m} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`;
+    if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus} visual=${w-railGap}/>`;
+    else if(grid)item=html`<${Tile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`;
     else {
       const visual=w-railGap;
       let tx=x+metrics.textInset+(focus?4:0);
@@ -315,33 +291,45 @@ function List({s,m}) {
       const width=x+visual-tx-(selected?22:metrics.textInset);
       const color=m.page==='about'?(i%2?tone.muted:tone.text):focus?tone.accent:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-        ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:i>0?html`<${Rect} x=${x+metrics.textInset} y=${y} w=${visual-metrics.textInset*2} h=${1} fill=${tone.line}/>`:null}
+        ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
         ${thumb}
         <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
-        ${selected?html`<${Rect} x=${x+visual-20} y=${y+Math.round(h/2)-7} w=${14} h=${14} fill=${tone.accent} r=${7}/><${Icon} kind="check" x=${x+visual-21} y=${y+Math.round(h/2)-8} color=${tone.ink} data-checked="1"/>`:null}
+        ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)}/>`:null}
       </${Hit}>`;
     }
     // Rows sliding past an edge are drawn but not touchable.
     items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
   }
   const empty=!m.rows.length?html`<${Text} x=${80} y=${82} value=${say(s,m.page==='works'?'在 App 添加作品':'空相簿')} fill=${tone.muted} anchor="middle"/>`:null;
-  return html`<${Backdrop}/>
-    <${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>
-    <${Header} s=${s} m=${m} g=${g}/>`;
+  const list=html`<${Area} name=${popup?'popup':'content'}>${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
+  if(popup){
+    // The sheet keeps the top strip of the content visible: a tap there closes it.
+    const top=geo.top-4;
+    return html`<${Content} s=${s}/>
+      <g data-popup=${m.page}><${Rect} x=${0} y=${top} w=${160} h=${128-top} fill=${tone.raised} r=${metrics.radius}/>
+      <${Rect} x=${0} y=${top} w=${160} h=${1} fill=${tone.line}/>
+      <${Rect} x=${70} y=${top+1} w=${20} h=${2} fill=${tone.track} r=${1}/>
+      ${list}</g>
+      ${gearPages.has(m.page)?html`<${GearKey}/>`:null}`;
+  }
+  return html`<${Backdrop}/>${list}<${Header} s=${s} m=${m} g=${g}/>`;
 }
+function Tile({s,i,x,y,w,h,label,focus,selected}) {
+  // Photo grid tile: thumbnail on top, one label line below.
+  const f=albumPhotos[s.browseAlbum][i], px=x+6, py=y+6;
+  const color=focus?tone.accent:tone.text;
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
+    <${Rect} x=${x} y=${y+1} w=${w} h=${h-2} fill=${focus?tone.focus:tone.surface} r=${metrics.pill} stroke=${focus?tone.accent:'none'} stroke-opacity=".55"/>
+    <${Rect} x=${px} y=${py} w=${20} h=${14} fill=${['#c59c72','#7ea49b','#c68e89','#8c92b4'][f]} r=${3}/><${Line} x1=${px+3} y1=${py+11} x2=${px+8} y2=${py+6} color=${tone.text} width=${2}/><${Line} x1=${px+8} y1=${py+6} x2=${px+17} y2=${py+11} color=${tone.text} width=${2}/>
+    <${LineFrames} x=${x+6} y=${y+38} value=${label} color=${color} width=${w-10} elapsed=${s.now-s.lastTouch} markY=${y+h-3}/>
+    ${selected?html`<${Check} x=${x+w-19} cy=${y+12}/>`:null}
+  </${Hit}>`;
+}
+
 // ---------------------------------------------------------------------------
-// Settings: seven groups in a vertical carousel, each one screen.
-// Wireframe hierarchy: the module (level one) is the bare screen, each group
-// is an outlined frame whose name sits on its top edge like a legend, and the
-// controls inside the frame are the group's items.
-function SettingsHeader({s}) {
-  const h=metrics.panelHeader;
-  return html`<${Area} name="header">
-    <${Icon} kind="settings" x=${1} y=${4} color=${moduleHue.settings}/>
-    <${LabelBlock} x=${20} top=${0} value=${say(s,settingGroups[s.settingsGroup])} color=${tone.text} width=${160-20-10-(s.muted?26:0)} elapsed=${s.now-s.lastTouch} height=${h}/>
-  </${Area}>`;
-}
-const PanelFrame=({y,h})=>html`<g data-wireframe="group"><${Rect} x=${2} y=${y} w=${150} h=${h} fill="none" stroke=${tone.line} r=${metrics.radius} transform="translate(.5 .5)"/></g>`;
+// Settings: seven groups in a vertical carousel, each one screen, marked by
+// the small dots at the right. No group titles: each group is a set of
+// blocks (cards) whose icons say what they are.
 const Part=({i,j,x,y,w,h,label,children})=>html`<${Hit} attrs=${label?{'data-screen-command':'part:'+i+':'+j,'aria-label':label}:{'data-screen-command':'part:'+i+':'+j}} x=${x} y=${y} w=${w} h=${h}>${children}</${Hit}>`;
 function StepKey({i,j,x,y,w,h,kind}) {
   return html`<${Part} i=${i} j=${j} x=${x} y=${y} w=${w} h=${h}><${Rect} x=${x+2} y=${y+3} w=${w-4} h=${h-6} fill=${tone.raised} r=${metrics.pill}/><${Icon} kind=${kind} x=${x+Math.round(w/2)-8} y=${y+Math.round(h/2)-8} color=${tone.text}/></${Part}>`;
@@ -349,53 +337,61 @@ function StepKey({i,j,x,y,w,h,kind}) {
 function Meter({x,y,w,h,value,low,high,iconKind,enabled=true}) {
   const ratio=Math.min(1,Math.max(0,(value-low)/Math.max(1,high-low)));
   const label=String(value), color=enabled?tone.accent:tone.muted;
-  const head=iconKind?html`<${Icon} kind=${iconKind} x=${x+Math.round(w/2)-Math.round(textWidth(label,'small')/2)-11} y=${y+4} color=${color}/>`:null;
+  const head=iconKind?html`<${Icon} kind=${iconKind} x=${x+Math.round(w/2)-Math.round(textWidth(label,'small')/2)-11} y=${y+3}/>`:null;
   const tx=x+Math.round(w/2)+(iconKind?9:0);
   const fill=Math.round((w-12)*ratio);
-  return html`${head}<${Text} x=${tx} y=${y+17} value=${label} fill=${enabled?tone.text:tone.muted} anchor="middle" size="small"/>
-    <${Rect} x=${x+6} y=${y+h-9} w=${w-12} h=${3} fill=${tone.track} r=${1} data-meter-track="1"/>
-    <${Rect} x=${x+6} y=${y+h-9} w=${fill} h=${3} fill=${color} r=${1} data-meter-fill="1"/>
-    ${enabled&&fill>0?html`<${Rect} x=${x+4+fill} y=${y+h-11} w=${5} h=${7} fill=${tone.text} r=${2}/>`:null}`;
+  return html`${head}<${Text} x=${tx} y=${y+16} value=${label} fill=${enabled?tone.text:tone.muted} anchor="middle" size="small"/>
+    <${Rect} x=${x+6} y=${y+h-9} w=${w-12} h=${2} fill=${tone.track} r=${1} data-meter-track="1"/>
+    <${Rect} x=${x+6} y=${y+h-9} w=${fill} h=${2} fill=${color} r=${1} data-meter-fill="1"/>
+    ${enabled&&fill>0?html`<${Rect} x=${x+5+fill} y=${y+h-11} w=${3} h=${6} fill=${tone.text} r=${1}/>`:null}`;
 }
 // Segmented control: one track, the chosen option a solid lime pill.
-function Segments({s,c,i,x,y,w,h,options,active,labelOf}) {
+function Segments({s,i,x,y,w,h,options,active,labelOf}) {
   const n=options.length, cw=Math.floor((w-(n-1)*2)/n);
-  return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.surface} r=${metrics.pill}/>
+  return html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.radius}/>
     ${options.map((option,j)=>{
       const on=j===active, cx=x+j*(cw+2);
       return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${cw} h=${h}>
-        ${on?html`<${Rect} x=${cx+2} y=${y+4} w=${cw-4} h=${h-8} fill=${tone.accent} r=${6}/>`:null}
-        <${LabelBlock} x=${cx+4} top=${y} value=${labelOf(option)} color=${on?tone.ink:tone.text} width=${cw-8} elapsed=${s.now-s.lastTouch} height=${h}/>
+        ${on?html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`:null}
+        <${LabelBlock} x=${cx+6} top=${y} value=${labelOf(option)} color=${on?tone.ink:tone.text} width=${cw-10} elapsed=${s.now-s.lastTouch} height=${h}/>
       </${Part}>`;
     })}`;
 }
+// A group with one function is one large block: the icon at 2×, the name
+// under it. Status is the icon's colour, not a word.
+function BigTile({s,c,i,x,y,w,h}) {
+  const label=say(s,c.label), off=c.on===false;
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
+    <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${10}/>
+    <g transform=${'translate('+(x+Math.round(w/2)-16)+' '+(y+12)+') scale(2)'}><${Icon} kind=${c.icon} x=${0} y=${0} color=${tone.muted} mono=${off}/></g>
+    ${c.on!==undefined?html`<${Rect} x=${x+Math.round(w/2)+12} y=${y+14} w=${5} h=${5} fill=${c.on?tone.accent:tone.track} r=${2} data-status=${c.on?'on':'off'}/>`:null}
+    <${LabelBlock} x=${x+10} top=${y+h-34} value=${label} color=${tone.text} width=${w-20} elapsed=${s.now-s.lastTouch} height=${28}/>
+    ${c.on===undefined?html`<${Icon} kind="chevron" x=${x+w-18} y=${y+h-28} color=${tone.muted}/>`:null}
+  </${Hit}>`;
+}
 function SettingsPanel({s,m}) {
-  const H=metrics.panelHeader+2, R=metrics.panelRow, G=metrics.panelGap, x=4, W=146;
+  // Blocks are centred vertically; three rows leave 12 px above for status.
+  const R=metrics.panelRow, G=4, x=4, W=146, n=m.controls.length, top=Math.round((128-(n*R+(n-1)*G))/2);
   const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
   const rows=m.controls.map((c,i)=>{
-    const y=H+i*(R+G);
+    const y=top+i*(R+G);
     switch(c.kind){
+      case 'tile': return html`<g data-row-kind="tile" data-row=${i}><${BigTile} s=${s} c=${c} i=${i} x=${x} y=${18} w=${W} h=${92}/></g>`;
       case 'stepper': {
         const range=c.key==='displayBrightness'?[10,100]:[low,high];
         return html`<g data-row-kind="stepper" data-row=${i}><desc>${say(s,c.label)}</desc>
+          <${Rect} x=${x} y=${y} w=${W} h=${R} fill=${tone.surface} r=${metrics.radius}/>
           <${StepKey} i=${i} j=${0} x=${x} y=${y} w=${34} h=${R} kind="minus"/>
           <${Meter} x=${x+36} y=${y} w=${W-72} h=${R} value=${c.value} low=${range[0]} high=${range[1]} iconKind=${c.icon}/>
           <${StepKey} i=${i} j=${1} x=${x+W-34} y=${y} w=${34} h=${R} kind="plus"/></g>`;
       }
-      case 'lamp':
-        return html`<g data-row-kind="lamp" data-row=${i}>
-          <${Part} i=${i} j=${0} x=${x} y=${y} w=${34} h=${R} label=${say(s,c.label)}><${Rect} x=${x+2} y=${y+3} w=${30} h=${R-6} fill=${c.on?tone.accent:tone.raised} r=${metrics.pill}/><${Icon} kind="lamp" x=${x+9} y=${y+9} color=${c.on?tone.ink:tone.muted}/></${Part}>
-          <${StepKey} i=${i} j=${1} x=${x+36} y=${y} w=${32} h=${R} kind="minus"/>
-          <${Meter} x=${x+70} y=${y} w=${W-70-34} h=${R} value=${c.value} low=${low} high=${high} enabled=${c.on}/>
-          <${StepKey} i=${i} j=${2} x=${x+W-32} y=${y} w=${32} h=${R} kind="plus"/></g>`;
       case 'segment': case 'pair':
-        return html`<g data-row-kind=${c.kind} data-row=${i}><${Segments} s=${s} c=${c} i=${i} x=${x} y=${y} w=${W} h=${R} options=${c.options} active=${c.kind==='segment'?c.index:-1} labelOf=${o=>o==='USB'?o:say(s,o)}/></g>`;
+        return html`<g data-row-kind=${c.kind} data-row=${i}><${Segments} s=${s} i=${i} x=${x} y=${y} w=${W} h=${R} options=${c.options} active=${c.kind==='segment'?c.index:-1} labelOf=${o=>o==='USB'?o:say(s,o)}/></g>`;
       case 'swatches': {
         // Five swatches share the full 160 px width: contiguous 32 px targets
-        // that reach the screen edges, each drawn 24 px wide inside its target.
+        // that reach the screen edges, each drawn inside its target.
         const n=c.options.length, hw=Math.floor(160/n);
         return html`<g data-row-kind="swatches" data-row=${i}>${c.options.map((option,j)=>{
-          // Drawn swatches stay inside the group frame; targets reach the edges.
           const hx=j*hw, cx=x+1+j*29, cw=26, on=j===c.index;
           return html`<${Part} i=${i} j=${j} x=${hx} y=${y} w=${hw} h=${R} label=${say(s,option)}>
             ${on?html`<${Rect} x=${cx-2} y=${y+1} w=${cw+4} h=${R-2} fill="none" stroke=${tone.text} stroke-width="2" r=${8}/>`:null}
@@ -407,62 +403,60 @@ function SettingsPanel({s,m}) {
         const sw=36, cw=W-sw-2, sx=x+W-sw;
         const bars=lightSpeeds.map((_,k)=>html`<${Rect} x=${sx+8+k*4} y=${y+25-(k+1)*3} w=${3} h=${(k+1)*3} fill=${k<=c.speed?tone.accent:tone.track} r=${1}/>`);
         return html`<g data-row-kind="effects" data-row=${i}>
-          <${Segments} s=${s} c=${c} i=${i} x=${x} y=${y} w=${cw} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/>
-          <${Part} i=${i} j=${2} x=${sx} y=${y} w=${sw} h=${R} label=${say(s,'动态速度')+' · '+say(s,lightSpeeds[c.speed])}><${Rect} x=${sx+2} y=${y+3} w=${sw-4} h=${R-6} fill=${tone.raised} r=${metrics.pill}/>${bars}</${Part}></g>`;
+          <${Segments} s=${s} i=${i} x=${x} y=${y} w=${cw} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/>
+          <${Part} i=${i} j=${2} x=${sx} y=${y} w=${sw} h=${R} label=${say(s,'动态速度')+' · '+say(s,lightSpeeds[c.speed])}><${Rect} x=${sx} y=${y} w=${sw} h=${R} fill=${tone.surface} r=${metrics.radius}/>${bars}</${Part}></g>`;
       }
-      default: return html`<${SettingRow} s=${s} c=${c} i=${i} x=${x} y=${y} w=${W} h=${R} divider=${i>0 && !['stepper','lamp','segment','pair','swatches','effects'].includes(m.controls[i-1].kind)}/>`;
+      default: return html`<${SettingRow} s=${s} c=${c} i=${i} x=${x} y=${y} w=${W} h=${R} card=${true}/>`;
     }
   });
-  return html`<${Backdrop}/><${SettingsHeader} s=${s}/>
-    <${Area} name="content"><${PanelFrame} y=${metrics.panelHeader} h=${103}/>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${76}/></${Area}>`;
+  return html`<${Backdrop}/>
+    <${Area} name="content"><desc>${say(s,settingGroups[s.settingsGroup])}</desc>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${64}/></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
-// Overlays.
+// Overlays. Knob and key feedback is a small capsule with a pixel icon; only
+// messages that need words show text.
+const Capsule=({x,y,w,h})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${Math.round(h/2)} stroke=${tone.line}/>`;
 function Toast({message}) {
   const maxWidth=136;
-  if(textWidth(message)<=maxWidth)return html`<${Rect} x=${6} y=${96} w=${148} h=${26} fill=${tone.raised} r=${13} stroke=${tone.line}/><${Text} x=${12} y=${114} value=${message} maxWidth=${maxWidth}/>`;
+  if(textWidth(message)<=maxWidth){
+    const w=Math.max(40,textWidth(message)+20), x=Math.round((160-w)/2);
+    return html`<${Capsule} x=${x} y=${98} w=${w} h=${24}/><${Text} x=${80} y=${115} value=${message} anchor="middle" maxWidth=${maxWidth}/>`;
+  }
   const [first,second]=splitLabel(message,maxWidth);
   return html`<${Rect} x=${6} y=${78} w=${148} h=${44} fill=${tone.raised} r=${12} stroke=${tone.line}/>
     <${Text} x=${12} y=${95} value=${first} maxWidth=${maxWidth}/><${Text} x=${12} y=${114} value=${second} maxWidth=${maxWidth}/>`;
 }
-function KnobMeter({s,o}) {
-  const top=s.muted?26:6, bottom=110, railY=top+44, railHeight=bottom-railY;
-  const ratio=Math.max(0,Math.min(1,(o.value-(s.rules?.model?.rangeMin ?? 0))/Math.max(1,(s.rules?.model?.rangeMax ?? 100)-(s.rules?.model?.rangeMin ?? 0))));
-  const fill=Math.round(railHeight*ratio);
-  return html`<${Rect} x=${104} y=${top} w=${52} h=${122-top} fill=${tone.raised} r=${12} stroke=${tone.line}/>
-    <${Icon} kind=${o.kind==='light'?'light':'volume'} x=${122} y=${top+5} color=${tone.accent} data-feedback-icon=${o.kind}/>
-    <${Text} x=${130} y=${top+37} value=${say(s,o.text)} anchor="middle" maxWidth=${46}/>
-    <${Rect} x=${112} y=${railY} w=${8} h=${railHeight} fill=${tone.track} r=${4} data-meter-track="1"/>
-    <${Rect} x=${112} y=${bottom-fill} w=${8} h=${fill} fill=${tone.accent} r=${4} data-meter-fill="1"/>
-    <${Text} x=${150} y=${bottom+6} value=${String(o.value)} fill=${tone.accent} anchor="end" size="small" data-meter-value="1"/>`;
+const toastIcons={mute:s=>s.muted?'mute':'volume',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
+  track:(s,o)=>o.text==='上一首'?'previous':'next',bluetooth:()=>'bluetooth',sync:()=>'sync'};
+function IconToast({s,o}) {
+  const kind=toastIcons[o.kind](s,o), dim=(o.kind==='source'&&s.source!=='USB'&&!s.btConnected)||(o.kind==='bluetooth'&&!s.btConnected);
+  return html`<${Capsule} x=${62} y=${98} w=${36} h=${24}/><${Icon} kind=${kind} x=${72} y=${102} color=${tone.muted} mono=${dim} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
 }
-// Module capsule: glyph, name and five position dots in the module hue.
-// It rises from the bottom edge, where the thumb already is.
-function ModuleChip({s,name}) {
+function KnobMeter({s,o}) {
+  const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
+  const ratio=Math.max(0,Math.min(1,(o.value-low)/Math.max(1,high-low)));
+  const x=34, w=92, track=48, fill=Math.round(track*ratio);
+  const kind=o.kind==='light'?(s.lightOn?'lamp':'lampOff'):(s.muted?'mute':'volume');
+  return html`<${Capsule} x=${x} y=${100} w=${w} h=${22}/>
+    <${Icon} kind=${kind} x=${x+5} y=${103} data-feedback-icon=${o.kind}/>
+    <${Rect} x=${x+24} y=${110} w=${track} h=${2} fill=${tone.track} r=${1} data-meter-track="1"/>
+    <${Rect} x=${x+24} y=${110} w=${fill} h=${2} fill=${tone.accent} r=${1} data-meter-fill="1"/>
+    <${Text} x=${x+w-8} y=${116} value=${String(o.value)} fill=${tone.text} anchor="end" size="small" data-meter-value="1"/>
+    <desc>${say(s,o.text)}</desc>`;
+}
+// Module switch: only a row of small dots at the bottom edge, the current
+// module a short bar in its hue.
+function ModuleDots({s}) {
   const keys=moduleKeys(s), hue=moduleHue[s.module] ?? tone.accent;
-  const label=say(s,name), dotsWidth=8+(keys.length-1)*5;
-  const one=6+16+5+textWidth(label)+8+dotsWidth+8;
-  const dots=x0=>{
-    let dx=x0;
-    return keys.map(key=>{
-      const active=key===s.module, x=dx;
-      dx+=active?10:5;
-      return html`<${Rect} x=${x} y=${0} w=${active?8:3} h=${3} fill=${active?hue:tone.track} r=${1} data-module-dot=${key}/>`;
-    });
-  };
-  if(one<=152){
-    const x=Math.round((160-one)/2);
-    return html`<${Rect} x=${x} y=${100} w=${one} h=${24} fill=${tone.raised} r=${12} stroke=${hue} stroke-opacity=".5"/>
-      <${Icon} kind=${s.module} x=${x+6} y=${104} color=${hue}/>
-      <${Text} x=${x+27} y=${117} value=${label} maxWidth=${textWidth(label)}/>
-      <g transform=${'translate(0 111)'}>${dots(x+one-8-dotsWidth)}</g>`;
-  }
-  const width=Math.min(152,Math.max(textWidth(label)+27+8,dotsWidth+16)), x=Math.round((160-width)/2);
-  return html`<${Rect} x=${x} y=${88} w=${width} h=${36} fill=${tone.raised} r=${12} stroke=${hue} stroke-opacity=".5"/>
-    <${Icon} kind=${s.module} x=${x+6} y=${92} color=${hue}/>
-    <${Text} x=${x+27} y=${105} value=${label} maxWidth=${width-35}/>
-    <g transform=${'translate(0 116)'}>${dots(Math.round(80-dotsWidth/2))}</g>`;
+  const width=(keys.length-1)*5+6, x0=Math.round((160-width)/2);
+  let x=x0;
+  const dots=keys.map(key=>{
+    const active=key===s.module, at=x;
+    x+=active?9:5;
+    return html`<${Rect} x=${at} y=${121} w=${active?6:2} h=${2} fill=${active?hue:tone.track} r=${1} data-module-dot=${key}/>`;
+  });
+  return html`<${Rect} x=${x0-5} y=${117} w=${width+10} h=${10} fill=${tone.bg} r=${5}/>${dots}<desc>${say(s,modules[s.module])}</desc>`;
 }
 function Overlay({s,progress}) {
   if(progress!==null)return html`<g data-power-progress="1" data-sketch-region="feedback" pointer-events="none">
@@ -472,16 +466,16 @@ function Overlay({s,progress}) {
     <${Rect} x=${12} y=${108} w=${Math.round(136*progress)} h=${4} fill=${tone.accent} r=${2}/></g>`;
   if(!s.overlay)return null;
   const o=s.overlay;
-  const body=['volume','light'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleChip} s=${s} name=${o.text}/>`:html`<${Toast} message=${o.literal?o.text:say(s,o.text)}/>`;
+  const body=['volume','light'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleDots} s=${s}/>`:
+    toastIcons[o.kind]?html`<${IconToast} s=${s} o=${o}/>`:html`<${Toast} message=${o.literal?o.text:say(s,o.text)}/>`;
   return html`<g class="bt-feedback" data-sketch-region="feedback" data-feedback-overlay="1" data-feedback-kind=${o.kind} pointer-events="none">${body}</g>`;
 }
+// Mute status: one small icon, fixed at the top right; a popup gear moves it left.
 function MutedBadge({s,m}) {
-  const g=layoutOf(s);
-  // One fixed status position on every page; only a gear moves it left.
-  const x=m && m.page!=='settings' && hasGear(m.page)?160-g.actionWidth-24:134, y=2;
+  const x=m && gearPages.has(m.page)?110:142, y=0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
-    <${Rect} x=${x} y=${y} w=${22} h=${20} fill=${tone.raised} r=${10}/>
-    <${Icon} kind="mute" x=${x+3} y=${y+2} color=${tone.danger} data-status-icon="mute"/>
+    <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.bg} r=${4}/>
+    <${Icon} kind="mute" x=${x} y=${y} data-status-icon="mute"/>
   </g>`;
 }
 
@@ -494,15 +488,18 @@ function Screen({s,progress,sketch}) {
   let inside=null;
   if(on){
     const g=layoutOf(s);
-    const top=m?.page==='settings'?metrics.panelHeader:g.headerHeight;
-    inside=html`      ${m?(m.page==='settings'?html`<${SettingsPanel} s=${s} m=${m}/>`:html`<${List} s=${s} m=${m}/>`):html`<${Content} s=${s}/>`}
+    const top=m?.page==='settings'?0:g.headerHeight;
+    const page=!m?html`<${Content} s=${s}/>`:m.page==='settings'?html`<${SettingsPanel} s=${s} m=${m}/>`:
+      m.page==='photoMenu'?html`<${Content} s=${s}/><g data-popup="photoMenu"><${PhotoBar} s=${s} m=${m}/></g>`:
+      html`<${List} s=${s} m=${m} popup=${popupPages.has(m.page)}/>`;
+    inside=html`      ${page}
       ${s.muted?html`<${MutedBadge} s=${s} m=${m}/>`:null}
       <${Overlay} s=${s} progress=${progress}/>
-      ${sketch?html`<g data-sketch-guides="1" pointer-events="none" fill="none" stroke="#9edaba" stroke-dasharray="2 2"><rect x="1" y="1" width="158" height="126"/>${m?html`<path d=${'M0 '+top+'h160'}/>`:null}</g>`:null}`;
+      ${sketch?html`<g data-sketch-guides="1" pointer-events="none" fill="none" stroke="#9edaba" stroke-dasharray="2 2"><rect x="1" y="1" width="158" height="126"/>${m&&top?html`<path d=${'M0 '+top+'h160'}/>`:null}</g>`:null}`;
   }
   // The drawing uses the source board's 160 × 128 coordinate grid. Fit the
   // entire grid inside the configured viewport without cropping touch targets.
-  return html`<svg width=${Number(width)} height=${Number(height)} viewBox="0 0 160 128" data-device-page=${m?.page ?? s.module} data-device-module=${s.module} data-setup-complete=${String(Boolean(s.setupComplete))} style=${palette} preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  return html`<svg width=${Number(width)} height=${Number(height)} viewBox="0 0 160 128" data-device-page=${m?.page ?? s.module} data-device-module=${s.module} data-setup-complete=${String(Boolean(s.setupComplete))} data-popup=${m&&popupPages.has(m.page)?'1':undefined} style=${palette} preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <rect x="0" y="0" width="160" height="128" fill="#05070a"/>${inside}</svg>`;
 }
 

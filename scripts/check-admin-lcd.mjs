@@ -51,7 +51,7 @@ export async function checkAdminLcd(page, base, spec) {
       assert(painted, label + ' 应绘出指定的候选颜色')
       previous = expected
     }
-    const roles = {clock:['accent'], photo:[], pixel:['text','muted'], lyrics:['accent','text'], settings:['accent','text']}
+    const roles = {clock:['accent'], photo:[], pixel:['text','muted'], lyrics:['accent','muted'], settings:['accent','text']}
     for (const [key, colors] of Object.entries(roles)) {
       await studio.locator('[data-module-key=' + key + ']').click()
       await admin.goto(base + '/specs/#pages/' + key)

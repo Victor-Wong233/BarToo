@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { DeviceModel, menu, settingGroups } from '../src/device/model.js'
+import { DeviceModel, menu, settingGroups, choices } from '../src/device/model.js'
 import { screenMarkup } from '../src/device/screen.js'
 import { textWidth } from '../src/device/lcd-text.js'
 import { palette, metrics } from '../src/device/lcd-theme.js'
@@ -47,6 +47,11 @@ function* screens(locale) {
       d.state.stack = [{ page, cursor }]
       yield [page + '@' + cursor, d]
     }
+  }
+  for (const key of Object.keys(choices)) {
+    const d = fresh()
+    d.state.stack = [{ page: 'choice', key, cursor: 0 }]
+    yield ['choice/' + key, d]
   }
   for (const muted of [false, true]) {
     for (let group = 0; group < settingGroups.length; group++) {

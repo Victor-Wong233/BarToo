@@ -75,15 +75,18 @@ try {
     assert.equal(await touch.locator('[data-action-row]').count(), 0)
     await tap(80, 126)
     assert.equal(await pageTitle(), '表盘列表')
+    // The face list is a popup sheet without a back key; a tap above the sheet closes it.
+    assert.equal(await touch.locator('[data-screen-back]').count(), 0)
     await tap(80, 14)
+    assert.equal(await pageTitle(), '表盘')
+    await tap(80, 126)
     assert.equal(await pageTitle(), '表盘列表')
     await touch.press('ArrowUp')
-    await checkBlank('表盘列表', false)
     await touch.press('Enter')
     assert.equal(await pageTitle(), '表盘')
     await root.locator('[data-gesture=tap]').click()
     assert.equal(await row(1).locator('[data-checked]').count(), 1)
-    await touch.locator('[data-screen-back]').click()
+    await tap(80, 8)
     assert.equal(await pageTitle(), '表盘')
 
     await root.locator('[data-module-key=settings]').click()
@@ -120,7 +123,7 @@ try {
     assert.equal(await pageTitle(), '表盘')
     assert.equal(await root.getAttribute('data-muted'), 'false')
     assert.equal(await root.getAttribute('data-locale'),'zh-Hans')
-    console.log('PASS ' + kind + ' · 首触唤醒、列表空白、键盘确认、返回、出厂重选语言及滑出行取消')
+    console.log('PASS ' + kind + ' · 首触唤醒、点弹窗外关闭、键盘确认、子页空白、出厂重选语言及滑出行取消')
   }
   assert.deepEqual(errors, [])
 } finally { await browser.close() }

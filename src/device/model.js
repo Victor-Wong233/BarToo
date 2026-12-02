@@ -9,7 +9,7 @@ export const faceList = s => s.rules?.watchfaces ?? demoFaces;
 export const localeList = s => s.rules?.locales ?? [{id:'en',label:'English'},{id:'zh-Hans',label:'简体中文'},{id:'ja',label:'日本語'}];
 export const photoSpeeds=[3000,5000,10000,15000,30000,60000];
 export const pixelDurations=[0,3000,5000,10000,15000,30000,60000];
-export const gridPages=new Set(['photoMenu','photoGrid']);
+export const gridPages=new Set(['photoGrid']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
 export const defaultLayout={headerHeight:32,backWidth:36,actionWidth:36,contentX:4,contentY:32,rowHeight:32,rowGap:0,gridRowHeight:44,gridCellWidth:75,gridColumnGap:2};
 export const layoutOf=s=>({...defaultLayout,...s.rules?.wireframeLayout});
@@ -22,6 +22,11 @@ export function listGeometry(s,page,count) {
   return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport)};
 }
 const moduleSettings={clock:'clockSettings',photo:'photoSettings',pixel:'pixelSettings',lyrics:'lyricSettings'};
+// A tap on level one opens a local popup over the content instead of a page:
+// no title, the current choice marked, a tap outside the popup closes it.
+export const popupPages=new Set(['faces','photoMenu','categories','themes']);
+/** Popups that carry the shared settings gear (fixed at the top right). */
+export const gearPages=new Set(['faces','themes']);
 const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'themes'};
 export const albums = ['全部照片', '家人', '旅行'];
 export const albumPhotos = [[0, 1, 2, 3], [2], [0, 1, 3]];
@@ -128,6 +133,17 @@ export const dateFormats=['月 日','MM/DD','yyyy-mm-dd'];
 export const screenTimeouts=[0,30,60];
 const timeoutNames=['常亮','30 秒','60 秒'];
 const sleepMinutes=s=>s.sleepAt?Math.max(1,Math.ceil((s.sleepAt-s.now)/60000)):0;
+const sleepOptions=[0,30,60];
+// Values that used to cycle in place now open a short choice list: the row
+// only shows a chevron, and the list marks the current value.
+export const choices={
+  dateFormat:{title:'日期格式',options:()=>dateFormats,get:s=>s.dateFormat,set:(s,i)=>{s.dateFormat=i;}},
+  temperatureUnit:{title:'温度单位',raw:true,options:()=>['°C','°F'],get:s=>s.temperatureUnit==='F'?1:0,set:(s,i)=>{s.temperatureUnit=i?'F':'C';}},
+  photoTheme:{title:'幻灯片主题',options:()=>photoThemes,get:s=>s.photoTheme,set:(s,i)=>{s.photoTheme=i;}},
+  photoOrder:{title:'显示顺序',options:()=>photoOrders,get:s=>s.photoOrder,set:(s,i)=>{s.photoOrder=i;}},
+  displayTimeout:{title:'自动息屏',options:()=>timeoutNames,get:s=>Math.max(0,screenTimeouts.indexOf(s.displayTimeout)),set:(s,i)=>{s.displayTimeout=screenTimeouts[i];s.lastTouch=s.now;}},
+  sleepTimer:{title:'单次待机',options:()=>sleepOptions.map(n=>n?n+' 分钟':'关闭'),get:s=>{const left=sleepMinutes(s);return !left?0:left<=30?1:2;},set:(s,i)=>{s.sleepAt=sleepOptions[i]?s.now+sleepOptions[i]*60000:0;}}
+};
 const timerText=t=>digits(t.hour)+':'+digits(t.minute);
 const presetName=s=>(s.rules?.soundPresets || presets)[s.preset];
 const photoSpeed=s=>s.photoSpeedMs ?? s.rules?.model?.photoIntervalMs ?? 5000;
@@ -135,34 +151,31 @@ const photoSpeed=s=>s.photoSpeedMs ?? s.rules?.model?.photoIntervalMs ?? 5000;
 // renderer can draw the right touch targets; `label`/`value` stay device copy.
 export function settingsPanel(s, group=s.settingsGroup) {
   switch (settingKeys[group]) {
+    // Volume, mute, source, lamp power and brightness live on the knobs and
+    // keys; the screen only shows their feedback, so they are not settings.
     case 'sound': return [
-      {kind:'link',label:'声音预设',value:presetName(s),raw:!presets.includes(presetName(s))},
-      {kind:'stepper',label:'音量',key:'volume',icon:'volume',value:s.volume},
-      {kind:'switch',label:'静音',on:s.muted}];
+      {kind:'tile',label:'声音预设',icon:'preset',value:presetName(s),raw:!presets.includes(presetName(s))}];
     case 'display': return [
       {kind:'stepper',label:'屏幕亮度',key:'displayBrightness',icon:'sun',value:s.displayBrightness},
-      {kind:'cycle',label:'自动息屏',value:timeoutNames[Math.max(0,screenTimeouts.indexOf(s.displayTimeout))]},
-      {kind:'action',label:'立即息屏'}];
+      {kind:'link',label:'自动息屏',icon:'timeout',choice:'displayTimeout',value:choices.displayTimeout.options(s)[choices.displayTimeout.get(s)]}];
     case 'rgb': return [
-      {kind:'lamp',label:'灯光',key:'light',on:s.lightOn,value:s.light},
       {kind:'segment',label:'模式',options:['静态','动态'],index:s.lightMode?1:0},
       s.lightMode?{kind:'effects',label:'预设灯效',options:effects,index:s.lightMode-1,speed:s.lightSpeed}
         :{kind:'swatches',label:'静态颜色',options:lampColors,index:s.color}];
     case 'connection': return [
-      {kind:'segment',label:'音源',options:['USB','蓝牙'],index:s.source==='USB'?0:1},
-      {kind:'cycle',label:'蓝牙设备',value:s.btConnected?'已连接':'未连接'}];
+      {kind:'tile',label:'蓝牙设备',icon:'bluetooth',on:s.btConnected,value:s.btConnected?'已连接':'未连接'}];
     case 'time': return [
-      {kind:'pair',label:'校时',options:['同步时间','手动校时']},
-      {kind:'switch',label:'24 小时制',on:s.use24},
-      {kind:'cycle',label:'日期格式',value:dateFormats[s.dateFormat]}];
+      {kind:'pair',label:'校时',options:['同步时间','手动校时'],icons:['sync','calibrate']},
+      {kind:'switch',label:'24 小时制',icon:'clock',on:s.use24},
+      {kind:'link',label:'日期格式',icon:'calendar',choice:'dateFormat',value:dateFormats[s.dateFormat]}];
     case 'timer': return [
-      {kind:'timer',label:'定时开机',value:timerText(s.powerOnTimer),on:s.powerOnTimer.enabled},
-      {kind:'timer',label:'定时待机',value:timerText(s.powerOffTimer),on:s.powerOffTimer.enabled},
-      {kind:'cycle',label:'单次待机',value:sleepMinutes(s)?sleepMinutes(s)+' 分钟':'关闭'}];
+      {kind:'timer',label:'定时开机',icon:'powerOn',value:timerText(s.powerOnTimer),on:s.powerOnTimer.enabled},
+      {kind:'timer',label:'定时待机',icon:'powerOff',value:timerText(s.powerOffTimer),on:s.powerOffTimer.enabled},
+      {kind:'link',label:'单次待机',icon:'sleep',choice:'sleepTimer',value:sleepMinutes(s)?sleepMinutes(s)+' 分钟':'关闭'}];
     case 'system': return [
-      {kind:'link',label:'语言',value:s.language,raw:true},
-      {kind:'link',label:'设备信息'},
-      {kind:'link',label:'恢复出厂',danger:true}];
+      {kind:'link',label:'语言',icon:'language',value:s.language,raw:true},
+      {kind:'link',label:'设备信息',icon:'info'},
+      {kind:'link',label:'恢复出厂',icon:'reset',danger:true}];
     default: return [];
   }
 }
@@ -175,31 +188,33 @@ export function settingsFeature(s) {
 const rowLabel=c=>{
   if(c.kind==='switch'||c.kind==='lamp')return c.label+' · '+enabled(c.on);
   if(c.kind==='segment'||c.kind==='effects'||c.kind==='swatches')return c.label+' · '+c.options[c.index];
+  if(c.kind==='tile'&&c.on!==undefined)return c.label+' · '+c.value;
   return c.value!==undefined?c.label+' · '+c.value:c.label;
 };
 export function menu(s) {
   const layer=s.stack.at(-1);
   if (!layer && s.module!=='settings') return null;
   const page=layer?.page || 'settings';
-  let rows=[], checked=-1, controls=null, title=null;
+  let rows=[], checked=-1, controls=null, title=null, raw=false;
   switch(page) {
     case 'settings': controls=settingsPanel(s); rows=controls.map(rowLabel); title=settingGroups[s.settingsGroup]; break;
     case 'quick': rows=[{clock:'表盘列表',photo:'选相簿',pixel:'选作品',lyrics:'歌词主题'}[s.module],...(s.module==='photo'?[s.photoPaused?'继续轮播':'停留此张']:[])]; break;
     case 'faces': rows=faceList(s).map(f=>f.title); checked=s.clockFace; break;
     case 'clockSettings':
       rows=['日期格式','24 小时制','温度单位'];
-      controls=[{kind:'cycle',value:dateFormats[s.dateFormat]},{kind:'switch',on:s.use24},{kind:'cycle',value:s.temperatureUnit==='F'?'°F':'°C'}];
+      controls=[{kind:'link',choice:'dateFormat'},{kind:'switch',on:s.use24},{kind:'link',choice:'temperatureUnit'}];
       break;
     case 'photoMenu':rows=['我的照片','当前播放',s.photoPaused?'幻灯片播放':'播放单张','照片设置'];break;
+    case 'choice': { const c=choices[layer.key]; rows=c.options(s); checked=c.get(s); title=c.title; raw=Boolean(c.raw); break; }
     case 'browseAlbums':rows=albums;break;
     case 'photoGrid':rows=s.empty?[]:albumPhotos[s.browseAlbum].map((_,i)=>'照片 '+(i+1));checked=s.browseAlbum===s.album?s.photoIndex:-1;break;
     case 'photoSettings':
       rows=['播放速度','幻灯片主题','显示顺序','倒转顺序','显示时钟','显示天气'];
-      controls=[{kind:'link',value:secondsLabel(photoSpeed(s))},{kind:'cycle',value:photoThemes[s.photoTheme]},{kind:'cycle',value:photoOrders[s.photoOrder]},
+      controls=[{kind:'link',value:secondsLabel(photoSpeed(s))},{kind:'link',choice:'photoTheme'},{kind:'link',choice:'photoOrder'},
         {kind:'switch',on:s.photoReverse},{kind:'switch',on:s.photoClock},{kind:'switch',on:s.photoWeather}];
       break;
     case 'photoSpeed':rows=photoSpeeds.map(secondsLabel);checked=photoSpeeds.indexOf(photoSpeed(s));break;
-    case 'categories':rows=[...categories,'选择单件'];checked=s.singleWork?2:s.category;break;
+    case 'categories':rows=[...categories,'像素设置'];checked=s.singleWork?-1:s.category;break;
     case 'pixelSettings':
       rows=['播放时长','播放边框'];
       controls=[{kind:'link',value:s.pixelDuration?secondsLabel(pixelDurations[s.pixelDuration]):'播放一遍'},{kind:'link',value:borderNames[s.pixelBorder]}];
@@ -224,7 +239,7 @@ export function menu(s) {
     case 'reset': rows=['将清除本机模拟设置','取消','继续']; break;
     case 'confirmReset': rows=['取消','确认恢复出厂']; break;
   }
-  return {page,title:title || newTitles[page] || optionsLabel[page] || '设置',rows,checked,controls,cursor:layer?.cursor ?? s.settingsCursor};
+  return {page,title:title || newTitles[page] || optionsLabel[page] || '设置',rows,checked,controls,raw,cursor:layer?.cursor ?? s.settingsCursor};
 }
 
 export class DeviceModel {
@@ -260,9 +275,9 @@ export class DeviceModel {
     const s=this.state; s.event=text;
     s.overlay = s.screenOff || s.standby ? null : {text,kind,value,literal,until:s.now+(this.rules.overlayMs ?? 1000)};
   }
-  open(page) {
+  open(page,key) {
     const s=this.state;
-    s.stack.push({page,cursor:0,scroll:0});
+    s.stack.push(key?{page,key,cursor:0,scroll:0}:{page,cursor:0,scroll:0});
     const m=menu(s);
     if (m.checked>0) s.stack.at(-1).cursor=m.checked;
     this.reveal(true);
@@ -304,7 +319,7 @@ export class DeviceModel {
   setSource(key) {
     const s=this.state;
     if(s.source!==key) {s.source=key; s.playing=false; s.progress=0; s.mediaRemainder=0;s.pendingTrack=null;s.hasLyrics=s.metadataAvailable && available(s);}
-    this.note(sourceName(s));
+    this.note(sourceName(s),'source');
   }
   gesture(key) {
     const s=this.state;
@@ -351,7 +366,8 @@ export class DeviceModel {
       case 'clock': this.setFace(cycle(s.clockFace+step,faceList(s).length));s.overlay=null;break;
       case 'photo': advancePhoto(s,step);s.photoAt=s.now;break;
       case 'pixel': s.work[s.category]=cycle(s.work[s.category]+step,workCount(s));s.pixelAt=s.now;break;
-      case 'lyrics': s.lyricTheme=cycle(s.lyricTheme+step,themes.length);s.lyricMixed=false;this.note(themes[s.lyricTheme]);break;
+      // The lyric style itself is the feedback: no name toast.
+      case 'lyrics': s.lyricTheme=cycle(s.lyricTheme+step,themes.length);s.lyricMixed=false;s.overlay=null;break;
     }
   }
   command(key) {
@@ -387,44 +403,30 @@ export class DeviceModel {
     s.settingsCursor=i;
     const group=settingKeys[s.settingsGroup];
     if(c.kind==='stepper' && part!==undefined)return this.step(c.key,part===0?-1:1);
+    if(c.choice)return this.open('choice',c.choice);
     switch(group+':'+i) {
       case 'sound:0': return this.open('preset');
-      case 'sound:2': return this.hardware('mute');
-      case 'display:1': s.displayTimeout=screenTimeouts[cycle(screenTimeouts.indexOf(s.displayTimeout)+1,screenTimeouts.length)];s.lastTouch=s.now;return;
-      case 'display:2': s.screenOff=true;s.overlay=null;return;
-      case 'rgb:0':
-        if(part===1||part===2)return this.step('light',part===1?-1:1);
-        return this.hardware('lamp');
-      case 'rgb:1': {
+      case 'rgb:0': {
         const dynamic=part===undefined?!s.lightMode:part===1;
         s.lightMode=dynamic?(s.lightEffect||1):0;s.lightOn=true;return;
       }
-      case 'rgb:2':
+      case 'rgb:1':
         if(part===undefined)return;
         if(!s.lightMode){if(part<lampColors.length){s.color=part;s.lightOn=true;}return;}
         if(part<effects.length){s.lightMode=s.lightEffect=part+1;s.lightOn=true;return;}
         s.lightSpeed=cycle(s.lightSpeed+1,lightSpeeds.length);return;
-      case 'connection:0': {
-        const bt=part===undefined?s.source==='USB':part===1;
-        return this.setSource(bt?'BT':'USB');
-      }
-      case 'connection:1':
+      case 'connection:0':
         s.btConnected=!s.btConnected;
         if(s.source==='BT'){s.hasLyrics=s.btConnected&&s.metadataAvailable;if(!s.btConnected){s.playing=false;s.pendingTrack=null;}}
-        return this.note(s.btConnected?'模拟手机已连接':'已断开蓝牙');
+        return this.note(s.btConnected?'模拟手机已连接':'已断开蓝牙','bluetooth');
       case 'time:0':
         if(part===1)return this.open('calibrate');
-        s.offsetMs=0;return this.note('已同步模拟主机时间');
+        s.offsetMs=0;return this.note('已同步模拟主机时间','sync');
       case 'time:1': s.use24=!s.use24;return;
-      case 'time:2': s.dateFormat=cycle(s.dateFormat+1,dateFormats.length);return;
       case 'timer:0': case 'timer:1': {
         const name=i?'powerOffTimer':'powerOnTimer';
         if(part===1){s[name].enabled=!s[name].enabled;return;}
         return this.open(name);
-      }
-      case 'timer:2': {
-        const left=sleepMinutes(s);
-        s.sleepAt=!left?s.now+30*60000:left<=30?s.now+60*60000:0;return;
       }
       case 'system:0': return this.open('language');
       case 'system:1': return this.open('about');
@@ -445,9 +447,9 @@ export class DeviceModel {
         return;
       case 'faces':this.setFace(i);return done(faceList(s)[i].title);
       case 'clockSettings':
-        if(i===0){s.dateFormat=cycle(s.dateFormat+1,dateFormats.length);return;}
         if(i===1){s.use24=!s.use24;return;}
-        s.temperatureUnit=s.temperatureUnit==='F'?'C':'F';return;
+        return this.open('choice',i?'temperatureUnit':'dateFormat');
+      case 'choice':choices[s.stack.at(-1).key].set(s,i);return pop();
       case 'photoMenu':
         if(i===2){s.photoPaused=!s.photoPaused;s.photoAt=s.now;return done(s.photoPaused?'已停留此张':'已继续轮播');}
         return this.open(['browseAlbums','albums',null,'photoSettings'][i]);
@@ -456,12 +458,11 @@ export class DeviceModel {
       case 'albums':s.album=i;s.photoIndex=photoOrderFor(s)[0];s.photoAt=s.now;return done(albums[i]);
       case 'photoSettings':
         if(i===0)return this.open('photoSpeed');
-        if(i===1){s.photoTheme=cycle(s.photoTheme+1,photoThemes.length);return;}
-        if(i===2){s.photoOrder=cycle(s.photoOrder+1,photoOrders.length);return;}
+        if(i===1||i===2)return this.open('choice',i===1?'photoTheme':'photoOrder');
         {const key=['photoReverse','photoClock','photoWeather'][i-3];s[key]=!s[key];return;}
       case 'photoSpeed':s.photoSpeedMs=photoSpeeds[i];s.photoAt=s.now;return pop();
       case 'categories':
-        if(i===2)return this.open('works');
+        if(i===2)return this.open('pixelSettings');
         s.category=i;s.singleWork=false;s.pixelAt=s.now;return done();
       case 'pixelSettings':return this.open(i?'pixelBorder':'pixelDuration');
       case 'pixelDuration':case 'pixelBorder':s[page]=i;s.pixelAt=s.now;return pop();
@@ -499,14 +500,14 @@ export class DeviceModel {
         s[type]=clamp(s[type]+Math.trunc(value),this.rules.model?.rangeMin ?? 0,this.rules.model?.rangeMax ?? 100); if(type==='volume')s.muted=false;else s.lightOn=true;
         if (s.stack.at(-1)?.page===type) s.stack.at(-1).cursor=s[type]-(this.rules.model?.rangeMin ?? 0);
         return this.note(type==='volume'?'音量':'灯带',type,s[type]);
-      case 'mute':s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音');
-      case 'lamp':s.lightOn=!s.lightOn;return this.note(s.lightOn?'已恢复灯光':'灯带已熄灭');
+      case 'mute':s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音','mute');
+      case 'lamp':s.lightOn=!s.lightOn;return this.note(s.lightOn?'已恢复灯光':'灯带已熄灭','lamp');
       case 'source':return this.setSource(s.source==='USB'?'BT':'USB');
       case 'previous':case 'next':
         if(!available(s))return this.note('无可用媒体会话');
         s.trackIndex=cycle(s.trackIndex+(type==='next'?1:-1),trackNames.length);s.progress=0;s.mediaRemainder=0;
         if(s.lyricMixed)s.lyricTheme=cycle(s.lyricTheme+1,themes.length);
-        this.note(type==='next'?'下一首':'上一首');
+        this.note(type==='next'?'下一首':'上一首','track');
         s.hasLyrics=false;s.pendingTrack=s.metadataAvailable?{at:s.now+440,action:s.overlay}:null;return;
       case 'powerShort':if(s.standby)return this.power(false);return this.note('按住约 '+holdSeconds(this.rules)+' 秒待机');
       case 'powerHold':if(!s.standby)return this.power(true);return;
