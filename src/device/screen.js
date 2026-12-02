@@ -266,22 +266,28 @@ function Content({s}) {
 }
 
 // ---------------------------------------------------------------------------
-// Sub pages. One header for every page below level one: a small back mark in
-// a full 36 × 32 target, the title centred, and on pages that have module
-// settings the gear in a 36 × 32 target at the right. No icon before the
-// title and no rule under it.
+// Sub pages. One header for every page below level one: a 24 px band with a
+// thin one-pixel back chevron in a 36 × 24 target against the top edge, the
+// title centred, and on pages that have module settings a fine gear in a
+// 36 × 24 target at the right, mirrored about the centre. No icon before the
+// title and no rule under it. The band masks rows down to the list top.
 function Header({s,m,g}) {
   const back=m.page!=='setupLanguage', gear=gearPages.has(m.page);
   // Centred when it fits between the back target and its mirror; a longer
   // title starts after the back mark and may use the right side too.
-  const bw=g.backWidth, height=g.headerHeight, title=say(s,m.title), room=160-2*bw, wide=160-bw-(gear?g.actionWidth:metrics.textInset);
-  const label=textWidth(title)<=room?html`<${Text} x=${80} y=${Math.round(height/2)+5} value=${title} fill=${tone.text} anchor="middle"/>`:
-    html`<${LabelBlock} x=${bw} top=${0} value=${title} color=${tone.text} width=${wide-(s.muted&&!gear?18:0)} elapsed=${s.now-s.lastTouch} height=${height}/>`;
+  // The band is one line tall: a title that does not fit centred tries the
+  // 10 px strike, then pages through one-line frames after the back mark.
+  // With the gear, a mute badge takes the space left of it.
+  const bw=g.backWidth, height=g.headerHeight, title=say(s,m.title), right=gear?(s.muted?52:g.actionWidth):(s.muted?24:metrics.textInset);
+  const room=160-2*Math.max(bw,right), wide=160-bw-right, base=Math.round(height/2)+5;
+  const label=textWidth(title)<=room?html`<${Text} x=${80} y=${base} value=${title} fill=${tone.text} anchor="middle"/>`:
+    textWidth(title,'small')<=room?html`<${Text} x=${80} y=${base} value=${title} fill=${tone.text} anchor="middle" size="small"/>`:
+    html`<${LineFrames} x=${bw} y=${base} value=${title} color=${tone.text} width=${wide} elapsed=${s.now-s.lastTouch} markY=${height-3}/>`;
   return html`<${Area} name="header">
-    <${Rect} x=${0} y=${0} w=${160} h=${height} fill=${tone.bg}/>
-    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${8} y=${Math.round(height/2)-8}/></${Hit}>`:null}
+    <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.bg}/>
+    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${2} y=${Math.round(height/2)-8}/></${Hit}>`:null}
     ${label}
-    ${gear?html`<${Hit} attrs=${{'data-screen-command':'settings'}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,'设置')}</desc><${Icon} kind="gear" x=${134} y=${Math.round(height/2)-8} data-gear="1"/></${Hit}>`:null}
+    ${gear?html`<${Hit} attrs=${{'data-screen-command':'settings'}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,'设置')}</desc><${Icon} kind="gear" x=${139} y=${Math.round(height/2)-8} data-gear="1"/></${Hit}>`:null}
   </${Area}>`;
 }
 
@@ -314,25 +320,33 @@ function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
   </${Hit}>`;
 }
 
-// Photos overlay: four large icons across the top, no words and no boxes
-// behind them: album, now playing album, single / slideshow (the mode the
-// key switches to) and settings. Feedback appears under the icons.
+// Photos overlay: a floating sheet inset 7 px from the sides and 6 px from
+// the top, with rounded corners and a translucent glass fill so the photo
+// shows through: it reads as a popup over the content, not a new page. Four
+// large icons, no words and no boxes behind them: album, now playing album,
+// single / slideshow (the mode the key switches to) and settings. Feedback
+// appears under the sheet. The raster lifts `data-popup-layer` into its own
+// layer so the sheet can drop in and fade out over the unchanged photo.
+export const photoSheet={x:7,y:6,w:146,h:44,r:10};
 function PhotoBar({s,m}) {
-  const kinds=['album','nowPlaying',s.photoPaused?'slideshow':'single','settings'], w=40, h=44;
-  return html`<${Area} name="popup">
-    <${Rect} x=${0} y=${0} w=${160} h=${h+4} fill=${tone.raised}/>
-    <${Rect} x=${0} y=${h+4} w=${160} h=${1} fill=${tone.line}/>
+  const kinds=['album','nowPlaying',s.photoPaused?'slideshow':'single','settings'];
+  const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-4*kw)/2);
+  return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
+    <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
     ${kinds.map((kind,i)=>{
-      const x=i*w, focus=i===m.cursor;
-      return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${0} w=${w} h=${h}><desc>${say(s,m.rows[i])}</desc>
-        <${Icon} kind=${kind} x=${x+6} y=${8} level=${focus?'w':'l'}/>
-        ${focus?html`<${Rect} x=${x+14} y=${h-1} w=${12} h=${2} fill=${tone.accent} r=${1} data-focus-mark="1"/>`:null}
+      const x=left+i*kw, focus=i===m.cursor;
+      return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
+        <${Icon} kind=${kind} x=${x+4} y=${sy+6} level=${focus?'w':'l'}/>
+        ${focus?html`<${Rect} x=${x+12} y=${sy+sh-6} w=${12} h=${2} fill=${tone.accent} r=${1} data-focus-mark="1"/>`:null}
       </${Hit}>`;
     })}
-  </${Area}>`;
+  </g></${Area}>`;
 }
 
-// A list is one continuous strip under the finger. Rows scroll by `layer.scroll`
+// A list is one continuous strip under the finger. Rows keep the same 7 px
+// margin at both screen edges whether or not the list scrolls; the scroll bar
+// sits in the right margin, 3 px clear of the rows and 2 px from the edge.
+// Rows scroll by `layer.scroll`
 // pixels; only rows fully inside the viewport carry touch targets, so every
 // target stays at least 32 px tall. Popups draw the content behind them and
 // sit as a sheet under the top strip; sub pages draw their header last, so it
@@ -341,7 +355,6 @@ function List({s,m}) {
   const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
   const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0;
   const bottom=geo.top+geo.viewport;
-  const railGap=geo.max>0?4:0;
   const items=[];
   for(let i=0;i<m.rows.length;i++){
     const line=Math.floor(i/geo.columns), col=i%geo.columns;
@@ -354,10 +367,10 @@ function List({s,m}) {
     const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
-    if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus} visual=${w-railGap}/>`;
+    if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus}/>`;
     else if(grid)item=html`<${Tile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`;
     else {
-      const visual=w-railGap;
+      const visual=w;
       let tx=x+metrics.textInset;
       const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+5} y=${y+2}/>`:null;
       if(thumb)tx=x+46;
@@ -410,7 +423,7 @@ function Segments({s,i,x,y,w,h,options,active,labelOf}) {
 // Sound effects: the five presets as chips, two per row, labels centred;
 // the chosen one is a solid accent chip.
 function PresetChips({s,c,i,top}) {
-  const x=4, W=146, gap=2, cw=Math.floor((W-gap)/2), h=32;
+  const x=7, W=146, gap=2, cw=Math.floor((W-gap)/2), h=32;
   return c.options.map((option,j)=>{
     const row=Math.floor(j/2), last=j===c.options.length-1 && j%2===0;
     const cx=last?x:x+(j%2)*(cw+gap), w=last?W:cw, y=top+row*(h+gap), on=j===c.index;
@@ -424,10 +437,12 @@ function PresetChips({s,c,i,top}) {
 }
 // Settings groups: a title band (the group name, centred) so each screen says
 // what it is at a glance, then the controls from y 26. The RGB group shows the
-// row that belongs to its mode: small colour swatches when static, a grid of
-// eight effect icons when dynamic.
+// grid that belongs to its mode: eight colour blocks when static, eight effect
+// icons when dynamic, both in the same 4 × 2 layout filling the width.
 function SettingsPanel({s,m}) {
-  const R=metrics.panelRow, G=2, x=4, W=146, top=26;
+  const R=metrics.panelRow, G=2, x=7, W=146, top=26;
+  // Colour and effect keys share one 4 × 2 grid across the full width.
+  const keyX=j=>x+Math.round((j%4)*W/4), keyW=j=>x+Math.round((j%4+1)*W/4)-keyX(j);
   const title=say(s,settingGroups[s.settingsGroup]);
   const dynamic=m.controls.some(c=>c.kind==='effects' && c.on);
   let y=top;
@@ -440,27 +455,28 @@ function SettingsPanel({s,m}) {
       }
       case 'swatches': {
         if(dynamic)return null;
-        // Five small swatches; each 32 × 32 target reaches the screen edges.
-        // The chosen colour has a one-pixel white ring and its name below.
-        const at=y, n=c.options.length, hw=Math.floor(160/n);
+        // Eight colour blocks in the same 4 × 2 grid as the dynamic effects,
+        // no names. The chosen block has a one-pixel white ring around it.
+        const at=y;
         return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
-          const hx=j*hw, cx=hx+Math.round(hw/2)-7, cy=at+9, on=j===c.index;
-          return html`<${Part} i=${i} j=${j} x=${hx} y=${at} w=${hw} h=${R} label=${say(s,option)}>
-            ${on?html`<${Rect} x=${cx-3} y=${cy-3} w=${20} h=${20} fill="none" stroke=${tone.text} stroke-width="1" r=${5} data-swatch-ring="1"/>`:null}
-            <${Rect} x=${cx} y=${cy} w=${14} h=${14} fill=${colorValues[j]} r=${3} data-color-swatch=${String(j)}/>
+          const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=j===c.index;
+          const bw=24, bh=18, bx=kx+Math.round((kw-bw)/2), by=ky+Math.round((R-bh)/2);
+          return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
+            ${on?html`<${Rect} x=${bx-3} y=${by-3} w=${bw+6} h=${bh+6} fill="none" stroke=${tone.text} stroke-width="1" r=${6} data-swatch-ring="1"/>`:null}
+            <${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${colorValues[j]} r=${4} data-color-swatch=${String(j)}/>
           </${Part}>`;
-        })}<${Text} x=${80} y=${at+R+20} value=${say(s,c.options[c.index] ?? '')} fill=${tone.muted} anchor="middle" size="small"/></g>`;
+        })}</g>`;
       }
       case 'effects': {
         if(!dynamic)return null;
-        // Eight effects in two rows of four icon keys, no tiles. The active
+        // Eight effects in the same grid, icon keys without tiles. The active
         // effect is the white icon with a short accent bar under it.
-        const at=y, kw=36;
+        const at=y;
         return html`<g data-row-kind="effects" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
-          const kx=x+(j%4)*(kw+1), ky=at+Math.floor(j/4)*R, on=c.on && j===c.index;
+          const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=c.on && j===c.index, cx=kx+Math.round(kw/2);
           return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
-            <${Icon} kind=${c.icons[j]} x=${kx+10} y=${ky+6} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
-            ${on?html`<${Rect} x=${kx+14} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
+            <${Icon} kind=${c.icons[j]} x=${cx-8} y=${ky+5} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
+            ${on?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
           </${Part}>`;
         })}</g>`;
       }
@@ -533,7 +549,8 @@ function Overlay({s,progress}) {
 }
 // Mute status: one small icon, fixed at the top right; a header gear moves it left.
 function MutedBadge({s,m}) {
-  const x=m && gearPages.has(m.page)?110:142, y=0;
+  const header=m && m.page!=='settings' && !popupPages.has(m.page);
+  const x=m && gearPages.has(m.page)?108:142, y=header?4:0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
     <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.bg} r=${4}/>
     <${Icon} kind="mute" x=${x} y=${y} data-status-icon="mute"/>

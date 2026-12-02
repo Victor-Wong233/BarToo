@@ -54,14 +54,16 @@ export const metrics = {
   safeEdge: 2,        // outer guard: no essential ink in the outer 2 px
   textInset: 6,       // text starts 6 px from a card edge
   minTarget: 32,      // smallest touch target (~7 mm)
+  edgeTarget: 24,     // a header key against the top edge: 36 wide, 24 tall (~5.3 mm);
+                      // the bezel stops the finger, so the edge adds the missing depth
   listRow: 32,        // selection list row (~7 mm), lists scroll under the finger
   panelHeader: 24,    // settings carousel title band
   panelRow: 32,       // settings carousel row (~7 mm)
   panelGap: 1,
   radius: 6,          // tiles and buttons
   pill: 8,            // focus pill
-  rail: 157,          // x of the scroll bar and carousel dots
-  icon: 16            // icon box; pixel icons are 12 × 12 bitmaps inside it
+  rail: 157,          // x of the scroll bar (dots take 156-157); content keeps 7 px margins
+  icon: 16            // icon box; pixel icons are 12 × 12 one-pixel bitmaps inside it
 }
 
 // Simulator theme switch: the accent and its focus tint. Lime is the

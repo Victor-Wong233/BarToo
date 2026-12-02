@@ -124,7 +124,9 @@ async function gestures(w, dpr) {
       // fast flick carries on with momentum until it rests on a row boundary.
       await f.stroke([[80,118],[80,100],[80,82],[80,64],[80,46]])
       let scroll=await settled(h.host)
-      assert.ok(scroll>0 && scroll%rowHeight===0,task+' 拖动后停在整行 '+scroll)
+      // Rests on a row boundary, or at the end of the list.
+      const endScroll=spec.behavior.watchfaces.length*(rowHeight+rowGap)-rowGap-(128-contentY)
+      assert.ok(scroll>0 && (scroll%(rowHeight+rowGap)===0 || scroll===endScroll),task+' 拖动后停在整行 '+scroll)
       await expected(h.host,{page:'faces',cursor:before.cursor},task+' 拖动不改焦点')
       await f.stroke([[80,40],[80,70],[80,100],[80,124]])
       scroll=await settled(h.host)

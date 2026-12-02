@@ -44,14 +44,14 @@ test('首次开机必须选语言，十九种自称连续滚动，越界选择�
   assert.equal(d.state.stack.at(-1).scroll, 40)
   assert.deepEqual(rows(d), [2, 3])
   assert.match(screenMarkup(d.state), /data-row-partial="1"/)
-  assert.match(screenMarkup(d.state), /data-scrollbar="40\/512"/)
+  assert.match(screenMarkup(d.state), /data-scrollbar="40\/542"/)
   d.dispatch('scroll', 9999)
-  assert.equal(d.state.stack.at(-1).scroll, 512)
+  assert.equal(d.state.stack.at(-1).scroll, 542)
   d.dispatch('scroll', -50)
   assert.equal(d.state.stack.at(-1).scroll, 0)
   assert.equal(menu(d.state).cursor, 15)
   d.dispatch('gesture', 'down')
-  assert.equal(d.state.stack.at(-1).scroll, 384)
+  assert.equal(d.state.stack.at(-1).scroll, 406)
   assert.deepEqual(rows(d), [12, 13, 14])
   enter(d, 18)
   assert.equal(shown(d), 'clock')
@@ -90,19 +90,19 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   assert.equal(newDevice({ setupComplete: true, locale: 'pl', faceId: 'retired' }).state.clockFace, 0)
 })
 
-test('顶栏页 32 px 行与右上设置、照片四个大图标、原生触区与草图共用同一批按钮', () => {
+test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生触区与草图共用同一批按钮', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('gesture', 'tap')
   d.dispatch('mute')
   const svg = screenMarkup(d.state)
   // Pages with module settings: back at the left, title centred, gear at the right.
   assert.doesNotMatch(svg, /data-popup="1"/)
-  assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="32"/)
-  assert.match(svg, /data-screen-command="settings"><rect x="124" y="0" width="36" height="32"/)
-  assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="111" y="1" width="14"/)
-  assert.match(svg, /data-action-row="0"><rect x="4" y="32" width="152" height="32"/)
-  assert.match(svg, /data-action-row="1"><rect x="4" y="64" width="152" height="32"/)
-  assert.match(svg, /data-action-row="2"><rect x="4" y="96" width="152" height="32"/)
+  assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="24"/)
+  assert.match(svg, /data-screen-command="settings"><rect x="124" y="0" width="36" height="24"/)
+  assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="109" y="5" width="14"/)
+  assert.match(svg, /data-action-row="0"><rect x="7" y="26" width="146" height="32"/)
+  assert.match(svg, /data-action-row="1"><rect x="7" y="60" width="146" height="32"/)
+  assert.match(svg, /data-action-row="2"><rect x="7" y="94" width="146" height="32"/)
   assert.doesNotMatch(svg, /data-action-row="3"/)
   // The selected mark is the check alone, with no disc.
   assert.match(svg, /data-icon="check"[^>]*data-checked="1"/)
@@ -111,18 +111,18 @@ test('顶栏页 32 px 行与右上设置、照片四个大图标、原生触区�
   for (const sketch of [true, false]) {
     const bar = screenMarkup(d.state, null, { sketch })
     assert.match(bar, /data-popup="1"/)
-    for (const [i, x] of [[0, 0], [1, 40], [2, 80], [3, 120]]) {
-      assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="0" width="40" height="44"'))
+    for (const [i, x] of [[0, 8], [1, 44], [2, 80], [3, 116]]) {
+      assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="6" width="36" height="44"'))
     }
     for (const kind of ['album', 'nowPlaying', 'single', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '"'))
     assert.equal(bar.includes('data-sketch-guides'), sketch)
   }
   d.dispatch('gesture', 'back')
   d.dispatch('gesture', 'hold')
-  // Sub pages keep a small back mark in a full 36 × 32 target and list rows of 32 px.
+  // Sub pages keep a thin back mark in a 36 × 24 target against the top edge and list rows of 32 px.
   const sub = screenMarkup(d.state)
-  assert.match(sub, /data-screen-back="1"><rect x="0" y="0" width="36" height="32"/)
-  assert.match(sub, /data-action-row="0"><rect x="4" y="32" width="152" height="32"/)
+  assert.match(sub, /data-screen-back="1"><rect x="0" y="0" width="36" height="24"/)
+  assert.match(sub, /data-action-row="0"><rect x="7" y="26" width="146" height="32"/)
 })
 
 test('点缩略图停留单张，手滑与切相簿保留模式，主动开幻灯片从当前图重新计时', () => {
@@ -344,9 +344,9 @@ test('十九种语言的子页居中标题逐段完整显示，照片弹窗只�
       d.dispatch('tick', d.state.lastTouch + 2400 * i)
       const region=selector(screenMarkup(d.state))
       frames=Number(region.match(/data-label-frames="(\d+)"/)?.[1] ?? 1)
-      for(const match of region.matchAll(/data-lcd-text(?:="[^"]*")?[^>]* transform="translate\((\d+) [^"]*\) scale\(1\)"[^>]*><desc>([^<]*)<\/desc>/g)){
-        const label=match[2].replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'")
-        assert.ok(Number(match[1])+textWidth(label)<=right, d.state.locale+': '+label)
+      for(const match of region.matchAll(/data-lcd-text(?:="([^"]*)")?[^>]* transform="translate\((\d+) [^"]*\) scale\(1\)"[^>]*><desc>([^<]*)<\/desc>/g)){
+        const label=match[3].replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'")
+        assert.ok(Number(match[2])+textWidth(label,match[1]==='small'?'small':undefined)<=right, d.state.locale+': '+label)
         seen.push(label)
       }
     }
