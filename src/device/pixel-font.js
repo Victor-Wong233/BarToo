@@ -34,3 +34,26 @@ export function createPixelFont(bytes) {
   }
 }
 
+
+/** Decode a sparse BarToo strike (BTLCDSP): a list of code point + record,
+ * layered over the main table (regional forms, the 10 px caption strike). */
+export function createSparseStrike(bytes) {
+  const data = ArrayBuffer.isView(bytes)
+    ? new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : new DataView(bytes)
+  const count = data.getUint32(8, true), size = data.getUint32(12, true)
+  if (![...'BTLCDSP\0'].every((char, i) => data.getUint8(i) === char.charCodeAt(0)) || size !== 35 ||
+      data.byteLength !== 16 + count * size) throw new Error('Invalid BarToo sparse strike')
+  const glyphs = new Map()
+  for (let i = 0; i < count; i++) {
+    const offset = 16 + i * size, advance = data.getUint8(offset + 2)
+    if (!advance || advance > 16) throw new Error('Invalid BarToo Pixel cell width')
+    glyphs.set(data.getUint16(offset, true), {advance, columns: Uint16Array.from({length: 16}, (_, x) => data.getUint16(offset + 3 + 2 * x, true))})
+  }
+  return {
+    size: glyphs.size,
+    getGlyph(character) {
+      return typeof character === 'string' && character.length === 1 ? glyphs.get(character.charCodeAt(0)) ?? null : null
+    }
+  }
+}

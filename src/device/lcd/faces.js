@@ -1,7 +1,7 @@
 // Watch faces. Large numerals are a 5 × 7 dot matrix: crisp lit dots over a
 // faint unlit grid, like an LED panel; the colon blinks with the seconds.
 import { html } from './html.js'
-import { Rect, Line, Text } from './ui.js'
+import { Rect, Line, Text, textWidth } from './ui.js'
 import { tone, moduleHue, metrics } from '../lcd-theme.js'
 import { clockText, clockPeriod, dateText, faceList, temperatureText } from '../model.js'
 
@@ -64,25 +64,31 @@ function faceParts(s) {
   }
 }
 
+// Captions around the numerals are secondary: muted, and in the 10 px strike
+// wherever it covers them (digits, Latin weekdays), so the time has air.
 function digital(s, p) {
-  const header = s.dateFormat === 0 ? p.week + ' · ' + pad(p.d.getMonth() + 1) + '.' + pad(p.d.getDate()) : p.week
-  const width = dotWidth(p.time, 6), x = Math.round((160 - width) / 2)
+  const width = dotWidth(p.time, 5), x = Math.round((160 - width) / 2)
+  const limit = (s.muted ? 118 : 150) - x
+  const day = s.dateFormat === 0 ? '· ' + pad(p.d.getMonth() + 1) + '.' + pad(p.d.getDate()) : ''
+  // The weekday keeps a trailing space so the screen text still reads "周四 · 11.26".
+  const week = day ? p.week + ' ' : p.week, weekWidth = textWidth(week, 'small')
   return html`
-    <${Text} x=${x} y=${24} value=${header} fill=${tone.muted} maxWidth=${s.muted ? 118 - x : 150 - x}/>
-    <${DotDigits} x=${x} y=${38} text=${p.time} pitch=${6} colon=${p.blink}/>
-    <${Rect} x=${x} y=${94} w=${width} h=${1} fill=${tone.line}/>
-    <${Text} x=${x} y=${116} value=${p.date} maxWidth=${p.period ? 104 - x : 150 - x}/>
-    ${p.period ? html`<${Text} x=${150} y=${116} value=${p.period} fill=${tone.muted} anchor="end" maxWidth=${44}/>` : null}`
+    <${Text} x=${x} y=${30} value=${week} fill=${tone.muted} maxWidth=${limit} size="small"/>
+    ${day && weekWidth + textWidth(day, 'small') <= limit ? html`<${Text} x=${x + weekWidth} y=${30} value=${day} fill=${tone.muted} size="small"/>` : null}
+    <${DotDigits} x=${x} y=${44} text=${p.time} pitch=${5} colon=${p.blink}/>
+    <${Rect} x=${x} y=${90} w=${width} h=${1} fill=${tone.line}/>
+    <${Text} x=${x} y=${110} value=${p.date} maxWidth=${p.period ? 104 - x : 150 - x} size="small"/>
+    ${p.period ? html`<${Text} x=${x + width} y=${110} value=${p.period} fill=${tone.muted} anchor="end" maxWidth=${44} size="small"/>` : null}`
 }
 
 function stacked(s, p) {
   return html`
     <${DotDigits} x=${10} y=${14} text=${p.time.slice(0, 2)} pitch=${6}/>
     <${Rect} x=${79} y=${14} w=${1} h=${100} fill=${tone.line}/>
-    <${Text} x=${88} y=${30} value=${p.week} fill=${tone.muted} maxWidth=${s.muted ? 40 : 64}/>
+    <${Text} x=${88} y=${30} value=${p.week} fill=${tone.muted} maxWidth=${s.muted ? 40 : 64} size="small"/>
     <${DotDigits} x=${87} y=${70} text=${p.time.slice(3)} pitch=${6} color=${tone.text}/>
     <${Rect} x=${10} y=${70} w=${12} h=${2} fill=${moduleHue.clock} r=${1}/>
-    ${p.period ? html`<${Text} x=${10} y=${100} value=${p.period} fill=${tone.muted} maxWidth=${62}/>` : null}`
+    ${p.period ? html`<${Text} x=${10} y=${100} value=${p.period} fill=${tone.muted} maxWidth=${62} size="small"/>` : null}`
 }
 
 function analog(s, p) {
@@ -104,8 +110,8 @@ function analog(s, p) {
     ${hand(p.d.getMinutes() * Math.PI / 30, 34, tone.accent, 2)}
     <${Rect} x=${Math.round(cx + Math.sin(sec) * 36) - 1} y=${Math.round(cy - Math.cos(sec) * 36) - 1} w=${3} h=${3} fill=${moduleHue.clock} r=${1}/>
     <${Rect} x=${cx - 3} y=${cy - 3} w=${6} h=${6} fill=${tone.accent} r=${3}/>
-    ${p.period ? html`<${Text} x=${78} y=${120} value=${p.time} anchor="end"/><${Text} x=${84} y=${120} value=${p.period} fill=${tone.muted} maxWidth=${70}/>` :
-      html`<${Text} x=${80} y=${120} value=${p.time} anchor="middle"/>`}`
+    ${p.period ? html`<${Text} x=${78} y=${120} value=${p.time} anchor="end" size="small"/><${Text} x=${84} y=${120} value=${p.period} fill=${tone.muted} maxWidth=${70} size="small"/>` :
+      html`<${Text} x=${80} y=${120} value=${p.time} anchor="middle" size="small"/>`}`
 }
 
 function calendar(s, p) {
@@ -113,14 +119,14 @@ function calendar(s, p) {
   return html`
     <${Rect} x=${8} y=${8} w=${64} h=${20} fill=${moduleHue.clock} r=${metrics.radius}/>
     <${Rect} x=${8} y=${22} w=${64} h=${6} fill=${moduleHue.clock}/>
-    <${Text} x=${40} y=${23} value=${String(p.d.getMonth() + 1)} fill=${tone.ink} anchor="middle" maxWidth=${56}/>
+    <${Text} x=${40} y=${23} value=${String(p.d.getMonth() + 1)} fill=${tone.ink} anchor="middle" maxWidth=${56} size="small"/>
     <${Rect} x=${8} y=${28} w=${64} h=${70} fill=${tone.surface} r=${metrics.radius}/>
     <${Rect} x=${8} y=${28} w=${64} h=${6} fill=${tone.surface}/>
     <${DotDigits} x=${40 - Math.round(dotWidth(day, 5) / 2)} y=${46} text=${day} pitch=${5} color=${tone.text} grid=${false}/>
-    <${Text} x=${82} y=${36} value=${p.week} fill=${tone.muted} maxWidth=${s.muted ? 48 : 72}/>
+    <${Text} x=${82} y=${36} value=${p.week} fill=${tone.muted} maxWidth=${s.muted ? 48 : 72} size="small"/>
     <${DotDigits} x=${82} y=${50} text=${time} pitch=${3} gap=${2} colon=${p.blink}/>
-    ${p.period ? html`<${Text} x=${82} y=${92} value=${p.period} fill=${tone.muted} maxWidth=${70}/>` : null}
-    <${Text} x=${8} y=${120} value=${p.date} maxWidth=${144}/>`
+    ${p.period ? html`<${Text} x=${82} y=${92} value=${p.period} fill=${tone.muted} maxWidth=${70} size="small"/>` : null}
+    <${Text} x=${8} y=${120} value=${p.date} maxWidth=${144} size="small"/>`
 }
 
 function seconds(s, p) {
@@ -128,10 +134,10 @@ function seconds(s, p) {
   for (let i = 0; i < 60; i++)
     dots.push(html`<${Rect} x=${6 + (i % 30) * 5} y=${98 + Math.floor(i / 30) * 7} w=${3} h=${4} fill=${i < sec ? tone.accent : i === sec ? moduleHue.clock : tone.line} r=${1}/>`)
   return html`
-    <${Text} x=${8} y=${24} value=${p.date} fill=${tone.muted} maxWidth=${s.muted ? 116 : 144}/>
+    <${Text} x=${8} y=${24} value=${p.date} fill=${tone.muted} maxWidth=${s.muted ? 116 : 144} size="small"/>
     <${DotDigits} x=${8} y=${40} text=${p.time} pitch=${5} gap=${4}/>
-    <${Text} x=${152} y=${74} value=${pad(sec)} fill=${moduleHue.clock} anchor="end" maxWidth=${24}/>
-    ${p.period ? html`<${Text} x=${152} y=${54} value=${p.period} fill=${tone.muted} anchor="end" maxWidth=${26}/>` : null}
+    <${Text} x=${152} y=${74} value=${pad(sec)} fill=${moduleHue.clock} anchor="end" maxWidth=${24} size="small"/>
+    ${p.period ? html`<${Text} x=${152} y=${54} value=${p.period} fill=${tone.muted} anchor="end" maxWidth=${26} size="small"/>` : null}
     ${dots}`
 }
 
@@ -139,13 +145,13 @@ function status(s, p) {
   const width = dotWidth(p.time, 5, 4), x = Math.round((160 - width) / 2)
   const volume = Math.max(0, Math.min(1, s.volume / 100))
   return html`
-    <${Text} x=${8} y=${22} value=${p.date} fill=${tone.muted} maxWidth=${76}/>
-    <${Text} x=${88} y=${22} value=${temperatureText(s)} maxWidth=${s.muted ? 44 : 64}/>
+    <${Text} x=${8} y=${22} value=${p.date} fill=${tone.muted} maxWidth=${76} size="small"/>
+    <${Text} x=${88} y=${22} value=${temperatureText(s)} maxWidth=${s.muted ? 44 : 64} size="small"/>
     <${DotDigits} x=${x} y=${34} text=${p.time} pitch=${5} gap=${4}/>
-    ${p.period ? html`<${Text} x=${152} y=${86} value=${p.period} fill=${tone.muted} anchor="end" maxWidth=${40}/>` : null}
+    ${p.period ? html`<${Text} x=${152} y=${86} value=${p.period} fill=${tone.muted} anchor="end" maxWidth=${40} size="small"/>` : null}
     <${Rect} x=${8} y=${92} w=${144} h=${1} fill=${tone.line}/>
-    <${Text} x=${8} y=${114} value=${s.source} maxWidth=${48}/>
-    <${Text} x=${62} y=${114} value=${'VOL ' + s.volume} fill=${tone.muted} maxWidth=${56}/>
+    <${Text} x=${8} y=${114} value=${s.source} maxWidth=${48} size="small"/>
+    <${Text} x=${62} y=${114} value=${'VOL ' + s.volume} fill=${tone.muted} maxWidth=${56} size="small"/>
     <${Rect} x=${120} y=${107} w=${32} h=${3} fill=${tone.track} r=${1}/>
     <${Rect} x=${120} y=${107} w=${Math.round(32 * volume)} h=${3} fill=${tone.accent} r=${1}/>`
 }
