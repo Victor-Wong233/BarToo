@@ -12,9 +12,11 @@ export const Rect = ({x, y, w, h, fill, r = 0, ...rest}) =>
 export const Line = ({x1, y1, x2, y2, color, width = 1}) =>
   html`<line x1=${Math.round(x1)} y1=${Math.round(y1)} x2=${Math.round(x2)} y2=${Math.round(y2)} stroke=${color} stroke-width=${width} stroke-linecap="round"/>`
 
-/** One label in the BarToo pixel strike. `y` is the baseline. */
-export function Text({x, y, value, fill = tone.text, scale = 1, anchor = 'start', maxWidth, ...rest}) {
-  const g = textGeometry(x, y, value, {scale, anchor, maxWidth})
+/** One label in the BarToo pixel strike. `y` is the baseline. `size="small"`
+ * marks secondary values and captions: they use the 10 px Latin strike when it
+ * covers every character, otherwise the regular 12 px strike. */
+export function Text({x, y, value, fill = tone.text, scale = 1, anchor = 'start', maxWidth, size, ...rest}) {
+  const g = textGeometry(x, y, value, {scale, anchor, maxWidth, size})
   return html`<g data-lcd-text="1" ...${rest} fill=${fill} transform=${'translate(' + g.left + ' ' + g.top + ') scale(' + g.scale + ')'}><desc>${g.original}</desc>${g.glyphs.map(glyph => html`<path transform=${'translate(' + glyph.x + ' ' + glyph.y + ')'} d=${glyph.d}/>`)}</g>`
 }
 

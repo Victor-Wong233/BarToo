@@ -71,7 +71,7 @@ There is no horizontal page bar: up/down is the same-level axis, so its indicato
 | Feedback 反馈 | Toast capsule 148 wide at bottom; knob meter 52 wide at right; module capsule bottom centre | Overlays. 浮层。 |
 | Scroll bar / dots 滑动条与轮播点 | 2 px bar at x 157 / 3 px dots at x 156 | Position in a list / among screens. 列表位置 / 整屏位置。 |
 
-Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right, level bars from x 38, title from x 48. The mute badge has one fixed place (134, 2) on every page; only a gear moves it left. 返回键与齿轮各 36 × 32；静音标记全局固定在 (134, 2)，仅有齿轮时左移。
+Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right (icon only, no disc; the target keeps its size), level bars from x 38, title from x 48. The mute badge has one fixed place (134, 2) on every page; only a gear moves it left. 返回键与齿轮各 36 × 32（只画图标、不画圆底，热区不变）；静音标记全局固定在 (134, 2)，仅有齿轮时左移。
 
 ## 3. Touch targets and safe area / 热区与安全区
 
@@ -84,7 +84,11 @@ Header / 顶栏: back key 36 × 32 at left, gear 36 × 32 at right, level bars f
 
 ## 4. Type and icons / 字体与图标
 
-- One size: the 12 px LCD strike at 1× (Han glyphs 12 px wide on the 16-row line; scripts it lacks fall back to Unifont). Never scaled down. Integer 2×–4× only for clock numerals and the lyric line. 统一 1× 的 12 px 点阵字（汉字宽 12 px，缺字回退 Unifont）；仅表盘数字与歌词主句使用 2×–4×。
+- Body text: the 12 px LCD strike at 1× (Han glyphs 12 px wide on the 16-row line; scripts it lacks fall back to Unifont). Never scaled down. Integer 2×–4× only for clock numerals and the lyric line. 正文统一 1× 的 12 px 点阵字（汉字宽 12 px，缺字回退 Unifont）；仅表盘数字与歌词主句使用 2×–4×。
+- Breathing room: Han, kana and Hangul get 1 px of tracking between neighbours (13 px pitch), so a line reads as separate characters rather than a block. 呼吸感：相邻的汉字、假名、谚文之间多留 1 px（字距 13 px），一行字不再挤成一块。
+- Caption size: secondary values (setting values, timer times, meter numbers, counters, clock-face captions) are muted and use the 10 px Latin strike when it covers the whole string (digits 7 rows instead of 8). Any Han or other uncovered character keeps the whole string at 12 px; Han never goes below 12 px. 次要字号：设置值、定时时间、数值、计数和表盘说明文字用次要色，整段都能用 10 px 拉丁字形时才改用 10 px（数字 7 行高）；含汉字等未覆盖字符时整段保持 12 px，汉字不低于 12 px。
+- Regional forms: Traditional Chinese and Japanese draw Han in their own regional shapes from sparse tables over the Simplified strike. 地区字形：繁体中文和日文从稀疏字表取各自地区写法的汉字。
+- One accent per row: values never take the lime; only the cycle arrows, switches and the focused label do. 一行一个强调：数值不再用青柠色，只有循环箭头、开关和焦点标签使用。
 - A label takes one line, or two lines in the same target. Longer copy pages through two-line frames every 2.4 s with frame marks. 标签一行或同一热区两行；更长时每 2.4 秒分段显示。
 - Setting rows: label and value on one line when they fit; otherwise label on line 1 and value on line 2. Values never truncate. 设置行放不下时标签在上、数值在下，数值不截断。
 - A break inside a Latin or Cyrillic word draws a 3 px hyphen; CJK and Thai break without one. 拉丁、西里尔单词内断行绘制连字符；中日韩与泰文不加。

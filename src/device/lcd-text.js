@@ -1,7 +1,6 @@
-import { createPixelFont } from './pixel-font.js'
+import { createPixelFont, createSparseStrike } from './pixel-font.js'
 
-const fontFile = 'bartoo-lcd-12.bin'
-async function readFont() {
+async function readFont(fontFile) {
   if (typeof document === 'undefined') {
     // The model's Node tests render the same SVG using the shipping BIN.
     const fs = process.getBuiltinModule('node:fs')
@@ -14,13 +13,28 @@ async function readFont() {
   return response.arrayBuffer()
 }
 
-const font = createPixelFont(await readFont())
+// Main 12 px strike, regional Han forms for Traditional Chinese and Japanese
+// (only the glyphs that differ from the Simplified build), and the 10 px
+// Latin/Greek/Cyrillic strike for secondary values and captions.
+const [main, hant, ja, small] = await Promise.all(['bartoo-lcd-12.bin', 'bartoo-lcd-12-zh-hant.bin', 'bartoo-lcd-12-ja.bin', 'bartoo-lcd-10.bin'].map(readFont))
+const font = createPixelFont(main)
+const regional = {'zh-Hant': createSparseStrike(hant), ja: createSparseStrike(ja)}
+const smallFont = createSparseStrike(small)
 const replacement = font.getGlyph('�') ?? font.getGlyph('?')
 const outlines = new WeakMap()
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]))
-const glyphFor = character => font.getGlyph(character) ?? replacement
+let overlay = null
+/** Han unification: the same code point is drawn in the device language's
+ * regional form. The renderer sets this before it lays out a screen. */
+export function setTextLocale(locale) {
+  overlay = regional[/^zh-(Hant|TW|HK|MO)/i.test(locale ?? '') ? 'zh-Hant' : String(locale ?? '').split('-')[0]] ?? null
+}
+const glyphFor = character => overlay?.getGlyph(character) ?? font.getGlyph(character) ?? replacement
+const smallGlyph = character => smallFont.getGlyph(character)
+/** True when every character has a 10 px glyph, so the whole label can use it. */
+export const fitsSmall = value => [...String(value).normalize('NFC')].every(ch => smallFont.getGlyph(ch))
 const segmenter = new Intl.Segmenter(undefined,{granularity:'grapheme'})
-function shape(cluster) {
+function shape(cluster, lookup = glyphFor) {
   let advance=0, base=0
   const positions=[]
   const characters=cluster.replaceAll('ำ','ํา').replace(/([\u0e48-\u0e4b])\u0e4d/gu,'ํ$1')
@@ -28,10 +42,10 @@ function shape(cluster) {
     if(/\p{M}/u.test(ch) && advance){
       // The upstream HEX font contains free-standing mark pixels. Composite
       // them on the previous cell; upper vowels and tones occupy distinct rows.
-      const glyph=glyphFor(ch)
+      const glyph=lookup(ch)
       positions.push({glyph,x:Math.max(base,advance-glyph.advance),y:0})
     }else{
-      const glyph=glyphFor(ch)
+      const glyph=lookup(ch)
       base=advance
       positions.push({glyph,x:base,y:0})
       advance+=glyph.advance
@@ -40,10 +54,20 @@ function shape(cluster) {
   return {advance,positions}
 }
 
-function shapedText(value) {
+const wide=/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff01-\uff60\u30fc]$/u
+const tracking=1
+// size 'small' draws with the 10 px strike when it covers the whole label,
+// otherwise the label keeps the 12 px strike (never a mix within one label).
+function shapedText(value, size) {
   const normalized=String(value).normalize('NFC')
+  const lookup=size==='small' && fitsSmall(normalized) ? smallGlyph : glyphFor
   const clusters=/[\p{M}\u0e33]/u.test(normalized) ? [...segmenter.segment(normalized)].map(s=>s.segment) : [...normalized]
-  return clusters.map(shape)
+  const shaped=clusters.map(cluster=>shape(cluster, lookup))
+  // Han, kana and Hangul fill their 12 px cell almost edge to edge; one extra
+  // pixel between two of them gives each character room to breathe.
+  for(let i=0;i<shaped.length-1;i++)
+    if(wide.test(clusters[i]) && wide.test(clusters[i+1])) shaped[i]={...shaped[i],advance:shaped[i].advance+tracking}
+  return shaped
 }
 
 function outline(glyph) {
@@ -64,16 +88,16 @@ function outline(glyph) {
   return path
 }
 
-export function textWidth(value) {
-  return shapedText(value).reduce((sum,cluster)=>sum+cluster.advance,0)
+export function textWidth(value, size) {
+  return shapedText(value, size).reduce((sum,cluster)=>sum+cluster.advance,0)
 }
 
 // Positions and scaling are in whole native LCD pixels. Row 12 is the
 // Latin baseline in the supplied strike, and descenders can use rows 13–15.
-function layout(x, baseline, value, {scale = 1, anchor = 'start', maxWidth} = {}) {
+function layout(x, baseline, value, {scale = 1, anchor = 'start', maxWidth, size} = {}) {
   const original = String(value)
   const limit = maxWidth ?? (anchor === 'end' ? x : anchor === 'middle' ? 2 * Math.min(x, 160 - x) : 160 - x)
-  let clusters=shapedText(original)
+  let clusters=shapedText(original, size)
   let width=clusters.reduce((sum,cluster)=>sum+cluster.advance,0)
   while (scale > 1 && width * scale > limit) scale--
   if (width > limit) {

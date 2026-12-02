@@ -3,7 +3,7 @@
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
 import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, lightSpeeds, themes, layoutOf, listGeometry } from './model.js';
-import { textWidth } from './lcd-text.js';
+import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { tone, moduleHue, metrics } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
@@ -115,8 +115,8 @@ function Photo({s}) {
     ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
     <${Glass} x=${4} y=${102} w=${150} h=${22} r=${11}/>
     <${Rect} x=${10} y=${110} w=${6} h=${6} fill=${moduleHue.photo} r=${3}/>
-    <${Text} x=${21} y=${119} value=${caption} maxWidth=${140-21-textWidth(count)}/>
-    <${Text} x=${148} y=${119} value=${count} fill=${tone.muted} anchor="end"/>`;
+    <${Text} x=${21} y=${119} value=${caption} maxWidth=${140-21-textWidth(count,'small')}/>
+    <${Text} x=${148} y=${119} value=${count} fill=${tone.muted} anchor="end" size="small"/>`;
 }
 
 const creatures=[
@@ -144,7 +144,7 @@ function Pixel({s}) {
     <${Text} x=${24} y=${23} value=${label} fill=${tone.muted} maxWidth=${90}/>
     <${PixelArt} pattern=${pattern} x=${52} y=${34} size=${7} color=${hue}/>
     <${Text} x=${10} y=${116} value=${works[s.category][id]} maxWidth=${112}/>
-    <${Text} x=${150} y=${116} value=${count} fill=${tone.muted} anchor="end"/>`;
+    <${Text} x=${150} y=${116} value=${count} fill=${tone.muted} anchor="end" size="small"/>`;
 }
 
 const lyricLines=['晚风经过窗边','城市慢慢亮起','把今夜留给你'];
@@ -195,7 +195,8 @@ function Content({s}) {
 const hasGear=page=>['faces','categories','themes'].includes(page);
 function RoundKey({x,y,w,h,kind}) {
   const cx=x+Math.round(w/2), cy=y+Math.round(h/2);
-  return html`<${Rect} x=${cx-11} y=${cy-11} w=${22} h=${22} fill=${tone.raised} r=${11}/><${Icon} kind=${kind} x=${cx-8} y=${cy-8} color=${tone.text}/>`;
+  // Icon only: the 36 × 32 target stays, the glass around it stays quiet.
+  return html`<${Icon} kind=${kind} x=${cx-8} y=${cy-8} color=${kind==='gear'?tone.muted:tone.text}/>`;
 }
 // Level gradient: one bar per menu level, rising left to right; the levels
 // reached so far are lit in the module hue. Level one (content) has none.
@@ -231,12 +232,13 @@ function FocusPill({x,y,w,h}) {
 function Trailing({s,c,x,right,cy}) {
   if(c.kind==='switch')return [html`<${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,30];
   if(c.kind==='timer'){
-    return [html`<${Text} x=${right-30} y=${cy+5} value=${c.value} fill=${c.on?tone.accent:tone.muted} anchor="end"/><${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,30+textWidth(c.value)];
+    return [html`<${Text} x=${right-31} y=${cy+5} value=${c.value} fill=${c.on?tone.text:tone.muted} anchor="end" size="small"/><${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,31+textWidth(c.value,'small')];
   }
   if(c.value===undefined)return c.kind==='link'||c.kind==='action'?[html`<${Icon} kind="chevron" x=${right-14} y=${cy-8} color=${c.danger?tone.danger:tone.muted}/>`,16]:[null,0];
   const label=c.raw?String(c.value):say(s,c.value);
-  const color=c.kind==='cycle'?tone.accent:tone.muted;
-  return [html`<${Text} x=${right-14} y=${cy+5} value=${label} fill=${color} anchor="end" maxWidth=${right-14-x}/><${Icon} kind=${c.kind==='cycle'?'cycle':'chevron'} x=${right-12} y=${cy-8} color=${color}/>`,textWidth(label)+14];
+  // Values are secondary: muted, and in the 10 px strike when it covers them.
+  // The lime arrows alone mark a value that cycles in place.
+  return [html`<${Text} x=${right-15} y=${cy+5} value=${label} fill=${tone.muted} anchor="end" maxWidth=${right-15-x} size="small"/><${Icon} kind=${c.kind==='cycle'?'cycle':'chevron'} x=${right-12} y=${cy-8} color=${c.kind==='cycle'?tone.accent:tone.muted}/>`,textWidth(label,'small')+15];
 }
 // Setting rows: one line when label and value fit; otherwise the label takes
 // the first line and the value the second (right-aligned). Values never truncate.
@@ -347,10 +349,10 @@ function StepKey({i,j,x,y,w,h,kind}) {
 function Meter({x,y,w,h,value,low,high,iconKind,enabled=true}) {
   const ratio=Math.min(1,Math.max(0,(value-low)/Math.max(1,high-low)));
   const label=String(value), color=enabled?tone.accent:tone.muted;
-  const head=iconKind?html`<${Icon} kind=${iconKind} x=${x+Math.round(w/2)-Math.round(textWidth(label)/2)-11} y=${y+4} color=${color}/>`:null;
+  const head=iconKind?html`<${Icon} kind=${iconKind} x=${x+Math.round(w/2)-Math.round(textWidth(label,'small')/2)-11} y=${y+4} color=${color}/>`:null;
   const tx=x+Math.round(w/2)+(iconKind?9:0);
   const fill=Math.round((w-12)*ratio);
-  return html`${head}<${Text} x=${tx} y=${y+17} value=${label} fill=${enabled?tone.text:tone.muted} anchor="middle"/>
+  return html`${head}<${Text} x=${tx} y=${y+17} value=${label} fill=${enabled?tone.text:tone.muted} anchor="middle" size="small"/>
     <${Rect} x=${x+6} y=${y+h-9} w=${w-12} h=${3} fill=${tone.track} r=${1} data-meter-track="1"/>
     <${Rect} x=${x+6} y=${y+h-9} w=${fill} h=${3} fill=${color} r=${1} data-meter-fill="1"/>
     ${enabled&&fill>0?html`<${Rect} x=${x+4+fill} y=${y+h-11} w=${5} h=${7} fill=${tone.text} r=${2}/>`:null}`;
@@ -433,7 +435,7 @@ function KnobMeter({s,o}) {
     <${Text} x=${130} y=${top+37} value=${say(s,o.text)} anchor="middle" maxWidth=${46}/>
     <${Rect} x=${112} y=${railY} w=${8} h=${railHeight} fill=${tone.track} r=${4} data-meter-track="1"/>
     <${Rect} x=${112} y=${bottom-fill} w=${8} h=${fill} fill=${tone.accent} r=${4} data-meter-fill="1"/>
-    <${Text} x=${150} y=${bottom+6} value=${String(o.value)} fill=${tone.accent} anchor="end" data-meter-value="1"/>`;
+    <${Text} x=${150} y=${bottom+6} value=${String(o.value)} fill=${tone.accent} anchor="end" size="small" data-meter-value="1"/>`;
 }
 // Module capsule: glyph, name and five position dots in the module hue.
 // It rises from the bottom edge, where the thumb already is.
@@ -505,6 +507,7 @@ function Screen({s,progress,sketch}) {
 }
 
 export function screenMarkup(s, progress=null, {sketch=false}={}) {
+  setTextLocale(s.locale ?? 'zh-Hans');
   return toMarkup(html`<${Screen} s=${s} progress=${progress} sketch=${sketch}/>`);
 }
 export function screenLabel(s){

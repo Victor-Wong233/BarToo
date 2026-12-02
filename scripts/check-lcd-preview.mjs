@@ -114,7 +114,7 @@ async function readWatchface(canvas) {
     const regions = [
       {name:'星期和日期', top:0, bottom:32, minWidth:40, minHeight:5, inks:[1]},
       {name:'时间点阵', top:32, bottom:87, minWidth:100, minHeight:30, inks:[2, 5]},
-      {name:'一像素分隔线', top:87, bottom:100, minWidth:136, minHeight:1, inks:[3]},
+      {name:'一像素分隔线', top:87, bottom:100, minWidth:112, minHeight:1, inks:[3]},
       {name:'底栏日期', top:100, bottom:128, minWidth:20, minHeight:5, inks:[4]}
     ]
     const {data} = el.getContext('2d').getImageData(0, 0, 160, 128)
