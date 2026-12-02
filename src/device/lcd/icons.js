@@ -1,22 +1,25 @@
-// Pixel icons in black, white and greys. Every icon is drawn in 2 × 2 LCD
-// pixel cells: small icons are 6 × 6 cells (12 × 12 px, the same footprint
-// as before), large icons (photo popup) are 12 × 12 cells (24 × 24 px).
+// Pixel icons, one flat grey each. Every icon is drawn in 2 × 2 LCD pixel
+// cells: small icons are 6 × 6 cells (12 × 12 px, the same footprint as
+// before), large icons (photo overlay) are 12 × 12 cells (24 × 24 px).
 //
-// Cells: `#` is shaded automatically, light from the top left: a grey ramp
-// across the icon plus a highlight on top-left corners and a shadow on
-// bottom-right corners, so each icon reads as a small bevelled object.
-// `w`, `l`, `m` and `d` force one tone. `.` is empty.
+// Monochrome: on a 0.22 mm pixel a per-cell bevel turns to noise, so each
+// icon is a single tone. The tone follows the function ladder:
+//   w  current / active: knob and key feedback, the selected check, the
+//      focused photo key, the active light effect
+//   l  available action: photo keys, the gear, idle light effects
+//   m  structure: back, chevron, plus, minus, empty-state art
+//   d  off or waiting: light off, Bluetooth not connected, no media session
+// Cells: any character other than `.` is lit.
 
 export const iconPalette = {
-  w: '#f4f1ea', // highlight
-  l: '#c4bfb5', // light body
-  m: '#87837a', // shade
-  d: '#504d47', // deep shadow
-  x: '#36342f'  // unlit (dimmed deep shadow)
+  w: '#f4f1ea', // L1 current / active
+  l: '#c4bfb5', // L2 available action
+  m: '#87837a', // L3 structure
+  d: '#504d47', // L4 off / waiting
+  x: '#36342f'  // unlit
 }
-const ramp = ['w', 'l', 'm', 'd']
-// Dimmed icons (off, waiting) drop two steps.
-const dimmed = { w: 'm', l: 'd', m: 'd', d: 'x', x: 'x' }
+/** Function ladder, brightest first. */
+export const iconLadder = ['w', 'l', 'm', 'd']
 
 export const icons = {
   // Structural marks.
@@ -36,10 +39,10 @@ export const icons = {
   next: ['......', '##...#', '####.#', '####.#', '##...#', '......'],
   power: ['..##..', '#.##.#', '#....#', '#....#', '.#..#.', '..##..'],
   // RGB light effects.
-  breathe: ['......', '.####.', '.#mm#.', '.#mm#.', '.####.', '......'],
+  breathe: ['.####.', '#....#', '#.##.#', '#.##.#', '#....#', '.####.'],
   flow: ['#..#..', '.#..#.', '..#..#', '#..#..', '.#..#.', '..#..#'],
   flash: ['...##.', '..##..', '.####.', '..##..', '.##...', '.#....'],
-  rainbow: ['......', '.####.', '#mmmm#', '#m..m#', '#m..m#', '......'],
+  rainbow: ['......', '.####.', '#....#', '#.##.#', '#.##.#', '......'],
   // Empty states.
   photo: ['######', '#...##', '#....#', '#.#..#', '####.#', '######'],
   pixel: ['#.#.#.', '.#.#.#', '#.#.#.', '.#.#.#', '#.#.#.', '.#.#.#'],
@@ -119,47 +122,40 @@ export const icons = {
 icons.lampOff = icons.lamp
 icons.light = icons.lamp
 
-const filled = (rows, x, y) => y >= 0 && y < rows.length && x >= 0 && x < rows[y].length && rows[y][x] !== '.'
-/** Tone letter per cell, after automatic shading. */
-export function shade(rows) {
-  const n = Math.max(1, rows.length - 1)
-  return rows.map((row, y) => [...row].map((ch, x) => {
-    if (ch === '.') return '.'
-    if (ch !== '#') return ch
-    const diag = (x / n + y / n) / 2
-    let tone = diag < 0.34 ? 0 : diag < 0.67 ? 1 : 2
-    const hi = !filled(rows, x, y - 1) && !filled(rows, x - 1, y)
-    const lo = !filled(rows, x, y + 1) && !filled(rows, x + 1, y)
-    if (hi && !lo) tone = Math.max(0, tone - 1)
-    if (lo && !hi) tone = Math.min(3, tone + 1)
-    return ramp[tone]
-  }).join(''))
+// Default tone per icon, from the function ladder.
+const level = {
+  back: 'm', chevron: 'm', minus: 'm', plus: 'm', check: 'w', gear: 'l',
+  volume: 'w', mute: 'w', lamp: 'w', light: 'w', lampOff: 'd', usb: 'w', bluetooth: 'w', previous: 'w', next: 'w', power: 'w',
+  breathe: 'l', flow: 'l', flash: 'l', rainbow: 'l',
+  photo: 'm', pixel: 'm', lyrics: 'm',
+  album: 'l', nowPlaying: 'l', single: 'l', slideshow: 'l', settings: 'l',
 }
-export const iconCells = Object.fromEntries(Object.entries(icons).map(([kind, rows]) => [kind, shade(rows)]))
-iconCells.lampOff = iconCells.lamp.map(row => [...row].map(ch => dimmed[ch] ?? ch).join(''))
+export const iconLevel = kind => level[kind] ?? 'l'
+
+/** Lit cells per icon, each in the icon's default tone. */
+export const iconCells = Object.fromEntries(Object.entries(icons).map(([kind, rows]) =>
+  [kind, rows.map(row => row.replace(/[^.]/g, iconLevel(kind)))]))
 
 /** Pixel size of an icon (cells × 2). */
 export const iconSize = kind => (icons[kind]?.length ?? 6) * 2
 
-// Run-length paths per tone. Cells are 2 × 2 px, offset 2 px into the box.
-function runs(rows) {
-  const byTone = new Map()
+// Run-length path of the lit cells. Cells are 2 × 2 px, offset 2 px into the box.
+function path(rows) {
+  let d = ''
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length;) {
-      const ch = row[x]
-      if (ch === '.') { x++; continue }
+      if (row[x] === '.') { x++; continue }
       const start = x
-      while (row[x] === ch) x++
+      while (x < row.length && row[x] !== '.') x++
       const w = (x - start) * 2
-      byTone.set(ch, (byTone.get(ch) ?? '') + 'M' + (start * 2 + 2) + ' ' + (y * 2 + 2) + 'h' + w + 'v2h-' + w + 'z')
+      d += 'M' + (start * 2 + 2) + ' ' + (y * 2 + 2) + 'h' + w + 'v2h-' + w + 'z'
     }
   })
-  return [...byTone]
+  return d
 }
-const dim = rows => rows.map(row => [...row].map(ch => dimmed[ch] ?? ch).join(''))
-/** Per icon: [[tone letter, path], ...]. */
-export const iconLayers = Object.fromEntries(Object.entries(iconCells).map(([kind, rows]) => [kind, runs(rows)]))
-/** Dimmed variant: function off or waiting (for example Bluetooth not connected). */
-export const iconLayersDim = Object.fromEntries(Object.entries(iconCells).map(([kind, rows]) => [kind, runs(dim(rows))]))
-/** Single-colour silhouette per icon (for drawing on a solid accent fill). */
-export const iconPaths = Object.fromEntries(Object.entries(iconCells).map(([kind, rows]) => [kind, runs(rows.map(r => r.replace(/[^.]/g, '#')))[0]?.[1] ?? '']))
+/** Single-colour silhouette per icon. */
+export const iconPaths = Object.fromEntries(Object.entries(icons).map(([kind, rows]) => [kind, path(rows)]))
+/** Per icon: [[tone letter, path]] in the default tone. */
+export const iconLayers = Object.fromEntries(Object.keys(icons).map(kind => [kind, [[iconLevel(kind), iconPaths[kind]]]]))
+/** Off / waiting variant: the bottom step of the ladder. */
+export const iconLayersDim = Object.fromEntries(Object.keys(icons).map(kind => [kind, [['d', iconPaths[kind]]]]))

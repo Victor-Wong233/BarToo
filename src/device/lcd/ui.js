@@ -5,7 +5,7 @@ import { useContext } from 'preact/hooks'
 import { html } from './html.js'
 import { textGeometry, textWidth } from '../lcd-text.js'
 import { tone, metrics } from '../lcd-theme.js'
-import { iconCells, iconLayers, iconLayersDim, iconPaths, iconPalette } from './icons.js'
+import { iconCells, iconLevel, iconPaths, iconPalette } from './icons.js'
 
 export const Rect = ({x, y, w, h, fill, r = 0, ...rest}) =>
   html`<rect x=${x} y=${y} width=${w} height=${h} fill=${fill} rx=${r || undefined} ...${rest}/>`
@@ -21,19 +21,20 @@ export function Text({x, y, value, fill = tone.text, scale = 1, anchor = 'start'
   return html`<g data-lcd-text=${size === 'small' ? 'small' : '1'} ...${rest} fill=${fill} transform=${'translate(' + g.left + ' ' + g.top + ') scale(' + g.scale + ')'}><desc>${g.original}</desc>${g.glyphs.map(glyph => html`<path transform=${'translate(' + glyph.x + ' ' + glyph.y + ')'} d=${glyph.d}/>`)}</g>`
 }
 
-// Pixel icons: black, white and grey bitmaps in 2 × 2 px cells
-// (src/device/lcd/icons.js), with a highlight at the top left and a shadow
-// at the bottom right. `dim` draws the off / waiting variant; `mono` draws
-// the bare silhouette in `color` (for example ink on a solid accent fill).
-// Every icon sits centred in a target of at least 32 px.
+// Pixel icons: one flat grey each, drawn in 2 × 2 px cells
+// (src/device/lcd/icons.js). The grey follows the function ladder; `level`
+// overrides it ('w' current, 'l' action, 'm' structure, 'd' off), `dim`
+// draws the off / waiting step, and `mono` draws the silhouette in `color`
+// (for example ink on a solid accent fill). Every icon sits centred in a
+// target of at least 32 px.
 export const iconBitmaps = iconCells
 export { iconPaths }
 
-export function Icon({kind, x, y, color = tone.text, mono = false, dim = false, width: _stroke, ...rest}) {
+export function Icon({kind, x, y, color = tone.text, mono = false, dim = false, level, width: _stroke, ...rest}) {
   const transform = 'translate(' + x + ' ' + y + ')'
   if (mono) return html`<path data-icon=${kind} ...${rest} transform=${transform} fill=${color} d=${iconPaths[kind]}/>`
-  const layers = (dim ? iconLayersDim : iconLayers)[kind] ?? []
-  return html`<g data-icon=${kind} data-icon-tone=${dim ? 'dim' : 'normal'} ...${rest} transform=${transform}>${layers.map(([ch, d]) => html`<path fill=${iconPalette[ch]} d=${d}/>`)}</g>`
+  const step = dim ? 'd' : level ?? iconLevel(kind)
+  return html`<path data-icon=${kind} data-icon-tone=${step} ...${rest} transform=${transform} fill=${iconPalette[step]} d=${iconPaths[kind] ?? ''}/>`
 }
 
 /** A touch target: the first child rect is the exact hit box (tests and hit

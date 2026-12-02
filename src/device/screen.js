@@ -316,7 +316,7 @@ function PhotoBar({s,m}) {
     ${kinds.map((kind,i)=>{
       const x=i*w, focus=i===m.cursor;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${0} w=${w} h=${h}><desc>${say(s,m.rows[i])}</desc>
-        <${Icon} kind=${kind} x=${x+6} y=${8}/>
+        <${Icon} kind=${kind} x=${x+6} y=${8} level=${focus?'w':'l'}/>
         ${focus?html`<${Rect} x=${x+14} y=${h-1} w=${12} h=${2} fill=${tone.accent} r=${1} data-focus-mark="1"/>`:null}
       </${Hit}>`;
     })}
@@ -443,7 +443,7 @@ function SettingsPanel({s,m}) {
           const kx=x+j*(kw+2), on=c.on && j===c.index;
           return html`<${Part} i=${i} j=${j} x=${kx} y=${y} w=${kw} h=${R} label=${say(s,option)}>
             <${Rect} x=${kx} y=${y} w=${kw} h=${R} fill=${on?tone.focus:tone.surface} r=${metrics.radius}/>
-            <${Icon} kind=${c.icons[j]} x=${kx+Math.round(kw/2)-8} y=${y+Math.round(R/2)-9} data-effect=${on?'on':'off'}/>
+            <${Icon} kind=${c.icons[j]} x=${kx+Math.round(kw/2)-8} y=${y+Math.round(R/2)-9} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
             ${on?html`<${Rect} x=${kx+Math.round(kw/2)-6} y=${y+R-5} w=${12} h=${2} fill=${tone.accent} r=${1}/>`:null}
           </${Part}>`;
         })}</g>`;
