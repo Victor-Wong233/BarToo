@@ -11,7 +11,10 @@ export const photoSpeeds=[3000,5000,10000,15000,30000,60000];
 export const pixelDurations=[0,3000,5000,10000,15000,30000,60000];
 export const gridPages=new Set(['photoGrid']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
-export const defaultLayout={headerHeight:32,backWidth:36,actionWidth:36,contentX:4,contentY:32,rowHeight:32,rowGap:0,gridRowHeight:44,gridCellWidth:75,gridColumnGap:2};
+// The header is a 24 px band; rows start 2 px under it with a 2 px gap between
+// them, so three rows fill the 102 px below with the same space top and bottom.
+// Content keeps 7 px from both screen edges; the right gutter holds the rail.
+export const defaultLayout={headerHeight:24,backWidth:36,actionWidth:36,contentX:7,contentY:26,rowHeight:32,rowGap:2,gridRowHeight:44,gridCellWidth:72,gridColumnGap:2};
 export const layoutOf=s=>({...defaultLayout,...s.rules?.wireframeLayout});
 /** Scroll geometry of one list page, in native LCD pixels. */
 export function listGeometry(s,page,count) {
@@ -47,8 +50,9 @@ export const presets = ['Original', 'Hi-Fi', 'Outdoor', 'Retro', 'Gaming'];
 export const settingGroups = ['音效', 'RGB 灯光', '系统'];
 export const settingKeys = ['sound', 'rgb', 'system'];
 // Esports RGB recommendations: saturated neon hues that read on a desk strip.
-export const lampColors = ['电竞红', '霓虹粉', '赛博紫', '电光蓝', '极光青'];
-export const colorValues = ['#ff2d55', '#ff3df0', '#8b5cff', '#2e7bff', '#00e5ff'];
+// Eight, in spectrum order, laid out like the eight dynamic effects.
+export const lampColors = ['电竞红', '熔岩橙', '酸性绿', '极光青', '电光蓝', '赛博紫', '霓虹粉', '霜白'];
+export const colorValues = ['#ff2d55', '#ff6a1a', '#7cff2e', '#00e5ff', '#2e7bff', '#8b5cff', '#ff3df0', '#eef3ff'];
 const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
 const trackNames = ['夜航', '窗边', '归途'];
 const clamp = (n, min=0, max=100) => Math.min(max, Math.max(min, n));

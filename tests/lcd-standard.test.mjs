@@ -76,12 +76,14 @@ function targets(svg) {
     .map(m => ({ name: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] }))
 }
 
-test('热区：所有可点目标不小于 32 × 32 px（约 7 mm），同屏目标互不重叠', () => {
+test('热区：所有可点目标不小于 32 × 32 px（约 7 mm；贴顶边的顶栏键 36 × 24），同屏目标互不重叠', () => {
   for (const [name, d] of screens('zh-Hans')) {
     const list = targets(screenMarkup(d.state))
     assert.ok(list.length, name)
     for (const t of list) {
-      assert.ok(t.w >= metrics.minTarget && t.h >= metrics.minTarget, name + ' ' + t.name + ' ' + t.w + '×' + t.h)
+      // Header keys sit against the top edge, where the bezel adds depth: 32 wide, 24 tall.
+      const minHeight = t.y === 0 && t.name === 'data-screen-back="1"' || t.y === 0 && t.name.startsWith('data-screen-command="settings"') ? metrics.edgeTarget : metrics.minTarget
+      assert.ok(t.w >= metrics.minTarget && t.h >= minHeight, name + ' ' + t.name + ' ' + t.w + '×' + t.h)
       assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.w <= 160 && t.y + t.h <= 128, name + ' ' + t.name + ' off screen')
     }
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {

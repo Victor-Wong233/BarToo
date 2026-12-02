@@ -32,6 +32,11 @@ export function createLcdRaster(canvas, { width, height }) {
   let activeWidth = width, activeHeight = height;
   const loadBase = layerCache(width, height);
   const loadFeedback = layerCache(width, height);
+  const loadPopup = layerCache(width, height);
+  // Popup sheets (`data-popup-layer`) are their own layer: they drop in from
+  // a little above, growing from 94 % and fading in, and leave the same way,
+  // over the unchanged page behind them.
+  let popup = null, popupSpring = null;
   let layers, source, revision = 0, destroyed = false;
   let until, duration, timer, frame;
   // Motion: page transitions are springs (Motion) sampled onto the native
@@ -64,7 +69,8 @@ export function createLcdRaster(canvas, { width, height }) {
     const moving = Boolean(motion);
     if (moving) drawTransition(motion.kind, motion.from, base, motion.p);
     else lcd.drawImage(base, 0, 0);
-    if (moving || enter) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
+    if (popup) drawPopup(popup);
+    if (moving || enter || popupSpring) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
     if (press && !moving) {
       lcd.fillStyle = 'rgba(198,244,50,0.16)';
       lcd.beginPath();
@@ -105,6 +111,34 @@ export function createLcdRaster(canvas, { width, height }) {
     enterSpring = animate(0, 1, { type: 'spring', visualDuration: 0.26, bounce: 0.22,
       onUpdate: value => { if (enter) { enter.p = value; paint(); } },
       onComplete: () => { enter = null; enterSpring = null; paint(); } });
+  }
+
+  function drawPopup({ bitmap, rect: [x, y, w, h], p }) {
+    const k = 0.94 + 0.06 * p, dw = Math.round(w * k), dh = Math.round(h * k);
+    const dx = x + Math.round((w - dw) / 2), dy = y + Math.round(-6 * (1 - p));
+    lcd.globalAlpha = Math.max(0, Math.min(1, p * 1.4));
+    lcd.drawImage(bitmap, x, y, w, h, dx, dy, dw, dh);
+    lcd.globalAlpha = 1;
+  }
+
+  function animatePopup(to, done) {
+    popupSpring?.stop();
+    if (reduceMotion) { popup.p = to; popupSpring = null; done?.(); return; }
+    const options = to ? { type: 'spring', visualDuration: 0.24, bounce: 0.18 } : { duration: 0.14, ease: [0.4, 0, 1, 1] };
+    popupSpring = animate(popup.p, to, { ...options,
+      onUpdate: value => { if (popup) { popup.p = value; paint(); } },
+      onComplete: () => { popupSpring = null; done?.(); paint(); } });
+  }
+
+  function setPopup(bitmap, rect) {
+    if (bitmap) {
+      const opening = !popup || popup.closing;
+      popup = { bitmap, rect, p: popup?.p ?? 0, closing: false };
+      if (opening) animatePopup(1);
+    } else if (popup && !popup.closing) {
+      popup.closing = true;
+      animatePopup(0, () => { popup = null; });
+    }
   }
 
   function drawTransition(kind, from, to, p) {
@@ -169,20 +203,30 @@ export function createLcdRaster(canvas, { width, height }) {
     const request = ++revision;
     const base = svg.cloneNode(true);
     const feedback = base.querySelector('[data-feedback-overlay]');
-    let top;
+    let top, sheet, sheetRect;
     if (feedback) {
       top = base.cloneNode(false);
       top.append(feedback);
     }
+    const popupNode = base.querySelector('[data-popup-layer]');
+    if (popupNode) {
+      sheetRect = popupNode.getAttribute('data-popup-layer').split(' ').map(Number);
+      sheet = base.cloneNode(false);
+      sheet.append(popupNode);
+    }
     const wanted = transition && transition.id !== lastTransition && !reduceMotion ? transition : null;
     if (transition) lastTransition = transition.id;
-    Promise.all([loadBase(base), top && loadFeedback(top)]).then(bitmaps => {
+    Promise.all([loadBase(base), top && loadFeedback(top), sheet && loadPopup(sheet)]).then(bitmaps => {
       // Decoding is asynchronous. A previous module or hold frame must never
       // replace a newer image after navigation, standby, or unmount.
       if (destroyed || request !== revision) return;
       const previous = layers?.[0];
       layers = bitmaps;
-      if (wanted && previous && previous !== bitmaps[0]) startTransition(wanted.kind, previous);
+      // Opening or closing a popup animates the sheet alone; any other page
+      // change takes the sheet away at once and runs its own transition.
+      if (wanted && wanted.kind !== 'fade' && popup) { popupSpring?.stop(); popupSpring = null; popup = null; }
+      setPopup(bitmaps[2], sheetRect);
+      if (wanted && previous && previous !== bitmaps[0] && !(wanted.kind === 'fade' && popup)) startTransition(wanted.kind, previous);
       const kind = top ? feedback.getAttribute('data-feedback-kind') : '';
       if (kind !== feedbackKey) {
         // A new overlay springs in; an updated one (another knob step) stays put.
@@ -199,6 +243,7 @@ export function createLcdRaster(canvas, { width, height }) {
     destroyed = true;
     spring?.stop();
     enterSpring?.stop();
+    popupSpring?.stop();
     stopAnimation();
     layers = source = null;
   }

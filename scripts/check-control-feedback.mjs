@@ -133,26 +133,26 @@ const sameAccent = pixel => pixel[3] === 255 && accent.every((channel, i) => cha
 // Sliders and position marks are drawn in the white of the grey ramp, never the accent.
 const white = rgb('#f4f1ea')
 const sameWhite = pixel => pixel[3] === 255 && white.every((channel, i) => channel === pixel[i])
-// Pixel icons are 6 × 6 cells of 2 × 2 px, drawn 2 px inside a 16 px box. Probe
+// Pixel icons are 12 × 12 single-pixel cells, drawn 2 px inside a 16 px box. Probe
 // a spread of lit cells (any grey) and of unlit cells enclosed by lit ones.
 function probesFor(kind, origin, background) {
   const rows = iconBitmaps[kind], lit = [], holes = []
   rows.forEach((row, y) => [...row].forEach((cell, x) => {
-    if (cell !== '.') lit.push([x * 2 + 2, y * 2 + 2])
-    else if (/[^.]/.test(row.slice(0, x)) && /[^.]/.test(row.slice(x + 1))) holes.push([x * 2 + 2, y * 2 + 2])
+    if (cell !== '.') lit.push([x + 2, y + 2])
+    else if (/[^.]/.test(row.slice(0, x)) && /[^.]/.test(row.slice(x + 1))) holes.push([x + 2, y + 2])
   }))
   const spread = (list, n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[Math.floor(i * list.length / n)])
   return { origin, background, ink: spread(lit, 5), gaps: spread(holes, 3) }
 }
-// The top slider draws its icon at (28, 8); the mute badge sits at (142, 0).
+// The top slider draws its icon at (28, 8); the mute badge sits at (142, 0) on content pages.
 const iconProbes = {
   volume: probesFor('volume', [28, 8], raised),
   light: probesFor('lamp', [28, 8], raised),
   mute: probesFor('mute', [142, 0], glass),
 }
 const sameColor = (a, b) => a[3] === 255 && b.every((channel, i) => Math.abs(channel - a[i]) <= 2)
-function checkPaintedIcon(kind) {
-  const { origin, ink, gaps, background } = iconProbes[kind]
+function checkPaintedIcon(kind, at) {
+  const { ink, gaps, background } = iconProbes[kind], origin = at ?? iconProbes[kind].origin
   const points = [...ink, ...gaps].map(([x, y]) => [x + origin[0], y + origin[1]])
   return waitForPixels(points, colors => colors.every((pixel, index) => !sameColor(pixel, background) === (index < ink.length)), kind + ' icon missing from visible LCD')
 }
@@ -178,7 +178,9 @@ async function verifyMeter(kind) {
 
 async function muteIcon() {
   for (const surface of await bothScreens.all()) await surface.locator('[data-status-icon=mute]').waitFor({ state: 'visible' })
-  await checkPaintedIcon('mute')
+  // The badge sits at (142, 0) on content pages and 4 px lower under a header.
+  const transform = await bothScreens.first().locator('[data-status-icon=mute]').getAttribute('transform')
+  await checkPaintedIcon('mute', transform.match(/-?\d+/g).map(Number))
 }
 
 async function checkFade() {

@@ -196,8 +196,8 @@
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "7c145bef",
-    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a row of four large monochrome pixel icons (albums, now playing, single / slideshow, settings) in one framed line-art style (settings is two slider bars inside a frame), with no backing tile and no text; the current one is white with a short bar under it. After the single / slideshow toggle the overlay stays open; the notice \"Single photo\" or \"Slideshow\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo single / slideshow toggle only controls photos; music playback is controlled from the phone or computer."
+    "sourceHash": "9f02e9e5",
+    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a rounded, translucent sheet inset 7 px from the sides and 6 px from the top, which drops in from slightly above while growing and fading in, and fades out on close; inside, a row of four large monochrome pixel icons (albums, now playing, single / slideshow, settings) in one framed line-art style (settings is two slider bars inside a frame), with no backing tile and no text; the current one is white with a short bar under it. After the single / slideshow toggle the overlay stays open; the notice \"Single photo\" or \"Slideshow\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo single / slideshow toggle only controls photos; music playback is controlled from the phone or computer."
   },
   "nav.quick.check.1": {
     "sourceHash": "b9d3aa6b",
@@ -252,8 +252,8 @@
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "5bb27d45",
-    "en": "A tap on Photos opens a partial overlay at the top with four large black, white and grey pixel icons, without text or backing tiles: albums (My photos: albums → photo grid), the playing album (album name list), the single / slideshow toggle, and photo settings (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After the single / slideshow toggle the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: picking a thumbnail in My photos shows that photo full screen and stays there. After the slideshow is switched on by hand, it continues from that photo and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
+    "sourceHash": "e1b2e878",
+    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large black, white and grey pixel icons, without text or backing tiles: albums (My photos: albums → photo grid), the playing album (album name list), the single / slideshow toggle, and photo settings (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After the single / slideshow toggle the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: picking a thumbnail in My photos shows that photo full screen and stays there. After the slideshow is switched on by hand, it continues from that photo and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
   },
   "module.photos.check.1": {
     "sourceHash": "79924feb",
@@ -308,8 +308,8 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "3e4374a8",
-    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, with a column of small grey carousel dots on the right showing the group. Each group shows its name centred at the top (Sound effects, RGB lighting, System), so the function is clear at first glance. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then five small swatches when static or eight effect icon keys when dynamic. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
+    "sourceHash": "4167b739",
+    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, with a column of small grey carousel dots on the right showing the group; content keeps the same 7 px margin on both sides and the dots sit in the right margin. Each group shows its name centred at the top (Sound effects, RGB lighting, System), so the function is clear at first glance. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then eight colour blocks when static or eight effect icon keys when dynamic, both in the same 4 × 2 grid across the width. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
   },
   "module.settings.check.1": {
     "sourceHash": "29e59f4e",
@@ -480,12 +480,12 @@
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "6a345b8c",
-    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows five small swatches (14 × 14 px, still in 32 × 32 px targets) in common gaming-light colours: esports red, neon pink, cyber purple, electric blue and aurora cyan; the chosen colour gets only a 1 px white ring, with its name below. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off and brightness use the LIGHT knob and are not repeated here. Swatches and effects apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
+    "sourceHash": "e2f52513",
+    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows eight colour blocks (24 × 18 px, in targets of about 36 × 32 px) in the same 4 × 2 grid as the dynamic effect icons, filling the width, with common gaming-light colours in spectrum order: esports red, lava orange, acid green, aurora cyan, electric blue, cyber purple, neon pink and frost white. No colour names are shown; the chosen colour gets only a 1 px white ring. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off and brightness use the LIGHT knob and are not repeated here. Swatches and effects apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "d005745f",
-    "en": "In static mode tap each of the five swatches and confirm that the ring, the colour name and the strip colour update."
+    "sourceHash": "6e70e2ca",
+    "en": "In static mode tap each of the eight colour blocks and confirm that no colour text appears and that the ring and the strip colour update."
   },
   "settings.rgb.check.2": {
     "sourceHash": "7518edb9",
@@ -1180,8 +1180,8 @@
     "en": "Choose static → tap a recommended swatch"
   },
   "path.modules.settings.rgb.static.result": {
-    "sourceHash": "0ea95473",
-    "en": "Esports red, neon pink, cyber purple, electric blue, aurora cyan; selection frame and strip colour in step"
+    "sourceHash": "0b83b267",
+    "en": "Esports red, lava orange, acid green, aurora cyan, electric blue, cyber purple, neon pink, frost white; selection frame and strip colour in step"
   },
   "path.modules.settings.rgb.dynamic": {
     "sourceHash": "3965a280",
