@@ -63,3 +63,13 @@ export const metrics = {
   rail: 157,          // x of the scroll bar and carousel dots
   icon: 16            // icon box; pixel icons are 12 × 12 bitmaps inside it
 }
+
+// Simulator theme switch: the accent and its focus tint. Lime is the
+// default; vibrant orange and a soft night yellow (like the warm tone of a
+// phone's night mode) are alternatives that keep text contrast.
+export const lcdThemes = {
+  lime: { accent: '#c6f432', selection: '#232c10' },    // 青柠绿
+  orange: { accent: '#ff8a2a', selection: '#33200f' },  // 活力橙
+  night: { accent: '#ffd66b', selection: '#2f2812' }    // 夜间暖黄
+}
+export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄' }

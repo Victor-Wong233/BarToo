@@ -45,30 +45,18 @@ try {
     assert.equal(await media.textContent(), '音频关闭')
   }
 
-  // Start with an audible session and a non-default brightness; enable the weekly alarm in its LCD menu.
+  // Start with an audible session and a non-default brightness; enable the alarm from the app bench.
   await root.locator('[data-dial=light][data-step="1"]').click()
   assert.equal(await media.textContent(), '播放中')
   const originalOpacity = await stripOpacity()
   const savedLight = await root.locator('[data-val=light]').textContent()
   assert(originalOpacity > 0)
-  await root.locator('[data-module-key=settings]').click()
-  for (let i = 0; i < 5; i++) await lcd.press('ArrowUp') // 第六组：定时
-  await row(0).filter({ hasText: '定时开机' }).click()
-  await lcd.press('ArrowUp')
-  await lcd.press('ArrowUp')
-  await row(2).filter({ hasText: '分钟' }).click()
-  await row(1).filter({ hasText: '01' }).click()
-  // Rows no longer echo their value on the right; reopen the list to read it.
-  await row(2).filter({ hasText: '分钟' }).click()
-  assert.match(await lcd.locator('[data-action-row]:has([data-checked])').textContent(), /01/)
-  await lcd.locator('[data-screen-back]').click()
-  await lcd.press('ArrowDown')
-  assert.equal(await row(0).locator('[data-switch=off]').count(), 1)
-  await row(0).click()
-  assert.equal(await row(0).locator('[data-switch=on]').count(), 1)
-  await row(1).filter({ hasText: '小时' }).click()
-  assert.match(await lcd.locator('[data-action-row]:has([data-checked])').textContent(), /08/)
-  await lcd.locator('[data-screen-back]').click()
+  // Scheduled power on is an app setting, not an LCD screen: the test bench
+  // stands in for the app and sets it to the next minute (08:01).
+  const appWake = root.locator('[data-app-wake]')
+  assert.equal(await appWake.textContent(), 'App：下一分钟定时开机')
+  await appWake.click()
+  assert.equal(await appWake.textContent(), 'App：关闭定时开机')
   await holdForStandby()
 
   const remaining = due - await page.evaluate(() => Date.now())

@@ -130,21 +130,24 @@ function hasAccent(pixel, background, ink = accent) {
   return pixel[3] === 255 && squaredDistance(ink) < squaredDistance(background)
 }
 const sameAccent = pixel => pixel[3] === 255 && accent.every((channel, i) => channel === pixel[i])
-// Pixel icons are 12 × 12 colour bitmaps drawn 2 px inside a 16 px box. Probe
-// a spread of lit cells (any colour) and of unlit cells enclosed by lit ones.
+// Sliders and position marks are drawn in the white of the grey ramp, never the accent.
+const white = rgb('#f4f1ea')
+const sameWhite = pixel => pixel[3] === 255 && white.every((channel, i) => channel === pixel[i])
+// Pixel icons are 6 × 6 cells of 2 × 2 px, drawn 2 px inside a 16 px box. Probe
+// a spread of lit cells (any grey) and of unlit cells enclosed by lit ones.
 function probesFor(kind, origin, background) {
   const rows = iconBitmaps[kind], lit = [], holes = []
   rows.forEach((row, y) => [...row].forEach((cell, x) => {
-    if (cell !== '.') lit.push([x + 2, y + 2])
-    else if (/[^.]/.test(row.slice(0, x)) && /[^.]/.test(row.slice(x + 1))) holes.push([x + 2, y + 2])
+    if (cell !== '.') lit.push([x * 2 + 2, y * 2 + 2])
+    else if (/[^.]/.test(row.slice(0, x)) && /[^.]/.test(row.slice(x + 1))) holes.push([x * 2 + 2, y * 2 + 2])
   }))
   const spread = (list, n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[Math.floor(i * list.length / n)])
   return { origin, background, ink: spread(lit, 5), gaps: spread(holes, 3) }
 }
-// The knob capsule draws its icon at (39, 103); the mute badge sits at (142, 0).
+// The top slider draws its icon at (28, 8); the mute badge sits at (142, 0).
 const iconProbes = {
-  volume: probesFor('volume', [39, 103], raised),
-  light: probesFor('lamp', [39, 103], raised),
+  volume: probesFor('volume', [28, 8], raised),
+  light: probesFor('lamp', [28, 8], raised),
   mute: probesFor('mute', [142, 0], glass),
 }
 const sameColor = (a, b) => a[3] === 255 && b.every((channel, i) => Math.abs(channel - a[i]) <= 2)
@@ -161,8 +164,9 @@ async function verifyMeter(kind) {
     const meter = surface.locator('[data-feedback-overlay]')
     const icon = meter.locator('[data-feedback-icon="' + kind + '"]')
     await icon.waitFor({ state: 'visible' })
-    assert(await icon.locator('path').count() > 1, 'Colour icon is missing painted geometry')
-    assert.equal(Number(await meter.locator('[data-meter-value]').textContent()), value)
+    assert(await icon.locator('path').count() > 1, 'Shaded icon is missing painted geometry')
+    assert.equal(Number(await meter.locator('[data-meter-value]').getAttribute('data-meter-value')), value)
+    assert.equal(await meter.locator('[data-lcd-text]').count(), 0, 'Control feedback shows no text')
     const track = await meter.locator('[data-meter-track]').evaluate(el => ({ w: el.getBBox().width, h: el.getBBox().height }))
     const fill = await meter.locator('[data-meter-fill]').evaluate(el => el.getBBox().width)
     assert(track.h > 0 && track.w > 10 * track.h, 'Meter must have a thin horizontal track')
@@ -179,7 +183,7 @@ async function muteIcon() {
 async function checkFade() {
   // This position in the meter track sits over a static, unlettered area
   // of the default watch face even when the displayed time changes.
-  const probe = [[70, 111]]
+  const probe = [[52, 15]]
   const [baseline] = await waitForPixels(probe, ([c]) => c[3] === 255, 'Initial watch face missing')
   const start = performance.now()
   await wheel('volume')
@@ -195,7 +199,7 @@ async function checkFade() {
   await wheel('light')
   assert.equal(await overlay.count(), 1)
   assert.equal(await overlay.getAttribute('data-feedback-kind'), 'light')
-  await waitForPixels(probe, ([c]) => sameAccent(c), 'Meter fill missing before fade')
+  await waitForPixels(probe, ([c]) => sameWhite(c), 'Meter fill missing before fade')
   const [pixels, curve] = await Promise.all([rasterSamples(probe, ttl + 250), app.evaluate(ms => new Promise((done, fail) => {
     const t = performance.now(), samples = []
     const frame = () => {
@@ -213,9 +217,9 @@ async function checkFade() {
   assert(curve.samples.filter(x => x > 0 && x < 1).length >= 2, 'Fade did not pass through multiple intermediate opacities')
   assert(curve.samples.every((x, i, a) => !i || x <= a[i - 1] + .01), 'Opacity increased during uninterrupted fade')
   assert(curve.ms >= ttl * .75 && curve.ms <= ttl + 500, 'Fade duration disagrees with the function map')
-  const contrast = pixels.map(([color]) => Math.max(...accent.map((_, i) => Math.abs(color[i] - baseline[i]))))
+  const contrast = pixels.map(([color]) => Math.max(...white.map((_, i) => Math.abs(color[i] - baseline[i]))))
   const first = contrast[0], last = contrast.at(-1)
-  assert(sameAccent(pixels[0][0]) && first > 0 && last === 0, 'Visible meter did not return to the watch face')
+  assert(sameWhite(pixels[0][0]) && first > 0 && last === 0, 'Visible meter did not return to the watch face')
   assert.deepEqual(pixels.at(-1)[0], baseline)
   assert(contrast.every((value, i) => !i || value <= contrast[i - 1] + 1), 'Visible meter became more opaque during fade')
   const intermediate = new Set(contrast.filter(value => value > last && value < first))
@@ -224,8 +228,8 @@ async function checkFade() {
 }
 
 try {
-  await check('01 · VOL 喇叭图标、数值与竖条', () => verifyMeter('volume'))
-  await check('02 · LIGHT 灯光图标、数值与竖条', () => verifyMeter('light'))
+  await check('01 · VOL 顶部横向滑条：喇叭图标与填充，无文字', () => verifyMeter('volume'))
+  await check('02 · LIGHT 顶部横向滑条：灯光图标与填充，无文字', () => verifyMeter('light'))
   await check('03 · 静音标志跨页面，转动实体旋钮解除静音', async () => {
     await dial('volume').click()
     await muteIcon()
@@ -238,7 +242,7 @@ try {
     await wheel('volume')
     assert.equal(await device.getAttribute('data-muted'), 'false')
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
-    assert((await caption()).includes('声音'))
+    assert((await caption()).includes('音效'))
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
     await waitForPixels([[151, 6], [153, 8]], colors => colors.every(c => !sameColor(c, danger)), 'Mute X remained painted after restoring volume')
   })
@@ -248,8 +252,8 @@ try {
       await device.locator('[data-module-key=' + key + ']').click()
       await lcd.click()
       assert.equal(await device.getAttribute('data-page'),picker)
-      // Popups: the shared gear (faces, lyric styles), the photo bar's second icon, the pixel list's third row.
-      const enter=key==='photo'?row(1):key==='pixel'?row(2):lcd.locator('[data-screen-command=settings]')
+      // The header gear (faces, pixel playback, lyric effects) or the photo bar's second icon.
+      const enter=key==='photo'?row(1):lcd.locator('[data-screen-command=settings]')
       await enter.click()
       assert.equal(await device.getAttribute('data-page'),prefs)
       await swipe('right')
@@ -266,7 +270,6 @@ try {
   })
   await check('06 · 触摸每种静态预设色块，与机身灯带实际渲染色一致', async () => {
     await device.locator('[data-module-key=settings]').click()
-    await swipe('up')
     await swipe('up')
     assert((await caption()).includes('RGB'))
     const colors = []
@@ -287,14 +290,14 @@ try {
     assert.equal(new Set(colors.map(c => c.paint)).size, lampColors.length)
     report.evidence.colors = colors
   })
-  await check('07 · 长按电源时可见 LCD 进度条增长，进入待机后清屏', async () => {
+  await check('07 · 长按电源时顶部滑条增长，进入待机后清屏', async () => {
     const button = device.locator('.bt-buttons [data-act=power]')
     await button.hover()
     await page.mouse.down()
     try {
-      const points = [[30, 109], [80, 109], [124, 109]]
+      const points = [[52, 15], [88, 15], [124, 15]]
       const samples = await rasterSamples(points, behavior.powerHoldMs + 150)
-      const patterns = samples.map(colors => colors.map(color => Number(sameAccent(color))).join(''))
+      const patterns = samples.map(colors => colors.map(color => Number(sameWhite(color))).join(''))
       const early = patterns.indexOf('100'), middle = patterns.indexOf('110'), late = patterns.indexOf('111')
       assert(early >= 0 && middle > early && late > middle, 'Visible standby progress bar failed to grow')
       await app.waitForFunction(() => document.querySelector('[data-testid=device]').dataset.standby === 'true')

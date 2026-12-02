@@ -103,13 +103,15 @@ async function gestures(w, dpr) {
       await f.tap(80,64)
       await expected(h.host,{page:'faces'},task+' 点开列表')
       const before=await snapshot(h.host)
-      // The face list is a popup sheet: a tap above it closes the popup.
-      // A tap during the opening glide or the sheet's entrance hits the moving
-      // frame, so wait until both rest.
+      // The face list is a sub page with the shared header. A tap on the title
+      // band does nothing; the back key on the left closes it. A tap during the
+      // entrance hits the moving frame, so wait until it rests.
       await settled(h.host)
       await h.page.waitForFunction(()=>![...document.querySelectorAll('#device-host [data-touch] canvas')].some(c=>c.dataset.moving))
-      await f.tap(90,14)
-      await expected(h.host,{page:'clock'},task+' 点弹窗外关闭')
+      await f.tap(80,14)
+      await expected(h.host,{page:'faces'},task+' 点标题空白不响应')
+      await f.tap(12,14)
+      await expected(h.host,{page:'clock'},task+' 顶栏返回关闭')
       await f.tap(80,64)
       await expected(h.host,{page:'faces',cursor:before.cursor},task+' 重新打开列表')
       await settled(h.host)

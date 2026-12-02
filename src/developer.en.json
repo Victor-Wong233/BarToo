@@ -84,24 +84,24 @@
     "en": "Wireframe templates"
   },
   "hardware.wireframe.description": {
-    "sourceHash": "a2a208de",
-    "en": "The independent 160 × 128 sketch links templates and touch regions to operation paths. D01 provides direct entry into modules and scenarios. Four templates and two-row lists remain under review before visual refinement. The interaction and visual standard (palette, targets, safe area, type, icons, motion and language checks) is docs/lcd-standard.md."
+    "sourceHash": "1cb90b97",
+    "en": "The standalone wireframe marks standard frames, regions and connected operation paths in native 160 × 128 coordinates. D01 keeps the \"walkthrough start\" entry, so the wireframe can jump to a module or scenario without finishing first-run setup on the formal device. Jumps, restarts and later actions in the wireframe use only wireframe progress. Four frame types and the two-row list are used for walkthroughs; the partial popup frame now covers only the photo overlay, and other entries are lists with the shared header. After wireframe acceptance the work moves to high fidelity. The interaction and visual standard (grey icons, position marks, touch targets, safe area, type sizes, motion, the Apple HIG review and the multilingual self-check) is in docs/lcd-standard.md."
   },
   "hardware.wireframe.check.1": {
     "sourceHash": "4e637aea",
-    "en": "Choose a template, page and language. Inspect its feature and path, then tap its active regions and back button."
+    "en": "From the admin wireframe entry choose a frame, page and language; the owning feature and device path show. Tap valid areas such as back, content and settings, and check the state or picture each one leads to."
   },
   "hardware.wireframe.check.2": {
     "sourceHash": "27723a82",
-    "en": "Compare visual and hit bounds at 1× and 2×. Test crossing regions, cancelling holds and using back/settings under mute and knob overlays."
+    "en": "On the native canvas and at 2× integer scale check visual areas, hit areas and blank margins. Retest release across regions, long-press cancel, and that mute and knob overlays do not cover back or settings."
   },
   "hardware.wireframe.check.3": {
     "sourceHash": "1869a838",
-    "en": "Record native screenshots, simulated touch, human observations and hardware results separately. Note page, version, language, input, feedback and open issues."
+    "en": "Record native images, automated touch events, human impressions and prototype observations separately. A wireframe review record includes page, spec version, language, input, feedback and items to fix."
   },
   "hardware.wireframe.check.4": {
     "sourceHash": "0ae50007",
-    "en": "Leave the device on first-run setup, enter Photos from the sketch and return. Confirm the device retains its own setup, language and face."
+    "en": "With the formal device on the language page, enter Photos from the walkthrough start in the standalone wireframe, then return to the formal device. First-run setup is still where it was; a formal device that was already set up keeps its own language and face."
   },
   "hardware.mobile-preview.title": {
     "sourceHash": "0b56c00b",
@@ -176,36 +176,36 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "cba9dff6",
-    "en": "On level one, left/right swipes only switch modules and up/down swipes change content within the module: next face, next photo, next pixel work, next lyric theme, next settings group. A tap opens the module's local popup; a long press goes straight to the module's settings. Popups have no title and no back key; a tap outside the popup closes it. The face and lyric popups keep a small colour gear fixed at the top right that opens the module's settings. Sub pages keep a centred function title without an icon; the back mark at the top left is smaller, but its target stays 36 × 32 px, and a right swipe also goes back one level. Only list pages follow the finger continuously; after release they glide with the finger's speed, stop on a whole row and bounce past either end. Dragging does not move the focus, and a 1 px line on the right shows the list position. Switching modules shows only a row of small dots at the bottom, with the current module as a short bar in its colour; settings groups use small vertical dots on the right; changing faces with up/down shows no dots. Blank space in the settings carousel and in lists does not select the focused item."
+    "sourceHash": "807fe28f",
+    "en": "Level-one pages use left and right swipes only to switch modules; up and down swipes change content at the same level: watch face, photo, pixel work, lyric effect or settings group. A tap opens the current module's entry and a long press goes straight to its settings. Only Photos keeps a partial overlay: four large icons in a row at the top, closed by a tap outside it. The entries of the clock, pixel and lyrics modules are sub pages with the shared header: a back mark on the left (36 × 32 px target), a centred title, and a gear on the right (36 × 32 px target) that opens the module's settings. The title area in the middle of the header is blank and ignores taps. A right swipe also goes back one level. Only pages made of list rows follow the finger; after release they glide with the finger's speed, stop on a whole row and bounce at both ends. Dragging does not change the focus, and a 1 px line on the right shows the list position. Position marks (the right-hand line, the vertical carousel dots and the module dots at the bottom) all use a black-white-black grey ramp: the current position is brightest and its neighbours step darker, never the theme colour. Blank space in the settings carousel and in lists does not select the focused item."
   },
   "nav.touch.check.1": {
-    "sourceHash": "07e036b1",
-    "en": "Enter the same settings page from the popup gear and from a long press; Back returns to the real entry point each time. A tap outside a popup closes it, and sub page gestures do not leak to level one."
+    "sourceHash": "bba757cc",
+    "en": "Enter the same settings page from the header gear and from a long press, then go back to each real entry. Tap outside the photo overlay to close it. A tap on the blank title area of the face list header does not close the page, and sub-page gestures never reach level one."
   },
   "nav.touch.check.2": {
     "sourceHash": "09141e59",
-    "en": "Compare a tap, a shaky tap, a long press, a diagonal swipe, a cancel, a release on another row and a tap on blank sub page space; each triggers at most one action. Before running factory reset again, check the second confirmation and the blank-space guard."
+    "en": "Compare a light tap, a tap with jitter, a long press, a diagonal swipe, a cancel, a release on another row and a tap on blank sub-page space; each triggers at most one action. Before running a factory reset again, check the second confirmation and the blank-space guard."
   },
   "nav.touch.check.3": {
     "sourceHash": "49f56d1e",
-    "en": "Tap a valid item directly on its content or icon and check the selection feedback. In a list, drag slowly, flick fast and pull past both ends; check that it follows the finger, glides with momentum, bounces back and rests on a whole row, and that nothing applies without confirmation."
+    "en": "Pick valid items directly from content or icons and check the selected state. In lists, drag slowly, flick fast and pull past both ends; check that the list follows the finger, glides, bounces and stops on a whole row, and that nothing is applied without confirmation."
   },
   "nav.quick.title": {
     "sourceHash": "6e1e07c1",
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "900ee696",
-    "en": "A tap on each module opens its own local popup over the current content, without a title: the face list with the current face checked; for photos, a row of four colour icons without text at the top (albums, album now playing, single/slideshow toggle, settings); for pixel art, a three-item list (My works, Recommended, Pixel settings); for lyrics, the theme list. The gear at the top right of the face and lyric popups opens the module's settings. A tap outside the popup closes it. The photo single/slideshow toggle only controls photos; music play and pause are controlled from the phone or computer."
+    "sourceHash": "7a646ec6",
+    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a row of four large black, white and grey pixel icons (albums, now playing, single / slideshow, settings) with no backing tile and no text, and a short bar under the current one. After the single / slideshow toggle the overlay stays open; the notice \"Single photo\" or \"Slideshow\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo single / slideshow toggle only controls photos; music playback is controlled from the phone or computer."
   },
   "nav.quick.check.1": {
-    "sourceHash": "215af380",
-    "en": "Tap each module and check the popup content and the current selection; the four photo icons are recognisable without text."
+    "sourceHash": "b9d3aa6b",
+    "en": "Tap each module and check the entry content and the current selection. The four photo icons are recognisable without text or backing tiles."
   },
   "nav.quick.check.2": {
-    "sourceHash": "da05efcc",
-    "en": "Open the album list from the photo popup and go back: first to the photo popup, then a tap outside it returns to the photo content. Blank space in sub page lists does not change the option; entering albums with a long press on the content returns to that content in one step."
+    "sourceHash": "a0d612ed",
+    "en": "Tap the single / slideshow toggle in the photo overlay: the notice shows in the middle of the screen and the overlay stays open until a tap on blank space outside it. From the photo overlay open the album list and go back: it returns to the overlay first. Entering albums from a long press on the content returns to the content in one step."
   },
   "nav.onboarding.title": {
     "sourceHash": "d76edf14",
@@ -232,92 +232,92 @@
     "en": "Clock faces"
   },
   "module.clock.description": {
-    "sourceHash": "a57d8e89",
-    "en": "The device ships six switchable watch faces. Swiping up or down on the face changes it directly, with no text overlay and no dots. A tap opens an untitled face list popup used only for quick switching, with the current face checked. The popup's top-right gear and a long press on the full screen open the same face settings: 24-hour time is a switch; date format (month day, MM/DD, yyyy-mm-dd) and temperature unit (°C/°F) open an option list. The sketch trials the default face and six designs (see behavior.watchfaces); a selection goes full screen and a refresh keeps the last face."
+    "sourceHash": "030ddac3",
+    "en": "The device has six switchable watch faces. On the clock page an up or down swipe changes the face at once, with no text and no carousel dots. A tap opens the face list as a sub page with the shared header: back on the left, the title in the middle and a gear at the top right. The list is only for quick switching and marks the current face with a check (a pixel icon with no round backing). The header gear and a long press on the full screen open the same clock settings: 24-hour time is a switch, while date format (month day, MM/DD, yyyy-mm-dd) and temperature unit (°C / °F) open option lists. Time and date formats are set only in the clock settings; the Settings module does not repeat them. The trial default face and the six designs are in behavior.watchfaces. A chosen face shows full screen and is remembered after a reload."
   },
   "module.clock.check.1": {
-    "sourceHash": "8bd84346",
-    "en": "Browse all six names and previews. Swipe, choose from the picker, leave the module and refresh to check the selected face."
+    "sourceHash": "4fd369bf",
+    "en": "Check the name, preview and full view of all six faces. After swiping, picking from the list, switching modules and reloading, check the current face."
   },
   "module.clock.check.2": {
-    "sourceHash": "c1877ff7",
-    "en": "Enter from the popup's settings icon and return to the popup; enter with a long press on the full screen and return to the full screen. Switch 12/24-hour time, date format and °C/°F, and check the values and where they apply."
+    "sourceHash": "e5039088",
+    "en": "Enter from the list header gear and go back to the list; enter from a long press on the full screen and go back to the full screen. Toggle 12/24-hour time, date format and °C/°F, and check each value and where it shows."
   },
   "module.clock.check.3": {
     "sourceHash": "dbb1924f",
-    "en": "Use fixed time to compare all faces at native size and 2×. Check date, time, seconds, status and room for mute and controls."
+    "en": "With a fixed simulated time, review all six faces at 160 × 128 and at 2× integer scale; check time, date, seconds progress and status. Keep the top of the screen clear for the mute mark and controls."
   },
   "module.photos.title": {
     "sourceHash": "de93c953",
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "aa3394de",
-    "en": "A tap on photos opens a local overlay at the top with four colour pixel icons and no text: albums (My photos: album → photo grid), album now playing (album name list), single/slideshow toggle, and photo settings (playback speed, slideshow theme, order, reverse order, show clock, show weather; theme and order open an option list, the last three are switches). A tap outside the overlay closes it. On the content page, up/down pages through the current album; a long press goes straight to the now-playing album list. D02: picking a thumbnail in My photos shows that photo full screen and holds it; after switching to slideshow manually it continues from that photo and changes after one full interval. Browsing in the overlay and menus pauses the slideshow, and the timer restarts on return."
+    "sourceHash": "5bb27d45",
+    "en": "A tap on Photos opens a partial overlay at the top with four large black, white and grey pixel icons, without text or backing tiles: albums (My photos: albums → photo grid), the playing album (album name list), the single / slideshow toggle, and photo settings (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After the single / slideshow toggle the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: picking a thumbnail in My photos shows that photo full screen and stays there. After the slideshow is switched on by hand, it continues from that photo and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
   },
   "module.photos.check.1": {
-    "sourceHash": "7f36e83f",
-    "en": "Switch albums from the overlay and with a long press, and compare the back stacks. During a slideshow, pick another photo in My photos and wait more than two intervals; it stays full screen on that photo. After tapping the slideshow icon the timer restarts from that photo and the next photo in the queue appears after one interval."
+    "sourceHash": "79924feb",
+    "en": "Switch albums from the overlay and from a long press and compare the back stacks. During a slideshow, pick another photo in My photos and wait more than two intervals: it stays on the chosen photo. Tap the slideshow icon: the overlay stays; after a tap on blank space closes it, the timer restarts from that photo and the next photo in the queue shows after one interval."
   },
   "module.photos.check.2": {
-    "sourceHash": "d11f4546",
-    "en": "Just before a slideshow change, open the overlay and stay longer than two intervals; on return the same photo shows and it changes only after a full interval. In single mode, waiting the same time keeps the photo."
+    "sourceHash": "b43a648e",
+    "en": "Open the overlay just before a slide change and stay for more than two intervals: the same photo is still shown on return, and it changes only after a full interval. Single mode keeps the photo for the same wait. Normal playback shows no photo information at the bottom."
   },
   "module.photos.check.3": {
     "sourceHash": "761fe68a",
-    "en": "Try forward/reverse order and overlays. Keep the source album intact. Check empty albums and unavailable weather have explicit states."
+    "en": "Toggle order / reverse and the overlays, and confirm the App album is not modified. Empty albums and missing weather data have clear states and never show made-up weather."
   },
   "module.pixel.title": {
     "sourceHash": "a48959ba",
     "en": "Pixel art"
   },
   "module.pixel.description": {
-    "sourceHash": "6a8ad8d4",
-    "en": "A tap opens the pixel popup with three items only: My works, Recommended and Pixel settings. The first two switch the playing category; the third opens the pixel settings sub page: playback duration (play once, or 3, 5, 10, 15, 30, 60 seconds) and playback border, with only an entry mark on the right of each row. A long press also opens pixel settings. The sketch trials playing a whole category when it is picked, picking a single work, and swiping up/down through works in the current category. Play once follows the animation cycle; stills use 5 seconds for that option for now."
+    "sourceHash": "b5265e5b",
+    "en": "A tap opens the pixel playback sub page: the shared header has back on the left and a gear at the top right for pixel settings, and the list has only two playback options, My creations and Recommended; a tap switches the playing category. The pixel settings sub page has playback duration (play once, or 3, 5, 10, 15, 30, 60 s) and playback border, with only an enter mark on the right of each row. A long press opens the same settings. Pixel art plays in a 1:1 area of 128 × 128 px, centred horizontally; the playback border decides the remaining strips on the left and right. Three are simulated for now: no border (default, black sides), ambient light (soft bands in the work's main colour) and pixel frame (a checker pixel border). In the trial a category plays as a whole, and up and down swipes change the work within it. \"Play once\" follows the animation cycle; still images use 5 s at that setting."
   },
   "module.pixel.check.1": {
-    "sourceHash": "36a0e561",
-    "en": "Browse two categories and switch to one piece. An empty category prompts the user to add art in the app."
+    "sourceHash": "081ff27b",
+    "en": "Choose both categories and browse their works. An empty category asks the person to add works in the App."
   },
   "module.pixel.check.2": {
-    "sourceHash": "37c0f4be",
-    "en": "A category advances after the chosen interval. One cycle completes the animation or waits five seconds for a still. Single-piece playback retains that piece."
+    "sourceHash": "57d68c4d",
+    "en": "In category mode the next work shows after the set duration. An animation set to \"play once\" changes after one cycle; a still image changes after 5 s."
   },
   "module.pixel.check.3": {
-    "sourceHash": "355dff2d",
-    "en": "Enter the same settings with a long press on the content and from the popup's third item; check the seven duration options, the border preview and returning the way you came."
+    "sourceHash": "b35979c7",
+    "en": "Open the same settings from a long press and from the header gear; check the seven durations and the way back. Switch the three borders one by one and check that the work stays in the horizontally centred 128 × 128 px area, with no border by default."
   },
   "module.lyrics.title": {
     "sourceHash": "c12e7692",
     "en": "Lyrics"
   },
   "module.lyrics.description": {
-    "sourceHash": "1b2f506c",
-    "en": "Lyrics configurations show lyrics with no theme name or icon at the top, leaving room for the lyrics; a thin progress line at the bottom shows the song's progress without a time code. Swiping up or down on the lyrics changes the lyric theme directly, without a toast. A tap opens the theme list popup; its top-right gear or a long press opens lyric playback settings, where one page chooses fixed style (default) or auto mix. The sketch trials rotating the theme on each valid track change, keeping it within a song, and leaving auto mix after a manual theme choice. Changing the theme keeps the track and progress."
+    "sourceHash": "52dd9652",
+    "en": "The lyrics configuration shows lyrics with no effect name or icon at the top, leaving room for the words. A thin grey bar at the bottom shows song progress, with no timecode. Lyrics use five widely used animated text effects: karaoke fill (default, colours the line character by character from left to right), bouncing characters, fade and scroll up, typewriter and neon pulse, all animating continuously. An up or down swipe on the lyrics page changes the effect with no notice. A tap opens the lyric effects sub page (shared header with a gear at the top right); a long press or the gear opens lyric playback settings, where one page chooses a fixed effect (default) or automatic mix. In the trial each valid track change rotates the effect, it stays the same within a track, and picking an effect by hand leaves the mix. Changing the effect keeps the track and progress."
   },
   "module.lyrics.check.1": {
-    "sourceHash": "8b2dab18",
-    "en": "During playback choose a style. Check fixed mode at both entries and uninterrupted track progress."
+    "sourceHash": "a3a70cb0",
+    "en": "Choose each of the five effects and check that the animation keeps running and karaoke fill is the default. Pick an effect during playback: track, progress and audio continue, and the other entry shows the same setting."
   },
   "module.lyrics.check.2": {
-    "sourceHash": "07b61ca6",
-    "en": "Mix automatically and change tracks. Check the style changes only at track start, missing lyrics clear old words and Basic omits the module."
+    "sourceHash": "e42bf8a0",
+    "en": "Choose automatic mix and change tracks: the effect is chosen only at the start of each track. Missing lyrics clear the old text, and the basic configuration has no lyrics page at level one."
   },
   "module.settings.title": {
     "sourceHash": "c2c5dfce",
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "5744be47",
-    "en": "Settings is a vertical carousel of seven groups: sound, display, RGB light, connection, time, timers and system, with a column of small dots on the right marking the group. Groups show no name; icons and block layouts make each function clear: a single-item group uses one large block, multi-item groups use rounded colour rows. Switches, steppers and segments apply in place. Option rows with text on both sides show no current value on the right, only an entry mark; tapping the row opens an option list or sub page, and Back keeps the group. Volume, mute, light on/off and brightness, source switching and screen on/off are handled by the physical buttons and knobs, so they are no longer in settings and only show button feedback."
+    "sourceHash": "e8b48fbb",
+    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, with a column of small grey carousel dots on the right showing the group. Groups have no visible name; their block layout explains them. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, five recommended colour swatches and four effect icon keys. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
   },
   "module.settings.check.1": {
-    "sourceHash": "62234553",
-    "en": "Browse the seven groups up and down; moving the focus applies nothing. Confirm settings has no volume, mute, light switch, source or screen-off-now. After a sub page or second confirmation, Back returns to the same group."
+    "sourceHash": "29e59f4e",
+    "en": "Browse the three groups up and down; moving the focus applies nothing. Confirm that Settings has no brightness, screen-off, time, timer, volume, mute, light on/off or source. After a sub page or the second confirmation, back returns to the same group."
   },
   "module.settings.check.2": {
-    "sourceHash": "a54bbf97",
-    "en": "In the RGB group, operate static/dynamic, colour swatches and preset effects directly; turning the physical LIGHT knob keeps the strip and the overlay value in step."
+    "sourceHash": "3ebb5aa4",
+    "en": "In the RGB group operate static / dynamic, swatches and effects directly; turning the physical LIGHT knob keeps the strip and the feedback in step."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
@@ -340,208 +340,208 @@
     "en": "VOL volume knob"
   },
   "control.volume.description": {
-    "sourceHash": "f4d1bb9f",
-    "en": "Turning VOL changes the volume; a small capsule overlay at the bottom shows a colour speaker icon, a thin bar and the value. A short press mutes or restores, with a mute icon as feedback. The mute icon stays on every lit page, including popups, option lists and settings. A second short press restores sound and removes the icon; turning VOL while muted restores sound at the new volume and removes the icon."
+    "sourceHash": "58b54989",
+    "en": "Turning VOL changes the volume, and a horizontal slider shows at the top of the screen: a speaker icon on the left, a grey track and a white fill, with no text or number. A short press mutes or restores, shown by a mute or speaker icon at the top. The mute status icon stays on every lit page, including overlays, lists and settings; on pages with a header gear it moves left to clear the gear. A second short press restores sound and removes the icon; turning VOL while muted restores sound at the new volume and removes the icon."
   },
   "control.volume.check.1": {
-    "sourceHash": "4a0b2d78",
-    "en": "Turn VOL and check the capsule shows a recognisable speaker icon, the current value and a thin bar that changes with it."
+    "sourceHash": "425c48ef",
+    "en": "Turn VOL and check that the top slider shows a recognisable speaker icon and a fill that moves in step, with no number on screen."
   },
   "control.volume.check.2": {
-    "sourceHash": "f83711d3",
-    "en": "Mute on the face with a short press, wait for the feedback to leave, then open a popup, a list and settings and confirm the mute icon is visible on each."
+    "sourceHash": "df925b93",
+    "en": "Mute on the clock, wait for the notice to leave, then open the overlay, a list and Settings; the mute icon stays visible on each page."
   },
   "control.volume.check.3": {
     "sourceHash": "d387f5f0",
-    "en": "Unmute in Settings and check the marker clears. Mute again and turn one step to restore sound at the new volume."
+    "en": "Restore with a short press on VOL in Settings and check that the mute mark goes. Mute again and turn one step: sound returns at the new volume and the icon goes."
   },
   "control.light.title": {
     "sourceHash": "97ec5ad4",
     "en": "LIGHT strip knob"
   },
   "control.light.description": {
-    "sourceHash": "4e45081f",
-    "en": "Turning LIGHT changes the strip brightness; a small capsule overlay at the bottom shows a light icon, a thin bar and the value. A short press turns the light off and a second press restores the last light, each with a light icon as feedback. Screen brightness is set separately."
+    "sourceHash": "c1f24497",
+    "en": "Turning LIGHT changes the strip brightness, and a horizontal slider shows at the top of the screen: a light icon on the left, a grey track and a white fill, with no text or number. A short press turns the light off and a second press restores the last light, each shown by a light icon at the top (dimmed when off). Screen brightness is set only in the App."
   },
   "control.light.check.1": {
-    "sourceHash": "ca4385d5",
-    "en": "Note the screen brightness, turn LIGHT and check the light icon, brightness value, thin bar and strip respond together while the screen brightness stays the same."
+    "sourceHash": "76fb548f",
+    "en": "Note the screen brightness, turn LIGHT, and check the light icon, slider fill and strip in step; screen brightness keeps its value."
   },
   "control.light.check.2": {
-    "sourceHash": "c5544a1c",
-    "en": "Press LIGHT twice and verify the previous strip state returns."
+    "sourceHash": "d1743c76",
+    "en": "Turn the light off with a short press on LIGHT and check the dimmed light icon; press again and check that the strip returns to its previous state."
   },
   "control.previous.title": {
     "sourceHash": "314837e3",
     "en": "Previous track"
   },
   "control.previous.description": {
-    "sourceHash": "231b487c",
-    "en": "Press to send Previous to the current media source. Photos and pixel art stay in place."
+    "sourceHash": "b12a9df0",
+    "en": "A short press sends a previous-track command to the current source; only a previous-track icon shows at the top of the screen, with no text. Photos and pixel works on the device stay where they are."
   },
   "control.previous.check.1": {
-    "sourceHash": "a08a392a",
-    "en": "From Photos or Pixel, send Previous. Show the action first and the title if received. Keep the image selection."
+    "sourceHash": "6501e07e",
+    "en": "On the photo or pixel page, send previous track to the simulated media session: the previous-track icon shows at the top and the picture stays."
   },
   "control.next.title": {
     "sourceHash": "dc7ee938",
     "en": "Next track"
   },
   "control.next.description": {
-    "sourceHash": "87cde453",
-    "en": "Press to send Next. Feedback depends on the media session and available track metadata."
+    "sourceHash": "0dc3cd92",
+    "en": "A short press sends a next-track command to the current source, and only a next-track icon shows at the top of the screen; with no media session the icon is dimmed."
   },
   "control.next.check.1": {
-    "sourceHash": "bf667040",
-    "en": "Try Next with and without a session. Check action or unavailable feedback and show only the action if the title is missing."
+    "sourceHash": "79c3dcf5",
+    "en": "Press next for a source with a session and one without, and check the next-track icon and the dimmed icon without a session."
   },
   "control.source.title": {
     "sourceHash": "4cf9b16d",
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "341aa8ab",
-    "en": "A short press switches between USB audio and Bluetooth, with a small USB or Bluetooth icon at the bottom of the screen; while Bluetooth is unpaired the icon is grey, meaning waiting to connect. Pair a new phone from the connection entry in settings."
+    "sourceHash": "7e802edd",
+    "en": "A short press switches between USB audio and Bluetooth, shown by a USB or Bluetooth icon at the top of the screen with no text. When Bluetooth is not connected the icon is dimmed to show that it is waiting. Pairing a new phone happens on the phone."
   },
   "control.source.check.1": {
-    "sourceHash": "5034dcb7",
-    "en": "From USB, press SRC to switch to unpaired Bluetooth and check the grey Bluetooth icon (waiting to connect); after pairing the icon is in colour again, then press again to return to USB."
+    "sourceHash": "f118ab6b",
+    "en": "From USB, press SRC to switch to unconnected Bluetooth and check the dimmed Bluetooth icon (waiting). After pairing the icon returns to normal; press again to go back to USB."
   },
   "control.power.title": {
     "sourceHash": "51a243a5",
     "en": "Power and standby"
   },
   "control.power.description": {
-    "sourceHash": "7d1f26d0",
-    "en": "Hold for about a second to enter standby. Release early to cancel. A short press while running prompts for a hold. A lit screen shows progress. Progress on a sleeping screen is open. Standby stops audio, LCD and strip. Power wakes the device."
+    "sourceHash": "206e39d7",
+    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press only shows a power icon at the top. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power restores the last content, and the ordinary knobs cannot wake it."
   },
   "control.power.check.1": {
-    "sourceHash": "e9f38b04",
-    "en": "From Photos, release a hold early and check progress clears. Hold to the threshold and check all three outputs stop."
+    "sourceHash": "554ce371",
+    "en": "On the photo page hold power and release early: the top slider goes away. Hold to the threshold and check that all three outputs turn off."
   },
   "control.power.check.2": {
     "sourceHash": "8a6cdda3",
-    "en": "In standby turn both knobs. Press Power and check the previous content returns."
+    "en": "In standby turn VOL and LIGHT: it stays in standby. Press power to return to the previous content."
   },
   "overlay.feedback.title": {
     "sourceHash": "4691a287",
     "en": "Overlay lifetime and priority"
   },
   "overlay.feedback.description": {
-    "sourceHash": "d6138c8c",
-    "en": "Repeated turns update one overlay and restart its timer. It fades near the end of about one second. The latest action wins, with standby progress taking priority. Ordinary overlays allow touches through."
+    "sourceHash": "89e625df",
+    "en": "On-screen feedback for the physical buttons and knobs uses only icons and sliders, with no text: volume and light show a horizontal slider at the top; mute, light off, source, previous / next and power show a small icon capsule at the top centre. Continuous turning updates the same overlay live, and each turn restarts its timer. Counting from the last turn, the overlay fades out gradually over the end of an exit of about 1 s. Different actions keep only the latest notice, and standby progress takes priority. Ordinary notices let taps through and keep the module and list position."
   },
   "overlay.feedback.check.1": {
-    "sourceHash": "cbfd84d5",
-    "en": "Turn VOL repeatedly, then LIGHT. Check one updated overlay and a visible fade through partial opacity after the last turn."
+    "sourceHash": "6da93da0",
+    "en": "Turn VOL continuously and check that the same overlay updates live; after turning LIGHT only the light notice remains. Counting from the last turn, the overlay goes from visible through translucent to gone before about 1 s; the feedback has no text."
   },
   "overlay.feedback.check.2": {
     "sourceHash": "e3d09ad3",
-    "en": "Tap an underlying target during an ordinary overlay. Hold Power and turn a knob. Standby progress remains visible."
+    "en": "While an ordinary notice shows, tap the current target: the action runs. While holding power shows standby progress on a lit screen, turn a knob: the progress stays visible."
   },
   "group.settings": {
-    "sourceHash": "ec7126d2",
-    "en": "Device settings"
+    "sourceHash": "7c07b5e0",
+    "en": "Device settings and App-only settings"
   },
   "settings.sound.title": {
-    "sourceHash": "40e77494",
-    "en": "Sound"
+    "sourceHash": "b266367e",
+    "en": "Sound effects"
   },
   "settings.sound.description": {
-    "sourceHash": "2ce4dbef",
-    "en": "The sound group has one large block: sound preset, which opens a list to pick and audition. Presets are Original (default), Hi-Fi, Outdoor, Retro and Gaming. Volume and mute are on the VOL knob and are not repeated in settings. D03 leaves music play and pause to the phone or computer; sound settings do not offer that action."
+    "sourceHash": "4b1e176a",
+    "en": "The sound effects group is five preset tiles in two columns, the last spanning a full row: Original (default), Hi-Fi, Outdoor, Retro and Gaming. A tap applies and previews a preset at once; the selected tile is a solid theme-colour fill with inverted text. Volume and mute use the VOL knob and are not repeated in Settings. D03 leaves music play and pause to the phone or computer; sound settings do not offer that action."
   },
   "settings.sound.check.1": {
-    "sourceHash": "cb6643fe",
-    "en": "Scroll from Original to Gaming and pick it; check the tick. Confirm sound settings has only the preset; a short press on VOL mutes or restores while the source keeps playing."
+    "sourceHash": "e9b4a153",
+    "en": "Tap each of the five tiles and check that only the chosen one is inverted. Confirm that the group has only presets. A short press on VOL mutes or restores, and source playback progress continues."
   },
   "settings.sound.check.2": {
     "sourceHash": "3ae2fedf",
-    "en": "Audition all five presets on real hardware and record audible differences."
+    "en": "On a prototype that can play audio, choose each of the five presets and record how they sound."
   },
   "settings.display.title": {
-    "sourceHash": "f92f7981",
-    "en": "Display"
+    "sourceHash": "a1301534",
+    "en": "Display (App only)"
   },
   "settings.display.description": {
-    "sourceHash": "c41b2802",
-    "en": "The display group has two items: screen brightness (− / +, 10–100) and auto screen-off (the row opens an option list: always on, 30 seconds, 60 seconds). Screen-off-now is no longer in settings; after screen-off a tap wakes the screen. Music and the light strip continue as before while the screen is off."
+    "sourceHash": "19c290cb",
+    "en": "Screen brightness and auto screen-off (always on, 30 s, 60 s) are set only in the App; device Settings no longer shows them. The simulator's test bench stands in for the App. A tap wakes the screen after it turns off; music and the light strip continue as before while it is off."
   },
   "settings.display.check.1": {
-    "sourceHash": "07ed0acd",
-    "en": "Change the screen brightness and check the strip does not change; choose always on and wait one auto screen-off period, then choose 30 seconds and verify the screen turns off."
+    "sourceHash": "c19a1dcb",
+    "en": "Use the test bench (standing in for the App) to change brightness and auto screen-off; the light strip does not change. Set 30 s, wait for the screen to turn off, then tap to wake it."
   },
   "settings.display.check.2": {
-    "sourceHash": "6bfba6da",
-    "en": "After auto screen-off, check audio and the light strip continue, then tap to wake the screen."
+    "sourceHash": "40aba0b4",
+    "en": "Confirm that device Settings has no brightness or screen-off item."
   },
   "settings.rgb.title": {
     "sourceHash": "aaa21298",
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "935a2d8e",
-    "en": "The RGB group has two rows: a static/dynamic segment, then five colour swatches in static mode or preset effects (breathe, flow) with a speed level in dynamic mode. Light on/off and brightness are on the LIGHT knob and are not repeated here. Swatches and effects apply at once and turn the strip on; dynamic mode remembers the last effect. Fine tuning in the app and real strip output need joint testing."
+    "sourceHash": "b3065ec4",
+    "en": "RGB lighting fits one page in three rows: the first chooses static or dynamic; the second has five recommended swatches in common gaming-light colours: esports red, neon pink, cyber purple, electric blue and aurora cyan; the third has four effect icon keys: breathe, flow, flash and rainbow, drawn to the black, white and grey pixel icon rules. A tap on an effect switches to dynamic. Light on/off and brightness use the LIGHT knob and are not repeated here. Swatches and effects apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
   },
   "settings.rgb.check.1": {
     "sourceHash": "98cd59d1",
-    "en": "Tap each of the five swatches and check the selection ring and strip colour."
+    "en": "Tap each of the five swatches and confirm that the selection frame and strip colour update."
   },
   "settings.rgb.check.2": {
-    "sourceHash": "17f34b0a",
-    "en": "Switch to dynamic, choose two effects and change the speed; turn LIGHT and check the strip brightness and the overlay value stay in step."
+    "sourceHash": "c442f22a",
+    "en": "Tap each of the four effect icons and confirm the switch to dynamic and the strip effect change. Turn LIGHT: strip brightness and the feedback stay in step."
   },
   "settings.rgb.check.3": {
     "sourceHash": "161511db",
-    "en": "Tune a custom color in the app and compare the actual strip."
+    "en": "During App integration, adjust a custom colour and check the prototype's strip output."
   },
   "settings.connection.title": {
-    "sourceHash": "1ef591ac",
-    "en": "Connection"
+    "sourceHash": "52b37afb",
+    "en": "Connection (App only)"
   },
   "settings.connection.description": {
-    "sourceHash": "9bb6e1ad",
-    "en": "The connection group has one large Bluetooth device block with a status dot; tapping pairs the simulated phone or disconnects it. Source switching is on the SRC key; choosing Bluetooth while unpaired shows a grey Bluetooth icon for waiting to connect."
+    "sourceHash": "b0d34fd6",
+    "en": "Device Settings no longer has a connection group. Source switching uses the SRC key; Bluetooth pairing happens on the phone, and the simulator's test bench has a \"Pair phone\" button in its place. When Bluetooth is selected but not connected, a grey Bluetooth icon shows that it is waiting."
   },
   "settings.connection.check.1": {
-    "sourceHash": "a55815ac",
-    "en": "Bluetooth unpaired → pair the test device → disconnect; after each change check the status dot and the icon feedback. Use SRC to switch back to USB."
+    "sourceHash": "a6faeba9",
+    "en": "Switch to unconnected Bluetooth with SRC and check the grey Bluetooth icon. Pair the phone on the test bench: the icon returns to normal. Disconnect, then switch back to USB with SRC."
   },
   "settings.time.title": {
-    "sourceHash": "c49c694f",
-    "en": "Time and schedules"
+    "sourceHash": "4dcdb2c6",
+    "en": "Time and timers (App only)"
   },
   "settings.time.description": {
-    "sourceHash": "40f90ba4",
-    "en": "Time group: sync device time or set it manually, a 24-hour switch, and date format (the row opens an option list). Timer group: scheduled power-on and scheduled standby each have a switch; tapping the row sets the time and repeat days, across midnight too. One-off standby opens off, 30 and 60 minute options. A scheduled power-on from standby only lights the screen; the strip stays off and music stays paused. Face settings share the time format and date format with this group, including yyyy-mm-dd."
+    "sourceHash": "b2af2f4c",
+    "en": "Time format and date format are set only in the clock settings. Scheduled power on, scheduled standby (time and repeat days, overnight allowed) and one-off standby (30 or 60 minutes) are App settings only and are not shown on the device screen; the simulator's test bench button \"App: power on next minute\" stands in for the App. A scheduled power on from standby lights only the screen; the light strip stays off and music stays paused."
   },
   "settings.time.check.1": {
-    "sourceHash": "5fd934aa",
-    "en": "With music and strip on, set standby to 23:55 and wake to 00:05 next day. Advance time and check repeat days, order and LCD-only wake. Press LIGHT to restore its prior brightness."
+    "sourceHash": "a9fc1371",
+    "en": "With the light strip on and media playing, set power on for the next minute on the test bench, then hold the power button for standby. Advance the simulated clock: at the set time the screen lights, the strip stays off and media stays paused. A short press on LIGHT restores the strip at its former brightness."
   },
   "settings.time.check.2": {
-    "sourceHash": "a46c0091",
-    "en": "Advance both 30- and 60-minute timers and check each runs once. Change date and time format and inspect the face."
+    "sourceHash": "63b17579",
+    "en": "Confirm that device Settings has no time or timer items. Change time format and date format in the clock settings and watch the face."
   },
   "settings.system.title": {
     "sourceHash": "5a32ca9f",
     "en": "System"
   },
   "settings.system.description": {
-    "sourceHash": "15c32a8a",
-    "en": "Language, device information (including simulated firmware) and factory reset. Reset discloses its scope and requires confirmation before restarting first-run setup."
+    "sourceHash": "796477b6",
+    "en": "The System group is a three-row list: Language, Device info and Factory reset, with no icons on the left. Device info shows only two items: free space (in MB, at most 128 MB) and the six-digit firmware version; no other simulated information is shown. Language names and order are in settings.language. A reset first explains what will be cleared and asks for a second confirmation. The way back into new-device setup is in nav.onboarding."
   },
   "settings.system.check.1": {
-    "sourceHash": "897177f7",
-    "en": "On Basic choose Chinese and count four modules. Check simulated device and firmware versions."
+    "sourceHash": "4e5643b6",
+    "en": "Switch the basic configuration to Chinese and check that it still has four pages. Open Device info and check that it shows only free space (≤ 128 MB) and the six-digit firmware version."
   },
   "settings.system.check.2": {
     "sourceHash": "00754238",
-    "en": "Start a reset, check its scope and confirmation, then cancel and verify settings remain."
+    "en": "Start a reset on a test configuration: the scope and the second confirmation show; cancelling keeps the data."
   },
   "settings.system.check.3": {
     "sourceHash": "5e3829bd",
-    "en": "Focus confirm on the second page and tap the blank bottom area. Keep the page and settings. Reset only when tapping the active row."
+    "en": "On the second confirmation focus \"Confirm factory reset\" and tap the blank space below the rows. The menu and settings stay; only a tap on the confirm row clears them."
   },
   "settings.language.title": {
     "sourceHash": "c247840c",
@@ -776,12 +776,12 @@
     "en": "Apply the face, show its name briefly and keep time"
   },
   "path.modules.clock.quick": {
-    "sourceHash": "401efd6d",
-    "en": "Tap content to open the face picker"
+    "sourceHash": "744dd4b1",
+    "en": "Tap the content · face list sub page"
   },
   "path.modules.clock.quick.list": {
-    "sourceHash": "ecf0a650",
-    "en": "Browse clock faces"
+    "sourceHash": "17939775",
+    "en": "Browse the face list"
   },
   "path.modules.clock.quick.list.pick": {
     "sourceHash": "335643cf",
@@ -792,32 +792,32 @@
     "en": "Sketch: remember the face and return to fullscreen"
   },
   "path.modules.clock.quick.list.back": {
-    "sourceHash": "984b7942",
-    "en": "Swipe right or tap Back at top left"
+    "sourceHash": "56e1815e",
+    "en": "Swipe right or tap back on the left of the header"
   },
   "path.modules.clock.quick.list.back.result": {
     "sourceHash": "1ad6b530",
     "en": "Return to fullscreen content"
   },
   "path.modules.clock.quick.close": {
-    "sourceHash": "4c8107ff",
-    "en": "Tap an empty area or swipe right"
+    "sourceHash": "8001bb90",
+    "en": "Tap the blank title area in the middle of the header"
   },
   "path.modules.clock.quick.close.result": {
-    "sourceHash": "ea099915",
-    "en": "A blank tap keeps selection. Swipe right to return"
+    "sourceHash": "11f1deb7",
+    "en": "Nothing happens; the face list stays"
   },
   "path.modules.clock.quick.settings": {
-    "sourceHash": "b6cde977",
-    "en": "Tap the gear for clock settings"
+    "sourceHash": "e324ff36",
+    "en": "Tap the header gear at the top right · clock settings"
   },
   "path.modules.clock.quick.settings.back": {
     "sourceHash": "e29775ac",
     "en": "Tap Back or swipe right"
   },
   "path.modules.clock.quick.settings.back.result": {
-    "sourceHash": "3900328f",
-    "en": "Return to the face picker"
+    "sourceHash": "f3b43a54",
+    "en": "Back to the face list"
   },
   "path.modules.clock.hold": {
     "sourceHash": "bc7f0e31",
@@ -864,8 +864,8 @@
     "en": "While paused, stay on the newly selected photo"
   },
   "path.modules.photos.quick": {
-    "sourceHash": "1ff8ca77",
-    "en": "Tap for the four photo actions"
+    "sourceHash": "13cada60",
+    "en": "Tap the content · overlay of four large icons at the top"
   },
   "path.modules.photos.quick.list": {
     "sourceHash": "67e7564a",
@@ -888,8 +888,8 @@
     "en": "Go back to the photo menu, then back to fullscreen"
   },
   "path.modules.photos.quick.slideshow": {
-    "sourceHash": "a6414c44",
-    "en": "Switch single photo or slideshow"
+    "sourceHash": "785552bf",
+    "en": "Toggle single / slideshow; the overlay stays and the notice shows in the middle of the screen"
   },
   "path.modules.photos.quick.slideshow.stop": {
     "sourceHash": "45f3f20f",
@@ -900,12 +900,12 @@
     "en": "Start slideshow; wait a full interval before advancing, keeping audio unchanged"
   },
   "path.modules.photos.quick.close": {
-    "sourceHash": "93f4fa7d",
-    "en": "Tap a blank area or swipe right"
+    "sourceHash": "06d4f7da",
+    "en": "Tap blank space outside the overlay or swipe right"
   },
   "path.modules.photos.quick.close.result": {
-    "sourceHash": "44b64d91",
-    "en": "Close the menu and return to content"
+    "sourceHash": "63e89721",
+    "en": "Closes the overlay and returns to the current photo, with no photo information at the bottom"
   },
   "path.modules.photos.quick.library": {
     "sourceHash": "f6ed7c5f",
@@ -1004,48 +1004,48 @@
     "en": "Change art within the same category"
   },
   "path.modules.pixel.quick": {
-    "sourceHash": "5c6e0822",
-    "en": "Tap content for playback categories"
+    "sourceHash": "c85d0caa",
+    "en": "Tap the content · pixel playback sub page"
   },
   "path.modules.pixel.quick.list": {
-    "sourceHash": "1583b045",
-    "en": "Browse playback categories"
+    "sourceHash": "19f8a034",
+    "en": "Two playback options: My creations, Recommended"
   },
   "path.modules.pixel.quick.list.pick": {
-    "sourceHash": "8cb7fa25",
-    "en": "Choose a category"
+    "sourceHash": "54889f68",
+    "en": "Choose one to play"
   },
   "path.modules.pixel.quick.list.pick.result": {
-    "sourceHash": "3085c260",
-    "en": "Sketch: play the category or choose one piece"
+    "sourceHash": "7cf97b5e",
+    "en": "Trial · plays the whole category in the horizontally centred 128 × 128 px area"
   },
   "path.modules.pixel.quick.list.back": {
-    "sourceHash": "984b7942",
-    "en": "Swipe right or tap Back at top left"
+    "sourceHash": "56e1815e",
+    "en": "Swipe right or tap back on the left of the header"
   },
   "path.modules.pixel.quick.list.back.result": {
     "sourceHash": "1ad6b530",
     "en": "Return to fullscreen content"
   },
   "path.modules.pixel.quick.close": {
-    "sourceHash": "4c8107ff",
-    "en": "Tap an empty area or swipe right"
+    "sourceHash": "8001bb90",
+    "en": "Tap the blank title area in the middle of the header"
   },
   "path.modules.pixel.quick.close.result": {
-    "sourceHash": "ea099915",
-    "en": "A blank tap keeps selection. Swipe right to return"
+    "sourceHash": "17ab85f0",
+    "en": "Nothing happens; pixel playback stays"
   },
   "path.modules.pixel.quick.settings": {
-    "sourceHash": "446139b4",
-    "en": "Tap the gear for pixel art settings"
+    "sourceHash": "fb6e1615",
+    "en": "Tap the header gear at the top right · pixel settings"
   },
   "path.modules.pixel.quick.settings.back": {
     "sourceHash": "e29775ac",
     "en": "Tap Back or swipe right"
   },
   "path.modules.pixel.quick.settings.back.result": {
-    "sourceHash": "1d1cce20",
-    "en": "Return to playback categories"
+    "sourceHash": "551ef057",
+    "en": "Back to pixel playback"
   },
   "path.modules.pixel.hold": {
     "sourceHash": "b9c4a3da",
@@ -1056,8 +1056,8 @@
     "en": "Play once or for 3, 5, 10, 15, 30 or 60 seconds"
   },
   "path.modules.pixel.hold.border": {
-    "sourceHash": "c132dfd7",
-    "en": "Choose a playback border"
+    "sourceHash": "47a50464",
+    "en": "Choose the playback border: none (default), ambient light, pixel frame"
   },
   "path.modules.pixel.hold.back": {
     "sourceHash": "58257eab",
@@ -1073,67 +1073,67 @@
   },
   "path.modules.lyrics": {
     "sourceHash": "05febc45",
-    "en": "Lyrics (lyrics-enabled profile)"
+    "en": "Lyrics (lyrics configuration)"
   },
   "path.modules.lyrics.swipe": {
-    "sourceHash": "9efd7871",
-    "en": "Swipe up or down for another style"
+    "sourceHash": "82858a89",
+    "en": "Swipe up or down to change the lyric effect"
   },
   "path.modules.lyrics.swipe.result": {
     "sourceHash": "f1aff046",
     "en": "Sketch: use the manual style and continue track progress"
   },
   "path.modules.lyrics.quick": {
-    "sourceHash": "4a2eaddf",
-    "en": "Tap content for lyric styles"
+    "sourceHash": "a87729ed",
+    "en": "Tap the content · lyric effects sub page"
   },
   "path.modules.lyrics.quick.list": {
-    "sourceHash": "06b09004",
-    "en": "Browse lyric styles"
+    "sourceHash": "bb84d0ea",
+    "en": "Five effects: karaoke fill (default), bouncing characters, fade and scroll up, typewriter, neon pulse"
   },
   "path.modules.lyrics.quick.list.pick": {
-    "sourceHash": "4b52ebb6",
-    "en": "Choose a style"
+    "sourceHash": "b0fcd744",
+    "en": "Tap an effect"
   },
   "path.modules.lyrics.quick.list.pick.result": {
-    "sourceHash": "dfabad50",
-    "en": "Sketch: apply fixed style and continue the track"
+    "sourceHash": "606c93f7",
+    "en": "Trial · applies it as the fixed effect with continuous animation; the current track continues"
   },
   "path.modules.lyrics.quick.list.back": {
-    "sourceHash": "984b7942",
-    "en": "Swipe right or tap Back at top left"
+    "sourceHash": "56e1815e",
+    "en": "Swipe right or tap back on the left of the header"
   },
   "path.modules.lyrics.quick.list.back.result": {
     "sourceHash": "1ad6b530",
     "en": "Return to fullscreen content"
   },
   "path.modules.lyrics.quick.close": {
-    "sourceHash": "4c8107ff",
-    "en": "Tap an empty area or swipe right"
+    "sourceHash": "8001bb90",
+    "en": "Tap the blank title area in the middle of the header"
   },
   "path.modules.lyrics.quick.close.result": {
-    "sourceHash": "ea099915",
-    "en": "A blank tap keeps selection. Swipe right to return"
+    "sourceHash": "aa0406cf",
+    "en": "Nothing happens; lyric effects stay"
   },
   "path.modules.lyrics.quick.settings": {
-    "sourceHash": "e80ba717",
-    "en": "Tap the gear for lyric playback settings"
+    "sourceHash": "c52b40d6",
+    "en": "Tap the header gear at the top right · lyric playback settings"
   },
   "path.modules.lyrics.quick.settings.back": {
     "sourceHash": "e29775ac",
     "en": "Tap Back or swipe right"
   },
   "path.modules.lyrics.quick.settings.back.result": {
-    "sourceHash": "4eb6c4f9",
-    "en": "Return to lyric styles"
+    "sourceHash": "989978bc",
+    "en": "Back to lyric effects"
   },
   "path.modules.lyrics.hold": {
     "sourceHash": "7a3be76d",
     "en": "Hold content for lyric playback settings"
   },
   "path.modules.lyrics.hold.mode": {
-    "sourceHash": "1b74d46b",
-    "en": "Sketch: fixed or mixed styles; mixing changes at track start"
+    "sourceHash": "7e3ca0ad",
+    "en": "Trial · fixed effect or automatic mix; the mix takes effect when a new track starts"
   },
   "path.modules.lyrics.hold.back": {
     "sourceHash": "58257eab",
@@ -1152,104 +1152,44 @@
     "en": "Show that this source has no lyrics when unavailable"
   },
   "path.modules.settings": {
-    "sourceHash": "30eabbbd",
-    "en": "Settings · seven groups, one screen each"
+    "sourceHash": "ef406993",
+    "en": "Settings · three groups in a vertical carousel, one screen each"
   },
   "path.modules.settings.sound": {
-    "sourceHash": "40e77494",
-    "en": "Sound"
+    "sourceHash": "b266367e",
+    "en": "Sound effects"
   },
   "path.modules.settings.sound.preset": {
-    "sourceHash": "64d511d1",
-    "en": "Choose Sound preset, then a preset"
+    "sourceHash": "deee2b6d",
+    "en": "Tap one of the five preset tiles"
   },
   "path.modules.settings.sound.preset.names": {
-    "sourceHash": "5016a017",
+    "sourceHash": "761e4b5e",
     "en": "Original (default), Hi-Fi, Outdoor, Retro, Gaming"
   },
   "path.modules.settings.sound.preset.result": {
-    "sourceHash": "eacf7c76",
-    "en": "Check the preset and audition it on the preset page"
-  },
-  "path.modules.settings.sound.volume": {
-    "sourceHash": "c113451f",
-    "en": "Choose a volume level"
-  },
-  "path.modules.settings.sound.volume.result": {
-    "sourceHash": "27a7f3c8",
-    "en": "Keep the number in sync with VOL"
-  },
-  "path.modules.settings.sound.mute": {
-    "sourceHash": "c299db04",
-    "en": "Tap mute or unmute"
-  },
-  "path.modules.settings.sound.mute.result": {
-    "sourceHash": "80ae42b2",
-    "en": "Change audio state and mute marker together"
-  },
-  "path.modules.settings.display": {
-    "sourceHash": "f92f7981",
-    "en": "Display"
-  },
-  "path.modules.settings.display.brightness": {
-    "sourceHash": "3e2faa57",
-    "en": "Set LCD brightness"
-  },
-  "path.modules.settings.display.brightness.result": {
-    "sourceHash": "928fca83",
-    "en": "Change LCD brightness and keep strip brightness"
-  },
-  "path.modules.settings.display.timeout": {
-    "sourceHash": "caca6285",
-    "en": "Select always on or automatic sleep"
-  },
-  "path.modules.settings.display.timeout.result": {
-    "sourceHash": "c10db969",
-    "en": "Keep the display on or switch it off after the timeout"
-  },
-  "path.modules.settings.display.off": {
-    "sourceHash": "fed3fb6b",
-    "en": "Tap Screen off now"
-  },
-  "path.modules.settings.display.off.result": {
-    "sourceHash": "7ac3fe66",
-    "en": "Turn off the LCD while music and strip retain their states"
+    "sourceHash": "2b81c96a",
+    "en": "The chosen tile turns solid theme colour with inverted text and plays a preview"
   },
   "path.modules.settings.rgb": {
     "sourceHash": "aaa21298",
     "en": "RGB lighting"
   },
-  "path.modules.settings.rgb.switch": {
-    "sourceHash": "ef3073e1",
-    "en": "Toggle strip power"
-  },
-  "path.modules.settings.rgb.switch.result": {
-    "sourceHash": "5fa592fb",
-    "en": "Turn off or restore the strip and update the switch"
-  },
-  "path.modules.settings.rgb.brightness": {
-    "sourceHash": "effe8807",
-    "en": "Adjust strip brightness with − / +"
-  },
-  "path.modules.settings.rgb.brightness.result": {
-    "sourceHash": "779d003b",
-    "en": "Synchronize strip brightness and LIGHT value"
-  },
   "path.modules.settings.rgb.static": {
-    "sourceHash": "3798132e",
-    "en": "Select Static and tap a color"
+    "sourceHash": "fea25cbe",
+    "en": "Choose static → tap a recommended swatch"
   },
   "path.modules.settings.rgb.static.result": {
-    "sourceHash": "7fc42e88",
-    "en": "Check the swatch and set the strip color"
+    "sourceHash": "0ea95473",
+    "en": "Esports red, neon pink, cyber purple, electric blue, aurora cyan; selection frame and strip colour in step"
   },
   "path.modules.settings.rgb.dynamic": {
-    "sourceHash": "ff813029",
-    "en": "Select Dynamic and adjust speed"
+    "sourceHash": "3965a280",
+    "en": "Tap an effect icon: breathe, flow, flash, rainbow"
   },
   "path.modules.settings.rgb.dynamic.result": {
-    "sourceHash": "ace3140e",
-    "en": "Show speed when supported and update the light effect"
+    "sourceHash": "19c96203",
+    "en": "Switches to dynamic; the strip follows the chosen effect"
   },
   "path.modules.settings.rgb.app": {
     "sourceHash": "5fe478e9",
@@ -1258,90 +1198,6 @@
   "path.modules.settings.rgb.app.result": {
     "sourceHash": "91989e11",
     "en": "Verify strip output with the app and physical device"
-  },
-  "path.modules.settings.connection": {
-    "sourceHash": "1ef591ac",
-    "en": "Connection"
-  },
-  "path.modules.settings.connection.source": {
-    "sourceHash": "67e64f94",
-    "en": "Select an audio source"
-  },
-  "path.modules.settings.connection.source.usb": {
-    "sourceHash": "9bcac0a3",
-    "en": "Choose USB to display USB audio"
-  },
-  "path.modules.settings.connection.source.bluetooth": {
-    "sourceHash": "d4485ae1",
-    "en": "Choose Bluetooth to display connected or waiting"
-  },
-  "path.modules.settings.connection.pair": {
-    "sourceHash": "c71201b9",
-    "en": "Open Bluetooth and pair a new device"
-  },
-  "path.modules.settings.connection.pair.result": {
-    "sourceHash": "da19df41",
-    "en": "Display Bluetooth connected after pairing"
-  },
-  "path.modules.settings.connection.disconnect": {
-    "sourceHash": "f410509d",
-    "en": "Disconnect the current Bluetooth device"
-  },
-  "path.modules.settings.connection.disconnect.result": {
-    "sourceHash": "e6968aa3",
-    "en": "Show disconnected and wait for a Bluetooth source"
-  },
-  "path.modules.settings.time": {
-    "sourceHash": "f5dedc1a",
-    "en": "Time · Timers"
-  },
-  "path.modules.settings.time.calibrate": {
-    "sourceHash": "7a7683fa",
-    "en": "Sync or set the clock manually"
-  },
-  "path.modules.settings.time.calibrate.result": {
-    "sourceHash": "79bb33b5",
-    "en": "The face uses the corrected time"
-  },
-  "path.modules.settings.time.format": {
-    "sourceHash": "d39c25ca",
-    "en": "Change 12/24-hour or date format"
-  },
-  "path.modules.settings.time.format.result": {
-    "sourceHash": "05159672",
-    "en": "Show the selected format on the face"
-  },
-  "path.modules.settings.time.on": {
-    "sourceHash": "c241f805",
-    "en": "Enable scheduled wake and set time and repeat days"
-  },
-  "path.modules.settings.time.on.due": {
-    "sourceHash": "9895981c",
-    "en": "The scheduled time arrives in standby"
-  },
-  "path.modules.settings.time.on.due.wake": {
-    "sourceHash": "4ded658d",
-    "en": "Light the LCD only; keep strip off and music paused"
-  },
-  "path.modules.settings.time.off": {
-    "sourceHash": "b928fb6e",
-    "en": "Enable scheduled standby and set time and repeat days"
-  },
-  "path.modules.settings.time.off.due": {
-    "sourceHash": "773d3cb6",
-    "en": "The scheduled time arrives"
-  },
-  "path.modules.settings.time.off.due.standby": {
-    "sourceHash": "02d289e6",
-    "en": "Enter standby with screen, audio and strip off"
-  },
-  "path.modules.settings.time.countdown": {
-    "sourceHash": "374aee5b",
-    "en": "Select a one-shot 30- or 60-minute standby timer"
-  },
-  "path.modules.settings.time.countdown.result": {
-    "sourceHash": "0b868f35",
-    "en": "Enter standby at the end of the countdown"
   },
   "path.modules.settings.system": {
     "sourceHash": "5a32ca9f",
@@ -1356,12 +1212,12 @@
     "en": "Apply language and keep the profile; first run and settings share 19 languages"
   },
   "path.modules.settings.system.about": {
-    "sourceHash": "d8bfa844",
-    "en": "View device information or firmware version"
+    "sourceHash": "25f32536",
+    "en": "Open device info"
   },
   "path.modules.settings.system.about.result": {
-    "sourceHash": "a10bde68",
-    "en": "Show information marked as simulated device or firmware"
+    "sourceHash": "4137bcc7",
+    "en": "Shows only free space (MB, at most 128 MB) and the six-digit firmware version"
   },
   "path.modules.settings.system.reset": {
     "sourceHash": "fe10c7d4",
@@ -1424,20 +1280,20 @@
     "en": "Tap content for its module menu"
   },
   "path.navigation.quick.clock": {
-    "sourceHash": "11195e98",
-    "en": "Clock → six-face picker"
+    "sourceHash": "53cc17e1",
+    "en": "Clock → face list sub page"
   },
   "path.navigation.quick.photos": {
-    "sourceHash": "7e3777f0",
-    "en": "Photos → four photo actions"
+    "sourceHash": "70729e82",
+    "en": "Photos → overlay of four large icons at the top"
   },
   "path.navigation.quick.pixel": {
-    "sourceHash": "4c792d0f",
-    "en": "Pixel → playback categories"
+    "sourceHash": "cfd35b03",
+    "en": "Pixel → two-option playback sub page"
   },
   "path.navigation.quick.lyrics": {
-    "sourceHash": "e562c855",
-    "en": "Lyrics → styles"
+    "sourceHash": "0b7b3c84",
+    "en": "Lyrics → five-effect sub page"
   },
   "path.navigation.hold": {
     "sourceHash": "70f683dd",
@@ -1496,8 +1352,8 @@
     "en": "Turn one knob repeatedly, then turn the other"
   },
   "path.navigation.overlay.dial.result": {
-    "sourceHash": "a32a76af",
-    "en": "Refresh one overlay with the latest action"
+    "sourceHash": "d35e2117",
+    "en": "The same top slider updates; only the latest action stays"
   },
   "path.navigation.overlay.stop": {
     "sourceHash": "9cbf4867",
@@ -1656,8 +1512,8 @@
     "en": "Running with screen on"
   },
   "path.power.active.sleep": {
-    "sourceHash": "687ced1d",
-    "en": "Select screen off now or wait for auto sleep"
+    "sourceHash": "2251b0bf",
+    "en": "Auto screen-off time is reached (set in the App)"
   },
   "path.power.active.sleep.result": {
     "sourceHash": "316c668e",
@@ -1732,8 +1588,8 @@
     "en": "Restoring the strip on manual wake is open"
   },
   "path.power.standby.timer": {
-    "sourceHash": "f5b0d5bc",
-    "en": "An enabled scheduled wake is due"
+    "sourceHash": "63f978ba",
+    "en": "A scheduled power on enabled in the App is due"
   },
   "path.power.standby.timer.result": {
     "sourceHash": "651b4685",
@@ -1772,8 +1628,8 @@
     "en": "Turn VOL"
   },
   "path.controls.volume.rotate.meter": {
-    "sourceHash": "aabb9a0f",
-    "en": "Update speaker icon, volume value and bar together"
+    "sourceHash": "b442c160",
+    "en": "Top horizontal slider: speaker icon and fill in step, no text"
   },
   "path.controls.volume.rotate.fade": {
     "sourceHash": "a60a4489",
@@ -1816,8 +1672,8 @@
     "en": "Turn LIGHT"
   },
   "path.controls.light.rotate.meter": {
-    "sourceHash": "02690a11",
-    "en": "Update the light icon, brightness value and bar together"
+    "sourceHash": "d48d8a34",
+    "en": "Top horizontal slider: light icon and fill in step, no text"
   },
   "path.controls.light.rotate.output": {
     "sourceHash": "70c0a7aa",
@@ -1836,16 +1692,16 @@
     "en": "Press while the strip is on"
   },
   "path.controls.light.press.on.off": {
-    "sourceHash": "7c06e3dd",
-    "en": "Turn the strip off and briefly show lights off"
+    "sourceHash": "ad0dd84d",
+    "en": "The strip turns off; a dimmed light icon shows at the top"
   },
   "path.controls.light.press.off": {
     "sourceHash": "f87fc931",
     "en": "Press again with the strip off"
   },
   "path.controls.light.press.off.restore": {
-    "sourceHash": "4912c01b",
-    "en": "Restore the last lighting state and briefly show confirmation"
+    "sourceHash": "8059496e",
+    "en": "The last light returns; a light icon shows at the top"
   },
   "path.controls.previous": {
     "sourceHash": "314837e3",
@@ -1860,12 +1716,12 @@
     "en": "Media session available"
   },
   "path.controls.previous.press.session.action": {
-    "sourceHash": "07c5fd4e",
-    "en": "Show Previous and send the command to the source"
+    "sourceHash": "d99be536",
+    "en": "A previous-track icon shows at the top; the command goes to the current source"
   },
   "path.controls.previous.press.session.name": {
-    "sourceHash": "4573f031",
-    "en": "Show the title if received, otherwise show the action"
+    "sourceHash": "446bd537",
+    "en": "No track name or other text on screen, only the icon"
   },
   "path.controls.previous.press.session.content": {
     "sourceHash": "856d6879",
@@ -1876,8 +1732,8 @@
     "en": "No media session available"
   },
   "path.controls.previous.press.no-session.notice": {
-    "sourceHash": "a8c4d359",
-    "en": "Show No media session"
+    "sourceHash": "62c503a5",
+    "en": "A dimmed previous-track icon shows at the top"
   },
   "path.controls.next": {
     "sourceHash": "dc7ee938",
@@ -1892,12 +1748,12 @@
     "en": "Media session available"
   },
   "path.controls.next.press.session.action": {
-    "sourceHash": "0135f885",
-    "en": "Show Next and send the command to the source"
+    "sourceHash": "3b06d61f",
+    "en": "A next-track icon shows at the top; the command goes to the current source"
   },
   "path.controls.next.press.session.name": {
-    "sourceHash": "4573f031",
-    "en": "Show the title if received, otherwise show the action"
+    "sourceHash": "446bd537",
+    "en": "No track name or other text on screen, only the icon"
   },
   "path.controls.next.press.session.content": {
     "sourceHash": "856d6879",
@@ -1908,8 +1764,8 @@
     "en": "No media session available"
   },
   "path.controls.next.press.no-session.notice": {
-    "sourceHash": "a8c4d359",
-    "en": "Show No media session"
+    "sourceHash": "50a8f496",
+    "en": "A dimmed next-track icon shows at the top"
   },
   "path.controls.source": {
     "sourceHash": "b38b54d2",
@@ -1924,20 +1780,20 @@
     "en": "Switch to USB"
   },
   "path.controls.source.press.usb.usb": {
-    "sourceHash": "3a4644bc",
-    "en": "Show USB audio"
+    "sourceHash": "1c83c7e0",
+    "en": "A USB icon shows at the top"
   },
   "path.controls.source.press.bt": {
     "sourceHash": "b8b9911c",
     "en": "Switch to Bluetooth"
   },
   "path.controls.source.press.bt.connected": {
-    "sourceHash": "bdedeb2d",
-    "en": "If paired, show Bluetooth connected"
+    "sourceHash": "b65ffff7",
+    "en": "When connected, a Bluetooth icon shows"
   },
   "path.controls.source.press.bt.waiting": {
-    "sourceHash": "5b0907d3",
-    "en": "If disconnected, show Bluetooth waiting"
+    "sourceHash": "e646a7b6",
+    "en": "When not connected, a dimmed Bluetooth icon shows"
   },
   "path.controls.power": {
     "sourceHash": "b14762aa",
@@ -1948,16 +1804,16 @@
     "en": "Short press while running with screen on"
   },
   "path.controls.power.short.result": {
-    "sourceHash": "93850534",
-    "en": "Prompt to hold for standby and keep running"
+    "sourceHash": "0fc730b0",
+    "en": "A power icon shows at the top; the device keeps running"
   },
   "path.controls.power.hold": {
     "sourceHash": "6119b6ac",
     "en": "Hold while running with screen on"
   },
   "path.controls.power.hold.progress": {
-    "sourceHash": "502a78ed",
-    "en": "Show standby progress above ordinary overlays"
+    "sourceHash": "0b274c4d",
+    "en": "The top slider shows standby progress, ahead of ordinary overlays"
   },
   "path.controls.power.hold.cancel": {
     "sourceHash": "9898810d",
@@ -2102,5 +1958,33 @@
   "template.popup": {
     "sourceHash": "46917829",
     "en": "Popup sheet"
+  },
+  "path.modules.settings.app.display.result": {
+    "sourceHash": "8386428f",
+    "en": "Not shown on the device screen; the simulator test bench stands in for the App"
+  },
+  "path.modules.settings.app.display": {
+    "sourceHash": "3fcc40e5",
+    "en": "Screen brightness and auto screen-off"
+  },
+  "path.modules.settings.app.connection.result": {
+    "sourceHash": "66eeec09",
+    "en": "Pair on the phone; the test bench offers “Pair phone”"
+  },
+  "path.modules.settings.app.connection": {
+    "sourceHash": "2e14b289",
+    "en": "Bluetooth pairing"
+  },
+  "path.modules.settings.app.time.due": {
+    "sourceHash": "bad6fd72",
+    "en": "A scheduled power on lights only the screen; the strip stays off and music stays paused"
+  },
+  "path.modules.settings.app.time": {
+    "sourceHash": "00987470",
+    "en": "Scheduled power on, scheduled standby and one-off standby"
+  },
+  "path.modules.settings.app": {
+    "sourceHash": "396f1d31",
+    "en": "App-only settings"
   }
 }

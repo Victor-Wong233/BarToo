@@ -109,7 +109,8 @@ export function environmentControls(){
   const scenarioOptions=Object.fromEntries(Object.entries(scenarios).filter(([id])=>id!=='first-boot'));
   const keys={'lyrics-enabled':'withLyrics',basic:'basic',desk:'desk',bluetooth:'pairing',empty:'empty',night:'night','no-metadata':'noMetadata'};
   const options=labels=>Object.keys(labels).map(value=>'<option value="'+value+'" data-ui="'+keys[value]+'">'+ui(keys[value])+'</option>').join('');
-  return '<label><span data-ui="profile"></span> <select data-region>'+options(regions)+'</select></label><label><span data-ui="scenario"></span> <select data-scenario>'+options(scenarioOptions)+'</select></label><div class="bt-source-transport" role="group" data-ui-aria="external"><span data-ui="external"></span><button type="button" data-external-playback></button></div>';
+  const themes=['lime','orange','night'].map(id=>'<option value="'+id+'" data-ui="theme-'+id+'">'+ui('theme-'+id)+'</option>').join('');
+  return '<label><span data-ui="profile"></span> <select data-region>'+options(regions)+'</select></label><label><span data-ui="scenario"></span> <select data-scenario>'+options(scenarioOptions)+'</select></label><label><span data-ui="lcdTheme"></span> <select data-lcd-theme>'+themes+'</select></label><div class="bt-source-transport" role="group" data-ui-aria="external"><span data-ui="external"></span><button type="button" data-external-playback></button><button type="button" data-pair-phone></button><button type="button" data-app-wake></button></div>';
 }
 function template(rules){
   return '<section class="bt-device" data-testid="device" tabindex="0" data-ui-aria="studio">'+
@@ -133,6 +134,9 @@ export function mountDevice(root,options={}){
   const model=new DeviceModel(Date.now(),options.spec,options.storageKey?{profile:savedProfile}:undefined);
   const rules=model.rules, controller=new AbortController();
   if(options.wireframe && options.initialState)Object.assign(model.state,options.initialState);
+  // The LCD theme is a simulator preference, stored apart from the device profile.
+  const themeKey='bartoo.lcd-theme.v1';
+  try{const saved=localStorage.getItem(themeKey);if(saved)model.dispatch('theme',saved);}catch{}
   let lastProfile=JSON.stringify(model.getProfile());
   function persistProfile(){
     if(!options.storageKey)return;
@@ -192,6 +196,12 @@ export function mountDevice(root,options={}){
     transport.disabled=!canControlPlayback(s);
     if(transport.textContent!==playbackAction)transport.textContent=playbackAction;
     $('[data-region]').value=s.region;$('[data-scenario]').value=s.scenario;
+    const themeSelect=$('[data-lcd-theme]');if(themeSelect)themeSelect.value=s.lcdTheme;
+    const pair=$('[data-pair-phone]');
+    if(pair){const label=ui(s.btConnected?'unpairPhone':'pairPhone');if(pair.textContent!==label)pair.textContent=label;pair.disabled=!s.setupComplete||s.standby;}
+    // Scheduled power on lives in the phone app; the bench sets it to the next minute.
+    const wake=$('[data-app-wake]');
+    if(wake){const label=ui(s.powerOnTimer.enabled?'appWakeOff':'appWake');if(wake.textContent!==label)wake.textContent=label;wake.disabled=!s.setupComplete;}
     for(const type of ['volume','light']){
       const out=$('[data-val="'+type+'"]');out.textContent=String(s[type]).padStart(2,'0');
       const k=$('[data-knob="'+type+'"]');k.style.setProperty('--bt-angle',(-132+264*dialRatio(s,s[type]))+'deg');
@@ -439,6 +449,12 @@ export function mountDevice(root,options={}){
     if(btn.dataset.gesture)return dispatch('gesture',btn.dataset.gesture);
     if(btn.dataset.dial)return dispatch(btn.dataset.dial,Number(btn.dataset.step)*step[btn.dataset.dial]);
     if(btn.hasAttribute('data-external-playback'))return dispatch('externalPlayback',!model.state.playing);
+    if(btn.hasAttribute('data-pair-phone'))return dispatch('pair');
+    if(btn.hasAttribute('data-app-wake')){
+      const s=model.state;if(s.powerOnTimer.enabled)return dispatch('app',{powerOnTimer:{enabled:false}});
+      const next=new Date(s.now+s.offsetMs+60000);
+      return dispatch('app',{powerOnTimer:{enabled:true,hour:next.getHours(),minute:next.getMinutes(),days:[0,1,2,3,4,5,6]}});
+    }
     if(!btn.dataset.act)return;
     if(btn.dataset.knob || btn.dataset.act==='power'){if(e.detail===0)dispatch(btn.dataset.act==='power'?'powerShort':btn.dataset.act);return;}
     dispatch(btn.dataset.act);
@@ -447,6 +463,7 @@ export function mountDevice(root,options={}){
     if(e.target.matches('[data-lcd-mode],[data-lcd-length],[data-lcd-adjust]'))announce('hardware.screen','横向显示区');
     if(e.target.matches('[data-region]'))dispatch('region',e.target.value);
     if(e.target.matches('[data-scenario]'))dispatch('scenario',e.target.value);
+    if(e.target.matches('[data-lcd-theme]')){dispatch('theme',e.target.value);try{localStorage.setItem(themeKey,model.state.lcdTheme);}catch{}}
   });
   listen(host,'keydown',e=>{
     if(e.target.matches('select,input,textarea,[data-lcd-scroll]') || e.target.closest('.bt-preview-tools,.bt-calibration') || e.ctrlKey||e.metaKey||e.altKey)return;

@@ -88,7 +88,6 @@ export async function checkLcdFonts(browser, url, appearance) {
   page.setDefaultTimeout(6000)
   const rgb = hex => parseInt(hex.slice(1), 16)
   const accent = rgb(appearance?.accent ?? '#ffbf63')
-  const selection = rgb(appearance?.selection ?? '#20352f')
   const text = rgb(appearance?.text ?? '#f6f0d9')
   const muted = rgb(appearance?.muted ?? '#abab99')
   const bg = rgb(palette.bg), surface = rgb(palette.surface), raised = rgb(palette.raised)
@@ -128,47 +127,43 @@ export async function checkLcdFonts(browser, url, appearance) {
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
     await sampleLabel(page, '15:33', bg, text)
+    // Photos and pixel art play without captions.
     await show(module('photo'))
-    await sampleLabel(page, '全部照片', bg, text)
-    await sampleLabel(page, '1/4', bg, muted)
+    assert.equal(await page.locator(screen + ' [data-lcd-text]').count(), 0, '照片播放时不显示文字')
     await show(module('pixel'))
-    await sampleLabel(page, '我的创作', surface, muted)
-    await sampleLabel(page, '1/2', bg, muted)
+    assert.equal(await page.locator(screen + ' [data-lcd-text]').count(), 0, '像素播放时不显示文字')
     await show(module('lyrics'))
-    await sampleLabel(page, '晚风经过窗边', bg, accent)
+    // The current line is the large animated line; the next line is 1× pixel text.
+    await sampleLabel(page, '城市慢慢亮起', bg, muted)
     await show(module('settings'))
-    const volume = page.locator('[data-val=volume]')
-    // Settings blocks carry no group title; the preset tile names itself.
-    await sampleLabel(page, '声音预设', surface, text)
-    await show(row(0))
-    const native = await sampleLabel(page, '中', selection, accent)
+    // The sound group is a grid of preset chips; the selected chip is a solid
+    // accent fill with ink text, the others are text on the tile surface.
+    const ink = rgb(palette.ink)
+    const native = await sampleLabel(page, '中', accent, ink)
     // Golden masks from the 12 px LCD strike (Fusion Pixel 12 px with Unifont
     // fallback) distinguish the actual Latin, Han and replacement shapes.
     assert.deepEqual(trimInk(native), [
       '.....#.....', '.....#.....', '###########', '#....#....#', '#....#....#', '#....#....#', '###########',
       '.....#.....', '.....#.....', '.....#.....', '.....#.....'
     ], '实际 LCD 的「中」须匹配字库')
-    const latin = await sampleLabel(page, 'A0', bg, text)
+    const latin = await sampleLabel(page, 'A0', surface, text)
     assert.deepEqual(trimInk(latin), [
       '...#.....###.', '...#....#...#', '..#.#...#...#', '..#.#...#..##', '.#...#..#.#.#',
       '.#####..##..#', '.#...#..#...#', '#.....#.#...#', '#.....#..###.'
     ], '英文字母与数字须匹配 12 px 点阵')
-    await show(nextFace)
-    await show(nextFace)
-    const replacement = await sampleLabel(page, '🪩', selection, accent)
+    const replacement = await sampleLabel(page, '🪩', surface, text)
     assert.deepEqual(trimInk(replacement), [
       '###########', '###....####', '##.####.###', '##.####.###', '#######.###', '######.####', '#####.#####',
       '#####.#####', '###########', '#####.#####', '###########'
     ], '超出 BMP 的符号使用项目字库的替代字形')
-    await show(page.locator('[data-gesture=down]'))
-    await show(page.locator('[data-gesture=down]'))
     await mode.selectOption('2')
-    const twice = await sampleLabel(page, '中', selection, accent)
+    const twice = await sampleLabel(page, '中', accent, ink)
     assert.deepEqual(twice, native.flatMap(line => Array(2).fill([...line].map(pixel => pixel + pixel).join(''))), '2× 中文每点覆盖同色的 2×2 块')
     await mode.selectOption('1')
+    // Knob feedback is an icon and a slider: no number on the LCD.
     await show(page.locator('[data-dial=volume][data-step="1"]'))
-    await sampleLabel(page, String(Number(await volume.textContent())), raised, text)
+    assert.equal(await page.locator(screen + ' [data-feedback-overlay] [data-lcd-text]').count(), 0, '旋钮反馈不显示文字')
     await checkStudioFont(page)
-    console.log('PASS · 真实 LCD 五模块、旋钮和混排预设使用点阵字形，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
+    console.log('PASS · 真实 LCD 表盘、歌词与混排音效预设使用点阵字形，照片、像素与旋钮反馈无文字，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
   } finally { await page.close() }
 }

@@ -51,7 +51,8 @@ export async function checkAdminLcd(page, base, spec) {
       assert(painted, label + ' 应绘出指定的候选颜色')
       previous = expected
     }
-    const roles = {clock:['accent'], photo:[], pixel:['text','muted'], lyrics:['accent','muted'], settings:['accent','text']}
+    // Photos and pixel art draw no interface colours; lyrics and the sound chips do.
+    const roles = {clock:['accent'], photo:[], pixel:[], lyrics:['accent','muted'], settings:['accent','text']}
     for (const [key, colors] of Object.entries(roles)) {
       await studio.locator('[data-module-key=' + key + ']').click()
       await admin.goto(base + '/specs/#pages/' + key)
@@ -73,7 +74,8 @@ export async function checkAdminLcd(page, base, spec) {
     const idle = previous
     await studio.locator('[data-dial=volume][data-step="1"]').click()
     await admin.getByRole('button', {name:'VOL ＋', exact:true}).click()
-    await matchingFrame('旋钮浮层', [appearance.accent, appearance.text])
+    // Knob feedback is drawn in the grey ramp, not the editable roles.
+    await matchingFrame('旋钮浮层')
     const until = start.getTime() + candidate.behavior.overlayMs
     const setTime = ms=>Promise.all([studio.clock.setFixedTime(new Date(ms)), admin.clock.setFixedTime(new Date(ms))])
     // The clock colon blinks with the seconds: compare on the next even second.

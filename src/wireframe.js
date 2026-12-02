@@ -94,13 +94,12 @@ function loadProgress(storage, spec) {
   function rowsAt(stack) { return menu({...view,stack})?.rows ?? [] }
   try {
     const counts = {color:lampColors.length, lightMode:effects.length+1, lightEffect:effects.length+1, lightSpeed:lightSpeeds.length,
-      preset:rowsAt([{page:'preset',cursor:0}]).length, lyricTheme:rowsAt([{page:'themes',cursor:0}]).length, pixelBorder:borderNames.length,
+      preset:settingsPanel({...view,settingsGroup:0})[0].options.length, lyricTheme:rowsAt([{page:'themes',cursor:0}]).length, pixelBorder:borderNames.length,
       photoTheme:photoThemes.length, photoOrder:photoOrders.length, dateFormat:dateFormats.length, settingsGroup:settingGroups.length}
     for (const [key,count] of Object.entries(counts)) if (!index(view[key],count)) return
     if (!index(view.settingsCursor,settingsPanel(view).length)) return
     if (!view.stack.every((layer,i) => {
-      const page = layer.page, owner = view.stack[i-1]?.page
-      if (['hour','minute','days'].includes(page) && !['powerOnTimer','powerOffTimer',...(page==='days'?[]:['calibrate'])].includes(owner)) return false
+      const page = layer.page
       const rows = rowsAt(view.stack.slice(0,i+1))
       return rows.length ? index(layer.cursor,rows.length) : page==='photoGrid' && layer.cursor===0 && view.empty
     })) return
@@ -256,11 +255,12 @@ export function mountWireframe(root, {spec, deviceSpec = spec, onDiscuss, onCont
   }
   function tryTemplate(template) {
     mode(false)
-    device.jumpTo(template.id==='grid'?'photo':'clock')
+    // The photo overlay is the only popup left; the face list is a sub page.
+    device.jumpTo(['grid','popup'].includes(template.id)?'photo':'clock')
     if (['list','popup','grid'].includes(template.id)) device.dispatch('gesture','tap')
     // The photo popup's first key opens albums; the first album shows the grid.
     if (template.id==='grid') { device.dispatch('select',0); device.dispatch('select',0) }
-    // A list: the face popup's settings key opens the clock settings list.
+    // A list: the face list's header gear opens the clock settings list.
     if (template.id==='list') device.dispatch('command','settings')
     if (template.id==='feedback') {
       const range=spec.behavior.model
