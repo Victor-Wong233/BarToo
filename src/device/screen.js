@@ -2,12 +2,12 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, lightSpeeds, themes, layoutOf, listGeometry, popupPages, gearPages } from './model.js';
+import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
-import { tone, moduleHue, metrics } from './lcd-theme.js';
+import { tone, moduleHue, metrics, lcdThemes } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
-import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch } from './lcd/ui.js';
+import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone } from './lcd/ui.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 
 const say=(s,text)=>localizeDevice(String(text),s.locale ?? 'zh-Hans');
@@ -95,7 +95,7 @@ const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=$
 function Empty({title,hint,icon='photo',hue=tone.muted}) {
   return html`<${Backdrop}/>
     <${Rect} x=${68} y=${28} w=${24} h=${24} fill=${tone.surface} r=${12}/>
-    <${Icon} kind=${icon} x=${72} y=${32} color=${hue}/>
+    <${Icon} kind=${icon} x=${72} y=${32}/>
     <${Text} x=${80} y=${78} value=${title} anchor="middle" maxWidth=${144}/>
     <${Text} x=${80} y=${98} value=${hint} fill=${tone.muted} anchor="middle" maxWidth=${144}/>`;
 }
@@ -105,7 +105,7 @@ function Photo({s}) {
   const i=albumPhotos[s.album][s.photoIndex], c=photoPalettes[i];
   const time=[clockText(s),clockPeriod(s)].filter(Boolean).join(' ');
   const caption=say(s,albums[s.album]), count=(s.photoIndex+1)+'/'+photoCount(s);
-  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${c[0]}/>
+  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${c[0]} data-photo-position=${count}/>
     <circle cx=${117-i*13} cy="32" r="14" fill=${c[1]}/>
     <path d="M0 94L35 54l35 24 40-38 50 42v46H0Z" fill=${c[2]}/>
     <path d="M0 96l47-20 33 15 43-16 37-6v59H0Z" fill=${c[3]}/>
@@ -113,10 +113,7 @@ function Photo({s}) {
     ${s.photoTheme?html`<rect x="2" y="2" width="156" height="124" stroke="#f6f2ea" stroke-width="4" fill="none" rx="4"/>`:null}
     ${s.photoClock?html`<${Glass} x=${4} y=${4} w=${Math.min(126,Math.max(50,textWidth(time)+12))} h=${20} r=${10}/><${Text} x=${10} y=${19} value=${time} maxWidth=${116}/>`:null}
     ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
-    <${Glass} x=${4} y=${102} w=${150} h=${22} r=${11}/>
-    <${Rect} x=${10} y=${110} w=${6} h=${6} fill=${moduleHue.photo} r=${3}/>
-    <${Text} x=${21} y=${119} value=${caption} maxWidth=${140-21-textWidth(count,'small')}/>
-    <${Text} x=${148} y=${119} value=${count} fill=${tone.muted} anchor="end" size="small"/>`;
+    <desc>${caption+' '+count}</desc>`;
 }
 
 const creatures=[
@@ -130,39 +127,109 @@ function PixelArt({pattern,x,y,size,color}) {
   for(let r=0;r<pattern.length;r++)for(let c=0;c<pattern[r].length;c++)if(pattern[r][c]==='1')d+='M'+(x+c*size)+' '+(y+r*size)+'h'+(size-1)+'v'+(size-1)+'h-'+(size-1)+'z';
   return html`<path d=${d} fill=${color}/>`;
 }
+// Pixel art plays 1:1 in a centred 128 × 128 square (x 16–143). The border
+// setting fills the 16 px columns either side: none (glass), ambient light
+// (the work's hue fading outwards) or a pixel frame.
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+function PixelBorder({mode,hue}) {
+  if(mode===1){
+    // Ambient: four 4 px bands per side, from 45 % of the hue at the art to glass at the edge.
+    return [0,1,2,3].map(k=>{
+      const fill=mix(tone.bg,hue,[0.45,0.28,0.15,0.06][k]);
+      return html`<${Rect} x=${12-k*4} y=${0} w=${4} h=${128} fill=${fill}/><${Rect} x=${144+k*4} y=${0} w=${4} h=${128} fill=${fill}/>`;
+    });
+  }
+  if(mode===2){
+    // Pixel frame: a 4 px checker strip one cell in from each side.
+    const cells=[];
+    for(let y=0;y<128;y+=4){
+      const on=(y/4)%2===0, a=on?hue:mix(tone.bg,hue,0.3), b=on?mix(tone.bg,hue,0.3):hue;
+      cells.push(html`<${Rect} x=${4} y=${y} w=${4} h=${4} fill=${a}/><${Rect} x=${8} y=${y} w=${4} h=${4} fill=${b}/><${Rect} x=${148} y=${y} w=${4} h=${4} fill=${a}/><${Rect} x=${152} y=${y} w=${4} h=${4} fill=${b}/>`);
+    }
+    return cells;
+  }
+  return null;
+}
 function Pixel({s}) {
-  if(!workCount(s))return html`<${Empty} title=${say(s,categories[s.category])} hint=${say(s,'在 App 添加作品')} icon="pixel" hue=${moduleHue.pixel}/>`;
+  if(!workCount(s))return html`<${Empty} title=${say(s,categories[s.category])} hint=${say(s,'在 App 添加作品')} icon="pixel"/>`;
   const id=s.work[s.category], original=creatures[s.category===0?id:id===0?0:id+1];
   const pattern=workFrame(s)?original.map(row=>row.slice(1)+row[0]):original;
   const hue=s.category===0?moduleHue.pixel:moduleHue.clock;
-  const label=say(s,categories[s.category]), count=(id+1)+'/'+workCount(s);
-  const border=s.pixelBorder===1?html`<rect x="2" y="2" width="156" height="124" fill="none" stroke=${hue} rx="4"/>`:
-    s.pixelBorder===2?html`<path d="M3 18V3h15m124 0h15v15m0 92v15h-15m-124 0H3v-15" fill="none" stroke=${hue} stroke-width="2"/>`:null;
-  return html`<${Backdrop}/>${border}
-    <${Rect} x=${8} y=${8} w=${Math.min(110,textWidth(label)+20)} h=${20} fill=${tone.surface} r=${10}/>
-    <${Rect} x=${14} y=${15} w=${6} h=${6} fill=${hue} r=${3}/>
-    <${Text} x=${24} y=${23} value=${label} fill=${tone.muted} maxWidth=${90}/>
-    <${PixelArt} pattern=${pattern} x=${52} y=${34} size=${7} color=${hue}/>
-    <${Text} x=${10} y=${116} value=${works[s.category][id]} maxWidth=${112}/>
-    <${Text} x=${150} y=${116} value=${count} fill=${tone.muted} anchor="end" size="small"/>`;
+  // 8 × 7 cells at 16 px: 128 × 112, centred in the square.
+  return html`<${Backdrop}/><g data-pixel-border=${s.pixelBorder}><${PixelBorder} mode=${s.pixelBorder} hue=${hue}/></g>
+    <g data-pixel-canvas="16 0 128 128"><${PixelArt} pattern=${pattern} x=${16} y=${8} size=${16} color=${hue}/></g>
+    <desc>${say(s,categories[s.category])+' · '+works[s.category][id]+' '+(id+1)+'/'+workCount(s)}</desc>`;
 }
 
 const lyricLines=['晚风经过窗边','城市慢慢亮起','把今夜留给你'];
-// Lyrics: the whole screen is for the words. No title or style name; up and
-// down switch the style, a one-pixel line shows the song's progress.
-function Lyrics({s}) {
-  if(!s.hasLyrics || (s.source==='BT'&&!s.btConnected))return html`<${Empty} title=${say(s,'暂无歌词')} hint=${say(s,'当前音源暂无歌词')} icon="lyrics" hue=${moduleHue.lyrics}/>`;
-  const idx=Math.floor(s.progress/6)%lyricLines.length, mode=s.lyricTheme;
-  const bg=['#0b0c10','#1d130e','#101217'][mode];
-  const lead=mode===1?moduleHue.clock:mode===2?tone.text:tone.accent;
-  const progress=Math.round(s.progress/180*136);
-  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${bg}/>
-    ${mode===2?html`<${Text} x=${12} y=${54} value=${lyricLines[idx]} fill=${lead}/><${Text} x=${12} y=${76} value=${lyricLines[(idx+1)%lyricLines.length]} fill=${tone.muted}/>`:
-      html`<${Text} x=${12} y=${60} value=${lyricLines[idx]} fill=${lead} scale=${2} maxWidth=${140}/><${Text} x=${12} y=${86} value=${lyricLines[(idx+1)%lyricLines.length]} fill=${tone.muted}/>`}
-    <${Rect} x=${12} y=${114} w=${136} h=${1} fill=${tone.track} data-lyric-progress="1"/>
-    <${Rect} x=${12} y=${114} w=${progress} h=${1} fill=${lead}/>
-    <${Rect} x=${11+progress} y=${113} w=${2} h=${3} fill=${lead}/>`;
+const chars=value=>[...graphemes.segment(value)].map(part=>part.segment);
+// The current line is drawn at 2× when it fits 156 px (inside the 2 px
+// guard), otherwise at 1×. Lines are centred.
+const lineScale=value=>textWidth(value)*2<=156?2:1;
+// Each character of a line at scale `k`, with its x position.
+function placed(value,x,k){
+  const list=chars(value);
+  return list.map((ch,i)=>({ch,x:x+textWidth(list.slice(0,i).join(''))*k+(i?k:0)}));
 }
+// Lyrics: the whole screen is for the words. No title or effect name; up and
+// down switch the effect, a thin grey line shows the song's progress. Five
+// common animated lyric effects; the default karaoke fill never stops moving.
+function Lyrics({s}) {
+  if(!s.hasLyrics || (s.source==='BT'&&!s.btConnected))return html`<${Empty} title=${say(s,'暂无歌词')} hint=${say(s,'当前音源暂无歌词')} icon="lyrics"/>`;
+  const idx=Math.floor(s.progress/6)%lyricLines.length, mode=s.lyricTheme;
+  const line=lyricLines[idx], next=lyricLines[(idx+1)%lyricLines.length], prev=lyricLines[(idx+lyricLines.length-1)%lyricLines.length];
+  const list=chars(line), t=Math.max(0,s.now), y=64, k=lineScale(line);
+  const x=Math.round((160-textWidth(line)*k)/2), nx=Math.round((160-textWidth(next))/2), px=Math.round((160-textWidth(prev))/2);
+  let body;
+  switch(mode){
+    case 1: { // Bounce: the active character jumps, its neighbours lift a little.
+      const active=Math.floor(t/260)%list.length;
+      body=placed(line,x,k).map((p,i)=>{
+        const lift=i===active?2*k:Math.abs(i-active)===1?k:0;
+        return html`<${Text} x=${p.x} y=${y-lift} value=${p.ch} fill=${i<=active?tone.accent:tone.text} scale=${k}/>`;
+      });
+      body=html`${body}<${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+      break;
+    }
+    case 2: { // Fade and rise: the previous line fades upwards, the next waits below.
+      const step=Math.floor(t/400)%3;
+      body=html`<${Text} x=${px} y=${36-step} value=${prev} fill=${markTone(2+Math.min(1,step))}/>
+        <${Text} x=${x} y=${68} value=${line} fill=${tone.text} scale=${k}/>
+        <${Text} x=${nx} y=${94} value=${next} fill=${markTone(2-Math.min(1,step))}/>`;
+      break;
+    }
+    case 3: { // Typewriter: characters appear one by one behind a blinking block.
+      const shown=Math.min(list.length,Math.floor(t/220)%(list.length+6));
+      const text=list.slice(0,shown).join(''), cx=x+(shown?textWidth(text)*k+2*k:0);
+      body=html`${shown?html`<${Text} x=${x} y=${y} value=${text} fill=${tone.text} scale=${k}/>`:null}
+        ${Math.floor(t/440)%2?null:html`<${Rect} x=${Math.min(148,cx)} y=${y-11*k} w=${2*k} h=${12*k} fill=${tone.accent} data-lyric-cursor="1"/>`}`;
+      break;
+    }
+    case 4: { // Neon breathe: a halo around the line brightens and fades.
+      const level=[0.18,0.3,0.42,0.3][Math.floor(t/300)%4];
+      const halo=mix(tone.bg,lcdAccent(s),level);
+      body=html`${[[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy])=>html`<${Text} x=${x+dx} y=${y+dy} value=${line} fill=${halo} scale=${k}/>`)}
+        <${Text} x=${x} y=${y} value=${line} fill=${tone.accent} scale=${k}/>
+        <${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+      break;
+    }
+    default: { // Karaoke fill (default): a sweep colours the line character by character, then starts again.
+      const filled=Math.floor(t/240)%(list.length+3);
+      body=placed(line,x,k).map((p,i)=>html`<${Text} x=${p.x} y=${y} value=${p.ch} fill=${i<filled?tone.accent:tone.muted} scale=${k}/>`);
+      body=html`<g data-lyric-fill=${Math.min(filled,list.length)+'/'+list.length}><desc>${line}</desc>${body}</g><${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+    }
+  }
+  const progress=Math.round(s.progress/180*136);
+  return html`<${Backdrop}/><g data-lyric-effect=${mode}>${body}</g>
+    <${Rect} x=${12} y=${114} w=${136} h=${1} fill=${markTone(3)} data-lyric-progress="1"/>
+    <${Rect} x=${12} y=${114} w=${progress} h=${1} fill=${markTone(1)}/>
+    <${Rect} x=${11+progress} y=${113} w=${2} h=${3} fill=${markTone(0)}/>`;
+}
+// The accent as a hex value (for blends); follows the simulator theme.
+// The simulator theme switch: lime is the default and keeps the spec's
+// appearance (which may be edited in the spec workspace); the others override it.
+const themeOverride=s=>s.lcdTheme && s.lcdTheme!=='lime'?lcdThemes[s.lcdTheme] ?? {}:{};
+const lcdAccent=s=>themeOverride(s).accent ?? (/^#[0-9a-f]{6}$/i.test(s.rules?.appearance?.accent ?? '')?s.rules.appearance.accent:lcdThemes.lime.accent);
 
 // Same-level position for content pages: small carousel dots float in after
 // an up/down switch and fade out. Watch faces show none: the face itself is
@@ -191,69 +258,66 @@ function Content({s}) {
 }
 
 // ---------------------------------------------------------------------------
-// Sub pages and popups.
-// Sub page header: a small back mark in a full 36 × 32 target, the title
-// centred, no icon in front of it and no rule under it.
+// Sub pages. One header for every page below level one: a small back mark in
+// a full 36 × 32 target, the title centred, and on pages that have module
+// settings the gear in a 36 × 32 target at the right. No icon before the
+// title and no rule under it.
 function Header({s,m,g}) {
-  const back=m.page!=='setupLanguage';
+  const back=m.page!=='setupLanguage', gear=gearPages.has(m.page);
   // Centred when it fits between the back target and its mirror; a longer
   // title starts after the back mark and may use the right side too.
-  const bw=g.backWidth, height=g.headerHeight, title=say(s,m.title), room=160-2*bw, wide=160-bw-metrics.textInset;
+  const bw=g.backWidth, height=g.headerHeight, title=say(s,m.title), room=160-2*bw, wide=160-bw-(gear?g.actionWidth:metrics.textInset);
   const label=textWidth(title)<=room?html`<${Text} x=${80} y=${Math.round(height/2)+5} value=${title} fill=${tone.text} anchor="middle"/>`:
-    html`<${LabelBlock} x=${bw} top=${0} value=${title} color=${tone.text} width=${wide-(s.muted?18:0)} elapsed=${s.now-s.lastTouch} height=${height}/>`;
+    html`<${LabelBlock} x=${bw} top=${0} value=${title} color=${tone.text} width=${wide-(s.muted&&!gear?18:0)} elapsed=${s.now-s.lastTouch} height=${height}/>`;
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${height} fill=${tone.bg}/>
-    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${8} y=${Math.round(height/2)-8} color=${tone.muted}/></${Hit}>`:null}
+    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${8} y=${Math.round(height/2)-8}/></${Hit}>`:null}
     ${label}
+    ${gear?html`<${Hit} attrs=${{'data-screen-command':'settings'}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,'设置')}</desc><${Icon} kind="gear" x=${134} y=${Math.round(height/2)-8} data-gear="1"/></${Hit}>`:null}
   </${Area}>`;
-}
-
-// The shared settings gear of a popup: one fixed place, the top right corner.
-function GearKey() {
-  return html`<${Area} name="header"><${Hit} attrs=${{'data-screen-command':'settings'}} x=${124} y=${0} w=${36} h=${32}>
-    <${Rect} x=${131} y=${5} w=${22} h=${22} fill=${tone.bg} r=${11}/>
-    <${Icon} kind="gear" x=${134} y=${8}/>
-  </${Hit}></${Area}>`;
 }
 
 // One focus language for every row: a lime-tinted pill and a short lime bar.
 function FocusPill({x,y,w,h}) {
   return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/><${Rect} x=${x+3} y=${y+Math.round(h/2)-5} w=${2} h=${10} fill=${tone.accent} r=${1}/>`;
 }
-const Check=({x,cy})=>html`<${Rect} x=${x} y=${cy-7} w=${14} h=${14} fill=${tone.accent} r=${7}/><${Icon} kind="check" x=${x-1} y=${cy-8} color=${tone.ink} data-checked="1"/>`;
+// The selected mark: the check alone, with no disc behind it.
+const Check=({x,cy})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} data-checked="1"/>`;
 
 // Rows show no values: only a switch, or a chevron that opens the list where
 // the current value is marked.
-function Trailing({c,right,cy}) {
-  if(c.kind==='switch'||c.kind==='timer')return [html`<${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,30];
-  return [html`<${Icon} kind="chevron" x=${right-13} y=${cy-8} color=${c.danger?tone.danger:tone.muted}/>`,14];
+function Trailing({s,c,right,cy}) {
+  if(c.kind==='switch')return [html`<${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,30];
+  // Read-only facts (device information) show their value, muted.
+  if(c.kind==='info'){const v=String(c.value);return [html`<${Text} x=${right} y=${cy+5} value=${v} fill=${tone.muted} anchor="end" size="small"/>`,textWidth(v,'small')+6];}
+  return [html`<${Icon} kind="chevron" x=${right-13} y=${cy-8}/>`,14];
 }
 function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
   const color=c.danger?tone.danger:focus?tone.accent:tone.text, right=x+visual-6;
-  const icon=c.icon && card;
-  const lx=x+(icon?24:metrics.textInset+(focus?4:0)), cy=y+Math.round(h/2);
-  const [tail,tw]=Trailing({c,right,cy});
+  const lx=x+metrics.textInset+(focus?4:0), cy=y+Math.round(h/2);
+  const [tail,tw]=Trailing({s,c,right,cy});
+  if(c.kind==='info')return html`<g data-info-row=${String(i)}>
+    <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${tone.text} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>${tail}</g>`;
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
     ${card?html`<${Rect} x=${x} y=${y} w=${visual} h=${h} fill=${focus?tone.focus:tone.surface} r=${metrics.radius}/>`:focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
-    ${icon?html`<${Icon} kind=${c.icon} x=${x+4} y=${cy-8}/>`:null}
     <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${color} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>
     ${tail}
   </${Hit}>`;
 }
 
-// Photos popup: four icon keys across the top, no words. Album, now playing,
-// single / slideshow (shows the current mode) and settings.
+// Photos overlay: four large icons across the top, no words and no boxes
+// behind them: album, now playing album, single / slideshow (the mode the
+// key switches to) and settings. Feedback appears under the icons.
 function PhotoBar({s,m}) {
-  const kinds=['album','nowPlaying',s.photoPaused?'single':'slideshow','gear'], w=38, top=4, h=36;
+  const kinds=['album','nowPlaying',s.photoPaused?'slideshow':'single','settings'], w=40, h=44;
   return html`<${Area} name="popup">
-    <${Rect} x=${0} y=${0} w=${160} h=${top+h+4} fill=${tone.raised} r=${metrics.radius}/>
-    <${Rect} x=${0} y=${0} w=${160} h=${8} fill=${tone.raised}/>
-    <${Rect} x=${0} y=${top+h+4} w=${160} h=${1} fill=${tone.line}/>
+    <${Rect} x=${0} y=${0} w=${160} h=${h+4} fill=${tone.raised}/>
+    <${Rect} x=${0} y=${h+4} w=${160} h=${1} fill=${tone.line}/>
     ${kinds.map((kind,i)=>{
-      const x=4+i*w, focus=i===m.cursor;
-      return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${top} w=${w} h=${h}><desc>${say(s,m.rows[i])}</desc>
-        <${Rect} x=${x+3} y=${top+2} w=${w-6} h=${h-4} fill=${focus?tone.focus:tone.surface} r=${metrics.pill} stroke=${focus?tone.accent:'none'} stroke-opacity=".6"/>
-        <${Icon} kind=${kind} x=${x+Math.round(w/2)-8} y=${top+Math.round(h/2)-8} color=${tone.text}/>
+      const x=i*w, focus=i===m.cursor;
+      return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${0} w=${w} h=${h}><desc>${say(s,m.rows[i])}</desc>
+        <${Icon} kind=${kind} x=${x+6} y=${8} level=${focus?'w':'l'}/>
+        ${focus?html`<${Rect} x=${x+14} y=${h-1} w=${12} h=${2} fill=${tone.accent} r=${1} data-focus-mark="1"/>`:null}
       </${Hit}>`;
     })}
   </${Area}>`;
@@ -264,7 +328,7 @@ function PhotoBar({s,m}) {
 // target stays at least 32 px tall. Popups draw the content behind them and
 // sit as a sheet under the top strip; sub pages draw their header last, so it
 // masks rows that slide beneath it.
-function List({s,m,popup=false}) {
+function List({s,m}) {
   const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
   const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0;
   const bottom=geo.top+geo.viewport;
@@ -278,7 +342,7 @@ function List({s,m,popup=false}) {
     const live=y>=geo.top && y+h<=bottom;
     const w=grid?g.gridCellWidth:160-2*g.contentX;
     const selected=i===m.checked,focus=i===m.cursor;
-    const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='preset' && !presets.includes(m.rows[i])) || (m.page==='choice' && m.raw);
+    const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
     if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus} visual=${w-railGap}/>`;
@@ -289,7 +353,7 @@ function List({s,m,popup=false}) {
       const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+(focus?9:5)} y=${y+2}/>`:null;
       if(thumb)tx=x+(focus?50:46);
       const width=x+visual-tx-(selected?22:metrics.textInset);
-      const color=m.page==='about'?(i%2?tone.muted:tone.text):focus?tone.accent:tone.text;
+      const color=focus?tone.accent:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
         ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
         ${thumb}
@@ -301,17 +365,7 @@ function List({s,m,popup=false}) {
     items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
   }
   const empty=!m.rows.length?html`<${Text} x=${80} y=${82} value=${say(s,m.page==='works'?'在 App 添加作品':'空相簿')} fill=${tone.muted} anchor="middle"/>`:null;
-  const list=html`<${Area} name=${popup?'popup':'content'}>${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
-  if(popup){
-    // The sheet keeps the top strip of the content visible: a tap there closes it.
-    const top=geo.top-4;
-    return html`<${Content} s=${s}/>
-      <g data-popup=${m.page}><${Rect} x=${0} y=${top} w=${160} h=${128-top} fill=${tone.raised} r=${metrics.radius}/>
-      <${Rect} x=${0} y=${top} w=${160} h=${1} fill=${tone.line}/>
-      <${Rect} x=${70} y=${top+1} w=${20} h=${2} fill=${tone.track} r=${1}/>
-      ${list}</g>
-      ${gearPages.has(m.page)?html`<${GearKey}/>`:null}`;
-  }
+  const list=html`<${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
   return html`<${Backdrop}/>${list}<${Header} s=${s} m=${m} g=${g}/>`;
 }
 function Tile({s,i,x,y,w,h,label,focus,selected}) {
@@ -327,71 +381,53 @@ function Tile({s,i,x,y,w,h,label,focus,selected}) {
 }
 
 // ---------------------------------------------------------------------------
-// Settings: seven groups in a vertical carousel, each one screen, marked by
-// the small dots at the right. No group titles: each group is a set of
-// blocks (cards) whose icons say what they are.
+// Settings: three groups in a vertical carousel (sound effects, RGB light,
+// system), each one screen, marked by the small grey dots at the right. No
+// group titles: each group is a set of blocks whose content says what it is.
 const Part=({i,j,x,y,w,h,label,children})=>html`<${Hit} attrs=${label?{'data-screen-command':'part:'+i+':'+j,'aria-label':label}:{'data-screen-command':'part:'+i+':'+j}} x=${x} y=${y} w=${w} h=${h}>${children}</${Hit}>`;
-function StepKey({i,j,x,y,w,h,kind}) {
-  return html`<${Part} i=${i} j=${j} x=${x} y=${y} w=${w} h=${h}><${Rect} x=${x+2} y=${y+3} w=${w-4} h=${h-6} fill=${tone.raised} r=${metrics.pill}/><${Icon} kind=${kind} x=${x+Math.round(w/2)-8} y=${y+Math.round(h/2)-8} color=${tone.text}/></${Part}>`;
-}
-function Meter({x,y,w,h,value,low,high,iconKind,enabled=true}) {
-  const ratio=Math.min(1,Math.max(0,(value-low)/Math.max(1,high-low)));
-  const label=String(value), color=enabled?tone.accent:tone.muted;
-  const head=iconKind?html`<${Icon} kind=${iconKind} x=${x+Math.round(w/2)-Math.round(textWidth(label,'small')/2)-11} y=${y+3}/>`:null;
-  const tx=x+Math.round(w/2)+(iconKind?9:0);
-  const fill=Math.round((w-12)*ratio);
-  return html`${head}<${Text} x=${tx} y=${y+16} value=${label} fill=${enabled?tone.text:tone.muted} anchor="middle" size="small"/>
-    <${Rect} x=${x+6} y=${y+h-9} w=${w-12} h=${2} fill=${tone.track} r=${1} data-meter-track="1"/>
-    <${Rect} x=${x+6} y=${y+h-9} w=${fill} h=${2} fill=${color} r=${1} data-meter-fill="1"/>
-    ${enabled&&fill>0?html`<${Rect} x=${x+5+fill} y=${y+h-11} w=${3} h=${6} fill=${tone.text} r=${1}/>`:null}`;
-}
-// Segmented control: one track, the chosen option a solid lime pill.
+// Segmented control: one track, the chosen option a solid accent pill.
 function Segments({s,i,x,y,w,h,options,active,labelOf}) {
   const n=options.length, cw=Math.floor((w-(n-1)*2)/n);
   return html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.radius}/>
     ${options.map((option,j)=>{
-      const on=j===active, cx=x+j*(cw+2);
+      const on=j===active, cx=x+j*(cw+2), label=labelOf(option);
       return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${cw} h=${h}>
         ${on?html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`:null}
-        <${LabelBlock} x=${cx+6} top=${y} value=${labelOf(option)} color=${on?tone.ink:tone.text} width=${cw-10} elapsed=${s.now-s.lastTouch} height=${h}/>
+        ${textWidth(label)<=cw-10?html`<${Text} x=${cx+Math.round(cw/2)} y=${y+Math.round(h/2)+5} value=${label} fill=${on?tone.ink:tone.text} anchor="middle"/>`:
+          html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${on?tone.ink:tone.text} width=${cw-10} elapsed=${s.now-s.lastTouch} height=${h}/>`}
       </${Part}>`;
     })}`;
 }
-// A group with one function is one large block: the icon at 2×, the name
-// under it. Status is the icon's colour, not a word.
-function BigTile({s,c,i,x,y,w,h}) {
-  const label=say(s,c.label), off=c.on===false;
-  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-    <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${10}/>
-    <g transform=${'translate('+(x+Math.round(w/2)-16)+' '+(y+12)+') scale(2)'}><${Icon} kind=${c.icon} x=${0} y=${0} color=${tone.muted} mono=${off}/></g>
-    ${c.on!==undefined?html`<${Rect} x=${x+Math.round(w/2)+12} y=${y+14} w=${5} h=${5} fill=${c.on?tone.accent:tone.track} r=${2} data-status=${c.on?'on':'off'}/>`:null}
-    <${LabelBlock} x=${x+10} top=${y+h-34} value=${label} color=${tone.text} width=${w-20} elapsed=${s.now-s.lastTouch} height=${28}/>
-    ${c.on===undefined?html`<${Icon} kind="chevron" x=${x+w-18} y=${y+h-28} color=${tone.muted}/>`:null}
-  </${Hit}>`;
+// Sound effects: the five presets as chips, two per row, labels centred;
+// the chosen one is a solid accent chip.
+function PresetChips({s,c,i,top}) {
+  const x=4, W=146, gap=4, cw=Math.floor((W-gap)/2), h=32;
+  return c.options.map((option,j)=>{
+    const row=Math.floor(j/2), last=j===c.options.length-1 && j%2===0;
+    const cx=last?x:x+(j%2)*(cw+gap), w=last?W:cw, y=top+row*(h+gap), on=j===c.index;
+    const label=c.raw && !presets.includes(option)?option:say(s,option);
+    return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${w} h=${h} label=${label}>
+      <${Rect} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.accent:tone.surface} r=${metrics.radius} data-preset=${on?'on':'off'}/>
+      ${textWidth(label)<=w-12?html`<${Text} x=${cx+Math.round(w/2)} y=${y+21} value=${label} fill=${on?tone.ink:tone.text} anchor="middle"/>`:
+        html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${on?tone.ink:tone.text} width=${w-12} elapsed=${s.now-s.lastTouch} height=${h}/>`}
+    </${Part}>`;
+  });
 }
 function SettingsPanel({s,m}) {
-  // Blocks are centred vertically; three rows leave 12 px above for status.
-  const R=metrics.panelRow, G=4, x=4, W=146, n=m.controls.length, top=Math.round((128-(n*R+(n-1)*G))/2);
-  const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
+  const R=metrics.panelRow, G=4, x=4, W=146;
+  const blocks=m.controls[0]?.kind==='presets'?Math.ceil(m.controls[0].options.length/2):m.controls.length;
+  const top=Math.round((128-(blocks*R+(blocks-1)*G))/2);
   const rows=m.controls.map((c,i)=>{
     const y=top+i*(R+G);
     switch(c.kind){
-      case 'tile': return html`<g data-row-kind="tile" data-row=${i}><${BigTile} s=${s} c=${c} i=${i} x=${x} y=${18} w=${W} h=${92}/></g>`;
-      case 'stepper': {
-        const range=c.key==='displayBrightness'?[10,100]:[low,high];
-        return html`<g data-row-kind="stepper" data-row=${i}><desc>${say(s,c.label)}</desc>
-          <${Rect} x=${x} y=${y} w=${W} h=${R} fill=${tone.surface} r=${metrics.radius}/>
-          <${StepKey} i=${i} j=${0} x=${x} y=${y} w=${34} h=${R} kind="minus"/>
-          <${Meter} x=${x+36} y=${y} w=${W-72} h=${R} value=${c.value} low=${range[0]} high=${range[1]} iconKind=${c.icon}/>
-          <${StepKey} i=${i} j=${1} x=${x+W-34} y=${y} w=${34} h=${R} kind="plus"/></g>`;
-      }
-      case 'segment': case 'pair':
-        return html`<g data-row-kind=${c.kind} data-row=${i}><${Segments} s=${s} i=${i} x=${x} y=${y} w=${W} h=${R} options=${c.options} active=${c.kind==='segment'?c.index:-1} labelOf=${o=>o==='USB'?o:say(s,o)}/></g>`;
+      case 'presets': return html`<g data-row-kind="presets" data-row=${i}><desc>${say(s,c.label)}</desc><${PresetChips} s=${s} c=${c} i=${i} top=${top}/></g>`;
+      case 'segment':
+        return html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,c.label)}</desc><${Segments} s=${s} i=${i} x=${x} y=${y} w=${W} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/></g>`;
       case 'swatches': {
         // Five swatches share the full 160 px width: contiguous 32 px targets
         // that reach the screen edges, each drawn inside its target.
         const n=c.options.length, hw=Math.floor(160/n);
-        return html`<g data-row-kind="swatches" data-row=${i}>${c.options.map((option,j)=>{
+        return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
           const hx=j*hw, cx=x+1+j*29, cw=26, on=j===c.index;
           return html`<${Part} i=${i} j=${j} x=${hx} y=${y} w=${hw} h=${R} label=${say(s,option)}>
             ${on?html`<${Rect} x=${cx-2} y=${y+1} w=${cw+4} h=${R-2} fill="none" stroke=${tone.text} stroke-width="2" r=${8}/>`:null}
@@ -400,11 +436,17 @@ function SettingsPanel({s,m}) {
         })}</g>`;
       }
       case 'effects': {
-        const sw=36, cw=W-sw-2, sx=x+W-sw;
-        const bars=lightSpeeds.map((_,k)=>html`<${Rect} x=${sx+8+k*4} y=${y+25-(k+1)*3} w=${3} h=${(k+1)*3} fill=${k<=c.speed?tone.accent:tone.track} r=${1}/>`);
-        return html`<g data-row-kind="effects" data-row=${i}>
-          <${Segments} s=${s} i=${i} x=${x} y=${y} w=${cw} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/>
-          <${Part} i=${i} j=${2} x=${sx} y=${y} w=${sw} h=${R} label=${say(s,'动态速度')+' · '+say(s,lightSpeeds[c.speed])}><${Rect} x=${sx} y=${y} w=${sw} h=${R} fill=${tone.surface} r=${metrics.radius}/>${bars}</${Part}></g>`;
+        // Light effects as icons; the active one (dynamic mode) sits on a
+        // tinted key with a short accent bar.
+        const n=c.options.length, kw=Math.floor((W-(n-1)*2)/n);
+        return html`<g data-row-kind="effects" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
+          const kx=x+j*(kw+2), on=c.on && j===c.index;
+          return html`<${Part} i=${i} j=${j} x=${kx} y=${y} w=${kw} h=${R} label=${say(s,option)}>
+            <${Rect} x=${kx} y=${y} w=${kw} h=${R} fill=${on?tone.focus:tone.surface} r=${metrics.radius}/>
+            <${Icon} kind=${c.icons[j]} x=${kx+Math.round(kw/2)-8} y=${y+Math.round(R/2)-9} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
+            ${on?html`<${Rect} x=${kx+Math.round(kw/2)-6} y=${y+R-5} w=${12} h=${2} fill=${tone.accent} r=${1}/>`:null}
+          </${Part}>`;
+        })}</g>`;
       }
       default: return html`<${SettingRow} s=${s} c=${c} i=${i} x=${x} y=${y} w=${W} h=${R} card=${true}/>`;
     }
@@ -414,63 +456,63 @@ function SettingsPanel({s,m}) {
 }
 
 // ---------------------------------------------------------------------------
-// Overlays. Knob and key feedback is a small capsule with a pixel icon; only
-// messages that need words show text.
+// Overlays. Physical controls answer with icons and a horizontal slider at
+// the top of the screen, never with words. Messages from the screen itself
+// (photo mode, language) are short text in the middle.
 const Capsule=({x,y,w,h})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${Math.round(h/2)} stroke=${tone.line}/>`;
 function Toast({message}) {
   const maxWidth=136;
   if(textWidth(message)<=maxWidth){
     const w=Math.max(40,textWidth(message)+20), x=Math.round((160-w)/2);
-    return html`<${Capsule} x=${x} y=${98} w=${w} h=${24}/><${Text} x=${80} y=${115} value=${message} anchor="middle" maxWidth=${maxWidth}/>`;
+    return html`<${Capsule} x=${x} y=${54} w=${w} h=${24}/><${Text} x=${80} y=${71} value=${message} anchor="middle" maxWidth=${maxWidth}/>`;
   }
   const [first,second]=splitLabel(message,maxWidth);
-  return html`<${Rect} x=${6} y=${78} w=${148} h=${44} fill=${tone.raised} r=${12} stroke=${tone.line}/>
-    <${Text} x=${12} y=${95} value=${first} maxWidth=${maxWidth}/><${Text} x=${12} y=${114} value=${second} maxWidth=${maxWidth}/>`;
+  return html`<${Rect} x=${6} y=${44} w=${148} h=${44} fill=${tone.raised} r=${12} stroke=${tone.line}/>
+    <${Text} x=${12} y=${61} value=${first} maxWidth=${maxWidth}/><${Text} x=${12} y=${80} value=${second} maxWidth=${maxWidth}/>`;
 }
 const toastIcons={mute:s=>s.muted?'mute':'volume',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
-  track:(s,o)=>o.text==='上一首'?'previous':'next',bluetooth:()=>'bluetooth',sync:()=>'sync'};
+  track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
 function IconToast({s,o}) {
-  const kind=toastIcons[o.kind](s,o), dim=(o.kind==='source'&&s.source!=='USB'&&!s.btConnected)||(o.kind==='bluetooth'&&!s.btConnected);
-  return html`<${Capsule} x=${62} y=${98} w=${36} h=${24}/><${Icon} kind=${kind} x=${72} y=${102} color=${tone.muted} mono=${dim} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
+  const kind=toastIcons[o.kind](s,o), dim=(o.kind==='source'&&s.source!=='USB'&&!s.btConnected)||(o.kind==='track'&&o.text==='无可用媒体会话');
+  return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${Icon} kind=${kind} x=${72} y=${8} dim=${dim} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
+}
+// Horizontal slider at the top: the control's icon, a grey track and a white fill.
+function TopSlider({kind,ratio,feedback,children}) {
+  const x=24, w=112, track=80, fill=Math.round(track*Math.max(0,Math.min(1,ratio)));
+  return html`<${Capsule} x=${x} y=${4} w=${w} h=${24}/>
+    <${Icon} kind=${kind} x=${x+4} y=${8} data-feedback-icon=${feedback}/>
+    <${Rect} x=${x+24} y=${15} w=${track} h=${2} fill=${markTone(3)} r=${1} data-meter-track="1"/>
+    <${Rect} x=${x+24} y=${15} w=${fill} h=${2} fill=${markTone(0)} r=${1} data-meter-fill="1"/>
+    ${fill>0?html`<${Rect} x=${x+23+fill} y=${13} w=${2} h=${6} fill=${markTone(0)} r=${1}/>`:null}${children}`;
 }
 function KnobMeter({s,o}) {
   const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
-  const ratio=Math.max(0,Math.min(1,(o.value-low)/Math.max(1,high-low)));
-  const x=34, w=92, track=48, fill=Math.round(track*ratio);
   const kind=o.kind==='light'?(s.lightOn?'lamp':'lampOff'):(s.muted?'mute':'volume');
-  return html`<${Capsule} x=${x} y=${100} w=${w} h=${22}/>
-    <${Icon} kind=${kind} x=${x+5} y=${103} data-feedback-icon=${o.kind}/>
-    <${Rect} x=${x+24} y=${110} w=${track} h=${2} fill=${tone.track} r=${1} data-meter-track="1"/>
-    <${Rect} x=${x+24} y=${110} w=${fill} h=${2} fill=${tone.accent} r=${1} data-meter-fill="1"/>
-    <${Text} x=${x+w-8} y=${116} value=${String(o.value)} fill=${tone.text} anchor="end" size="small" data-meter-value="1"/>
-    <desc>${say(s,o.text)}</desc>`;
+  return html`<g data-meter-value=${String(o.value)}><${TopSlider} kind=${kind} ratio=${(o.value-low)/Math.max(1,high-low)} feedback=${o.kind}><desc>${say(s,o.text)+' '+o.value}</desc></${TopSlider}></g>`;
 }
-// Module switch: only a row of small dots at the bottom edge, the current
-// module a short bar in its hue.
+// Module switch: only a row of small dots at the bottom edge; the current
+// module is a short white bar and the others fade to grey with distance.
 function ModuleDots({s}) {
-  const keys=moduleKeys(s), hue=moduleHue[s.module] ?? tone.accent;
+  const keys=moduleKeys(s), current=keys.indexOf(s.module);
   const width=(keys.length-1)*5+6, x0=Math.round((160-width)/2);
   let x=x0;
-  const dots=keys.map(key=>{
+  const dots=keys.map((key,i)=>{
     const active=key===s.module, at=x;
     x+=active?9:5;
-    return html`<${Rect} x=${at} y=${121} w=${active?6:2} h=${2} fill=${active?hue:tone.track} r=${1} data-module-dot=${key}/>`;
+    return html`<${Rect} x=${at} y=${121} w=${active?6:2} h=${2} fill=${markTone(i-current)} r=${1} data-module-dot=${key}/>`;
   });
   return html`<${Rect} x=${x0-5} y=${117} w=${width+10} h=${10} fill=${tone.bg} r=${5}/>${dots}<desc>${say(s,modules[s.module])}</desc>`;
 }
 function Overlay({s,progress}) {
   if(progress!==null)return html`<g data-power-progress="1" data-sketch-region="feedback" pointer-events="none">
-    <${Rect} x=${6} y=${82} w=${148} h=${40} fill=${tone.raised} r=${12} stroke=${tone.line}/>
-    <${Text} x=${12} y=${99} value=${say(s,'按住待机')}/>
-    <${Rect} x=${12} y=${108} w=${136} h=${4} fill=${tone.track} r=${2}/>
-    <${Rect} x=${12} y=${108} w=${Math.round(136*progress)} h=${4} fill=${tone.accent} r=${2}/></g>`;
+    <${TopSlider} kind="power" ratio=${progress} feedback="power"><desc>${say(s,'按住待机')}</desc></${TopSlider}></g>`;
   if(!s.overlay)return null;
   const o=s.overlay;
   const body=['volume','light'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleDots} s=${s}/>`:
     toastIcons[o.kind]?html`<${IconToast} s=${s} o=${o}/>`:html`<${Toast} message=${o.literal?o.text:say(s,o.text)}/>`;
   return html`<g class="bt-feedback" data-sketch-region="feedback" data-feedback-overlay="1" data-feedback-kind=${o.kind} pointer-events="none">${body}</g>`;
 }
-// Mute status: one small icon, fixed at the top right; a popup gear moves it left.
+// Mute status: one small icon, fixed at the top right; a header gear moves it left.
 function MutedBadge({s,m}) {
   const x=m && gearPages.has(m.page)?110:142, y=0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
@@ -482,7 +524,7 @@ function MutedBadge({s,m}) {
 function Screen({s,progress,sketch}) {
   const m=menu(s);
   const {width=160,height=128}=s.rules?.screen || {};
-  const appearance=s.rules?.appearance ?? {};
+  const appearance={...s.rules?.appearance,...themeOverride(s)};
   const palette=['accent','text','muted','selection'].filter(key=>/^#[0-9a-f]{6}$/i.test(appearance[key])).map(key=>'--lcd-'+key+':'+appearance[key]).join(';');
   const on=!s.screenOff&&!s.standby;
   let inside=null;
@@ -491,7 +533,7 @@ function Screen({s,progress,sketch}) {
     const top=m?.page==='settings'?0:g.headerHeight;
     const page=!m?html`<${Content} s=${s}/>`:m.page==='settings'?html`<${SettingsPanel} s=${s} m=${m}/>`:
       m.page==='photoMenu'?html`<${Content} s=${s}/><g data-popup="photoMenu"><${PhotoBar} s=${s} m=${m}/></g>`:
-      html`<${List} s=${s} m=${m} popup=${popupPages.has(m.page)}/>`;
+      html`<${List} s=${s} m=${m}/>`;
     inside=html`      ${page}
       ${s.muted?html`<${MutedBadge} s=${s} m=${m}/>`:null}
       <${Overlay} s=${s} progress=${progress}/>

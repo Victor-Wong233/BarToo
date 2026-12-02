@@ -75,9 +75,13 @@ try {
     assert.equal(await touch.locator('[data-action-row]').count(), 0)
     await tap(80, 126)
     assert.equal(await pageTitle(), '表盘列表')
-    // The face list is a popup sheet without a back key; a tap above the sheet closes it.
-    assert.equal(await touch.locator('[data-screen-back]').count(), 0)
+    // The face list uses the shared header: back on the left, the gear on the
+    // right. The title band between them is blank and does nothing.
+    assert.equal(await touch.locator('[data-screen-back]').count(), 1)
+    assert.equal(await touch.locator('[data-screen-command=settings]').count(), 1)
     await tap(80, 14)
+    assert.equal(await pageTitle(), '表盘列表')
+    await tap(16, 14)
     assert.equal(await pageTitle(), '表盘')
     await tap(80, 126)
     assert.equal(await pageTitle(), '表盘列表')
@@ -87,20 +91,20 @@ try {
     await root.locator('[data-gesture=tap]').click()
     assert.equal(await row(1).locator('[data-checked]').count(), 1)
     await tap(80, 8)
+    assert.equal(await pageTitle(), '表盘列表')
+    await tap(16, 14)
     assert.equal(await pageTitle(), '表盘')
 
     await root.locator('[data-module-key=settings]').click()
     // Settings rows reach the bottom edge; only the title band is blank.
     await tap(80, 14)
-    assert.equal(await pageTitle(), '声音')
+    assert.equal(await pageTitle(), '音效')
     await root.locator('.bt-labs [data-act=mute]').click()
     for (let i = 0; i < 6; i++) await touch.press('ArrowUp')
     assert.equal(await pageTitle(), '系统')
     await row(2).click()
-    await touch.press('ArrowUp')
-    await touch.press('ArrowUp')
+    assert.equal(await pageTitle(), '恢复出厂')
     await row(2).click()
-    await touch.press('ArrowUp')
     await checkBlank('再次确认')
     // Move only a few pixels from the confirmation row to the empty area below it.
     const lastRow = await row(1).boundingBox()
@@ -123,7 +127,7 @@ try {
     assert.equal(await pageTitle(), '表盘')
     assert.equal(await root.getAttribute('data-muted'), 'false')
     assert.equal(await root.getAttribute('data-locale'),'zh-Hans')
-    console.log('PASS ' + kind + ' · 首触唤醒、点弹窗外关闭、键盘确认、子页空白、出厂重选语言及滑出行取消')
+    console.log('PASS ' + kind + ' · 首触唤醒、顶栏返回与标题空白、键盘确认、子页空白、出厂重选语言及滑出行取消')
   }
   assert.deepEqual(errors, [])
 } finally { await browser.close() }

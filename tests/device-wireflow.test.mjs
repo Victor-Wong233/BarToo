@@ -90,29 +90,31 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   assert.equal(newDevice({ setupComplete: true, locale: 'pl', faceId: 'retired' }).state.clockFace, 0)
 })
 
-test('弹窗 32 px 行、照片四图标、原生触区与草图共用同一批按钮', () => {
+test('顶栏页 32 px 行与右上设置、照片四个大图标、原生触区与草图共用同一批按钮', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('gesture', 'tap')
   d.dispatch('mute')
   const svg = screenMarkup(d.state)
-  // A popup has no title and no back key: a tap outside it closes it.
-  assert.match(svg, /data-popup="1"/)
-  assert.doesNotMatch(svg, /data-screen-back/)
+  // Pages with module settings: back at the left, title centred, gear at the right.
+  assert.doesNotMatch(svg, /data-popup="1"/)
+  assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="32"/)
   assert.match(svg, /data-screen-command="settings"><rect x="124" y="0" width="36" height="32"/)
   assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="111" y="1" width="14"/)
   assert.match(svg, /data-action-row="0"><rect x="4" y="32" width="152" height="32"/)
   assert.match(svg, /data-action-row="1"><rect x="4" y="64" width="152" height="32"/)
   assert.match(svg, /data-action-row="2"><rect x="4" y="96" width="152" height="32"/)
   assert.doesNotMatch(svg, /data-action-row="3"/)
+  // The selected mark is the check alone, with no disc.
+  assert.match(svg, /data-icon="check"[^>]*data-checked="1"/)
   d.dispatch('module', 'photo')
   d.dispatch('gesture', 'tap')
   for (const sketch of [true, false]) {
     const bar = screenMarkup(d.state, null, { sketch })
-    for (const [i, x] of [[0, 4], [1, 42], [2, 80], [3, 118]]) {
-      assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="4" width="38" height="36"'))
+    assert.match(bar, /data-popup="1"/)
+    for (const [i, x] of [[0, 0], [1, 40], [2, 80], [3, 120]]) {
+      assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="0" width="40" height="44"'))
     }
-    assert.match(bar, /data-icon="album"/)
-    assert.match(bar, /data-icon="gear"/)
+    for (const kind of ['album', 'nowPlaying', 'single', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '"'))
     assert.equal(bar.includes('data-sketch-guides'), sketch)
   }
   d.dispatch('gesture', 'back')
@@ -152,6 +154,10 @@ test('点缩略图停留单张，手滑与切相簿保留模式，主动开幻�
   d.dispatch('gesture', 'tap')
   assert.equal(menu(d.state).rows[2], '幻灯片播放')
   enter(d, 2)
+  // The overlay stays open; the mode note sits under the icons.
+  assert.equal(shown(d), 'photoMenu')
+  assert.equal(d.state.overlay.kind, 'photoMode')
+  d.dispatch('gesture', 'back')
   assert.equal(d.state.photoPaused, false)
   assert.equal(d.state.photoIndex, current)
   d.dispatch('tick', 124999)
@@ -201,15 +207,14 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.progress, 4)
   d.dispatch('externalPlayback', false)
   d.dispatch('module', 'settings')
-  assert.deepEqual(menu(d.state).rows, ['声音预设 · Original'])
+  assert.deepEqual(menu(d.state).rows, ['音效 · Original'])
   assert.equal(d.state.muted, true)
   assert.equal(d.state.playing, false)
   d.dispatch('scenario', 'bluetooth')
   d.dispatch('externalPlayback', true)
   assert.equal(d.state.playing, false)
-  d.dispatch('module', 'settings')
-  for (let i = 0; i < 3; i++) d.dispatch('gesture', 'up')
-  enter(d, 0)
+  // The phone pairs from its own side (test bench); settings have no connection page.
+  d.dispatch('pair')
   assert.equal(d.state.btConnected, true)
   d.dispatch('externalPlayback', true)
   assert.equal(d.state.playing, true)
@@ -219,7 +224,7 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.standby, true)
 })
 
-test('像素默认静态停五秒、动画播一遍、上下切作品，弹窗三项：两类作品与像素设置', () => {
+test('像素默认静态停五秒、动画播一遍、上下切作品，顶栏页两项播放分类，右上进入像素设置', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'pixel')
   d.dispatch('tick', 4999)
@@ -235,8 +240,8 @@ test('像素默认静态停五秒、动画播一遍、上下切作品，弹窗�
   d.dispatch('gesture', 'up')
   assert.deepEqual([d.state.category, d.state.work[0]], [0, 1])
   d.dispatch('gesture', 'tap')
-  assert.deepEqual(menu(d.state).rows, ['我的创作', '推荐', '像素设置'])
-  enter(d, 2)
+  assert.deepEqual(menu(d.state).rows, ['我的创作', '推荐'])
+  d.dispatch('command', 'settings')
   assert.equal(shown(d), 'pixelSettings')
   d.dispatch('gesture', 'back')
   d.dispatch('gesture', 'back')
@@ -277,13 +282,13 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(shown(d), 'settings')
 })
 
-test('设置七组上下轮播、每组一屏操作；RGB 灯光开关、亮度、静态/动态、颜色与预设灯效', () => {
+test('设置三组上下轮播、每组一屏操作；音效五项、RGB 静态/动态、电竞色与灯效图标、系统列表', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'settings')
   const titles = []
-  for (let i = 0; i < 8; i++) { titles.push(menu(d.state).title); d.dispatch('gesture', 'up') }
-  assert.deepEqual(titles, ['声音', '显示', 'RGB 灯光', '连接', '时间', '定时', '系统', '系统'])
-  for (let i = 0; i < 4; i++) d.dispatch('gesture', 'down')
+  for (let i = 0; i < 4; i++) { titles.push(menu(d.state).title); d.dispatch('gesture', 'up') }
+  assert.deepEqual(titles, ['音效', 'RGB 灯光', '系统', '系统'])
+  d.dispatch('gesture', 'down')
   assert.equal(menu(d.state).title, 'RGB 灯光')
   // Left and right still move between modules, never between groups.
   d.dispatch('gesture', 'right')
@@ -291,41 +296,37 @@ test('设置七组上下轮播、每组一屏操作；RGB 灯光开关、亮度�
   assert.equal(d.state.overlay.kind, 'module')
   d.dispatch('gesture', 'left')
   assert.equal(menu(d.state).title, 'RGB 灯光')
-  // Lamp power and brightness are on the LIGHT knob, so the group starts with the mode.
-  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'swatches'])
+  // Lamp power and brightness are on the LIGHT knob: mode, colours and effects only.
+  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'swatches', 'effects'])
   d.dispatch('lamp')
   d.dispatch('command', 'part:1:3')
   assert.deepEqual([d.state.color, d.state.lightOn], [3, true])
   assert.equal(shown(d), 'settings')
   d.dispatch('command', 'part:0:1')
-  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'effects'])
   assert.equal(d.state.lightMode, 1)
-  d.dispatch('command', 'part:1:1')
-  assert.equal(d.state.lightMode, 2)
-  d.dispatch('command', 'part:1:2')
-  assert.equal(d.state.lightSpeed, 3)
+  d.dispatch('command', 'part:2:3')
+  assert.equal(d.state.lightMode, 4)
+  assert.match(screenMarkup(d.state), /data-icon="rainbow"[^>]*data-effect="on"/)
   d.dispatch('command', 'part:0:0')
   assert.equal(d.state.lightMode, 0)
+  assert.doesNotMatch(screenMarkup(d.state), /data-effect="on"/)
   d.dispatch('command', 'part:0:1')
-  assert.equal(d.state.lightMode, 2, 'dynamic mode remembers the last preset effect')
-  // Switches change in place; a value opens a short list that marks the current choice.
+  assert.equal(d.state.lightMode, 4, 'dynamic mode remembers the last preset effect')
+  // Sound: five preset chips on one screen.
+  d.dispatch('gesture', 'down')
+  d.dispatch('command', 'part:0:4')
+  assert.equal(d.state.preset, 4)
+  assert.equal((screenMarkup(d.state).match(/data-preset="/g) ?? []).length, 5)
+  // System: a plain list without icons.
   d.dispatch('gesture', 'up'); d.dispatch('gesture', 'up')
-  enter(d, 2)
-  assert.equal(shown(d), 'choice')
-  assert.equal(menu(d.state).title, '日期格式')
-  assert.equal(menu(d.state).checked, 0)
+  assert.deepEqual(menu(d.state).controls.map(c => c.label), ['语言', '设备信息', '恢复出厂'])
+  assert.ok(menu(d.state).controls.every(c => !c.icon))
   enter(d, 1)
-  assert.equal(d.state.dateFormat, 1)
-  assert.equal(shown(d), 'settings')
-  assert.doesNotMatch(screenMarkup(d.state), /MM\/DD/, 'rows show no current value')
-  d.dispatch('gesture', 'up')
-  enter(d, 2, 1)
-  assert.equal(menu(d.state).controls[2].value, '30 分钟')
-  enter(d, 0)
-  assert.equal(shown(d), 'powerOnTimer')
+  assert.equal(shown(d), 'about')
+  assert.deepEqual(menu(d.state).rows, ['可用空间', '固件版本'])
+  assert.match(menu(d.state).controls[0].value, /^\d+ \/ 128 MB$/)
+  assert.match(menu(d.state).controls[1].value, /^\d{6}$/)
   d.dispatch('gesture', 'back')
-  assert.equal(menu(d.state).title, '定时')
-  d.dispatch('gesture', 'up')
   enter(d, 0)
   assert.equal(shown(d), 'language')
 })
@@ -380,11 +381,10 @@ test('系统与表盘按同一时制和日期显示，所有表盘 12 小时读�
     assert.match(screenMarkup(d.state), /<desc>PM<\/desc>/)
     d.dispatch('gesture','up')
   }
-  d.dispatch('module','settings')
-  for(let i=0;i<4;i++)d.dispatch('gesture','up')
-  assert.equal(menu(d.state).rows[1],'24 小时制 · 关闭')
+  // Time format lives in the face settings only.
+  d.dispatch('gesture','hold')
   enter(d,1)
   assert.equal(clockText(d.state),'15:47')
   assert.equal(clockPeriod(d.state),'')
-  assert.equal(menu(d.state).controls[2].value,'yyyy-mm-dd')
+  assert.equal(dateText(d.state),'2026-11-30')
 })

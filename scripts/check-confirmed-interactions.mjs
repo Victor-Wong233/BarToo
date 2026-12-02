@@ -71,8 +71,12 @@ try {
   await at(main,'photoGrid')
   await row(1).click()
   await at(main,'photo')
-  // Album caption and position are separate labels on the photo bar.
-  const photoLabel = () => screen.locator('[data-lcd-text] desc').allTextContents().then(items=>items.filter(s=>s.includes('全部照片')||/^\d+\/\d+$/.test(s)).join('  '))
+  // The photo shows no caption while it plays; its position is kept as data.
+  const photoLabel = () => screen.locator('[data-photo-position]').getAttribute('data-photo-position')
+  const blank = async () => {
+    const box = await screen.locator('svg').boundingBox()
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * .8)
+  }
   const selected = await photoLabel()
   assert.match(selected,/2\/4$/)
   for(let i=0;i<3;i++){
@@ -82,6 +86,9 @@ try {
   await tap()
   assert.match(await row(2).textContent(),/幻灯片播放/)
   await row(2).click()
+  // The toggle keeps the overlay open; a tap on blank space below it closes it.
+  await at(main,'photoMenu')
+  await blank()
   await at(main,'photo')
   assert.equal(await photoLabel(),selected)
   await page.clock.fastForward(interval+250)
@@ -97,7 +104,7 @@ try {
   // Sound is the first carousel group. Volume and mute live on the knob, so
   // the group keeps only the preset block.
   const soundRows=new Set(await screen.locator('[data-sketch-region=content] desc').allTextContents())
-  assert.ok([...soundRows].some(s=>s.includes('声音预设')))
+  assert.ok([...soundRows].some(s=>s.includes('音效')))
   assert.ok(![...soundRows].some(s=>/静音|音量/.test(s)),'实体旋钮能做的音量与静音不再列入设置')
   assert.ok(![...soundRows].some(s=>/播放音乐|暂停音乐/.test(s)),'机内声音设置只有声音相关控件')
 
@@ -119,10 +126,8 @@ try {
   await main.locator('.bt-keys [data-act=source]').click()
   assert.equal(await main.getAttribute('data-source'),'BT')
   assert(await external.isDisabled(),'未连接的手机不能播放')
-  await module('settings')
-  for(let i=0;i<3;i++)await gesture('up')
-  assert.match(await main.locator('.bt-lcd-caption').textContent(),/^连接/)
-  await row(0).click() // 蓝牙设备：配对模拟手机（连接板块只剩这一块）
+  // Pairing happens on the phone; the test bench stands in for it.
+  await main.locator('[data-pair-phone]').click()
   assert(await external.isEnabled())
   assert.equal(await playing(),'false')
   await external.click()

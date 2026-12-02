@@ -29,18 +29,17 @@ test('rotary input and its feedback share the configured range; knob functions a
   for (const gone of ['volume', 'light', '静音', '音源', '灯光', '立即息屏']) assert.ok(!keys.includes(gone), gone)
 })
 
-test('edited sound preset labels render as text in the menu and selection notice', () => {
+test('edited sound preset labels render as text on the sound preset chips', () => {
   const spec = structuredClone(source)
   spec.behavior.soundPresets = ['Original', '<g onclick="x">&\'studio\'</g>']
   const device = new DeviceModel(0, spec)
   device.dispatch('module', 'settings')
-  device.dispatch('select', 0)
-  device.dispatch('select', 0)
+  // Sound presets are chips on the first settings screen.
   for (const selected of [false, true]) {
-    if (selected) device.dispatch('select', 1)
+    if (selected) device.dispatch('command', 'part:0:1')
     const rendered = screenMarkup(device.state)
     const decode = value => value.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')
-    const labels = [...rendered.matchAll(/<desc>(.*?)<\/desc>/g)].map(match => match[1])
+    const labels = [...rendered.matchAll(/<desc>(.*?)<\/desc>|aria-label="([^"]*)"/g)].map(match => match[1] ?? match[2])
     // Markup characters are escaped inside the label text and decode back to the edited label.
     assert.ok(labels.every(label => !label.includes('<')))
     const joined = labels.map(decode).join('').replaceAll(' ', '')

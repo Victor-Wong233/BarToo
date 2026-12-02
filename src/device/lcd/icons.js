@@ -1,541 +1,161 @@
-// Colour pixel icons: 12 × 12 bitmaps drawn in whole pixels inside a 16 px
-// box. Each letter is a palette colour; `#` takes the caller's colour (used
-// for the small structural marks: back, chevron, check, plus, minus).
-// Style: modern, slightly futuristic: cool cyan/violet bodies, one warm or
-// lime accent, a white highlight pixel; no outlines thicker than one pixel.
+// Pixel icons, one flat grey each. Every icon is drawn in 2 × 2 LCD pixel
+// cells: small icons are 6 × 6 cells (12 × 12 px, the same footprint as
+// before), large icons (photo overlay) are 12 × 12 cells (24 × 24 px).
+//
+// Monochrome: on a 0.22 mm pixel a per-cell bevel turns to noise, so each
+// icon is a single tone. The tone follows the function ladder:
+//   w  current / active: knob and key feedback, the selected check, the
+//      focused photo key, the active light effect
+//   l  available action: photo keys, the gear, idle light effects
+//   m  structure: back, chevron, plus, minus, empty-state art
+//   d  off or waiting: light off, Bluetooth not connected, no media session
+// Cells: any character other than `.` is lit.
 
 export const iconPalette = {
-  c: '#4fd9e8', // cyan
-  C: '#1f9fb3', // deep cyan (shade)
-  v: '#a78bfa', // violet
-  V: '#6c55d9', // deep violet (shade)
-  p: '#ff6fb1', // pink
-  l: '#c6f432', // lime
-  a: '#ffb547', // amber
-  y: '#ffe27a', // warm yellow
-  o: '#ff8a70', // coral
-  b: '#5fa8ff', // blue
-  B: '#3a6fd8', // deep blue
-  w: '#f6f2ea', // warm white
-  g: '#8a8f9c', // grey
-  k: '#3d424d', // dark rail
-  r: '#ff7b6b'  // danger red
+  w: '#f4f1ea', // L1 current / active
+  l: '#c4bfb5', // L2 available action
+  m: '#87837a', // L3 structure
+  d: '#504d47', // L4 off / waiting
+  x: '#36342f'  // unlit
 }
+/** Function ladder, brightest first. */
+export const iconLadder = ['w', 'l', 'm', 'd']
 
 export const icons = {
-  // Structural marks (caller colour).
-  back: [
-    '............',
-    '............',
-    '............',
-    '.......#....',
-    '......##....',
-    '.....##.....',
-    '.....##.....',
-    '......##....',
-    '.......#....',
-    '............',
-    '............',
-    '............',
-  ],
-  chevron: [
-    '............',
-    '............',
-    '............',
-    '.....#......',
-    '.....##.....',
-    '......##....',
-    '......##....',
-    '.....##.....',
-    '.....#......',
-    '............',
-    '............',
-    '............',
-  ],
-  check: [
-    '............',
-    '............',
-    '..........##',
-    '.........##.',
-    '........##..',
-    '.##....##...',
-    '..##..##....',
-    '...####.....',
-    '....##......',
-    '............',
-    '............',
-    '............',
-  ],
-  minus: [
-    '............',
-    '............',
-    '............',
-    '............',
-    '............',
-    '...######...',
-    '...######...',
-    '............',
-    '............',
-    '............',
-    '............',
-    '............',
-  ],
-  plus: [
-    '............',
-    '............',
-    '............',
-    '.....##.....',
-    '.....##.....',
-    '...######...',
-    '...######...',
-    '.....##.....',
-    '.....##.....',
-    '............',
-    '............',
-    '............',
-  ],
-  cycle: [
-    '............',
-    '............',
-    '.....#......',
-    '....###.....',
-    '...#####....',
-    '............',
-    '............',
-    '...#####....',
-    '....###.....',
-    '.....#......',
-    '............',
-    '............',
-  ],
-  // Settings gear: eight teeth around a cyan ring, violet hub, white glint.
-  gear: [
-    '.....cc.....',
-    '..c.cccc.C..',
-    '.cccwcccCCC.',
-    '..wcc..cCC..',
-    '.ccc.vv.CCC.',
-    'cccc.vV.CCCC',
-    'cccc.VV.CCCC',
-    '.ccc....CCC.',
-    '..ccc..CCC..',
-    '.cccCCCCCCC.',
-    '..c.CCCC.C..',
-    '.....CC.....',
-  ],
-  volume: [
-    '............',
-    '.....w......',
-    '....ww...c..',
-    '...www.c..c.',
-    'wwwwww..c.c.',
-    'wwwwww..c..c',
-    'gggggg..c..c',
-    'gggggg..c.c.',
-    '...ggg.c..c.',
-    '....gg...c..',
-    '.....g......',
-    '............',
-  ],
-  mute: [
-    '............',
-    '.....w......',
-    '....ww......',
-    '...www......',
-    'wwwwww.r...r',
-    'wwwwww..r.r.',
-    'gggggg...r..',
-    'gggggg..r.r.',
-    '...ggg.r...r',
-    '....gg......',
-    '.....g......',
-    '............',
-  ],
-  sun: [
-    '.....aa.....',
-    '.a........a.',
-    '....yyyy....',
-    '...yywyyy...',
-    '...ywyyya...',
-    'aa.yyyyya.aa',
-    'aa.yyyyaa.aa',
-    '...yyyaaa...',
-    '...aaaaaa...',
-    '....aaaa....',
-    '.a........a.',
-    '.....aa.....',
-  ],
-  lamp: [
-    '....yyyy....',
-    '...yywyyy...',
-    '..yywyyyya..',
-    '..yyyyyyya..',
-    '..yyyyyyaa..',
-    '...yyyyaa...',
-    '....yaaa....',
-    '....gggg....',
-    '....kkkk....',
-    '....gggg....',
-    '.....kk.....',
-    '............',
-  ],
-  lampOff: [
-    '....gggg....',
-    '...gg.ggg...',
-    '..gg.....g..',
-    '..g......g..',
-    '..g......g..',
-    '...g....g...',
-    '....g..g....',
-    '....gggg....',
-    '....kkkk....',
-    '....gggg....',
-    '.....kk.....',
-    '............',
-  ],
-  // Photos popup: album, now-playing album, single photo, slideshow.
+  // Structural marks.
+  back: ['......', '...#..', '..#...', '...#..', '......', '......'],
+  chevron: ['......', '..#...', '...#..', '..#...', '......', '......'],
+  check: ['......', '.....#', '....#.', '#..#..', '.##...', '......'],
+  minus: ['......', '......', '.####.', '......', '......', '......'],
+  plus: ['..#...', '..#...', '#####.', '..#...', '..#...', '......'],
+  gear: ['.#..#.', '.####.', '##..##', '##..##', '.####.', '.#..#.'],
+  // Physical control feedback.
+  volume: ['...#..', '..##..', '####.#', '####.#', '..##..', '...#..'],
+  mute: ['..#...', '.##...', '###m.m', '###.m.', '.##m.m', '..#...'],
+  lamp: ['..##..', '.####.', '.####.', '..##..', '..mm..', '..dd..'],
+  usb: ['.####.', '.#..#.', '.####.', '..##..', '..##..', '..#...'],
+  bluetooth: ['..##..', '#.#.#.', '.###..', '.###..', '#.#.#.', '..##..'],
+  previous: ['......', '#...##', '#.####', '#.####', '#...##', '......'],
+  next: ['......', '##...#', '####.#', '####.#', '##...#', '......'],
+  power: ['..##..', '#.##.#', '#....#', '#....#', '.#..#.', '..##..'],
+  // RGB light effects.
+  breathe: ['.####.', '#....#', '#.##.#', '#.##.#', '#....#', '.####.'],
+  flow: ['#..#..', '.#..#.', '..#..#', '#..#..', '.#..#.', '..#..#'],
+  flash: ['...##.', '..##..', '.####.', '..##..', '.##...', '.#....'],
+  rainbow: ['......', '.####.', '#....#', '#.##.#', '#.##.#', '......'],
+  // Empty states.
+  photo: ['######', '#...##', '#....#', '#.#..#', '####.#', '######'],
+  pixel: ['#.#.#.', '.#.#.#', '#.#.#.', '.#.#.#', '#.#.#.', '.#.#.#'],
+  lyrics: ['..####', '..#..#', '..#..#', '.##.##', '###.##', '.#....'],
+  // Photo popup: large icons, 12 × 12 cells.
   album: [
     '............',
-    '..vvvvvvvvv.',
-    '..v.......V.',
-    'wwwwwwwwwwV.',
-    'w.....aa.wV.',
-    'w.....aa.wV.',
-    'w..o.....wV.',
-    'w.ooo..o.wV.',
-    'wooooooooVV.',
-    'wwwwwwwwww..',
-    '............',
+    '...#########',
+    '...#.......#',
+    '...#.......#',
+    '#########..#',
+    '#.......#..#',
+    '#.....#.#..#',
+    '#.......#..#',
+    '#..#....####',
+    '#.###.#.#...',
+    '#########...',
     '............',
   ],
   nowPlaying: [
     '............',
-    'cccccccccc..',
-    'c........c..',
-    'c.ll.....c..',
-    'c.llll...c..',
-    'c.llllll.c..',
-    'c.llll...c..',
-    'c.ll.....c..',
-    'c........c..',
-    'cccccccccc.p',
-    '..........pp',
-    '.........ppp',
+    '############',
+    '#..........#',
+    '#...#......#',
+    '#...##.....#',
+    '#...###....#',
+    '#...####...#',
+    '#...###....#',
+    '#...##.....#',
+    '#...#......#',
+    '############',
+    '............',
   ],
   single: [
     '............',
-    'wwwwwwwwwwww',
-    'w..........w',
-    'w.......aa.w',
-    'w.......aa.w',
-    'w...c......w',
-    'w..ccc.....w',
-    'w.cccccc.c.w',
-    'wccccccccccw',
-    'wwwwwwwwwwww',
+    '############',
+    '#..........#',
+    '#.......##.#',
+    '#.......##.#',
+    '#..........#',
+    '#...#......#',
+    '#..###...#.#',
+    '#.#####.####',
+    '############',
     '............',
     '............',
   ],
   slideshow: [
     '............',
-    '...vvvvvvvvv',
-    '...v.......v',
-    'wwwwwwwwww.v',
-    'w........w.v',
-    'w..l.....w.v',
-    'w..lll...wvv',
-    'w..lllll.w..',
-    'w..lll...w..',
-    'w..l.....w..',
-    'wwwwwwwwww..',
+    '...#########',
+    '...#.......#',
+    '#########..#',
+    '#.......#..#',
+    '#..#....#..#',
+    '#..##...#..#',
+    '#..###..#..#',
+    '#..##...####',
+    '#..#....#...',
+    '#########...',
     '............',
   ],
-  preset: [
-    '............',
-    '..........p.',
-    '..........p.',
-    '......v...p.',
-    '......v...p.',
-    '..c...v...p.',
-    '..c...v.l.p.',
-    '..c...v.l.p.',
-    '..c.c.v.l.p.',
-    '..c.c.v.l.p.',
-    '..c.c.v.l.p.',
-    '............',
-  ],
-  bluetooth: [
-    '.....b......',
-    '.....bb.....',
-    '..b..b.b....',
-    '...b.b..b...',
-    '....bb.b....',
-    '.....bb.....',
-    '....bb.b....',
-    '...b.b..b...',
-    '..b..b.b....',
-    '.....bb.....',
-    '.....b......',
-    '............',
-  ],
-  usb: [
-    '.....cc.....',
-    '....cccc....',
-    '.....cc.....',
-    '.l...cc..aa.',
-    'lll..cc..aa.',
-    '.l...cc...c.',
-    '..c..cc..c..',
-    '...c.cc.c...',
-    '....cccc....',
-    '.....cc.....',
-    '....cccc....',
-    '....cccc....',
-  ],
-  previous: [
-    '............',
-    '............',
-    '.cc...w...w.',
-    '.cc..ww..ww.',
-    '.cc.www.www.',
-    '.ccwwwwwwww.',
-    '.ccwwwwwwww.',
-    '.cc.www.www.',
-    '.cc..ww..ww.',
-    '.cc...w...w.',
-    '............',
-    '............',
-  ],
-  next: [
-    '............',
-    '............',
-    '.w...w...cc.',
-    '.ww..ww..cc.',
-    '.www.www.cc.',
-    '.wwwwwwwwcc.',
-    '.wwwwwwwwcc.',
-    '.www.www.cc.',
-    '.ww..ww..cc.',
-    '.w...w...cc.',
-    '............',
-    '............',
-  ],
-  timeout: [
-    '............',
-    'cccccccccccc',
-    'c..........c',
-    'c.....vv...c',
-    'c....vv....c',
-    'c....vv..w.c',
-    'c.....vv...c',
-    'c..........c',
-    'cccccccccccc',
-    '.....gg.....',
-    '...gggggg...',
-    '............',
-  ],
-  sleep: [
-    '.......wwww.',
-    '..vvv.....w.',
-    '.vvV.....w..',
-    'vvV.....wwww',
-    'vvV.........',
-    'vvV.........',
-    'vvVV........',
-    'vvvVV....V..',
-    '.vvvVVVVVV..',
-    '..vvvvVVV...',
-    '...vvvvv....',
-    '............',
-  ],
-  clock: [
-    '...cccccc...',
-    '..cC....Cc..',
-    '.cC..w...Cc.',
-    'cC...w....Cc',
-    'c....w.....c',
-    'c....wwwa..c',
-    'c..........c',
-    'cC........Cc',
-    '.cC......Cc.',
-    '..cC....Cc..',
-    '...cccccc...',
-    '............',
-  ],
-  calendar: [
-    '..w.....w...',
-    '.awaaaaawaa.',
-    '.aaaaaaaaaa.',
-    '.wwwwwwwwww.',
-    '.w........w.',
-    '.wkk.kk.llw.',
-    '.wkk.kk.llw.',
-    '.w........w.',
-    '.wkk.kk.kkw.',
-    '.wkk.kk.kkw.',
-    '.wwwwwwwwww.',
-    '............',
-  ],
-  sync: [
-    '....cccc....',
-    '..cc....cc..',
-    '.c.......cc.',
-    '.c......ccc.',
-    'c......cccc.',
-    'c...........',
-    '...........l',
-    '.llll......l',
-    '.lll.......l',
-    '.ll.......l.',
-    '..ll....ll..',
-    '....llll....',
-  ],
-  calibrate: [
-    '...vvvvvv...',
-    '..vV....Vv..',
-    '.vV......Vv.',
-    'vV...a....Vv',
-    'v.....a....v',
-    'v......a...v',
-    'v.....ww...v',
-    'vV....ww..Vv',
-    '.vV......Vv.',
-    '..vV....Vv..',
-    '...vvvvvv...',
-    '............',
-  ],
-  powerOn: [
-    '.....ll.....',
-    '.....ll.....',
-    '..l..ll..l..',
-    '.ll..ll..ll.',
-    'll...ll...ll',
-    'l..........l',
-    'l..........l',
-    'll........ll',
-    '.ll......ll.',
-    '..llllllll..',
-    '....llll....',
-    '............',
-  ],
-  powerOff: [
-    '.....pp.....',
-    '.....pp.....',
-    '..p..pp..p..',
-    '.pp..pp..pp.',
-    'pp...pp...pp',
-    'p..........p',
-    'p..........p',
-    'pp........pp',
-    '.pp......pp.',
-    '..pppppppp..',
-    '....pppp....',
-    '............',
-  ],
-  language: [
-    '...cccccc...',
-    '..cllcclcc..',
-    '.cl.cl..lcc.',
-    'cl..cl...lCc',
-    'cccccccccccc',
-    'c...cl...l.c',
-    'c...cl...l.c',
-    'cccccccccccc',
-    'Cl..cl...lCc',
-    '.Cl.cl..lCC.',
-    '..CllccllC..',
-    '...CCCCCC...',
-  ],
-  info: [
-    '...bbbbbb...',
-    '..bbbbbbbb..',
-    '.bbbbwwbbbb.',
-    'bbbbbwwbbbbB',
-    'bbbbbbbbbbbB',
-    'bbbbwwwbbbbB',
-    'bbbbbwwbbbbB',
-    'bbbbbwwbbbbB',
-    'Bbbbwwwwbbb.',
-    '.BBbbbbbbBB.',
-    '..BBBBBBBB..',
-    '...BBBBBB...',
-  ],
-  reset: [
-    '.r..rrrr....',
-    '.rrr....rr..',
-    '.rrr......r.',
-    '.rrrr......r',
-    '...........r',
-    '...........r',
-    'r..........r',
-    'r..........r',
-    '.r........r.',
-    '..rr....rr..',
-    '....rrrr....',
-    '............',
-  ],
-  // Module glyphs (empty states, the lyrics page).
-  photo: [
-    '............',
-    'oooooooooooo',
-    'o..........o',
-    'o.......aa.o',
-    'o.......aa.o',
-    'o..w.......o',
-    'o.www......o',
-    'owwwww..w..o',
-    'owwwwww.ww.o',
-    'oooooooooooo',
-    '............',
-    '............',
-  ],
-  pixel: [
-    'vvv...ppp...',
-    'vvv...ppp...',
-    'vvv...ppp...',
-    '...ccc...lll',
-    '...ccc...lll',
-    '...ccc...lll',
-    'ppp...vvv...',
-    'ppp...vvv...',
-    'ppp...vvv...',
-    '...lll...ccc',
-    '...lll...ccc',
-    '...lll...ccc',
-  ],
-  lyrics: [
-    '.....ppppppp',
-    '.....ppppppp',
-    '.....p.....p',
-    '.....p.....p',
-    '.....p.....p',
-    '.....p.....p',
-    '.....p...vvv',
-    '..pppp..vvvv',
-    '.ppppp..vvvv',
-    '.ppppp...vv.',
-    '..ppp.......',
-    '............',
+  settings: [
+    '.....##.....',
+    '..#.####.#..',
+    '.##########.',
+    '..########..',
+    '.####..####.',
+    '####....####',
+    '####....####',
+    '.####..####.',
+    '..########..',
+    '.##########.',
+    '..#.####.#..',
+    '.....##.....',
   ],
 }
-icons.light = icons.sun
-icons.settings = icons.gear
+icons.lampOff = icons.lamp
+icons.light = icons.lamp
 
-// Run-length paths, one per colour, offset by 2 px into the 16 px box.
-function runs(rows) {
-  const byColor = new Map()
+// Default tone per icon, from the function ladder.
+const level = {
+  back: 'm', chevron: 'm', minus: 'm', plus: 'm', check: 'w', gear: 'l',
+  volume: 'w', mute: 'w', lamp: 'w', light: 'w', lampOff: 'd', usb: 'w', bluetooth: 'w', previous: 'w', next: 'w', power: 'w',
+  breathe: 'l', flow: 'l', flash: 'l', rainbow: 'l',
+  photo: 'm', pixel: 'm', lyrics: 'm',
+  album: 'l', nowPlaying: 'l', single: 'l', slideshow: 'l', settings: 'l',
+}
+export const iconLevel = kind => level[kind] ?? 'l'
+
+/** Lit cells per icon, each in the icon's default tone. */
+export const iconCells = Object.fromEntries(Object.entries(icons).map(([kind, rows]) =>
+  [kind, rows.map(row => row.replace(/[^.]/g, iconLevel(kind)))]))
+
+/** Pixel size of an icon (cells × 2). */
+export const iconSize = kind => (icons[kind]?.length ?? 6) * 2
+
+// Run-length path of the lit cells. Cells are 2 × 2 px, offset 2 px into the box.
+function path(rows) {
+  let d = ''
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length;) {
-      const ch = row[x]
-      if (ch === '.') { x++; continue }
+      if (row[x] === '.') { x++; continue }
       const start = x
-      while (row[x] === ch) x++
-      byColor.set(ch, (byColor.get(ch) ?? '') + 'M' + (start + 2) + ' ' + (y + 2) + 'h' + (x - start) + 'v1h-' + (x - start) + 'z')
+      while (x < row.length && row[x] !== '.') x++
+      const w = (x - start) * 2
+      d += 'M' + (start * 2 + 2) + ' ' + (y * 2 + 2) + 'h' + w + 'v2h-' + w + 'z'
     }
   })
-  return [...byColor]
+  return d
 }
-/** Per icon: [[colour letter, path], ...]. */
-export const iconLayers = Object.fromEntries(Object.entries(icons).map(([kind, rows]) => [kind, runs(rows)]))
-/** Single-colour silhouette per icon (for drawing on a solid accent fill). */
-export const iconPaths = Object.fromEntries(Object.entries(icons).map(([kind, rows]) => [kind, runs(rows.map(r => r.replace(/[^.]/g, '#')))[0]?.[1] ?? '']))
+/** Single-colour silhouette per icon. */
+export const iconPaths = Object.fromEntries(Object.entries(icons).map(([kind, rows]) => [kind, path(rows)]))
+/** Per icon: [[tone letter, path]] in the default tone. */
+export const iconLayers = Object.fromEntries(Object.keys(icons).map(kind => [kind, [[iconLevel(kind), iconPaths[kind]]]]))
+/** Off / waiting variant: the bottom step of the ladder. */
+export const iconLayersDim = Object.fromEntries(Object.keys(icons).map(kind => [kind, [['d', iconPaths[kind]]]]))

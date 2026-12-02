@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { DeviceModel, menu, settingGroups, choices } from '../src/device/model.js'
 import { screenMarkup } from '../src/device/screen.js'
 import { textWidth } from '../src/device/lcd-text.js'
-import { palette, metrics } from '../src/device/lcd-theme.js'
+import { palette, metrics, lcdThemes } from '../src/device/lcd-theme.js'
 
 const spec = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
 const unescape = value => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>')
@@ -28,6 +28,13 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
   for (const surface of ['bg', 'surface', 'raised']) assert.ok(contrast(palette.muted, palette[surface]) >= 4.5, 'muted/' + surface)
   for (const surface of ['bg', 'surface', 'raised', 'selection']) assert.ok(contrast(palette.accent, palette[surface]) >= 4.5, 'accent/' + surface)
   assert.ok(contrast(palette.ink, palette.accent) >= 7, 'ink on accent')
+  // Simulator themes (lime, vibrant orange, night yellow) hold the same contrast.
+  for (const [name, theme] of Object.entries(lcdThemes)) {
+    assert.ok(contrast(palette.ink, theme.accent) >= 7, name + ' ink on accent')
+    for (const surface of ['bg', 'surface', 'raised']) assert.ok(contrast(theme.accent, palette[surface]) >= 4.5, name + ' accent/' + surface)
+    assert.ok(contrast(theme.accent, theme.selection) >= 4.5, name + ' accent/selection')
+    assert.ok(contrast(palette.text, theme.selection) >= 7, name + ' text/selection')
+  }
   assert.ok(contrast(palette.danger, palette.surface) >= 4.5, 'danger/surface')
   // The editable roles in the spec stay in step with the shipped palette.
   for (const role of ['accent', 'text', 'muted', 'selection']) assert.equal(spec.behavior.appearance[role].toLowerCase(), palette[role])
@@ -37,8 +44,8 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
 function* screens(locale) {
   const fresh = () => new DeviceModel(Date.UTC(2026, 10, 30, 2, 8), spec, { profile: { setupComplete: true, locale, faceId: 'digital' } })
   const pages = ['faces', 'clockSettings', 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
-    'categories', 'pixelSettings', 'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings', 'preset', 'calibrate',
-    'powerOnTimer', 'language', 'about', 'reset', 'confirmReset']
+    'categories', 'pixelSettings', 'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings',
+    'language', 'about', 'reset', 'confirmReset']
   for (const page of pages) {
     const d = fresh()
     d.state.module = { faces: 'clock', clockSettings: 'clock', categories: 'pixel', pixelSettings: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', lyricSettings: 'lyrics' }[page] ?? 'photo'
@@ -93,10 +100,10 @@ test('多语言自查：19 种语言的菜单与设置面板文字完整落在�
       for (let frame = 0; frame < 6; frame++) {
         d.state.now = d.state.lastTouch + frame * 2400
         const svg = screenMarkup(d.state)
-        for (const m of svg.matchAll(/data-lcd-text(?:="[^"]*")?[^>]* transform="translate\((-?\d+) (-?\d+)\) scale\((\d+)\)"[^>]*><desc>([^<]*)<\/desc>/g)) {
-          const [x, scale, label] = [+m[1], +m[3], unescape(m[4])]
+        for (const m of svg.matchAll(/data-lcd-text(?:="([^"]*)")?[^>]* transform="translate\((-?\d+) (-?\d+)\) scale\((\d+)\)"[^>]*><desc>([^<]*)<\/desc>/g)) {
+          const [size, x, scale, label] = [m[1], +m[2], +m[4], unescape(m[5])]
           if (scale !== 1) problems.push(locale + ' ' + name + ': scaled ' + label)
-          if (x < metrics.safeEdge || x + textWidth(label) > 160 - metrics.safeEdge) problems.push(locale + ' ' + name + ': ' + label + ' @' + x)
+          if (x < metrics.safeEdge || x + textWidth(label, size) > 160 - metrics.safeEdge) problems.push(locale + ' ' + name + ': ' + label + ' @' + x)
         }
       }
     }
