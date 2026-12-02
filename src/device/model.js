@@ -136,6 +136,10 @@ const newTitles={setupLanguage:'选择语言',clockSettings:'表盘设置',photo
 const secondsLabel=ms=>ms>=60000?'1 分钟':(ms/1000)+' 秒';
 export const photoThemes=['原图','相框'];
 export const photoOrders=['顺序播放','打乱顺序'];
+// Photo play modes on the overlay's third key, like a music player: single
+// (repeat one photo), loop through the album, shuffle. Tapping cycles them.
+export const photoModes=['单张播放','循环播放','随机播放'];
+export const photoMode=s=>s.photoPaused?0:s.photoOrder===1?2:1;
 // Pixel art fills a centred 128 × 128 square; the border fills the 16 px
 // columns on either side.
 export const borderNames=['无边框','氛围光','像素框'];
@@ -197,7 +201,7 @@ export function menu(s) {
       rows=['日期格式','24 小时制','温度单位'];
       controls=[{kind:'link',choice:'dateFormat'},{kind:'switch',on:s.use24},{kind:'link',choice:'temperatureUnit'}];
       break;
-    case 'photoMenu':rows=['我的照片','当前播放',s.photoPaused?'幻灯片播放':'播放单张','照片设置'];break;
+    case 'photoMenu':rows=['我的照片','当前播放',photoModes[photoMode(s)],'照片设置'];break;
     case 'choice': { const c=choices[layer.key]; rows=c.options(s); checked=c.get(s); title=c.title; raw=Boolean(c.raw); break; }
     case 'browseAlbums':rows=albums;break;
     case 'photoGrid':rows=s.empty?[]:albumPhotos[s.browseAlbum].map((_,i)=>'照片 '+(i+1));checked=s.browseAlbum===s.album?s.photoIndex:-1;break;
@@ -435,7 +439,13 @@ export class DeviceModel {
       // The overlay stays open after the single / slideshow toggle; its
       // feedback sits under the icons, and a tap on blank space closes it.
       case 'photoMenu':
-        if(i===2){s.photoPaused=!s.photoPaused;s.photoAt=s.now;return this.note(s.photoPaused?'单张播放':'幻灯片播放','photoMode');}
+        if(i===2){
+          const next=(photoMode(s)+1)%photoModes.length;
+          s.photoPaused=next===0;
+          if(next)s.photoOrder=next===2?1:0;
+          s.photoAt=s.now;
+          return this.note(photoModes[next],'photoMode');
+        }
         return this.open(['browseAlbums','albums',null,'photoSettings'][i]);
       case 'browseAlbums':s.browseAlbum=i;return this.open('photoGrid');
       case 'photoGrid':s.album=s.browseAlbum;s.photoIndex=i;s.photoPaused=true;s.photoAt=s.now;return done();

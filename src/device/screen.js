@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages } from './model.js';
+import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -323,21 +323,21 @@ function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
 // Photos overlay: a floating sheet inset 7 px from the sides and 6 px from
 // the top, with rounded corners and a translucent glass fill so the photo
 // shows through: it reads as a popup over the content, not a new page. Four
-// large icons, no words and no boxes behind them: album, now playing album,
-// single / slideshow (the mode the key switches to) and settings. Feedback
+// large icons, no words, no boxes and no selected mark: album (stacked
+// photos), play this album (photo with a play badge), the current play mode
+// (single, loop or shuffle; a tap cycles it) and settings. Feedback
 // appears under the sheet. The raster lifts `data-popup-layer` into its own
 // layer so the sheet can drop in and fade out over the unchanged photo.
 export const photoSheet={x:7,y:6,w:146,h:44,r:10};
 function PhotoBar({s,m}) {
-  const kinds=['album','nowPlaying',s.photoPaused?'slideshow':'single','settings'];
+  const kinds=['album','nowPlaying',['repeatOne','repeat','shuffle'][photoMode(s)],'settings'];
   const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-4*kw)/2);
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
     <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
     ${kinds.map((kind,i)=>{
-      const x=left+i*kw, focus=i===m.cursor;
+      const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
-        <${Icon} kind=${kind} x=${x+4} y=${sy+6} level=${focus?'w':'l'}/>
-        ${focus?html`<${Rect} x=${x+12} y=${sy+sh-6} w=${12} h=${2} fill=${tone.accent} r=${1} data-focus-mark="1"/>`:null}
+        <${Icon} kind=${kind} x=${x+4} y=${sy+8}/>
       </${Hit}>`;
     })}
   </g></${Area}>`;
