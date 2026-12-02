@@ -490,7 +490,14 @@ export function mountDevice(root,options={}){
   });
   listen(window,'bartoo:ui-language',()=>{localizeControls();lastSvg='';render();});
   render();
-  const timer=setInterval(()=>{model.tick(Date.now());render();},220);
+  // Animated content (pixel works at 125 ms a frame, lyric effects) ticks at
+  // 100 ms; other pages at 220 ms. Unchanged frames are skipped by render().
+  let lastTick=0;
+  const timer=setInterval(()=>{
+    const s=model.state, live=!s.stack.length && (s.module==='pixel' || s.module==='lyrics');
+    const now=Date.now();if(!live && now-lastTick<220)return;
+    lastTick=now;model.tick(now);render();
+  },100);
   function restartOnboarding(){
     if(!options.wireframe)return;
     stopPointer();dispatch('scenario','first-boot');

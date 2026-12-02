@@ -33,11 +33,10 @@ export const albums = ['全部照片', '家人', '旅行'];
 export const albumPhotos = [[0, 1, 2, 3], [2], [0, 1, 3]];
 export const categories = ['我的创作', '推荐'];
 export const works = [['桌面伙伴', '蓝色行星'], ['琥珀小猫', '夜航飞船', '像素电台']];
-// The prototype's planet and radio have a short two-frame loop. The other
-// works are stills with a five-second dwell when "play once" is selected.
-const animatedWorks=[[false,true],[false,false,true]];
-export const animatedWork=(s,i=s.work[s.category])=>Boolean(animatedWorks[s.category]?.[i]);
-export const workFrame=(s)=>animatedWork(s)?Math.floor(Math.max(0,s.now-s.pixelAt)/500)%2:0;
+// Every work is a 64 × 64 colour animation looping 16 frames of 125 ms;
+// "play once" plays one loop (2 s).
+export const animatedWork=(s,i=s.work[s.category])=>Boolean(works[s.category]?.[i]);
+export const workFrame=(s)=>Math.floor(Math.max(0,s.now-s.pixelAt)/125)%16;
 // Lyric effects: five widely used animated lyric styles. The first, a
 // karaoke fill that sweeps each line, animates continuously and is the default.
 export const themes = ['卡拉OK填充', '逐字弹跳', '渐隐上滚', '打字机', '霓虹呼吸'];
@@ -136,8 +135,8 @@ export const photoOrders=['顺序播放','打乱顺序'];
 // Pixel art fills a centred 128 × 128 square; the border fills the 16 px
 // columns on either side.
 export const borderNames=['无边框','氛围光','像素框'];
-export const effects=['呼吸','流光','闪烁','彩虹'];
-export const effectIcons=['breathe','flow','flash','rainbow'];
+export const effects=['呼吸','流光','闪烁','彩虹','波浪','星光','跑马','律动'];
+export const effectIcons=['breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
 export const lightSpeeds=['最慢','慢','中','快','最快'];
 export const dateFormats=['月 日','MM/DD','yyyy-mm-dd'];
 export const screenTimeouts=[0,30,60];
@@ -506,7 +505,7 @@ export class DeviceModel {
       advancePhoto(s,Math.floor((now-s.photoAt)/photoInterval));s.photoAt=now;
     }
     if(s.module==='pixel' && !s.singleWork && !s.screenOff && !s.stack.length && workCount(s)){
-      const times=works[s.category].map((_,i)=>pixelDurations[s.pixelDuration] || (animatedWork(s,i)?1000:5000));
+      const times=works[s.category].map((_,i)=>pixelDurations[s.pixelDuration] || (animatedWork(s,i)?2000:5000));
       const round=times.reduce((sum,ms)=>sum+ms,0);
       s.pixelAt+=Math.floor(Math.max(0,now-s.pixelAt)/round)*round;
       while(now-s.pixelAt>=times[s.work[s.category]]){

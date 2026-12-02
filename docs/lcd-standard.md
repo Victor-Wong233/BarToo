@@ -1,11 +1,11 @@
 # LCD interaction and visual standard / 屏幕交互与视觉规范
 
-Spec 0.4.0 · round 0.9 · 160 × 128 px, 1.77 in, about 0.22 mm per pixel.
+Spec 0.4.0 · round 1.0 · 160 × 128 px, 1.77 in, about 0.22 mm per pixel.
 Source of truth for behavior: `public/spec/features.json`. Tokens: `src/device/lcd-theme.js`.
 Self-checks: `tests/lcd-standard.test.mjs` (contrast, target size, text fit in 19 languages).
 Renderer: Preact components written as htm templates in `src/device/screen.js` and `src/device/lcd/`, rendered to one SVG string at 160 × 128 (same output in the browser and in Node tests). Motion drives the page and overlay springs in `src/device/lcd-raster.js`.
 
-规范 0.4.0 · 第 0.9 轮 · 160 × 128 像素，1.77 英寸，每像素约 0.22 mm。
+规范 0.4.0 · 第 1.0 轮 · 160 × 128 像素，1.77 英寸，每像素约 0.22 mm。
 行为以 `public/spec/features.json` 为准；视觉变量在 `src/device/lcd-theme.js`；自查测试为 `tests/lcd-standard.test.mjs`（对比度、热区、19 种语言文字落位）。
 渲染：`src/device/screen.js` 与 `src/device/lcd/` 中用 Preact + htm 编写的组件，输出 160 × 128 的 SVG 字符串（浏览器与 Node 测试一致）；`src/device/lcd-raster.js` 用 Motion 驱动页面与浮层的弹簧动效。
 
@@ -27,18 +27,18 @@ One spatial model, so every gesture has one meaning. / 一套空间模型，每�
 | Module / 模块 | Tap / 轻点 | Hold / 长按 |
 | --- | --- | --- |
 | Clock 表盘 | Face list sub page, current face checked; header gear → face settings. 表盘列表子页，对勾标记当前款，顶栏齿轮进入表盘设置。 | Face settings: 24-hour switch; date format and °C/°F open option lists. Time formats live only here. 表盘设置：24 小时制开关；日期格式、温度单位进入选项列表。时间格式只在此处设置。 |
-| Photos 照片 | Top overlay with four large grey icons, no text and no tiles: albums, now playing, single/slideshow toggle, settings. 顶部浮层四个无文字、无底色框的大号灰阶图标：相簿、当前播放、单张/幻灯片切换、设置。 | Now playing album list. 当前播放相簿列表。 |
+| Photos 照片 | Top overlay with four large monochrome icons in one framed line-art style, no text and no tiles: albums, now playing, single/slideshow toggle, settings (two sliders in a frame). 顶部浮层四个同一方框线稿风格的大号单色图标，无文字、无底色框：相簿、当前播放、单张/幻灯片切换、设置（方框内两条滑杆）。 | Now playing album list. 当前播放相簿列表。 |
 | Pixel 像素 | Pixel playback sub page with two items: My creations, Recommended; header gear → pixel settings. 像素播放子页两项：我的创作、推荐；顶栏齿轮进入像素设置。 | Pixel settings: duration (play once, 3–60 s), border (none, ambient light, pixel frame). 播放时长与边框（无边框、氛围光、像素框）。 |
 | Lyrics 歌词 | Lyric effects sub page (five effects); header gear → playback settings. 歌词效果子页（五种效果），顶栏齿轮进入播放设置。 | Fixed effect or Auto mix, one page. 固定效果或自动混合，一页完成。 |
 | Settings 设置 | – | – |
 
-Shared header / 统一顶栏: every sub page, including the face list, pixel playback and lyric effects, has the same top bar: a small back mark in a 36 × 32 target at the left, a centred title, and on module entry pages a grey pixel gear in a 36 × 32 target at x 124 that opens the module's settings. The title band between them is blank: a tap there does nothing. Only Photos keeps an overlay; a tap outside it closes it. 所有子页（含表盘列表、像素播放、歌词效果）使用同一顶栏：左侧小返回标记，热区 36 × 32；标题居中；模块入口页右侧 x 124 处为灰阶像素齿轮，热区 36 × 32，进入本模块设置。两者之间的标题区为空白，点按不响应。只有照片保留浮层，点浮层以外关闭。
+Shared header / 统一顶栏: every sub page, including the face list, pixel playback and lyric effects, has the same top bar: a back chevron in a 36 × 32 target at the left, a centred title, and on module entry pages a gear in a 36 × 32 target at x 124; back and gear are the same 12 px size and the same grey that opens the module's settings. The title band between them is blank: a tap there does nothing. Only Photos keeps an overlay; a tap outside it closes it. 所有子页（含表盘列表、像素播放、歌词效果）使用同一顶栏：左侧返回标记，热区 36 × 32；标题居中；模块入口页右侧 x 124 处为齿轮，热区 36 × 32；返回与齿轮同为 12 px、同一灰阶，进入本模块设置。两者之间的标题区为空白，点按不响应。只有照片保留浮层，点浮层以外关闭。
 
-Settings is a vertical carousel of three groups, each one screen: Sound effects, RGB lighting, System. Groups carry no title; blocks explain them. Sound effects is five preset tiles in two columns (Original, Hi-Fi, Outdoor, Retro, Gaming); the selected tile is a solid accent fill with ink text. System is a plain list (Language, Device info, Factory reset) with no row icons. Device info shows only free space (MB, at most 128 MB) and a six-digit firmware version. Functions the physical controls already do (volume, mute, light on/off and brightness, source) are not in settings. Screen brightness, auto screen-off, time settings, timers and one-off standby are App-only and never on the device screen.
+Settings is a vertical carousel of three groups, each one screen: Sound effects, RGB lighting, System. Each group shows its name centred in a 24 px title band, so the screen says what it is at a glance; controls start at y 26. Sound effects is five preset tiles in two columns (Original, Hi-Fi, Outdoor, Retro, Gaming); the selected tile is a solid accent fill with ink text. System is a plain list (Language, Device info, Factory reset) with no row icons. Device info shows only free space (MB, at most 128 MB) and a six-digit firmware version. Functions the physical controls already do (volume, mute, light on/off and brightness, source) are not in settings. Screen brightness, auto screen-off, time settings, timers and one-off standby are App-only and never on the device screen.
 
-设置为上下轮播的三组，每组一屏：音效、RGB 灯光、系统。各组不显示组名，用块状布局说明功能。音效为两列五个预设色块（原声、高保真、户外、复古、游戏），选中项为主题色实底反白。系统为普通列表（语言、设备信息、恢复出厂），列表项左侧不加图标；设备信息只显示可用空间（MB，最大 128 MB）与 6 位固件版本号。实体按键与旋钮能完成的功能（音量、静音、灯光开关与亮度、音源）不列入设置；屏幕亮度、自动息屏、时间设置、定时开关机与单次待机仅为 App 设置项，设备屏幕不显示。
+设置为上下轮播的三组，每组一屏：音效、RGB 灯光、系统。每组顶部 24 px 标题带居中显示组名，第一眼即可认出功能；控件从 y 26 开始。音效为两列五个预设色块（原声、高保真、户外、复古、游戏），选中项为主题色实底反白。系统为普通列表（语言、设备信息、恢复出厂），列表项左侧不加图标；设备信息只显示可用空间（MB，最大 128 MB）与 6 位固件版本号。实体按键与旋钮能完成的功能（音量、静音、灯光开关与亮度、音源）不列入设置；屏幕亮度、自动息屏、时间设置、定时开关机与单次待机仅为 App 设置项，设备屏幕不显示。
 
-RGB group / RGB 组: one page, three rows: Static | Dynamic; five recommended gaming-light swatches (esports red, neon pink, cyber purple, electric blue, aurora cyan); four effect icon keys (breathe, flow, flash, rainbow). Tapping an effect switches to dynamic. 一页三栏：静态/动态；五个电竞灯效推荐色（电竞红、霓虹粉、赛博紫、电光蓝、极光青）；四个灯效图标键（呼吸、流光、闪烁、彩虹），点灯效即切到动态。
+RGB group / RGB 组: title "RGB lighting", then Static | Dynamic. Static shows five small swatches (14 × 14 px in 32 × 32 targets) in gaming-light colours (esports red, neon pink, cyber purple, electric blue, aurora cyan); the chosen one has a 1 px white ring and its name below. Dynamic shows eight effect icon keys in two rows of four (breathe, flow, flash, rainbow, wave, sparkle, chase, beat), no tiles; the current effect is a white icon with a short accent bar. 标题「RGB 灯光」，下方静态/动态。静态显示五个小色块（14 × 14 px，触区 32 × 32），选中色只加 1 px 白色细环并在下方显示颜色名；动态显示两行共八个灯效图标键（呼吸、流光、闪烁、彩虹、波浪、星光、跑马、律动），无底色块，当前灯效为白色图标加主题色短线。
 
 ### Scrolling / 滚动
 
@@ -52,13 +52,13 @@ A page that holds only list rows is one continuous strip. 只有列表项的页�
 
 ### Position / 位置提示
 
-Two indicators, two concepts, one grey ramp. Position marks never use the theme colour: the current position is the brightest grey-white and its neighbours step down a black-white-black ramp (`#f4f1ea` → `#87837a` → `#504d47` → `#36342f`), so they stay visible without taking the eye. 两种提示，对应两种概念，统一灰阶。位置提示不使用主题色：当前位置最亮，相邻逐级沿黑白黑灰阶变暗，可见但不抢视觉焦点。
+Two indicators, two concepts, two greys. Position marks never use the theme colour: the current position is one white mark (`#f4f1ea`) and every other position the same dark grey (`#504d47`) on a darker track (`#36342f`). 两种提示，对应两种概念，只用两种灰。位置提示不使用主题色：当前位置为单一白色标记，其余位置为同一深灰。
 
 | What / 什么 | Shape / 形式 | When / 何时 |
 | --- | --- | --- |
-| Scroll bar · 滑动条 | 1 px line at x 157 on a dark track; the thumb is white in the middle and grey at its ends; thumb length = visible share, position = scroll offset; an overscroll shortens it. x 157 处 1 px 细线，暗色轨道；滑块中段白、两端灰；长度为可见比例，位置为滚动量，越界时缩短。 | Lists longer than the screen. 超过一屏的列表。 |
-| Carousel dots · 轮播点 | A vertical column of 2 px dots at x 156, pitch 4; the current screen is a 2 × 5 white bar, the others fade with distance. x 156 处竖排 2 px 小点，当前屏为 2 × 5 白色短条，其余随距离变暗。 | Settings groups (always on); photo and work screens (float in after an up/down switch, then fade). Faces show none. 设置组常驻；照片、作品上下切换后浮现再淡出；表盘不显示。 |
-| Module · 模块 | A row of 2 px dots at the bottom (y 121); the current module is a 6 × 2 white bar, the others fade with distance. 底部 y 121 一排 2 px 小点，当前模块为 6 × 2 白色短条，其余随距离变暗。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
+| Scroll bar · 滑动条 | 1 px line at x 157 on a dark track; one white thumb; thumb length = visible share, position = scroll offset; an overscroll shortens it. x 157 处 1 px 细线，暗色轨道，滑块为单一白色；长度为可见比例，位置为滚动量，越界时缩短。 | Lists longer than the screen. 超过一屏的列表。 |
+| Carousel dots · 轮播点 | A vertical column of 2 px dots at x 156, pitch 4; the current screen is a 2 × 5 white bar, the others one dark grey. x 156 处竖排 2 px 小点，当前屏为 2 × 5 白色短条，其余为同一深灰。 | Settings groups (always on); photo and work screens (float in after an up/down switch, then fade). Faces show none. 设置组常驻；照片、作品上下切换后浮现再淡出；表盘不显示。 |
+| Module · 模块 | A row of 2 px dots at the bottom (y 121); the current module is a 6 × 2 white bar, the others one dark grey. 底部 y 121 一排 2 px 小点，当前模块为 6 × 2 白色短条，其余为同一深灰。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
 
 Switching watch faces shows no text overlay and no dots; the face itself is the feedback. 切换表盘不弹文字、不显示轮播点，表盘本身就是反馈。
 
@@ -67,11 +67,11 @@ Switching watch faces shows no text overlay and no dots; the face itself is the 
 | Frame / 框 | Geometry (px) / 尺寸 | Use / 用途 |
 | --- | --- | --- |
 | Full screen 全屏 | 160 × 128 | Clock, photo, lyrics content. Photos play with no caption. 内容页，照片播放时不显示文字。 |
-| Pixel canvas 像素画布 | 128 × 128 at x 16, centred; side strips 16 px drawn by the border (none / ambient light / pixel frame) | Pixel playback. 像素播放。 |
+| Pixel canvas 像素画布 | 128 × 128 at x 16, centred: a 64 × 64 colour animation at 2× (16 frames × 125 ms); side strips 16 px drawn by the border (none / ambient light / pixel frame) | Pixel playback. 像素播放：64 × 64 彩色动画放大 2 倍。 |
 | List 列表 | Header 32; rows 32 from y 32, no gap (three rows visible); scroll bar x 157 | Face list, pixel playback, lyric effects, selection lists, module settings. 表盘列表、像素播放、歌词效果、选择列表与模块设置。 |
 | Photo overlay 照片浮层 | Raised strip y 0–48; four keys 40 × 44 at x 0, 40, 80, 120; 24 px icons with no tiles; the current key has a 12 × 2 accent bar under it | Photo popup (the only popup). 照片浮层（唯一的局部弹窗）。 |
 | Grid 宫格 | Cells 75 × 44 from y 32, gap 2 | Photo grid. 照片宫格。 |
-| Settings panel 设置面板 | No title; vertically centred, x 4–150; preset tiles 71 × 32 in two columns, gap 4; rows 32 with 4 gap; dots x 156 | Three settings groups. 三个设置组。 |
+| Settings panel 设置面板 | Title band 24 px with the group name centred; controls from y 26, x 4–150; preset tiles 71 × 32 in two columns, gap 2; rows 32 with 2 gap; RGB effect keys 36 × 32, two rows of four; dots x 156 | Three settings groups. 三个设置组。 |
 | Feedback 反馈 | Knob or power hold: top slider, 112 × 24 capsule at (24, 4), icon at (28, 8), 80 px track. Icon toast: 36 × 24 capsule at (62, 4). Text toast: capsule centred at y 54 | Overlays. 浮层。 |
 
 Header / 顶栏: back mark in a 36 × 32 target at left; title centred when it fits in 88 px, otherwise from x 36; gear in a 36 × 32 target at x 124 on module entry pages. The mute badge sits at (142, 0) on every page, and at (110, 0) where the gear is shown. 左侧返回标记，热区 36 × 32；标题能放进 88 px 时居中，否则从 x 36 起排；模块入口页右侧 x 124 为齿轮，热区 36 × 32。静音标记全局在 (142, 0)，有齿轮时在 (110, 0)。
@@ -95,7 +95,7 @@ Header / 顶栏: back mark in a 36 × 32 target at left; title centred when it f
 - A label takes one line, or two lines in the same target. Longer copy pages through two-line frames every 2.4 s with frame marks. 标签一行或同一热区两行；更长时每 2.4 秒分段显示。
 - Setting rows: label and value on one line when they fit; otherwise label on line 1 and value on line 2. Values never truncate. 设置行放不下时标签在上、数值在下，数值不截断。
 - A break inside a Latin or Cyrillic word draws a 3 px hyphen; CJK and Thai break without one. 拉丁、西里尔单词内断行绘制连字符；中日韩与泰文不加。
-- Icons: monochrome pixel icons in `src/device/lcd/icons.js`, drawn in 2 × 2 px cells. Small icons are 6 × 6 cells (12 × 12 px, the same footprint as before) inside a 16 px box; the photo overlay uses 12 × 12 cells (24 × 24 px). Each icon is one flat grey: on a 0.22 mm pixel a per-cell bevel reads as noise. The grey follows the function ladder: L1 `#f4f1ea` current or active (knob and key feedback, the selected check, the focused photo key, the active light effect); L2 `#c4bfb5` available action (photo keys, the gear, idle effects); L3 `#87837a` structure (back, chevron, plus, minus, empty-state art); L4 `#504d47` off or waiting (light off, Bluetooth not connected, no media session). The selected mark is the check icon alone, with no round backing. Chevron = opens a page or option list; switch = on/off. 图标为 `src/device/lcd/icons.js` 中的单色像素图标，以 2 × 2 px 为基础像素单位绘制：小图标 6 × 6 格（12 × 12 px，与原尺寸相同），居中于 16 px 框；照片浮层用 12 × 12 格（24 × 24 px）。每个图标只用一种灰：0.22 mm 的像素上逐格高光阴影会显得杂乱。灰阶按功能梯度分配：L1 `#f4f1ea` 当前或激活（旋钮与按键反馈、选中对勾、照片浮层当前键、当前灯效）；L2 `#c4bfb5` 可操作（照片浮层其余键、齿轮、未选灯效）；L3 `#87837a` 结构标记（返回、›、加减、空态插图）；L4 `#504d47` 关闭或等待（熄灯、蓝牙未连接、无媒体会话）。选中标记只用对勾图标，去掉圆形底色。› 表示进入下一级或选项列表，开关表示开/关。
+- Icons: monochrome pixel icons in `src/device/lcd/icons.js`, drawn in 2 × 2 px cells. Small icons are 6 × 6 cells (12 × 12 px, the same footprint as before) inside a 16 px box; the photo overlay uses 12 × 12 cells (24 × 24 px). Each icon is one flat grey: on a 0.22 mm pixel a per-cell bevel reads as noise. The grey follows the function ladder: L1 `#f4f1ea` current or active (knob and key feedback, the selected check, the focused photo key, the active light effect); L2 `#c4bfb5` available action (photo keys, header back and gear, idle effects); L3 `#87837a` structure (chevron, plus, minus, empty-state art; the header back mark uses L2 like the gear); L4 `#504d47` off or waiting (light off, Bluetooth not connected, no media session). The selected mark is the check icon alone, with no round backing. Chevron = opens a page or option list; switch = on/off. 图标为 `src/device/lcd/icons.js` 中的单色像素图标，以 2 × 2 px 为基础像素单位绘制：小图标 6 × 6 格（12 × 12 px，与原尺寸相同），居中于 16 px 框；照片浮层用 12 × 12 格（24 × 24 px）。每个图标只用一种灰：0.22 mm 的像素上逐格高光阴影会显得杂乱。灰阶按功能梯度分配：L1 `#f4f1ea` 当前或激活（旋钮与按键反馈、选中对勾、照片浮层当前键、当前灯效）；L2 `#c4bfb5` 可操作（照片浮层其余键、顶栏返回与齿轮、未选灯效）；L3 `#87837a` 结构标记（›、加减、空态插图；顶栏返回与齿轮同用 L2）；L4 `#504d47` 关闭或等待（熄灯、蓝牙未连接、无媒体会话）。选中标记只用对勾图标，去掉圆形底色。› 表示进入下一级或选项列表，开关表示开/关。
 - Prefer icons to words: feedback for the physical controls is icon and slider only, never text (volume, light, mute, source, track, power); the photo overlay has no text, and toggle notices show in the middle of the screen. 优先用图标代替文字：实体按键反馈只用图标与滑条，不显示文字（音量、灯光、静音、音源、切歌、电源）；照片浮层不显示文字，切换提示显示在屏幕中央。
 
 ## 5. Colour: Pixel Glow / 配色：像素微光
@@ -115,7 +115,7 @@ Header / 顶栏: back mark in a 36 × 32 target at left; title centred when it f
 | danger | `#ff7b6b` | Destructive actions, mute badge. 危险操作、静音标记。 |
 | dim | `#15171c` | Unlit dot-matrix cells. 未点亮的点阵格。 |
 
-Highlight ladder / 高亮色阶: idle rows sit on the glass with hairlines → focus (accent-tinted pill, 2 px accent bar, accent text) → selected (grey check icon, no disc) → active (solid accent fill with ink text). 常态行直接在玻璃底上、以细线分隔 → 焦点胶囊 → 已选对勾（无圆底） → 激活实心主题色。
+Highlight ladder / 高亮色阶: idle rows sit on the glass with hairlines → focus (accent-tinted pill and accent text, no bar at the left edge) → selected (grey check icon, no disc) → active (solid accent fill with ink text). 常态行直接在玻璃底上、以细线分隔 → 焦点（主题色淡底与主题色文字，行左侧不加竖条） → 已选对勾（无圆底） → 激活实心主题色。
 
 Simulator themes / 模拟器主题色: the test bench switches the accent and its focus tint between lime `#c6f432` (default), vibrant orange `#ff8a2a` and a soft night yellow `#ffd66b` (like a phone's warm night mode). All three keep ink on accent ≥ 7:1. Position marks, icons and sliders stay grey in every theme. 测试台可在青柠绿（默认）、活力橙、夜间暖黄之间切换强调色与焦点底色，三者在强调色上的墨色文字对比度均 ≥ 7:1；位置提示、图标与滑条在各主题下保持灰阶。
 
@@ -130,7 +130,7 @@ Clock numerals are a 5 × 7 dot matrix in lime over unlit `dim` cells; the colon
 - Page changes are springs (Motion) sampled on the native grid in whole pixels, so they stay crisp like a real LCD. 页面切换为弹簧动效（Motion），按整像素采样到原生网格。
 - Module slides 0.32 s, bounce 0.14; same-level slides 0.28 s, bounce 0.12; push 0.34 s, pop 0.28 s; a page change without direction fades in 0.16 s. 模块横滑 0.32 秒，同级纵滑 0.28 秒，推入 0.34 秒，退出 0.28 秒，无方向的换页淡入 0.16 秒。
 - Overlays spring in from their edge (module dots from the bottom; the top slider and icon toasts from the top), hold for 75% of their time, then fade. 浮层从所在边缘弹入（模块轮播点从底部，顶部滑条与图标提示从顶部），停留 75% 后淡出。
-- Lyric effects animate continuously: karaoke fill (default), bouncing characters, fade and scroll up, typewriter, neon pulse. 歌词效果持续动画：卡拉OK填充（默认）、逐字弹跳、渐隐上滚、打字机、霓虹呼吸。
+- Lyric effects animate continuously: karaoke fill (default), bouncing characters, fade and scroll up, typewriter, neon pulse. Each line holds 3.6 s and every effect opens with a 480 ms line change: the sung line rises and dims into the previous slot while the next line rises into the centre and grows to 2×. 歌词效果持续动画：卡拉OK填充（默认）、逐字弹跳、渐隐上滚、打字机、霓虹呼吸。每句停留 3.6 秒，每种效果都以 480 ms 的换句开场：唱完的一句上移变暗退到上一句位置，下一句升到中央并放大到 2×。
 - List scrolling follows the finger, then glides on a spring (stiffness 170, damping 26) that starts at the release velocity and rests on a row. 列表滚动跟手，松手后以初速度进入弹簧滑行并停在整行。
 - Press feedback: the pressed target takes an accent tint until release or until the finger moves. 按下即显示主题色高亮，移动或抬起即消失。
 - The front-panel screen only fades, because it is also a touch surface. 机身小屏只做淡入，避免热区移动。

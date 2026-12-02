@@ -5,6 +5,7 @@
 import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
+import { workPaths, workHue } from './lcd/pixel-works.js';
 import { tone, moduleHue, metrics, lcdThemes } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone } from './lcd/ui.js';
@@ -116,17 +117,6 @@ function Photo({s}) {
     <desc>${caption+' '+count}</desc>`;
 }
 
-const creatures=[
-  ['01000010','11100111','11111111','11111111','10111101','11100111','01111110'],
-  ['00011100','00111110','01110011','01111111','11111110','10011100','01100000'],
-  ['00011000','00111100','01111110','01011010','01111110','11011011','01000010'],
-  ['01111110','10000001','10111101','10000001','11001111','10000101','01111110']
-];
-function PixelArt({pattern,x,y,size,color}) {
-  let d='';
-  for(let r=0;r<pattern.length;r++)for(let c=0;c<pattern[r].length;c++)if(pattern[r][c]==='1')d+='M'+(x+c*size)+' '+(y+r*size)+'h'+(size-1)+'v'+(size-1)+'h-'+(size-1)+'z';
-  return html`<path d=${d} fill=${color}/>`;
-}
 // Pixel art plays 1:1 in a centred 128 × 128 square (x 16–143). The border
 // setting fills the 16 px columns either side: none (glass), ambient light
 // (the work's hue fading outwards) or a pixel frame.
@@ -152,12 +142,10 @@ function PixelBorder({mode,hue}) {
 }
 function Pixel({s}) {
   if(!workCount(s))return html`<${Empty} title=${say(s,categories[s.category])} hint=${say(s,'在 App 添加作品')} icon="pixel"/>`;
-  const id=s.work[s.category], original=creatures[s.category===0?id:id===0?0:id+1];
-  const pattern=workFrame(s)?original.map(row=>row.slice(1)+row[0]):original;
-  const hue=s.category===0?moduleHue.pixel:moduleHue.clock;
-  // 8 × 7 cells at 16 px: 128 × 112, centred in the square.
+  const id=s.work[s.category], hue=workHue[s.category][id];
+  // A 64 × 64 colour animation shown at 2× in the 128 × 128 square.
   return html`<${Backdrop}/><g data-pixel-border=${s.pixelBorder}><${PixelBorder} mode=${s.pixelBorder} hue=${hue}/></g>
-    <g data-pixel-canvas="16 0 128 128"><${PixelArt} pattern=${pattern} x=${16} y=${8} size=${16} color=${hue}/></g>
+    <g data-pixel-canvas="16 0 128 128" data-pixel-frame=${workFrame(s)}>${workPaths(s.category,id,workFrame(s)).map(([c,d])=>html`<path fill=${c} d=${d}/>`)}</g>
     <desc>${say(s,categories[s.category])+' · '+works[s.category][id]+' '+(id+1)+'/'+workCount(s)}</desc>`;
 }
 
@@ -172,55 +160,75 @@ function placed(value,x,k){
   return list.map((ch,i)=>({ch,x:x+textWidth(list.slice(0,i).join(''))*k+(i?k:0)}));
 }
 // Lyrics: the whole screen is for the words. No title or effect name; up and
-// down switch the effect, a thin grey line shows the song's progress. Five
-// common animated lyric effects; the default karaoke fill never stops moving.
+// down switch the effect, a thin grey line shows the song's progress. Each
+// line holds for 3.6 s; every effect opens with the line change (the sung
+// line rises and fades into the previous slot while the next line rises
+// into the centre), then animates the current line in its own way.
+export const lyricLineMs=3600, lyricSwapMs=480;
 function Lyrics({s}) {
   if(!s.hasLyrics || (s.source==='BT'&&!s.btConnected))return html`<${Empty} title=${say(s,'暂无歌词')} hint=${say(s,'当前音源暂无歌词')} icon="lyrics"/>`;
-  const idx=Math.floor(s.progress/6)%lyricLines.length, mode=s.lyricTheme;
-  const line=lyricLines[idx], next=lyricLines[(idx+1)%lyricLines.length], prev=lyricLines[(idx+lyricLines.length-1)%lyricLines.length];
-  const list=chars(line), t=Math.max(0,s.now), y=64, k=lineScale(line);
-  const x=Math.round((160-textWidth(line)*k)/2), nx=Math.round((160-textWidth(next))/2), px=Math.round((160-textWidth(prev))/2);
+  // The line clock runs half a line ahead of the wall clock, so whole seconds
+  // (and fixed test times) land mid-line rather than on a line change.
+  const n=lyricLines.length, t=Math.max(0,s.now)+lyricLineMs/2, mode=s.lyricTheme;
+  const idx=Math.floor(t/lyricLineMs)%n, phase=t%lyricLineMs;
+  const line=lyricLines[idx], next=lyricLines[(idx+1)%n], prev=lyricLines[(idx+n-1)%n];
+  const list=chars(line), y=64, k=lineScale(line);
+  const center=(value,scale=1)=>Math.round((160-textWidth(value)*scale)/2);
+  const x=center(line,k), nx=center(next), px=center(prev);
   let body;
-  switch(mode){
-    case 1: { // Bounce: the active character jumps, its neighbours lift a little.
-      const active=Math.floor(t/260)%list.length;
-      body=placed(line,x,k).map((p,i)=>{
-        const lift=i===active?2*k:Math.abs(i-active)===1?k:0;
-        return html`<${Text} x=${p.x} y=${y-lift} value=${p.ch} fill=${i<=active?tone.accent:tone.text} scale=${k}/>`;
-      });
-      body=html`${body}<${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
-      break;
-    }
-    case 2: { // Fade and rise: the previous line fades upwards, the next waits below.
-      const step=Math.floor(t/400)%3;
-      body=html`<${Text} x=${px} y=${36-step} value=${prev} fill=${markTone(2+Math.min(1,step))}/>
-        <${Text} x=${x} y=${68} value=${line} fill=${tone.text} scale=${k}/>
-        <${Text} x=${nx} y=${94} value=${next} fill=${markTone(2-Math.min(1,step))}/>`;
-      break;
-    }
-    case 3: { // Typewriter: characters appear one by one behind a blinking block.
-      const shown=Math.min(list.length,Math.floor(t/220)%(list.length+6));
-      const text=list.slice(0,shown).join(''), cx=x+(shown?textWidth(text)*k+2*k:0);
-      body=html`${shown?html`<${Text} x=${x} y=${y} value=${text} fill=${tone.text} scale=${k}/>`:null}
-        ${Math.floor(t/440)%2?null:html`<${Rect} x=${Math.min(148,cx)} y=${y-11*k} w=${2*k} h=${12*k} fill=${tone.accent} data-lyric-cursor="1"/>`}`;
-      break;
-    }
-    case 4: { // Neon breathe: a halo around the line brightens and fades.
-      const level=[0.18,0.3,0.42,0.3][Math.floor(t/300)%4];
-      const halo=mix(tone.bg,lcdAccent(s),level);
-      body=html`${[[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy])=>html`<${Text} x=${x+dx} y=${y+dy} value=${line} fill=${halo} scale=${k}/>`)}
-        <${Text} x=${x} y=${y} value=${line} fill=${tone.accent} scale=${k}/>
-        <${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
-      break;
-    }
-    default: { // Karaoke fill (default): a sweep colours the line character by character, then starts again.
-      const filled=Math.floor(t/240)%(list.length+3);
-      body=placed(line,x,k).map((p,i)=>html`<${Text} x=${p.x} y=${y} value=${p.ch} fill=${i<filled?tone.accent:tone.muted} scale=${k}/>`);
-      body=html`<g data-lyric-fill=${Math.min(filled,list.length)+'/'+list.length}><desc>${line}</desc>${body}</g><${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+  if(phase<lyricSwapMs){
+    // Line change: ease out over 480 ms.
+    const p=phase/lyricSwapMs, e=1-(1-p)*(1-p), kp=lineScale(prev);
+    const inScale=e>0.5?k:1, outScale=e<0.5?kp:1;
+    body=html`<g data-lyric-swap=${Math.round(e*100)}>
+      <${Text} x=${center(prev,outScale)} y=${y-Math.round(30*e)} value=${prev} fill=${markTone(Math.min(3,1+Math.round(2*e)))} scale=${outScale}/>
+      <${Text} x=${center(line,inScale)} y=${92-Math.round(28*e)} value=${line} fill=${e>0.5?tone.text:tone.muted} scale=${inScale}/>
+      <${Text} x=${nx} y=${92+Math.round(24*(1-e))} value=${next} fill=${markTone(3-Math.round(e))}/>
+    </g>`;
+  } else {
+    const tl=phase-lyricSwapMs;
+    switch(mode){
+      case 1: { // Bounce: the sung character jumps, its neighbours lift a little.
+        const active=Math.min(list.length-1,Math.floor(tl/260));
+        body=placed(line,x,k).map((q,i)=>{
+          const lift=i===active?2*k:Math.abs(i-active)===1?k:0;
+          return html`<${Text} x=${q.x} y=${y-lift} value=${q.ch} fill=${i<=active?tone.accent:tone.text} scale=${k}/>`;
+        });
+        body=html`${body}<${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+        break;
+      }
+      case 2: { // Fade and rise: the previous line keeps fading above, the next waits below.
+        const step=Math.min(2,Math.floor(tl/600));
+        body=html`<${Text} x=${px} y=${34-step} value=${prev} fill=${markTone(2+Math.min(1,step))}/>
+          <${Text} x=${x} y=${y} value=${line} fill=${tone.text} scale=${k}/>
+          <${Text} x=${nx} y=${92} value=${next} fill=${markTone(2)}/>`;
+        break;
+      }
+      case 3: { // Typewriter: characters appear one by one behind a blinking block.
+        const shown=Math.min(list.length,1+Math.floor(tl/200));
+        const text=list.slice(0,shown).join(''), cx=x+textWidth(text)*k+2*k;
+        body=html`<${Text} x=${x} y=${y} value=${text} fill=${tone.text} scale=${k}/>
+          ${Math.floor(tl/400)%2?null:html`<${Rect} x=${Math.min(148,cx)} y=${y-11*k} w=${2*k} h=${12*k} fill=${tone.accent} data-lyric-cursor="1"/>`}
+          <${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+        break;
+      }
+      case 4: { // Neon breathe: a halo around the line brightens and fades.
+        const level=[0.18,0.3,0.42,0.3][Math.floor(tl/300)%4];
+        const halo=mix(tone.bg,lcdAccent(s),level);
+        body=html`${[[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dy])=>html`<${Text} x=${x+dx} y=${y+dy} value=${line} fill=${halo} scale=${k}/>`)}
+          <${Text} x=${x} y=${y} value=${line} fill=${tone.accent} scale=${k}/>
+          <${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+        break;
+      }
+      default: { // Karaoke fill (default): a sweep colours the line character by character as it is sung.
+        const filled=Math.min(list.length,1+Math.floor(tl/300));
+        body=placed(line,x,k).map((q,i)=>html`<${Text} x=${q.x} y=${y} value=${q.ch} fill=${i<filled?tone.accent:tone.muted} scale=${k}/>`);
+        body=html`<g data-lyric-fill=${filled+'/'+list.length}><desc>${line}</desc>${body}</g><${Text} x=${nx} y=${92} value=${next} fill=${tone.muted}/>`;
+      }
     }
   }
   const progress=Math.round(s.progress/180*136);
-  return html`<${Backdrop}/><g data-lyric-effect=${mode}>${body}</g>
+  return html`<${Backdrop}/><g data-lyric-effect=${mode} data-lyric-line=${idx}>${body}</g>
     <${Rect} x=${12} y=${114} w=${136} h=${1} fill=${markTone(3)} data-lyric-progress="1"/>
     <${Rect} x=${12} y=${114} w=${progress} h=${1} fill=${markTone(1)}/>
     <${Rect} x=${11+progress} y=${113} w=${2} h=${3} fill=${markTone(0)}/>`;
@@ -277,9 +285,10 @@ function Header({s,m,g}) {
   </${Area}>`;
 }
 
-// One focus language for every row: a lime-tinted pill and a short lime bar.
+// One focus language for every row: an accent-tinted pill and accent text.
+// No bar at the left edge: the selected item is marked by the check alone.
 function FocusPill({x,y,w,h}) {
-  return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/><${Rect} x=${x+3} y=${y+Math.round(h/2)-5} w=${2} h=${10} fill=${tone.accent} r=${1}/>`;
+  return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/>`;
 }
 // The selected mark: the check alone, with no disc behind it.
 const Check=({x,cy})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} data-checked="1"/>`;
@@ -294,7 +303,7 @@ function Trailing({s,c,right,cy}) {
 }
 function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
   const color=c.danger?tone.danger:focus?tone.accent:tone.text, right=x+visual-6;
-  const lx=x+metrics.textInset+(focus?4:0), cy=y+Math.round(h/2);
+  const lx=x+metrics.textInset, cy=y+Math.round(h/2);
   const [tail,tw]=Trailing({s,c,right,cy});
   if(c.kind==='info')return html`<g data-info-row=${String(i)}>
     <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${tone.text} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>${tail}</g>`;
@@ -349,9 +358,9 @@ function List({s,m}) {
     else if(grid)item=html`<${Tile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`;
     else {
       const visual=w-railGap;
-      let tx=x+metrics.textInset+(focus?4:0);
-      const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+(focus?9:5)} y=${y+2}/>`:null;
-      if(thumb)tx=x+(focus?50:46);
+      let tx=x+metrics.textInset;
+      const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+5} y=${y+2}/>`:null;
+      if(thumb)tx=x+46;
       const width=x+visual-tx-(selected?22:metrics.textInset);
       const color=focus?tone.accent:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
@@ -401,7 +410,7 @@ function Segments({s,i,x,y,w,h,options,active,labelOf}) {
 // Sound effects: the five presets as chips, two per row, labels centred;
 // the chosen one is a solid accent chip.
 function PresetChips({s,c,i,top}) {
-  const x=4, W=146, gap=4, cw=Math.floor((W-gap)/2), h=32;
+  const x=4, W=146, gap=2, cw=Math.floor((W-gap)/2), h=32;
   return c.options.map((option,j)=>{
     const row=Math.floor(j/2), last=j===c.options.length-1 && j%2===0;
     const cx=last?x:x+(j%2)*(cw+gap), w=last?W:cw, y=top+row*(h+gap), on=j===c.index;
@@ -413,46 +422,56 @@ function PresetChips({s,c,i,top}) {
     </${Part}>`;
   });
 }
+// Settings groups: a title band (the group name, centred) so each screen says
+// what it is at a glance, then the controls from y 26. The RGB group shows the
+// row that belongs to its mode: small colour swatches when static, a grid of
+// eight effect icons when dynamic.
 function SettingsPanel({s,m}) {
-  const R=metrics.panelRow, G=4, x=4, W=146;
-  const blocks=m.controls[0]?.kind==='presets'?Math.ceil(m.controls[0].options.length/2):m.controls.length;
-  const top=Math.round((128-(blocks*R+(blocks-1)*G))/2);
+  const R=metrics.panelRow, G=2, x=4, W=146, top=26;
+  const title=say(s,settingGroups[s.settingsGroup]);
+  const dynamic=m.controls.some(c=>c.kind==='effects' && c.on);
+  let y=top;
   const rows=m.controls.map((c,i)=>{
-    const y=top+i*(R+G);
     switch(c.kind){
       case 'presets': return html`<g data-row-kind="presets" data-row=${i}><desc>${say(s,c.label)}</desc><${PresetChips} s=${s} c=${c} i=${i} top=${top}/></g>`;
-      case 'segment':
-        return html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,c.label)}</desc><${Segments} s=${s} i=${i} x=${x} y=${y} w=${W} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/></g>`;
+      case 'segment': {
+        const at=y;y+=R+6;
+        return html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,c.label)}</desc><${Segments} s=${s} i=${i} x=${x} y=${at} w=${W} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/></g>`;
+      }
       case 'swatches': {
-        // Five swatches share the full 160 px width: contiguous 32 px targets
-        // that reach the screen edges, each drawn inside its target.
-        const n=c.options.length, hw=Math.floor(160/n);
+        if(dynamic)return null;
+        // Five small swatches; each 32 × 32 target reaches the screen edges.
+        // The chosen colour has a one-pixel white ring and its name below.
+        const at=y, n=c.options.length, hw=Math.floor(160/n);
         return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
-          const hx=j*hw, cx=x+1+j*29, cw=26, on=j===c.index;
-          return html`<${Part} i=${i} j=${j} x=${hx} y=${y} w=${hw} h=${R} label=${say(s,option)}>
-            ${on?html`<${Rect} x=${cx-2} y=${y+1} w=${cw+4} h=${R-2} fill="none" stroke=${tone.text} stroke-width="2" r=${8}/>`:null}
-            <${Rect} x=${cx+(on?2:0)} y=${y+3+(on?2:0)} w=${cw-(on?4:0)} h=${R-6-(on?4:0)} fill=${colorValues[j]} r=${on?4:6} data-color-swatch=${String(j)}/>
+          const hx=j*hw, cx=hx+Math.round(hw/2)-7, cy=at+9, on=j===c.index;
+          return html`<${Part} i=${i} j=${j} x=${hx} y=${at} w=${hw} h=${R} label=${say(s,option)}>
+            ${on?html`<${Rect} x=${cx-3} y=${cy-3} w=${20} h=${20} fill="none" stroke=${tone.text} stroke-width="1" r=${5} data-swatch-ring="1"/>`:null}
+            <${Rect} x=${cx} y=${cy} w=${14} h=${14} fill=${colorValues[j]} r=${3} data-color-swatch=${String(j)}/>
           </${Part}>`;
-        })}</g>`;
+        })}<${Text} x=${80} y=${at+R+20} value=${say(s,c.options[c.index] ?? '')} fill=${tone.muted} anchor="middle" size="small"/></g>`;
       }
       case 'effects': {
-        // Light effects as icons; the active one (dynamic mode) sits on a
-        // tinted key with a short accent bar.
-        const n=c.options.length, kw=Math.floor((W-(n-1)*2)/n);
+        if(!dynamic)return null;
+        // Eight effects in two rows of four icon keys, no tiles. The active
+        // effect is the white icon with a short accent bar under it.
+        const at=y, kw=36;
         return html`<g data-row-kind="effects" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
-          const kx=x+j*(kw+2), on=c.on && j===c.index;
-          return html`<${Part} i=${i} j=${j} x=${kx} y=${y} w=${kw} h=${R} label=${say(s,option)}>
-            <${Rect} x=${kx} y=${y} w=${kw} h=${R} fill=${on?tone.focus:tone.surface} r=${metrics.radius}/>
-            <${Icon} kind=${c.icons[j]} x=${kx+Math.round(kw/2)-8} y=${y+Math.round(R/2)-9} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
-            ${on?html`<${Rect} x=${kx+Math.round(kw/2)-6} y=${y+R-5} w=${12} h=${2} fill=${tone.accent} r=${1}/>`:null}
+          const kx=x+(j%4)*(kw+1), ky=at+Math.floor(j/4)*R, on=c.on && j===c.index;
+          return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
+            <${Icon} kind=${c.icons[j]} x=${kx+10} y=${ky+6} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
+            ${on?html`<${Rect} x=${kx+14} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
           </${Part}>`;
         })}</g>`;
       }
-      default: return html`<${SettingRow} s=${s} c=${c} i=${i} x=${x} y=${y} w=${W} h=${R} card=${true}/>`;
+      default: {
+        const at=y;y+=R+G;
+        return html`<${SettingRow} s=${s} c=${c} i=${i} x=${x} y=${at} w=${W} h=${R} card=${true}/>`;
+      }
     }
   });
   return html`<${Backdrop}/>
-    <${Area} name="content"><desc>${say(s,settingGroups[s.settingsGroup])}</desc>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${64}/></${Area}>`;
+    <${Area} name="content"><g data-settings-title="1"><${Text} x=${80} y=${17} value=${title} fill=${tone.text} anchor="middle"/></g>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${76}/></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -491,7 +510,7 @@ function KnobMeter({s,o}) {
   return html`<g data-meter-value=${String(o.value)}><${TopSlider} kind=${kind} ratio=${(o.value-low)/Math.max(1,high-low)} feedback=${o.kind}><desc>${say(s,o.text)+' '+o.value}</desc></${TopSlider}></g>`;
 }
 // Module switch: only a row of small dots at the bottom edge; the current
-// module is a short white bar and the others fade to grey with distance.
+// module is a short white bar and the others one dark grey.
 function ModuleDots({s}) {
   const keys=moduleKeys(s), current=keys.indexOf(s.module);
   const width=(keys.length-1)*5+6, x0=Math.round((160-width)/2);
@@ -499,7 +518,7 @@ function ModuleDots({s}) {
   const dots=keys.map((key,i)=>{
     const active=key===s.module, at=x;
     x+=active?9:5;
-    return html`<${Rect} x=${at} y=${121} w=${active?6:2} h=${2} fill=${markTone(i-current)} r=${1} data-module-dot=${key}/>`;
+    return html`<${Rect} x=${at} y=${121} w=${active?6:2} h=${2} fill=${markTone(active?0:2)} r=${1} data-module-dot=${key}/>`;
   });
   return html`<${Rect} x=${x0-5} y=${117} w=${width+10} h=${10} fill=${tone.bg} r=${5}/>${dots}<desc>${say(s,modules[s.module])}</desc>`;
 }

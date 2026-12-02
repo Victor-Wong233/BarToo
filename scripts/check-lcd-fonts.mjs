@@ -134,7 +134,7 @@ export async function checkLcdFonts(browser, url, appearance) {
     assert.equal(await page.locator(screen + ' [data-lcd-text]').count(), 0, '像素播放时不显示文字')
     await show(module('lyrics'))
     // The current line is the large animated line; the next line is 1× pixel text.
-    await sampleLabel(page, '城市慢慢亮起', bg, muted)
+    await sampleLabel(page, '晚风经过窗边', bg, muted)
     await show(module('settings'))
     // The sound group is a grid of preset chips; the selected chip is a solid
     // accent fill with ink text, the others are text on the tile surface.
