@@ -1,7 +1,7 @@
 import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
-import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
+import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
 
@@ -43,7 +43,8 @@ function slider(type,title,code,action){
   return '<div class="bt-dial-line"><span class="bt-control-icon">'+icon(action)+'</span><div class="bt-control-name"><b data-ui="@'+title+'"></b><small>'+code+'</small></div><div class="bt-stepper"><button data-dial="'+type+'" data-step="-1" title="−" aria-label="− '+word(title)+'">−</button><output data-val="'+type+'"></output><button data-dial="'+type+'" data-step="1" title="+" aria-label="+ '+word(title)+'">＋</button></div>'+hardwareButton(action)+'</div>';
 }
 // Spatial model for motion: modules sit side by side, same-level content is
-// stacked vertically, and quick sheets push in from the right.
+// stacked vertically, sub pages push in from the right, and popups fade in
+// over the content they belong to.
 function motionKey(s){
   const m=menu(s);
   return {dark:s.screenOff||s.standby,module:s.module,depth:s.stack.length,page:m?.page,group:s.settingsGroup,
@@ -57,6 +58,7 @@ function motionKind(a,b,type,value){
     if(type==='gesture')return value==='left'?'left':'right';
     return b.keys.indexOf(b.module)>a.keys.indexOf(a.module)?'left':'right';
   }
+  if(popupPages.has(a.page)&&a.depth===1&&b.depth===0 || popupPages.has(b.page)&&b.depth===1&&a.depth===0)return 'fade';
   if(b.depth>a.depth)return 'push';
   if(b.depth<a.depth)return 'pop';
   if(a.page!==b.page)return 'fade';
@@ -365,10 +367,14 @@ export function mountDevice(root,options={}){
     const inverse=el.querySelector('svg')?.getScreenCTM()?.inverse();
     const caught=stopScroll();
     const list=listScroll();
-    pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(e.target),page:menu(model.state)?.page,moved:false,held:false,
+    // Resolve the press at the exact point, as the release does: browsers may
+    // retarget a touch to a nearby row on a small preview.
+    const target=el.ownerDocument.elementFromPoint(e.clientX,e.clientY);
+    const at=target && el.contains(target)?target:e.target;
+    pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(at),page:menu(model.state)?.page,moved:false,held:false,
       caught,list:list?{layer:list.layer,start:list.layer.scroll ?? 0}:null,dragging:false,samples:[]};
     if(caught){render();return;}
-    const pressed=hitRect(e.target);
+    const pressed=hitRect(at);
     if(pressed)raster.setPress?.(pressed);
     holdTimer=setTimeout(()=>{if(!pointer || pointer.moved || pointer.kind!=='touch')return;pointer.held=true;dispatch('gesture','hold');},620);
   });
@@ -415,7 +421,8 @@ export function mountDevice(root,options={}){
     if(page!==press.page || touchHit(released)!==press.hit)return;
     if(typeof press.hit==='number')return dispatch('select',press.hit);
     if(press.hit.startsWith('command/'))return dispatch('command',press.hit.slice(8));
-    if(press.hit==='back' || page==='quick' || page==='photoMenu')return dispatch('gesture','back');
+    // A tap outside a popup closes it.
+    if(press.hit==='back' || page==='quick' || popupPages.has(page))return dispatch('gesture','back');
     if(!page)dispatch('gesture','tap');
   }
   for(const event of ['pointercancel','lostpointercapture'])listen(host,event,e=>{if(pointer?.id===e.pointerId)stopPointer();});

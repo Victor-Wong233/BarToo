@@ -65,14 +65,14 @@ try {
   await waitPage('photoMenu')
   assert.match(await note.innerText(),/文字边距/)
   await wf.locator('.wf-reference summary').click()
-  assert.match(await wf.locator('.wf-reference').innerText(),/两列选项 · 当前/)
+  assert.match(await wf.locator('.wf-reference').innerText(),/局部弹窗 · 当前/)
   await host.locator('[data-region]').selectOption('basic')
   await page.reload()
   await waitPage('photoMenu')
   assert.equal(await host.getAttribute('data-region'),'basic')
   if (!await wf.locator('.wf-reference[open]').count()) await wf.locator('.wf-reference summary').click()
   const originalLocale=await host.getAttribute('data-locale')
-  for (const [template,pageName] of [['fullscreen','clock'],['list','faces'],['grid','photoMenu'],['feedback','clock']]) {
+  for (const [template,pageName] of [['fullscreen','clock'],['list','clockSettings'],['popup','faces'],['grid','photoGrid'],['feedback','clock']]) {
     await wf.locator('[data-wf-template-try="'+template+'"]').click()
     await waitPage(pageName)
     assert.equal(await wf.locator('[data-wf-template="'+template+'"]').getAttribute('data-wf-current'),'true')

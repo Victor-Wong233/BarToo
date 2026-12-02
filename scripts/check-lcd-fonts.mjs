@@ -137,9 +137,9 @@ export async function checkLcdFonts(browser, url, appearance) {
     await show(module('lyrics'))
     await sampleLabel(page, '晚风经过窗边', bg, accent)
     await show(module('settings'))
-    await sampleLabel(page, '声音', bg, text)
     const volume = page.locator('[data-val=volume]')
-    await sampleLabel(page, '声音预设', bg, text)
+    // Settings blocks carry no group title; the preset tile names itself.
+    await sampleLabel(page, '声音预设', surface, text)
     await show(row(0))
     const native = await sampleLabel(page, '中', selection, accent)
     // Golden masks from the 12 px LCD strike (Fusion Pixel 12 px with Unifont
@@ -167,7 +167,7 @@ export async function checkLcdFonts(browser, url, appearance) {
     assert.deepEqual(twice, native.flatMap(line => Array(2).fill([...line].map(pixel => pixel + pixel).join(''))), '2× 中文每点覆盖同色的 2×2 块')
     await mode.selectOption('1')
     await show(page.locator('[data-dial=volume][data-step="1"]'))
-    await sampleLabel(page, String(Number(await volume.textContent())), raised, accent)
+    await sampleLabel(page, String(Number(await volume.textContent())), raised, text)
     await checkStudioFont(page)
     console.log('PASS · 真实 LCD 五模块、旋钮和混排预设使用点阵字形，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
   } finally { await page.close() }

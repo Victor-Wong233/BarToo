@@ -3,7 +3,7 @@ import { shellMessages } from './shell-words.js'
 import { localizeDevice } from './device/device-words.js'
 import './wireframe.css'
 import { mountDevice } from './device/index.js'
-import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albumPhotos, works, gridPages, localeList, faceList, pixelDurations, lampColors, effects, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
+import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albumPhotos, works, gridPages, popupPages, localeList, faceList, pixelDurations, lampColors, effects, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
 import { flatten, operationRoot } from './workbench.js'
 
 const prefix = 'bartoo.wireframe.v1.'
@@ -117,7 +117,7 @@ function screenContext(state, spec, featureById) {
   else if (page === 'language') featureId = 'settings.language'
   else if (settingsFeature(state)) featureId = settingsFeature(state)
   const templateId = state.overlay || state.standby || state.screenOff ? 'feedback'
-    : gridPages.has(page) ? 'grid' : row || page === 'setupLanguage' ? 'list' : 'fullscreen'
+    : popupPages.has(page) ? 'popup' : gridPages.has(page) ? 'grid' : row || page === 'setupLanguage' ? 'list' : 'fullscreen'
   return {page, title:page === 'setupLanguage' ? dt("首启语言", "First-run language") : localizeDevice(row?.title || modules[state.module],developerLanguage()),locale:state.locale,deviceRegion:state.region,scenario:state.scenario,
     featureId:featureById.has(featureId) ? featureId : moduleFeature(state.module), templateId, version:spec.version}
 }
@@ -257,7 +257,11 @@ export function mountWireframe(root, {spec, deviceSpec = spec, onDiscuss, onCont
   function tryTemplate(template) {
     mode(false)
     device.jumpTo(template.id==='grid'?'photo':'clock')
-    if (template.id==='list' || template.id==='grid') device.dispatch('gesture','tap')
+    if (['list','popup','grid'].includes(template.id)) device.dispatch('gesture','tap')
+    // The photo popup's first key opens albums; the first album shows the grid.
+    if (template.id==='grid') { device.dispatch('select',0); device.dispatch('select',0) }
+    // A list: the face popup's settings key opens the clock settings list.
+    if (template.id==='list') device.dispatch('command','settings')
     if (template.id==='feedback') {
       const range=spec.behavior.model
       const step=range.volumeStep || 1

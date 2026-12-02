@@ -122,34 +122,36 @@ async function waitForPixels(points, condition, message) {
 
 const accent = (behavior.appearance?.accent ?? '#ffbf63').slice(1).match(/../g).map(byte => parseInt(byte, 16))
 const rgb = hex => hex.slice(1).match(/../g).map(byte => parseInt(byte, 16))
-const raised = rgb(palette.raised) // behind both badges
-const danger = rgb(palette.danger) // the mute badge draws its speaker in the warning colour
+const raised = rgb(palette.raised) // behind the knob capsule
+const glass = rgb(palette.bg) // behind the mute badge
+const danger = rgb('#ff7b6b') // the mute badge draws its cross in the warning colour
 function hasAccent(pixel, background, ink = accent) {
   const squaredDistance = color => color.reduce((sum, channel, i) => sum + (pixel[i] - channel) ** 2, 0)
   return pixel[3] === 255 && squaredDistance(ink) < squaredDistance(background)
 }
 const sameAccent = pixel => pixel[3] === 255 && accent.every((channel, i) => channel === pixel[i])
-// Pixel icons are 12 × 12 bitmaps drawn 2 px inside a 16 px box. Probe a
-// spread of lit cells and of unlit cells enclosed by lit ones in the same row.
-function probesFor(kind, origin) {
+// Pixel icons are 12 × 12 colour bitmaps drawn 2 px inside a 16 px box. Probe
+// a spread of lit cells (any colour) and of unlit cells enclosed by lit ones.
+function probesFor(kind, origin, background) {
   const rows = iconBitmaps[kind], lit = [], holes = []
   rows.forEach((row, y) => [...row].forEach((cell, x) => {
-    if (cell === '#') lit.push([x + 2, y + 2])
-    else if (row.slice(0, x).includes('#') && row.slice(x + 1).includes('#')) holes.push([x + 2, y + 2])
+    if (cell !== '.') lit.push([x + 2, y + 2])
+    else if (/[^.]/.test(row.slice(0, x)) && /[^.]/.test(row.slice(x + 1))) holes.push([x + 2, y + 2])
   }))
-  const spread = (list, n) => Array.from({ length: n }, (_, i) => list[Math.floor(i * list.length / n)])
-  return { origin, ink: spread(lit, 5), gaps: spread(holes, 3) }
+  const spread = (list, n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[Math.floor(i * list.length / n)])
+  return { origin, background, ink: spread(lit, 5), gaps: spread(holes, 3) }
 }
+// The knob capsule draws its icon at (39, 103); the mute badge sits at (142, 0).
 const iconProbes = {
-  volume: probesFor('volume', [122, 11]),
-  light: probesFor('light', [122, 11]),
-  mute: probesFor('mute', [137, 4]),
+  volume: probesFor('volume', [39, 103], raised),
+  light: probesFor('lamp', [39, 103], raised),
+  mute: probesFor('mute', [142, 0], glass),
 }
+const sameColor = (a, b) => a[3] === 255 && b.every((channel, i) => Math.abs(channel - a[i]) <= 2)
 function checkPaintedIcon(kind) {
-  const { origin, ink, gaps } = iconProbes[kind]
+  const { origin, ink, gaps, background } = iconProbes[kind]
   const points = [...ink, ...gaps].map(([x, y]) => [x + origin[0], y + origin[1]])
-  const color = kind === 'mute' ? danger : accent
-  return waitForPixels(points, colors => colors.every((pixel, index) => hasAccent(pixel, raised, color) === (index < ink.length)), kind + ' icon missing from visible LCD')
+  return waitForPixels(points, colors => colors.every((pixel, index) => !sameColor(pixel, background) === (index < ink.length)), kind + ' icon missing from visible LCD')
 }
 
 async function verifyMeter(kind) {
@@ -159,13 +161,13 @@ async function verifyMeter(kind) {
     const meter = surface.locator('[data-feedback-overlay]')
     const icon = meter.locator('[data-feedback-icon="' + kind + '"]')
     await icon.waitFor({ state: 'visible' })
-    assert(((await icon.getAttribute('d')) ?? '').length > 0, 'Icon is missing painted geometry')
+    assert(await icon.locator('path').count() > 1, 'Colour icon is missing painted geometry')
     assert.equal(Number(await meter.locator('[data-meter-value]').textContent()), value)
     const track = await meter.locator('[data-meter-track]').evaluate(el => ({ w: el.getBBox().width, h: el.getBBox().height }))
-    const fill = await meter.locator('[data-meter-fill]').evaluate(el => el.getBBox().height)
-    assert(track.w > 0 && track.h > 2 * track.w, 'Meter must have a narrow vertical track')
+    const fill = await meter.locator('[data-meter-fill]').evaluate(el => el.getBBox().width)
+    assert(track.h > 0 && track.w > 10 * track.h, 'Meter must have a thin horizontal track')
     const { rangeMin, rangeMax } = behavior.model
-    assert(Math.abs(fill / track.h - (value - rangeMin) / (rangeMax - rangeMin)) < .03, 'Fill and value disagree')
+    assert(Math.abs(fill / track.w - (value - rangeMin) / (rangeMax - rangeMin)) < .03, 'Fill and value disagree')
   }
 }
 
@@ -175,9 +177,9 @@ async function muteIcon() {
 }
 
 async function checkFade() {
-  // These positions in the meter track sit over a static, unlettered area
+  // This position in the meter track sits over a static, unlettered area
   // of the default watch face even when the displayed time changes.
-  const probe = [[119, 103]]
+  const probe = [[70, 111]]
   const [baseline] = await waitForPixels(probe, ([c]) => c[3] === 255, 'Initial watch face missing')
   const start = performance.now()
   await wheel('volume')
@@ -238,7 +240,7 @@ try {
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
     assert((await caption()).includes('声音'))
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
-    await waitForPixels([[149, 11], [151, 13]], colors => colors.every(c => !hasAccent(c, raised, danger)), 'Mute X remained painted after restoring volume')
+    await waitForPixels([[151, 6], [153, 8]], colors => colors.every(c => !sameColor(c, danger)), 'Mute X remained painted after restoring volume')
   })
   await check('04 · 连续旋转重置淡出时间，切换旋钮只显示最新浮层', checkFade)
   await check('05 · 短按和长按的不同入口、逐级返回与内容选择', async () => {
@@ -246,7 +248,8 @@ try {
       await device.locator('[data-module-key=' + key + ']').click()
       await lcd.click()
       assert.equal(await device.getAttribute('data-page'),picker)
-      const enter=key==='photo'?row(1):lcd.locator('[data-screen-command=settings]')
+      // Popups: the shared gear (faces, lyric styles), the photo bar's second icon, the pixel list's third row.
+      const enter=key==='photo'?row(1):key==='pixel'?row(2):lcd.locator('[data-screen-command=settings]')
       await enter.click()
       assert.equal(await device.getAttribute('data-page'),prefs)
       await swipe('right')
@@ -268,8 +271,8 @@ try {
     assert((await caption()).includes('RGB'))
     const colors = []
     for (const [i, name] of lampColors.entries()) {
-      // RGB group, third row: five swatches on one screen, each its own target.
-      const target = lcd.locator('[data-screen-command="part:2:' + i + '"]')
+      // RGB group, second row: five swatches on one screen, each its own target.
+      const target = lcd.locator('[data-screen-command="part:1:' + i + '"]')
       assert.equal(await target.getAttribute('aria-label'), name)
       const swatch = target.locator('[data-color-swatch]')
       await swatch.waitFor({ state: 'visible' })

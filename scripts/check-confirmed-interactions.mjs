@@ -94,9 +94,11 @@ try {
   assert.equal(await main.locator('.bt-labs [data-external-playback],.bt-product [data-external-playback]').count(),0)
   await module('settings')
   await at(main,'settings')
-  // Sound is the first carousel group; every control sits on that one screen.
+  // Sound is the first carousel group. Volume and mute live on the knob, so
+  // the group keeps only the preset block.
   const soundRows=new Set(await screen.locator('[data-sketch-region=content] desc').allTextContents())
-  assert.ok([...soundRows].some(s=>s.includes('静音')))
+  assert.ok([...soundRows].some(s=>s.includes('声音预设')))
+  assert.ok(![...soundRows].some(s=>/静音|音量/.test(s)),'实体旋钮能做的音量与静音不再列入设置')
   assert.ok(![...soundRows].some(s=>/播放音乐|暂停音乐/.test(s)),'机内声音设置只有声音相关控件')
 
   // The selected source's external control sends the music transport state.
@@ -120,7 +122,7 @@ try {
   await module('settings')
   for(let i=0;i<3;i++)await gesture('up')
   assert.match(await main.locator('.bt-lcd-caption').textContent(),/^连接/)
-  await row(1).click() // 蓝牙设备：配对模拟手机
+  await row(0).click() // 蓝牙设备：配对模拟手机（连接板块只剩这一块）
   assert(await external.isEnabled())
   assert.equal(await playing(),'false')
   await external.click()
