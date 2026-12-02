@@ -47,24 +47,23 @@ export function Hit({attrs, x, y, w, h, children}) {
 const Targets = createContext(true)
 export const HitsOff = ({children}) => html`<${Targets.Provider} value=${false}>${children}</${Targets.Provider}>`
 
-// Position marks use a black-white-black grey ramp, never the accent: the
-// current position is the brightest mark and its neighbours fade to the
-// glass, so they stay visible without taking the eye.
+// Position marks are grey, never the accent: the current position is one
+// white mark and every other position one dark grey, so they stay visible
+// without taking the eye.
 const grey = ['#f4f1ea', '#87837a', '#504d47', '#36342f']
 
 /** Scroll bar for continuous lists: a one-pixel line whose lit part is the
  * visible share of the list at the scroll offset. An overscroll shortens it.
- * The thumb is white in the middle and grey at its ends. */
+ * One colour: a white thumb on a dark track. */
 export function Scrollbar({scroll, max, viewport, content, top, bottom}) {
   if (max <= 0) return null
   const track = bottom - top, over = scroll < 0 ? -scroll : scroll > max ? scroll - max : 0
   const thumb = Math.max(6, Math.round(track * viewport / content) - Math.round(over))
   const y = top + Math.round((track - thumb) * Math.min(1, Math.max(0, scroll / max)))
-  const x = metrics.rail, end = Math.min(3, Math.floor(thumb / 3))
+  const x = metrics.rail
   return html`<g data-scrollbar=${Math.round(Math.min(max, Math.max(0, scroll))) + '/' + max}>
     <${Rect} x=${x} y=${top} w=${1} h=${track} fill=${grey[3]}/>
-    <${Rect} x=${x} y=${y} w=${1} h=${thumb} fill=${grey[1]} data-scroll-thumb="1"/>
-    <${Rect} x=${x} y=${y + end} w=${1} h=${thumb - 2 * end} fill=${grey[0]}/>
+    <${Rect} x=${x} y=${y} w=${1} h=${thumb} fill=${grey[0]} data-scroll-thumb="1"/>
   </g>`
 }
 
@@ -73,7 +72,7 @@ export const markTone = distance => grey[Math.min(3, Math.abs(distance))]
 
 /** Carousel dots for screens that switch as whole pages (settings groups,
  * photos, works): 2 px dots, the current one a 2 × 5 white bar, the others
- * fading to dark grey with distance. Just visible. */
+ * one dark grey. Two tones only: the mark and the rest. */
 export function Dots({index, count, cy = 64, opacity, backdrop = false}) {
   if (count < 2) return null
   const pitch = 4, active = 5, height = (count - 1) * pitch + active
@@ -82,7 +81,7 @@ export function Dots({index, count, cy = 64, opacity, backdrop = false}) {
   const dots = Array.from({length: count}, (_, i) => {
     const on = i === index, at = y
     y += on ? active + pitch - 2 : pitch
-    return html`<${Rect} x=${x} y=${at} w=${2} h=${on ? active : 2} fill=${markTone(i - index)} data-dot=${on ? 'on' : 'off'}/>`
+    return html`<${Rect} x=${x} y=${at} w=${2} h=${on ? active : 2} fill=${on ? grey[0] : grey[2]} data-dot=${on ? 'on' : 'off'}/>`
   })
   return html`<g data-carousel-dots=${index + 1 + '/' + count} opacity=${opacity}>
     ${backdrop ? html`<${Rect} x=${x - 2} y=${top - 3} w=${6} h=${height + 6} fill=${tone.bg} r=${3}/>` : null}

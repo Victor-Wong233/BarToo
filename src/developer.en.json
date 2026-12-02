@@ -176,8 +176,8 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "807fe28f",
-    "en": "Level-one pages use left and right swipes only to switch modules; up and down swipes change content at the same level: watch face, photo, pixel work, lyric effect or settings group. A tap opens the current module's entry and a long press goes straight to its settings. Only Photos keeps a partial overlay: four large icons in a row at the top, closed by a tap outside it. The entries of the clock, pixel and lyrics modules are sub pages with the shared header: a back mark on the left (36 × 32 px target), a centred title, and a gear on the right (36 × 32 px target) that opens the module's settings. The title area in the middle of the header is blank and ignores taps. A right swipe also goes back one level. Only pages made of list rows follow the finger; after release they glide with the finger's speed, stop on a whole row and bounce at both ends. Dragging does not change the focus, and a 1 px line on the right shows the list position. Position marks (the right-hand line, the vertical carousel dots and the module dots at the bottom) all use a black-white-black grey ramp: the current position is brightest and its neighbours step darker, never the theme colour. Blank space in the settings carousel and in lists does not select the focused item."
+    "sourceHash": "2a5cf4ff",
+    "en": "Level-one pages use left and right swipes only to switch modules; up and down swipes change content at the same level: watch face, photo, pixel work, lyric effect or settings group. A tap opens the current module's entry and a long press goes straight to its settings. Only Photos keeps a partial overlay: four large icons in a row at the top, closed by a tap outside it. The entries of the clock, pixel and lyrics modules are sub pages with the shared header: a back mark on the left (36 × 32 px target), a centred title, and a gear on the right (36 × 32 px target) that opens the module's settings. The title area in the middle of the header is blank and ignores taps. A right swipe also goes back one level. Only pages made of list rows follow the finger; after release they glide with the finger's speed, stop on a whole row and bounce at both ends. Dragging does not change the focus, and a 1 px line on the right shows the list position. Position marks (the right-hand line, the vertical carousel dots and the module dots at the bottom) use two greys only: the current position is a single white mark and every other position the same dark grey, never the theme colour. List focus is only an accent-tinted pill with accent text, with no bar at the left of the row; a selected item is shown by the check alone. The back and gear icons share one grey and the same 12 px size. Blank space in the settings carousel and in lists does not select the focused item."
   },
   "nav.touch.check.1": {
     "sourceHash": "bba757cc",
@@ -196,8 +196,8 @@
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "7a646ec6",
-    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a row of four large black, white and grey pixel icons (albums, now playing, single / slideshow, settings) with no backing tile and no text, and a short bar under the current one. After the single / slideshow toggle the overlay stays open; the notice \"Single photo\" or \"Slideshow\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo single / slideshow toggle only controls photos; music playback is controlled from the phone or computer."
+    "sourceHash": "7c145bef",
+    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a row of four large monochrome pixel icons (albums, now playing, single / slideshow, settings) in one framed line-art style (settings is two slider bars inside a frame), with no backing tile and no text; the current one is white with a short bar under it. After the single / slideshow toggle the overlay stays open; the notice \"Single photo\" or \"Slideshow\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo single / slideshow toggle only controls photos; music playback is controlled from the phone or computer."
   },
   "nav.quick.check.1": {
     "sourceHash": "b9d3aa6b",
@@ -272,16 +272,16 @@
     "en": "Pixel art"
   },
   "module.pixel.description": {
-    "sourceHash": "b5265e5b",
-    "en": "A tap opens the pixel playback sub page: the shared header has back on the left and a gear at the top right for pixel settings, and the list has only two playback options, My creations and Recommended; a tap switches the playing category. The pixel settings sub page has playback duration (play once, or 3, 5, 10, 15, 30, 60 s) and playback border, with only an enter mark on the right of each row. A long press opens the same settings. Pixel art plays in a 1:1 area of 128 × 128 px, centred horizontally; the playback border decides the remaining strips on the left and right. Three are simulated for now: no border (default, black sides), ambient light (soft bands in the work's main colour) and pixel frame (a checker pixel border). In the trial a category plays as a whole, and up and down swipes change the work within it. \"Play once\" follows the animation cycle; still images use 5 s at that setting."
+    "sourceHash": "da952a5d",
+    "en": "A tap opens the pixel playback sub page: the shared header has back on the left and a gear at the top right for pixel settings, and the list has only two playback options, My creations and Recommended; a tap switches the playing category. The pixel settings sub page has playback duration (play once, or 3, 5, 10, 15, 30, 60 s) and playback border, with only an enter mark on the right of each row. A long press opens the same settings. Works are colour pixel animations drawn at 64 × 64 (desk buddy, blue planet, amber cat, night ship, pixel radio; 16 frames of 125 ms each), scaled 2× to fill the canvas. Pixel art plays in a 1:1 area of 128 × 128 px, centred horizontally; the playback border decides the remaining strips on the left and right. Three are simulated for now: no border (default, black sides), ambient light (soft bands in the work's main colour) and pixel frame (a checker pixel border). In the trial a category plays as a whole, and up and down swipes change the work within it. \"Play once\" changes after one 2 s animation loop."
   },
   "module.pixel.check.1": {
     "sourceHash": "081ff27b",
     "en": "Choose both categories and browse their works. An empty category asks the person to add works in the App."
   },
   "module.pixel.check.2": {
-    "sourceHash": "57d68c4d",
-    "en": "In category mode the next work shows after the set duration. An animation set to \"play once\" changes after one cycle; a still image changes after 5 s."
+    "sourceHash": "337ba998",
+    "en": "In category mode the next work shows after the set duration. With \"play once\" the next work shows after one 2 s loop; check that works are in colour and keep animating."
   },
   "module.pixel.check.3": {
     "sourceHash": "b35979c7",
@@ -292,12 +292,12 @@
     "en": "Lyrics"
   },
   "module.lyrics.description": {
-    "sourceHash": "52dd9652",
-    "en": "The lyrics configuration shows lyrics with no effect name or icon at the top, leaving room for the words. A thin grey bar at the bottom shows song progress, with no timecode. Lyrics use five widely used animated text effects: karaoke fill (default, colours the line character by character from left to right), bouncing characters, fade and scroll up, typewriter and neon pulse, all animating continuously. An up or down swipe on the lyrics page changes the effect with no notice. A tap opens the lyric effects sub page (shared header with a gear at the top right); a long press or the gear opens lyric playback settings, where one page chooses a fixed effect (default) or automatic mix. In the trial each valid track change rotates the effect, it stays the same within a track, and picking an effect by hand leaves the mix. Changing the effect keeps the track and progress."
+    "sourceHash": "0343af24",
+    "en": "The lyrics configuration shows lyrics with no effect name or icon at the top, leaving room for the words. A thin grey bar at the bottom shows song progress, with no timecode. Lyrics use five widely used animated text effects: karaoke fill (default, colours the line character by character from left to right), bouncing characters, fade and scroll up, typewriter and neon pulse, all animating continuously. Each line holds for 3.6 s, and every effect opens with the line change: the sung line rises and dims into the previous slot while the next line rises from below into the centre and grows, then the effect animates the current line. An up or down swipe on the lyrics page changes the effect with no notice. A tap opens the lyric effects sub page (shared header with a gear at the top right); a long press or the gear opens lyric playback settings, where one page chooses a fixed effect (default) or automatic mix. In the trial each valid track change rotates the effect, it stays the same within a track, and picking an effect by hand leaves the mix. Changing the effect keeps the track and progress."
   },
   "module.lyrics.check.1": {
-    "sourceHash": "a3a70cb0",
-    "en": "Choose each of the five effects and check that the animation keeps running and karaoke fill is the default. Pick an effect during playback: track, progress and audio continue, and the other entry shows the same setting."
+    "sourceHash": "674b78ad",
+    "en": "Choose each of the five effects and check that the animation keeps running, karaoke fill is the default, and every line change shows the lines moving. Pick an effect during playback: track, progress and audio continue, and the other entry shows the same setting."
   },
   "module.lyrics.check.2": {
     "sourceHash": "e42bf8a0",
@@ -308,8 +308,8 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "e8b48fbb",
-    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, with a column of small grey carousel dots on the right showing the group. Groups have no visible name; their block layout explains them. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, five recommended colour swatches and four effect icon keys. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
+    "sourceHash": "3e4374a8",
+    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, with a column of small grey carousel dots on the right showing the group. Each group shows its name centred at the top (Sound effects, RGB lighting, System), so the function is clear at first glance. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then five small swatches when static or eight effect icon keys when dynamic. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
   },
   "module.settings.check.1": {
     "sourceHash": "29e59f4e",
@@ -480,16 +480,16 @@
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "b3065ec4",
-    "en": "RGB lighting fits one page in three rows: the first chooses static or dynamic; the second has five recommended swatches in common gaming-light colours: esports red, neon pink, cyber purple, electric blue and aurora cyan; the third has four effect icon keys: breathe, flow, flash and rainbow, drawn to the black, white and grey pixel icon rules. A tap on an effect switches to dynamic. Light on/off and brightness use the LIGHT knob and are not repeated here. Swatches and effects apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
+    "sourceHash": "6a345b8c",
+    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows five small swatches (14 × 14 px, still in 32 × 32 px targets) in common gaming-light colours: esports red, neon pink, cyber purple, electric blue and aurora cyan; the chosen colour gets only a 1 px white ring, with its name below. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off and brightness use the LIGHT knob and are not repeated here. Swatches and effects apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "98cd59d1",
-    "en": "Tap each of the five swatches and confirm that the selection frame and strip colour update."
+    "sourceHash": "d005745f",
+    "en": "In static mode tap each of the five swatches and confirm that the ring, the colour name and the strip colour update."
   },
   "settings.rgb.check.2": {
-    "sourceHash": "c442f22a",
-    "en": "Tap each of the four effect icons and confirm the switch to dynamic and the strip effect change. Turn LIGHT: strip brightness and the feedback stay in step."
+    "sourceHash": "7518edb9",
+    "en": "Switch to dynamic and tap each of the eight effect icons; confirm the current-effect mark and the strip effect change. Turn LIGHT: strip brightness and the feedback stay in step."
   },
   "settings.rgb.check.3": {
     "sourceHash": "161511db",
