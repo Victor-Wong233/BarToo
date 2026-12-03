@@ -6,10 +6,19 @@ export const scenarios = {desk:'桌面播放', bluetooth:'蓝牙待连接', empt
 const demoFaces = [{id:'digital',title:'大字横排'},{id:'stacked',title:'上下分列'},{id:'analog',title:'模拟指针'},{id:'calendar',title:'日期日历'},{id:'seconds',title:'秒进度'},{id:'status',title:'时间与状态'}];
 export const faces = demoFaces.map(f=>f.title);
 export const faceList = s => s.rules?.watchfaces ?? demoFaces;
+// Faces still on the device: deleted ones come back from the App. At least
+// one face always stays.
+export const installedFaces = s => faceList(s).filter(f=>!(s.removedFaces ?? []).includes(f.id));
 export const localeList = s => s.rules?.locales ?? [{id:'en',label:'English'},{id:'zh-Hans',label:'简体中文'},{id:'ja',label:'日本語'}];
 export const photoSpeeds=[3000,5000,10000,15000,30000,60000];
 export const pixelDurations=[0,3000,5000,10000,15000,30000,60000];
-export const gridPages=new Set(['photoGrid']);
+// Grid pages and their cells: albums show screen-shaped (5:4) previews two
+// across without names; an album's photos are a 3 × 3 grid of 46 × 32 crops
+// that fills the 102 px under the header exactly.
+export const gridPages=new Set(['photoGrid','browseAlbums']);
+export const gridSpecs={browseAlbums:{columns:2,width:70,height:56,gapX:6,gapY:4},photoGrid:{columns:3,width:46,height:32,gapX:4,gapY:3}};
+// Pages drawn over other content that never scroll: overlays and popups.
+export const fixedPages=new Set(['photoMenu','photoView','confirm']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
 // The header is a 24 px band; rows start 2 px under it with a 2 px gap between
 // them, so three rows fill the 102 px below with the same space top and bottom.
@@ -18,24 +27,33 @@ export const defaultLayout={headerHeight:24,backWidth:36,actionWidth:36,contentX
 export const layoutOf=s=>({...defaultLayout,...s.rules?.wireframeLayout});
 /** Scroll geometry of one list page, in native LCD pixels. */
 export function listGeometry(s,page,count) {
-  const g=layoutOf(s), grid=gridPages.has(page), columns=grid?2:1;
-  const row=grid?g.gridRowHeight:g.rowHeight, pitch=row+(grid?g.gridColumnGap:g.rowGap);
+  const g=layoutOf(s), grid=gridPages.has(page), spec=gridSpecs[page], columns=grid?spec.columns:1;
+  const row=grid?spec.height:g.rowHeight, pitch=row+(grid?spec.gapY:g.rowGap);
   const top=g.contentY, viewport=(s.rules?.screen?.height ?? 128)-top;
-  const lines=Math.ceil(count/columns), content=Math.max(0,lines*pitch-(lines?pitch-row:0));
-  return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport)};
+  const lines=fixedPages.has(page)?0:Math.ceil(count/columns), content=Math.max(0,lines*pitch-(lines?pitch-row:0));
+  return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport),cell:spec};
 }
 const moduleSettings={clock:'clockSettings',photo:'photoSettings',pixel:'pixelSettings',lyrics:'lyricSettings'};
 // Photos open a local overlay over the content: four icons, no title; a tap
 // on blank space closes it. Pages that have module settings use the standard
 // header instead: back at the left, the title centred, the gear at the right.
-export const popupPages=new Set(['photoMenu']);
+export const popupPages=new Set(['photoMenu','confirm']);
 /** Pages whose header carries the settings gear at the top right. */
 export const gearPages=new Set(['faces','categories','themes']);
 const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'themes'};
-export const albums = ['全部照片', '家人', '旅行', '夜景', '收藏'];
-export const albumPhotos = [[0, 1, 2, 3], [3], [0, 1, 2], [1, 2], [0, 3]];
-// The four sample photos: landscape, documentary, starry sky, portrait.
-export const photoNames = ['风景', '纪实', '星空', '人像'];
+// Albums work like the iPhone's: named albums hold some of the photos, three
+// of them start empty, and the last album, All photos, holds every photo on
+// the device. Deleting a photo removes it from the device and every album.
+export const albums = ['家人', '旅行', '收藏', '夜景', '星空', '全部照片'];
+export const allAlbum = albums.length-1;
+export const albumSets = [[1, 3], [0, 2, 5], [], [], []];
+// The six sample photos (160 × 128, supplied by the product owner).
+export const photoNames = ['风景', '人像', '纪实', '宠物', '美食', '海岸'];
+export const photoIds = photoNames.map((_,i)=>i);
+/** Photo ids in album `k` that are still on the device. */
+export const albumList = (s,k=s.album) => s.empty ? [] : k===allAlbum ? s.library : (s.albumSets?.[k] ?? albumSets[k] ?? []).filter(id=>s.library.includes(id));
+// Kept for the wireframe: album sizes as shipped.
+export const albumPhotos = albums.map((_,k)=>k===allAlbum?photoIds:albumSets[k]);
 export const categories = ['我的创作', '推荐'];
 export const works = [['桌面伙伴', '蓝色行星'], ['琥珀小猫', '夜航飞船', '像素电台']];
 // Every work is a 64 × 64 colour animation looping 16 frames of 125 ms;
@@ -77,7 +95,7 @@ function makeState(now) {
     light:50, lightOn:true, hue:345, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
     usbReady:true, playing:true, hasLyrics:true, metadataAvailable:true, pendingTrack:null, trackIndex:0, progress:0, mediaRemainder:0,
     setupComplete:true, locale:'zh-Hans',faceId:'digital',clockFace:0, temperatureUnit:'C',
-    album:0, photoIndex:0, photoPaused:false, photoAt:now, browseAlbum:0,
+    album:allAlbum, photoIndex:0, photoPaused:false, photoAt:now, browseAlbum:allAlbum, library:[...photoIds], albumSets:albumSets.map(a=>[...a]), removedFaces:[],
     photoSpeedMs:null, photoTheme:0, photoOrder:0, photoReverse:false, photoClock:false, photoWeather:false,weatherC:22,
     category:0, work:[0,0], singleWork:false,pixelDuration:0,pixelBorder:0,pixelAt:now,
     lyricMixed:false,
@@ -125,21 +143,30 @@ export function temperatureText(s) {
   if(s.weatherC==null)return '无天气数据';
   return (s.temperatureUnit==='F'?Math.round(s.weatherC*9/5+32)+'°F':s.weatherC+'°C');
 }
-export function photoCount(s) { return s.empty ? 0 : albumPhotos[s.album].length; }
+export function photoCount(s) { return albumList(s).length; }
 export function photoOrderFor(s,album=s.album) {
-  let sequence=albumPhotos[album].map((_,i)=>i);
+  let sequence=albumList(s,album).map((_,i)=>i);
   // A fixed shuffle keeps prototype sessions and manual picks reproducible.
   if(s.photoOrder===1 && sequence.length>2) sequence=[...sequence.filter(i=>i%2===0),...sequence.filter(i=>i%2)];
   return s.photoReverse?sequence.reverse():sequence;
 }
 function advancePhoto(s,step) {
   const sequence=photoOrderFor(s);
-  if(!s.empty)s.photoIndex=sequence[cycle(sequence.indexOf(s.photoIndex)+step,sequence.length)];
+  if(sequence.length)s.photoIndex=sequence[cycle(sequence.indexOf(s.photoIndex)+step,sequence.length)];
 }
 export function workCount(s) { return s.empty && s.category === 0 ? 0 : works[s.category].length; }
-const optionsLabel = {faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认' };
+const optionsLabel = {faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认', deleteFaces:'删除表盘' };
 const enabled = b => b ? '开启' : '关闭';
-const newTitles={setupLanguage:'选择语言',clockSettings:'表盘设置',photoMenu:'照片',browseAlbums:'我的照片',photoGrid:'选择照片',photoSettings:'照片设置',photoSpeed:'播放速度',categories:'像素播放',pixelSettings:'像素设置',pixelDuration:'播放时长',pixelBorder:'播放边框',lyricSettings:'歌词设置'};
+// One popup for every confirmation: a local sheet over the page, the message
+// on top and two buttons side by side, Cancel on the left.
+export const confirmKinds={
+  deletePhotos:{text:'删除所选照片？',action:'删除',danger:true},
+  deletePhoto:{text:'删除这张照片？',action:'删除',danger:true},
+  deleteFace:{text:'删除后可通过 App 下载使用',action:'删除',danger:true},
+  reset:{text:'将清除本机模拟设置',action:'继续',danger:true},
+  confirmReset:{text:'再次确认恢复出厂？',action:'恢复出厂',danger:true}
+};
+const newTitles={setupLanguage:'选择语言',clockSettings:'表盘设置',photoMenu:'照片',browseAlbums:'选择相簿',photoGrid:'选择照片',photoView:'照片',photoSettings:'照片设置',photoSpeed:'播放速度',categories:'像素播放',pixelSettings:'像素设置',pixelDuration:'播放时长',pixelBorder:'播放边框',lyricSettings:'歌词设置'};
 const secondsLabel=ms=>ms>=60000?'1 分钟':(ms/1000)+' 秒';
 export const photoThemes=['原图','相框'];
 export const photoOrders=['顺序播放','打乱顺序'];
@@ -204,15 +231,20 @@ export function menu(s) {
   switch(page) {
     case 'settings': controls=settingsPanel(s); rows=controls.map(rowLabel); title=settingGroups[s.settingsGroup]; break;
     case 'quick': rows=[{clock:'表盘列表',photo:'选相簿',pixel:'选作品',lyrics:'歌词主题'}[s.module],...(s.module==='photo'?[s.photoPaused?'继续轮播':'停留此张']:[])]; break;
-    case 'faces': rows=faceList(s).map(f=>f.title); checked=s.clockFace; break;
+    case 'faces': rows=installedFaces(s).map(f=>f.title); checked=s.clockFace; break;
     case 'clockSettings':
-      rows=['日期格式','24 小时制','温度单位'];
-      controls=[{kind:'link',choice:'dateFormat'},{kind:'switch',on:s.use24},{kind:'link',choice:'temperatureUnit'}];
+      rows=['日期格式','24 小时制','温度单位','删除表盘'];
+      controls=[{kind:'link',choice:'dateFormat'},{kind:'switch',on:s.use24},{kind:'link',choice:'temperatureUnit'},{kind:'link'}];
       break;
+    case 'deleteFaces': rows=installedFaces(s).map(f=>f.title); break;
     case 'photoMenu':rows=['我的照片','当前播放',photoModes[photoMode(s)],'照片设置'];break;
     case 'choice': { const c=choices[layer.key]; rows=c.options(s); checked=c.get(s); title=c.title; raw=Boolean(c.raw); break; }
     case 'browseAlbums':rows=albums;break;
-    case 'photoGrid':rows=s.empty?[]:albumPhotos[s.browseAlbum].map(i=>photoNames[i]);checked=s.browseAlbum===s.album?s.photoIndex:-1;break;
+    // Inside an album the header shows its name and, at the right, the
+    // multi-select key; picked photos are kept on the layer.
+    case 'photoGrid':rows=albumList(s,s.browseAlbum).map(i=>photoNames[i]);title=albums[s.browseAlbum];break;
+    case 'photoView':rows=['从此张播放','删除照片'];title=albums[s.browseAlbum];break;
+    case 'confirm': rows=['取消',confirmKinds[layer.key].action]; title=confirmKinds[layer.key].text; break;
     case 'photoSettings':
       rows=['播放速度','幻灯片主题','显示顺序','倒转顺序','显示时钟','显示天气'];
       controls=[{kind:'link',value:secondsLabel(photoSpeed(s))},{kind:'link',choice:'photoTheme'},{kind:'link',choice:'photoOrder'},
@@ -237,8 +269,6 @@ export function menu(s) {
       controls=[{kind:'info',value:Math.min(total,s.storageFreeMb)+' / '+total+' MB'},{kind:'info',value:s.firmware}];
       break;
     }
-    case 'reset': rows=['将清除本机模拟设置','取消','继续']; break;
-    case 'confirmReset': rows=['取消','确认恢复出厂']; break;
   }
   return {page,title:title || newTitles[page] || optionsLabel[page] || '设置',rows,checked,controls,raw,cursor:layer?.cursor ?? s.settingsCursor};
 }
@@ -256,7 +286,7 @@ export class DeviceModel {
     const chosen=locale || (profile?.setupComplete?localeList(s).find(item=>item.id==='zh-Hans'):null) || firstLanguage;
     s.setupComplete=profile?.setupComplete===true && Boolean(locale);
     s.locale=chosen.id;s.language=chosen.label;
-    this.setFace(Math.max(0,faceList(s).findIndex(f=>f.id===profile?.faceId)));
+    this.setFace(Math.max(0,installedFaces(s).findIndex(f=>f.id===profile?.faceId)));
     if(!s.setupComplete){s.playing=false;s.stack=[{page:'setupLanguage',cursor:0}];s.overlay=null;}
   }
   getProfile() {
@@ -264,7 +294,7 @@ export class DeviceModel {
     return {setupComplete,locale,faceId};
   }
   setFace(i) {
-    const face=faceList(this.state)[i];
+    const face=installedFaces(this.state)[i];
     if(face){this.state.clockFace=i;this.state.faceId=face.id;}
   }
   reset(now) {
@@ -279,11 +309,12 @@ export class DeviceModel {
     const s=this.state; s.event=text;
     s.overlay = s.screenOff || s.standby ? null : {text,kind,value,literal,until:s.now+(this.rules.overlayMs ?? 1000)};
   }
-  open(page,key) {
+  open(page,key,extra) {
     const s=this.state;
-    s.stack.push(key?{page,key,cursor:0,scroll:0}:{page,cursor:0,scroll:0});
+    s.stack.push({...(key?{page,key,cursor:0,scroll:0}:{page,cursor:0,scroll:0}),...extra});
     const m=menu(s);
     if (m.checked>0) s.stack.at(-1).cursor=m.checked;
+    if (page==='confirm') s.stack.at(-1).cursor=0;
     this.reveal(true);
     s.overlay=null;
   }
@@ -331,6 +362,8 @@ export class DeviceModel {
     s.lastTouch=s.now;
     const layer=s.stack.at(-1);
     if ((key==='back'||key==='right') && layer) {
+      // Back first leaves multi-select, then the page.
+      if(layer.page==='photoGrid' && layer.selecting){layer.selecting=false;layer.picked=[];return;}
       if(layer.page!=='setupLanguage')s.stack.pop();
       s.overlay=null;return;
     }
@@ -356,9 +389,17 @@ export class DeviceModel {
       return;
     }
     const m=menu(s);
+    // A single photo: up and down page through the album, a tap on the photo
+    // shows or hides the icon sheet at the top.
+    if(m && m.page==='photoView') {
+      const list=albumList(s,s.browseAlbum);
+      if(key==='tap'){layer.sheet=!layer.sheet;return;}
+      if((key==='up'||key==='down') && list.length){layer.index=cycle(layer.index+(key==='up'?1:-1),list.length);s.levelAt=s.now;}
+      return;
+    }
     if(m) {
       if(key==='tap') return this.select(m.cursor);
-      if(key==='up'||key==='down'){layer.cursor=clamp(m.cursor+(key==='up'?1:-1),0,Math.max(0,m.rows.length-1));this.reveal();}
+      if(key==='up'||key==='down'){layer.keyed=true;layer.cursor=clamp(m.cursor+(key==='up'?1:-1),0,Math.max(0,m.rows.length-1));this.reveal();}
       return;
     }
     if(key==='tap') return this.open(modulePicker[s.module]);
@@ -368,7 +409,7 @@ export class DeviceModel {
     // Content pages show the same-level position rail briefly after a switch.
     s.levelAt=s.now;
     switch(s.module){
-      case 'clock': this.setFace(cycle(s.clockFace+step,faceList(s).length));s.overlay=null;break;
+      case 'clock': this.setFace(cycle(s.clockFace+step,installedFaces(s).length));s.overlay=null;break;
       case 'photo': advancePhoto(s,step);s.photoAt=s.now;break;
       case 'pixel': s.work[s.category]=cycle(s.work[s.category]+step,workCount(s));s.pixelAt=s.now;break;
       // The lyric style itself is the feedback: no name toast.
@@ -380,6 +421,9 @@ export class DeviceModel {
     if(!m)return;
     s.lastTouch=s.now;
     if(key==='settings' && gearPages.has(m.page))return this.open(moduleSettings[s.module]);
+    const layer=s.stack.at(-1);
+    if(m.page==='photoGrid' && key==='select'){layer.selecting=!layer.selecting;layer.picked=[];return;}
+    if(m.page==='photoGrid' && key==='delete' && layer.picked?.length)return this.open('confirm','deletePhotos');
     if(key==='next'||key==='previous') {
       // One viewport further; the focus lands on the first fully visible row.
       const layer=s.stack.at(-1), g=listGeometry(s,m.page,m.rows.length);
@@ -435,7 +479,7 @@ export class DeviceModel {
         return;
       case 'system:0': return this.open('language');
       case 'system:1': return this.open('about');
-      case 'system:2': return this.open('reset');
+      case 'system:2': return this.open('confirm','reset');
     }
   }
   select(i) {
@@ -453,7 +497,13 @@ export class DeviceModel {
       case 'faces':this.setFace(i);return done();
       case 'clockSettings':
         if(i===1){s.use24=!s.use24;return;}
+        if(i===3)return this.open('deleteFaces');
         return this.open('choice',i?'temperatureUnit':'dateFormat');
+      // The last face stays: it is the floor the clock always has to show.
+      case 'deleteFaces':
+        if(installedFaces(s).length<=1)return this.note('至少保留一个表盘');
+        return this.open('confirm','deleteFace',{face:installedFaces(s)[i].id});
+      case 'confirm':return this.confirm(i===1);
       case 'choice':choices[s.stack.at(-1).key].set(s,i);return pop();
       // The overlay stays open after the single / slideshow toggle; its
       // feedback sits under the icons, and a tap on blank space closes it.
@@ -466,8 +516,18 @@ export class DeviceModel {
           return this.note(photoModes[next],'photoMode');
         }
         return this.open(['browseAlbums','albums',null,'photoSettings'][i]);
-      case 'browseAlbums':s.browseAlbum=i;return this.open('photoGrid');
-      case 'photoGrid':s.album=s.browseAlbum;s.photoIndex=i;s.photoPaused=true;s.photoAt=s.now;return done();
+      case 'browseAlbums':s.browseAlbum=i;return this.open('photoGrid',null,{selecting:false,picked:[]});
+      case 'photoGrid': {
+        const layer=s.stack.at(-1), id=albumList(s,s.browseAlbum)[i];
+        if(layer.selecting){layer.picked=layer.picked.includes(id)?layer.picked.filter(x=>x!==id):[...layer.picked,id];return;}
+        return this.open('photoView',null,{index:i,sheet:true});
+      }
+      // Single photo sheet: play the album from this photo, or delete it.
+      case 'photoView': {
+        const layer=s.stack.at(-1);
+        if(i===1)return this.open('confirm','deletePhoto',{photo:albumList(s,s.browseAlbum)[layer.index]});
+        s.album=s.browseAlbum;s.photoIndex=layer.index;s.photoPaused=false;s.photoAt=s.now;return done();
+      }
       case 'albums':s.album=i;s.photoIndex=photoOrderFor(s)[0];s.photoAt=s.now;return done(albums[i]);
       case 'photoSettings':
         if(i===0)return this.open('photoSpeed');
@@ -485,9 +545,43 @@ export class DeviceModel {
         s.locale=localeList(s)[i].id;s.language=m.rows[i];
         if(page==='setupLanguage'){s.setupComplete=true;s.module='clock';this.setFace(0);return done();}
         return pop('语言偏好 · '+s.language);
-      case 'reset':if(i===1)return pop();if(i===2)return this.open('confirmReset');return;
-      case 'confirmReset':if(i===0)return pop();{const region=s.region;this.reset(s.now);this.state.region=region;this.restoreProfile({});return;}
     }
+  }
+  // Confirmation popups: Cancel (left) closes the popup; the action (right)
+  // runs it and returns to the page underneath, or further for a reset.
+  confirm(ok) {
+    const s=this.state, layer=s.stack.at(-1);
+    if(layer?.page!=='confirm')return;
+    s.stack.pop();
+    if(!ok)return;
+    switch(layer.key){
+      case 'deletePhotos': {
+        const grid=s.stack.at(-1);
+        this.deletePhotos(grid?.picked ?? []);
+        if(grid){grid.selecting=false;grid.picked=[];grid.cursor=0;grid.scroll=0;}
+        return this.note('已删除');
+      }
+      case 'deletePhoto': this.deletePhotos([layer.photo]); s.stack.pop(); return this.note('已删除');
+      case 'deleteFace': {
+        const keep=s.faceId;
+        s.removedFaces=[...s.removedFaces,layer.face];
+        const at=installedFaces(s).findIndex(f=>f.id===keep);
+        this.setFace(Math.max(0,at));
+        const list=s.stack.at(-1);
+        if(list)list.cursor=Math.min(list.cursor,installedFaces(s).length-1);
+        return this.note('已删除');
+      }
+      case 'reset': return this.open('confirm','confirmReset');
+      case 'confirmReset': {const region=s.region;this.reset(s.now);this.state.region=region;this.restoreProfile({});return;}
+    }
+  }
+  /** Delete photos from the device: they leave every album. */
+  deletePhotos(ids) {
+    const s=this.state, playing=albumList(s)[s.photoIndex];
+    s.library=s.library.filter(id=>!ids.includes(id));
+    const list=albumList(s);
+    s.photoIndex=Math.max(0,list.indexOf(playing));
+    if(!list.includes(playing))s.photoIndex=Math.min(s.photoIndex,Math.max(0,list.length-1));
   }
   hardware(type,value) {
     const s=this.state;

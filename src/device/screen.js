@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumPhotos, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
+import { photoNames, albums, albumList, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -10,6 +10,7 @@ import { tone, moduleHue, metrics, lcdThemes } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone } from './lcd/ui.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
+import { photoSource, photoTones } from './photo-art.js';
 
 const say=(s,text)=>localizeDevice(String(text),s.locale ?? 'zh-Hans');
 const Area=({name,children})=>html`<g data-sketch-region=${name}>${children}</g>`;
@@ -90,69 +91,16 @@ function LineFrames({x,y,value,color,width,elapsed,markY}) {
 
 // ---------------------------------------------------------------------------
 // Level one content pages.
-// The four sample photos, painted with soft gradients so they read like
-// photographs once the 160 × 128 panel samples them: landscape (mountain lake
-// at sunrise), documentary (city street in the rain at dusk), starry sky
-// (Milky Way over a tent) and portrait (head and shoulders on warm bokeh).
-// Gradient ids repeat in every copy (thumbnails) with identical stops, so
-// whichever copy the browser resolves draws the same picture.
-const lg=(id,stops,x2=0,y2=1)=>html`<linearGradient id=${id} x1="0" y1="0" x2=${x2} y2=${y2}>${stops.map(([o,c,a=1])=>html`<stop offset=${o} stop-color=${c} stop-opacity=${a}/>`)}</linearGradient>`;
-const rg=(id,stops)=>html`<radialGradient id=${id}>${stops.map(([o,c,a=1])=>html`<stop offset=${o} stop-color=${c} stop-opacity=${a}/>`)}</radialGradient>`;
-const stars=Array.from({length:70},(_,k)=>{const a=(k*7919+13)%160, b=(k*104729+71)%92;return [a,b,k%9===0?1.1:k%3===0?.7:.45];});
-const rain=Array.from({length:34},(_,k)=>[(k*37+11)%164-2,(k*53+7)%120]);
-const photoScenes=[
-  () => html`<defs>${lg('ph-l-sky',[[0,'#2d4a7a'],[.45,'#c98a86'],[.75,'#f4b97c'],[1,'#fde2a8']])}${rg('ph-l-sun',[[0,'#fffbe8'],[.25,'#ffe7b0',.95],[1,'#ffc98a',0]])}
-      ${lg('ph-l-far',[[0,'#8d8fb0'],[1,'#b9a3a8']])}${lg('ph-l-mid',[[0,'#4f5f7e'],[1,'#6e7389']])}${lg('ph-l-near',[[0,'#24323f'],[1,'#3a4650']])}
-      ${lg('ph-l-lake',[[0,'#f2c491'],[.3,'#a7a3b0'],[1,'#2c4560']])}${lg('ph-l-glit',[[0,'#fff3d0',0],[.5,'#fff3d0',.9],[1,'#fff3d0',0]],1,0)}</defs>
-    <rect width="160" height="80" fill="url(#ph-l-sky)"/>
-    <circle cx="104" cy="64" r="34" fill="url(#ph-l-sun)"/><circle cx="104" cy="66" r="7" fill="#fff8e2"/>
-    <path d="M0 66l18-14 14 8 22-24 16 14 12-8 24 22 18-14 18 12 18-8v32H0Z" fill="url(#ph-l-far)"/>
-    <path d="M54 36l7 7-3 1-4-3-3 3-3-1Z" fill="#ece4ea" opacity=".85"/>
-    <path d="M0 74l22-16 18 10 26-20 24 18 20-10 26 16 24-12v34H0Z" fill="url(#ph-l-mid)"/>
-    <path d="M0 80h160v48H0Z" fill="url(#ph-l-lake)"/>
-    <path d="M0 80l22 6 18-3 26 9 24-5 20 4 26-6 24 5v-10H0Z" fill="#5d6680" opacity=".45"/>
-    ${[84,90,97,105,114].map((y,k)=>html`<rect x=${104-(14-k*2)} y=${y} width=${(14-k*2)*2} height="1.4" fill="url(#ph-l-glit)"/>`)}
-    <path d="M0 128V92l6-20 5 14 4-22 6 24 4-12 5 16 3-10 6 18h14l2 28Z" fill="url(#ph-l-near)"/>
-    <path d="M128 128l4-24 4 10 5-22 5 20 4-8 4 12 6-6v18Z" fill="url(#ph-l-near)"/>`,
-  () => html`<defs>${lg('ph-d-sky',[[0,'#3c4658'],[1,'#8a8c94']])}${lg('ph-d-bld',[[0,'#2c313b'],[1,'#454a52']])}${lg('ph-d-road',[[0,'#3b3f47'],[1,'#17191d']])}
-      ${rg('ph-d-lamp',[[0,'#ffd88a',.95],[.35,'#ffb85a',.45],[1,'#ff9a3a',0]])}${lg('ph-d-refl',[[0,'#ffcf7a',.7],[1,'#ffcf7a',0]])}${lg('ph-d-umb',[[0,'#ff6a55'],[1,'#a8261c']])}</defs>
-    <rect width="160" height="128" fill="url(#ph-d-sky)"/>
-    <path d="M0 20h30v68H0Zm32-14h34v82H32Zm36 24h24v58H68Zm26-16h38v74H94Zm40 22h26v52h-26Z" fill="url(#ph-d-bld)"/>
-    ${[[4,26],[12,26],[20,26],[4,38],[20,50],[36,12],[46,12],[56,24],[36,36],[46,48],[72,36],[82,48],[98,20],[110,20],[122,32],[98,44],[110,56],[138,42],[148,54]].map(([wx,wy],k)=>html`<rect x=${wx} y=${wy} width="6" height="7" fill=${k%3?'#f3c77a':'#ffe2a6'} opacity=${k%4?.85:.55}/>`)}
-    <rect y="86" width="160" height="42" fill="url(#ph-d-road)"/>
-    ${[20,48,108,146].map(x=>html`<rect x=${x-2} y="88" width="4" height="34" fill="url(#ph-d-refl)"/>`)}
-    <rect x="26" y="44" width="2" height="44" fill="#1c1e22"/><circle cx="27" cy="44" r="16" fill="url(#ph-d-lamp)"/><circle cx="27" cy="44" r="2.5" fill="#fff1c8"/>
-    <rect x="124" y="50" width="2" height="38" fill="#1c1e22"/><circle cx="125" cy="50" r="14" fill="url(#ph-d-lamp)"/><circle cx="125" cy="50" r="2" fill="#fff1c8"/>
-    ${[8,32,56,80,104,128,152].map(x=>html`<rect x=${x} y="104" width="12" height="2.5" fill="#9a9890" opacity=".5"/>`)}
-    <path d="M70 88q2-6 6-6q4 0 6 6l1 24h-3l-1 12h-6l-1-12h-3Z" fill="#141518"/><circle cx="76" cy="78" r="4.5" fill="#141518"/>
-    <path d="M58 74q18-20 36 0q-9-3-18-3t-18 3Z" fill="url(#ph-d-umb)"/><rect x="75.5" y="72" width="1" height="12" fill="#141518"/>
-    <path d="M62 112q14 6 28 0q-14 10-28 0Z" fill="#a8261c" opacity=".35"/>
-    ${rain.map(([x,y])=>html`<rect x=${x} y=${y} width=".7" height="7" fill="#d9dde6" opacity=".45" transform=${'rotate(12 '+x+' '+y+')'}/>`)}`,
-  () => html`<defs>${lg('ph-s-sky',[[0,'#05081a'],[.6,'#121b43'],[1,'#2b2f5e']])}${lg('ph-s-way',[[0,'#6b5aa8',0],[.35,'#8a7cc8',.55],[.5,'#e6dcff',.7],[.65,'#7a8fd0',.5],[1,'#4b6ab0',0]],.35,1)}
-      ${rg('ph-s-core',[[0,'#fff2dc',.8],[.5,'#d8b8e8',.35],[1,'#8070c0',0]])}${rg('ph-s-tent',[[0,'#ffd08a',.9],[.4,'#ff9c4a',.4],[1,'#ff8a30',0]])}${lg('ph-s-hill',[[0,'#0c1022'],[1,'#030408']])}</defs>
-    <rect width="160" height="128" fill="url(#ph-s-sky)"/>
-    <path d="M-10 104L120 -10h60L40 124Z" fill="url(#ph-s-way)" opacity=".85"/>
-    <ellipse cx="74" cy="56" rx="26" ry="12" fill="url(#ph-s-core)" transform="rotate(-42 74 56)"/>
-    ${stars.map(([x,y,r])=>html`<circle cx=${x} cy=${y} r=${r} fill=${r>1?'#fff6dc':'#d4dcff'}/>`)}
-    <path d="M0 100l24-14 18 8 30-22 26 18 20-10 24 12 18-6v42H0Z" fill="url(#ph-s-hill)"/>
-    <circle cx="116" cy="112" r="22" fill="url(#ph-s-tent)"/>
-    <path d="M104 116l12-16 12 16Z" fill="#ffb560"/><path d="M112 116l4-6 4 6Z" fill="#fff0c8"/>
-    <rect x="94" y="116" width="44" height="1" fill="#5a3a1c" opacity=".7"/>`,
-  () => html`<defs>${lg('ph-p-bg',[[0,'#3a2e3a'],[.5,'#8a5e52'],[1,'#d8a07a']],1,1)}${rg('ph-p-bok',[[0,'#ffe0b0',.75],[1,'#ffd09a',0]])}
-      ${rg('ph-p-face',[[0,'#f6cfb0'],[.7,'#e2a888'],[1,'#c2846a']])}${lg('ph-p-hair',[[0,'#2a1c18'],[1,'#4a3026']],1,1)}${lg('ph-p-coat',[[0,'#5a6e92'],[1,'#26324a']])}${lg('ph-p-neck',[[0,'#b87a5e'],[1,'#d89c7e']])}</defs>
-    <rect width="160" height="128" fill="url(#ph-p-bg)"/>
-    ${[[22,24,14],[138,30,18],[146,92,12],[16,96,10],[118,8,8],[34,62,6]].map(([x,y,r])=>html`<circle cx=${x} cy=${y} r=${r} fill="url(#ph-p-bok)"/>`)}
-    <path d="M34 128q4-30 46-36q42 6 46 36Z" fill="url(#ph-p-coat)"/>
-    <path d="M70 92l10 12 10-12" fill="#e9e2d6"/>
-    <rect x="72" y="76" width="16" height="18" fill="url(#ph-p-neck)"/>
-    <ellipse cx="80" cy="58" rx="19" ry="23" fill="url(#ph-p-face)"/>
-    <path d="M59 62q-4-34 22-36q26 2 21 36q-2-16-12-22q-10 8-28 6q-2 6-3 16Z" fill="url(#ph-p-hair)"/>
-    <path d="M60 52q-8 22 0 38l-6-4q-6-18 6-34Zm40 0q8 22 0 38l6-4q6-18-6-34Z" fill="url(#ph-p-hair)"/>
-    <ellipse cx="73" cy="58" rx="2" ry="1.4" fill="#3a2620"/><ellipse cx="87" cy="58" rx="2" ry="1.4" fill="#3a2620"/>
-    <path d="M75 70q5 3 10 0" stroke="#a85a4a" stroke-width="1.2" fill="none"/>
-    <ellipse cx="70" cy="65" rx="3.5" ry="2" fill="#f0a090" opacity=".35"/><ellipse cx="90" cy="65" rx="3.5" ry="2" fill="#f0a090" opacity=".35"/>
-    <path d="M98 44q4 14 0 30" stroke="#ffd9a8" stroke-width="1.2" fill="none" opacity=".6"/>`,
-];
+// Sample photos are 160 × 128 bitmaps. `PhotoImage` draws one into any box,
+// cropping to fill it (thumbnails) or fitting the whole screen. Without a
+// registered bitmap (Node checks) it draws the photo's average tone.
+function PhotoImage({id,x=0,y=0,w=160,h=128,r=0}) {
+  const src=photoSource(id), clip=r?'url(#ph-clip-'+[x,y,w,h,r].join('-')+')':undefined;
+  const body=src?html`<image href=${src} x=${x} y=${y} width=${w} height=${h} preserveAspectRatio="xMidYMid slice" image-rendering="pixelated"/>`:
+    html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${photoTones[id] ?? tone.surface}/>`;
+  if(!r)return html`<g data-photo-id=${id}>${body}</g>`;
+  return html`<g data-photo-id=${id}><clipPath id=${'ph-clip-'+[x,y,w,h,r].join('-')}><rect x=${x} y=${y} width=${w} height=${h} rx=${r}/></clipPath><g clip-path=${clip}>${body}</g></g>`;
+}
 const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>`;
 
 function Empty({title,hint,icon='photo',hue=tone.muted}) {
@@ -165,10 +113,10 @@ function Empty({title,hint,icon='photo',hue=tone.muted}) {
 
 function Photo({s}) {
   if(!photoCount(s))return html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')} hue=${moduleHue.photo}/>`;
-  const i=albumPhotos[s.album][s.photoIndex];
+  const i=albumList(s)[s.photoIndex];
   const time=[clockText(s),clockPeriod(s)].filter(Boolean).join(' ');
   const caption=say(s,albums[s.album]), count=(s.photoIndex+1)+'/'+photoCount(s);
-  return html`<g data-photo-position=${count} data-photo=${photoNames[i]}>${photoScenes[i]()}</g>
+  return html`<g data-photo-position=${count} data-photo=${photoNames[i]}><${PhotoImage} id=${i}/></g>
     ${s.photoTheme?html`<rect x="2" y="2" width="156" height="124" stroke="#f6f2ea" stroke-width="4" fill="none" rx="4"/>`:null}
     ${s.photoClock?html`<${Glass} x=${4} y=${4} w=${Math.min(126,Math.max(50,textWidth(time)+12))} h=${20} r=${10}/><${Text} x=${10} y=${19} value=${time} maxWidth=${116}/>`:null}
     ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
@@ -329,8 +277,16 @@ function Content({s}) {
 // title centred, and on pages that have module settings a fine gear in a
 // 36 × 24 target at the right, mirrored about the centre. No icon before the
 // title and no rule under it. The band masks rows down to the list top.
+// The header's right key: the module settings gear, or multi-select inside
+// an album (filled while selecting).
+export function headerKey(s,m) {
+  if(gearPages.has(m.page))return {command:'settings',kind:'gear',label:'设置'};
+  if(m.page==='photoGrid' && m.rows.length)return {command:'select',kind:s.stack.at(-1)?.selecting?'picked':'select',label:'多选'};
+  return null;
+}
 function Header({s,m,g}) {
-  const back=m.page!=='setupLanguage', gear=gearPages.has(m.page);
+  const back=m.page!=='setupLanguage', key=headerKey(s,m), gear=Boolean(key);
+  const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
   // Centred when it fits between the back target and its mirror; a longer
   // title starts after the back mark and may use the right side too.
   // The band is one line tall: a title that does not fit centred tries the
@@ -344,9 +300,20 @@ function Header({s,m,g}) {
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.bg}/>
     ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${2} y=${Math.round(height/2)-8}/></${Hit}>`:null}
-    ${label}
-    ${gear?html`<${Hit} attrs=${{'data-screen-command':'settings'}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,'设置')}</desc><${Icon} kind="gear" x=${139} y=${Math.round(height/2)-8} data-gear="1"/></${Hit}>`:null}
+    ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
+    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Icon} kind=${key.kind} x=${139} y=${Math.round(height/2)-8} data-gear=${key.command==='settings'?'1':undefined} data-header-key=${key.command}/></${Hit}>`:null}
   </${Area}>`;
+}
+
+// Multi-select: once a photo is picked, a floating delete key replaces the
+// title (trash and the count on a raised capsule); it opens the confirmation.
+function FloatingDelete({s,count,height}) {
+  const label=String(count), w=Math.max(40,26+textWidth(label)), x=Math.round((160-w)/2);
+  return html`<${Hit} attrs=${{'data-screen-command':'delete','aria-label':say(s,'删除')}} x=${x-4} y=${0} w=${w+8} h=${height}>
+    <${Rect} x=${x} y=${2} w=${w} h=${height-4} fill=${tone.raised} r=${Math.round((height-4)/2)} stroke=${tone.line} data-floating-delete=${label}/>
+    <${Icon} kind="trash" x=${x+6} y=${Math.round(height/2)-6} mono=${true} color=${tone.danger}/>
+    <${Text} x=${x+22} y=${Math.round(height/2)+5} value=${label} fill=${tone.text}/>
+  </${Hit}>`;
 }
 
 // One focus language for every row: an accent-tinted pill and accent text.
@@ -411,53 +378,121 @@ function PhotoBar({s,m}) {
 // masks rows that slide beneath it.
 function List({s,m}) {
   const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
-  const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0;
+  const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0, keyed=Boolean(s.stack.at(-1)?.keyed);
   const bottom=geo.top+geo.viewport;
   const items=[];
   for(let i=0;i<m.rows.length;i++){
     const line=Math.floor(i/geo.columns), col=i%geo.columns;
-    const x=g.contentX+(grid?col*(g.gridCellWidth+g.gridColumnGap):0);
+    const x=g.contentX+(grid?col*(geo.cell.width+geo.cell.gapX):0);
     const y=Math.round(geo.top+line*geo.pitch-scroll), h=geo.row;
     if(y+h<=geo.top || y>=bottom)continue;
     const live=y>=geo.top && y+h<=bottom;
-    const w=grid?g.gridCellWidth:160-2*g.contentX;
+    const w=grid?geo.cell.width:160-2*g.contentX;
     const selected=i===m.checked,focus=i===m.cursor;
     const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
     if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus}/>`;
-    else if(grid)item=html`<${Tile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`;
+    else if(m.page==='browseAlbums')item=html`<${AlbumTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
+    else if(grid)item=html`<${PhotoTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
     else {
       const visual=w;
       let tx=x+metrics.textInset;
-      const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+5} y=${y+2}/>`:null;
+      const faced=m.page==='faces'||m.page==='deleteFaces', trash=m.page==='deleteFaces';
+      const thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5} y=${y+2}/>`:null;
       if(thumb)tx=x+46;
-      const width=x+visual-tx-(selected?22:metrics.textInset);
+      const width=x+visual-tx-(selected||trash?22:metrics.textInset);
       const color=focus?tone.accent:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
         ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
         ${thumb}
         <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
         ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)}/>`:null}
+        ${trash?html`<${Icon} kind="trash" x=${x+visual-20} y=${y+Math.round(h/2)-6} mono=${true} color=${tone.danger} data-delete-face=${installedFaces(s)[i].id}/>`:null}
       </${Hit}>`;
     }
     // Rows sliding past an edge are drawn but not touchable.
     items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
   }
-  const empty=!m.rows.length?html`<${Text} x=${80} y=${82} value=${say(s,m.page==='works'?'在 App 添加作品':'空相簿')} fill=${tone.muted} anchor="middle"/>`:null;
+  // An empty list says so in the middle, in up to two lines; an empty album
+  // also shows the grey default photo icon.
+  const note=say(s,m.page==='works'?'在 App 添加作品':'空相簿'), noteLines=textWidth(note)<=144?[note]:splitLabel(note,144).slice(0,2);
+  const empty=!m.rows.length?html`${m.page==='photoGrid'?html`<${Icon} kind="album" x=${68} y=${38} level="d" data-album-empty="1"/>`:null}
+    ${noteLines.map((line,k)=>html`<${Text} x=${80} y=${(m.page==='photoGrid'?80:82)+k*16} value=${line} fill=${tone.muted} anchor="middle"/>`)}`:null;
   const list=html`<${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
   return html`<${Backdrop}/>${list}<${Header} s=${s} m=${m} g=${g}/>`;
 }
-function Tile({s,i,x,y,w,h,label,focus,selected}) {
-  // Photo grid tile: thumbnail on top, one label line below.
-  const f=albumPhotos[s.browseAlbum][i], px=x+6, py=y+6;
-  const color=focus?tone.accent:tone.text;
-  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-    <${Rect} x=${x} y=${y+1} w=${w} h=${h-2} fill=${focus?tone.focus:tone.surface} r=${metrics.pill} stroke=${focus?tone.accent:'none'} stroke-opacity=".55"/>
-    <svg x=${px} y=${py} width="25" height="20" viewBox="0 0 160 128" data-photo-thumb=${photoNames[f]}>${photoScenes[f]()}</svg>
-    <${LineFrames} x=${x+6} y=${y+38} value=${label} color=${color} width=${w-10} elapsed=${s.now-s.lastTouch} markY=${y+h-3}/>
-    ${selected?html`<${Check} x=${x+w-19} cy=${y+12}/>`:null}
+// Album preview: the cover photo at the screen's 5:4 shape, no name. An
+// empty album shows the grey default photo icon on a plain tile.
+function AlbumTile({s,i,x,y,w,h,focus}) {
+  const list=albumList(s,i), cover=list[0];
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,albums[i])}</desc>
+    <g data-album=${albums[i]} data-album-count=${list.length}>${cover===undefined?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.pill}/>
+      <${Icon} kind="album" x=${x+Math.round(w/2)-12} y=${y+Math.round(h/2)-12} level="d" data-album-empty="1"/>`:
+      html`<${PhotoImage} id=${cover} x=${x} y=${y} w=${w} h=${h} r=${metrics.pill}/>`}</g>
+    ${focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${metrics.pill} fill="none" stroke=${tone.accent}/>`:null}
   </${Hit}>`;
+}
+// Album photos: 46 × 32 crops, no words. While selecting, every photo shows
+// an empty ring at its corner and a picked one a filled white check.
+function PhotoTile({s,i,x,y,w,h,focus}) {
+  const layer=s.stack.at(-1), id=albumList(s,s.browseAlbum)[i];
+  const picking=Boolean(layer?.selecting), picked=picking && layer.picked.includes(id);
+  const cx=x+w-9, cy=y+h-9;
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,photoNames[id])}</desc>
+    <g data-photo-thumb=${photoNames[id]}><${PhotoImage} id=${id} x=${x} y=${y} w=${w} h=${h} r=${3}/></g>
+    ${picked?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="3" fill="none" stroke=${tone.text}/>`:focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="3" fill="none" stroke=${tone.accent}/>`:null}
+    ${picking?html`<circle cx=${cx} cy=${cy} r="6" fill=${tone.bg} fill-opacity=${picked?1:.45}/>
+      <${Icon} kind=${picked?'picked':'select'} x=${cx-6} y=${cy-6} level="w" data-picked=${picked?'1':'0'}/>`:null}
+  </${Hit}>`;
+}
+
+// A single photo, full screen. A tap shows or hides the same kind of
+// floating sheet as the photo overlay, here with two icons: play the album
+// from this photo, and delete it from the device.
+export const viewSheet={x:36,y:6,w:88,h:44,r:10};
+function PhotoView({s,m}) {
+  const layer=s.stack.at(-1), list=albumList(s,s.browseAlbum), id=list[layer.index];
+  const {x:sx,y:sy,w:sw,h:sh,r}=viewSheet, kw=36, left=sx+Math.round((sw-2*kw)/2);
+  const photo=id===undefined?html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')}/>`:
+    html`<g data-photo-view=${photoNames[id]} data-photo-position=${(layer.index+1)+'/'+list.length}><${PhotoImage} id=${id}/></g>`;
+  return html`<${Area} name="content">${photo}<desc>${say(s,albums[s.browseAlbum])+' '+(layer.index+1)+'/'+list.length}</desc></${Area}>
+    ${layer.sheet && id!==undefined?html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
+      <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
+      ${['nowPlaying','delete'].map((kind,i)=>{
+        const x=left+i*kw;
+        return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc><${Icon} kind=${kind} x=${x+6} y=${sy+10} level=${i?'w':'w'}/></${Hit}>`;
+      })}
+    </g></${Area}>`:null}`;
+}
+
+// Confirmation popup, the same everywhere: a local sheet over the page it
+// belongs to (dimmed behind), the message centred on top, and two buttons
+// side by side under it: Cancel on the left, the action on the right (red
+// when it deletes). A tap outside the sheet cancels.
+export const confirmSheet={x:10,y:22,w:140,h:84,r:10};
+function ConfirmPopup({s,m}) {
+  const layer=s.stack.at(-1), kind=confirmKinds[layer.key];
+  const {x,y,w,h,r}=confirmSheet, pad=6, bh=32, by=y+h-pad-bh, bw=Math.floor((w-3*pad)/2);
+  const message=say(s,kind.text), room=w-16;
+  const lines=textWidth(message)<=room?[message]:splitLabel(message,room).slice(0,2);
+  const mid=y+Math.round((by-y)/2);
+  const text=lines.length===1?html`<${Text} x=${80} y=${mid+5} value=${lines[0]} anchor="middle" maxWidth=${room}/>`:
+    html`<${Text} x=${80} y=${mid-3} value=${lines[0]} anchor="middle" maxWidth=${room}/><${Text} x=${80} y=${mid+13} value=${lines[1]} anchor="middle" maxWidth=${room}/>`;
+  const button=(i,bx)=>{
+    const label=say(s,m.rows[i]), color=i&&kind.danger?tone.danger:tone.text, cx=bx+Math.round(bw/2);
+    const ink=textWidth(label)<=bw-8?html`<${Text} x=${cx} y=${by+21} value=${label} fill=${color} anchor="middle"/>`:
+      textWidth(label,'small')<=bw-8?html`<${Text} x=${cx} y=${by+20} value=${label} fill=${color} anchor="middle" size="small"/>`:
+      html`<${LineFrames} x=${bx+4} y=${by+20} value=${label} color=${color} width=${bw-8} elapsed=${s.now-s.lastTouch} markY=${by+bh-4}/>`;
+    return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${bx} y=${by} w=${bw} h=${bh}>
+      <${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${tone.surface} r=${metrics.pill} data-confirm-button=${i?'action':'cancel'}/>${ink}</${Hit}>`;
+  };
+  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#000" fill-opacity=".45" data-popup-scrim="1"/>
+    <${Area} name="popup"><g data-popup-layer=${[x,y,w,h].join(' ')} data-confirm=${layer.key}>
+      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} fill-opacity=".94" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
+      <g data-confirm-message=${kind.text}>${text}</g>
+      ${button(0,x+pad)}${button(1,x+2*pad+bw)}
+    </g></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -626,13 +661,26 @@ function Overlay({s,progress}) {
 // Mute status: one small icon, fixed at the top right; a header gear moves it left.
 function MutedBadge({s,m}) {
   const header=m && m.page!=='settings' && !popupPages.has(m.page);
-  const x=m && gearPages.has(m.page)?108:142, y=header?4:0;
+  const x=m && m.page!=='settings' && headerKey(s,m)?108:142, y=header?4:0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
     <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.bg} r=${4}/>
     <${Icon} kind="mute" x=${x} y=${y} data-status-icon="mute"/>
   </g>`;
 }
 
+// The page for a state; a confirmation draws the page under it first.
+function Page({s,m}) {
+  if(!m)return html`<${Content} s=${s}/>`;
+  if(m.page==='settings')return html`<${SettingsPanel} s=${s} m=${m}/>`;
+  if(m.page==='photoMenu')return html`<${Content} s=${s}/><g data-popup="photoMenu"><${PhotoBar} s=${s} m=${m}/></g>`;
+  if(m.page==='photoView')return html`<${PhotoView} s=${s} m=${m}/>`;
+  if(m.page==='confirm'){
+    const below=s.stack.slice(0,-1), top=below.at(-1);
+    const under={...s,stack:top?.page==='photoView'?[...below.slice(0,-1),{...top,sheet:false}]:below};
+    return html`<g data-under="1" pointer-events="none"><${HitsOff}><${Page} s=${under} m=${menu(under)}/></${HitsOff}></g><g data-popup="confirm"><${ConfirmPopup} s=${s} m=${m}/></g>`;
+  }
+  return html`<${List} s=${s} m=${m}/>`;
+}
 function Screen({s,progress,sketch}) {
   const m=menu(s);
   const {width=160,height=128}=s.rules?.screen || {};
@@ -643,9 +691,7 @@ function Screen({s,progress,sketch}) {
   if(on){
     const g=layoutOf(s);
     const top=m?.page==='settings'?0:g.headerHeight;
-    const page=!m?html`<${Content} s=${s}/>`:m.page==='settings'?html`<${SettingsPanel} s=${s} m=${m}/>`:
-      m.page==='photoMenu'?html`<${Content} s=${s}/><g data-popup="photoMenu"><${PhotoBar} s=${s} m=${m}/></g>`:
-      html`<${List} s=${s} m=${m}/>`;
+    const page=html`<${Page} s=${s} m=${m}/>`;
     inside=html`      ${page}
       ${s.muted?html`<${MutedBadge} s=${s} m=${m}/>`:null}
       <${Overlay} s=${s} progress=${progress}/>

@@ -66,10 +66,16 @@ try {
 
   await module('photo')
   await tap()
-  await row(0).click() // 我的照片
-  await row(0).click() // 全部照片
+  await row(0).click() // 选择相簿
+  await at(main,'browseAlbums')
+  // All photos is the last album: move the focus there, then open it.
+  for(let i=0;i<5;i++)await main.locator('[data-gesture=up]').click()
+  await tap()
   await at(main,'photoGrid')
   await row(1).click()
+  await at(main,'photoView')
+  // The single photo shows the icon sheet: play from this photo, delete.
+  await row(0).click()
   await at(main,'photo')
   // The photo shows no caption while it plays; its position is kept as data.
   const photoLabel = () => screen.locator('[data-photo-position]').getAttribute('data-photo-position')
@@ -77,23 +83,23 @@ try {
     const box = await screen.locator('svg').boundingBox()
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * .8)
   }
-  const selected = await photoLabel()
-  assert.match(selected,/2\/4$/)
-  for(let i=0;i<3;i++){
-    await page.clock.fastForward(interval+250)
-    assert.equal(await photoLabel(),selected,'点缩略图后应跨播放间隔停留在同一张')
-  }
+  assert.match(await photoLabel(),/2\/6$/)
+  await page.clock.fastForward(interval+250)
+  assert.match(await photoLabel(),/3\/6$/,'从此张播放后按间隔播放下一张')
   await tap()
-  assert.match(await row(2).textContent(),/单张播放/)
+  assert.match(await row(2).textContent(),/循环播放/)
+  await row(2).click()
   await row(2).click()
   // The toggle keeps the overlay open; a tap on blank space below it closes it.
   await at(main,'photoMenu')
   await blank()
   await at(main,'photo')
-  assert.equal(await photoLabel(),selected)
-  await page.clock.fastForward(interval+250)
-  assert.match(await photoLabel(),/3\/4$/)
-  console.log('PASS D02 · 选中第二张后跨三个间隔保持，主动开启幻灯才播放第三张')
+  const selected = await photoLabel()
+  for(let i=0;i<2;i++){
+    await page.clock.fastForward(interval+250)
+    assert.equal(await photoLabel(),selected,'单张播放跨播放间隔停留在同一张')
+  }
+  console.log('PASS D02 · 相簿内点第二张进入单张，从此张播放后按间隔续播，切到单张播放后停留')
 
   assert.deepEqual(await main.locator('.bt-keys button').evaluateAll(nodes=>nodes.map(n=>n.dataset.act)),
     ['previous','next','source','power'])

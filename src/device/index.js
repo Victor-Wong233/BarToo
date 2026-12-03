@@ -3,6 +3,7 @@ import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
 import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
+import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
 
 const icons={
@@ -48,7 +49,7 @@ function slider(type,title,code,action){
 function motionKey(s){
   const m=menu(s);
   return {dark:s.screenOff||s.standby,module:s.module,depth:s.stack.length,page:m?.page,group:s.settingsGroup,
-    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme].join('/'),
+    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme,s.stack.at(-1)?.index].join('/'),
     keys:moduleKeys(s)};
 }
 function motionKind(a,b,type,value){
@@ -59,7 +60,8 @@ function motionKind(a,b,type,value){
     if(type==='gesture')return value==='left'?'left':'right';
     return b.keys.indexOf(b.module)>a.keys.indexOf(a.module)?'left':'right';
   }
-  if(popupPages.has(a.page)&&a.depth===1&&b.depth===0 || popupPages.has(b.page)&&b.depth===1&&a.depth===0)return 'fade';
+  // Popups (the photo overlay, confirmations) fade over the page they belong to.
+  if(popupPages.has(a.page)&&a.depth===b.depth+1 || popupPages.has(b.page)&&b.depth===a.depth+1)return 'fade';
   if(b.depth>a.depth)return 'push';
   if(b.depth<a.depth)return 'pop';
   if(a.page!==b.page)return 'fade';
@@ -93,7 +95,9 @@ function touchHit(target) {
   if(command)return 'command/'+command.dataset.screenCommand;
   const row=target.closest('[data-action-row]');
   if(row)return Number(row.dataset.actionRow);
-  return target.closest('[data-screen-back]')?'back':'background';
+  if(target.closest('[data-screen-back]'))return 'back';
+  // Blank space on a popup sheet is part of the popup: it does nothing.
+  return target.closest('[data-popup-layer]')?'sheet':'background';
 }
 let panelInstance = 0
 function enclosure() {
@@ -434,7 +438,7 @@ export function mountDevice(root,options={}){
       const x=Math.abs(dx),y=Math.abs(dy);
       if(Math.max(x,y)>=12){
         if(x>=y*1.25)dispatch('gesture',dx<0?'left':'right');
-        else if(y>=x*1.25 && !(p.page && p.page!=='settings'))dispatch('gesture',dy<0?'up':'down');
+        else if(y>=x*1.25 && (!p.page || p.page==='settings' || p.page==='photoView'))dispatch('gesture',dy<0?'up':'down');
       }else if(!p.moved && Math.max(x,y)<=7)tapScreen(p,e);
     }
     stopPointer();
@@ -449,7 +453,10 @@ export function mountDevice(root,options={}){
     if(typeof press.hit==='number')return dispatch('select',press.hit);
     if(press.hit.startsWith('command/'))return dispatch('command',press.hit.slice(8));
     // A tap outside a popup closes it.
+    if(press.hit==='sheet')return;
     if(press.hit==='back' || page==='quick' || popupPages.has(page))return dispatch('gesture','back');
+    // A tap on a single photo shows or hides its icon sheet.
+    if(page==='photoView')return dispatch('gesture','tap');
     if(!page)dispatch('gesture','tap');
   }
   for(const event of ['pointercancel','lostpointercapture'])listen(host,event,e=>{if(pointer?.id===e.pointerId)stopPointer();});

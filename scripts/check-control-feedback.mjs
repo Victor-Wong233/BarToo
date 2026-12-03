@@ -82,7 +82,7 @@ async function holdUntilList() {
   const b = await lcd.boundingBox()
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
   await page.mouse.down()
-  try { await row(0).waitFor() } finally { await page.mouse.up() }
+  try { await lcd.locator('[data-action-row]').first().waitFor() } finally { await page.mouse.up() }
 }
 
 // Sample the composited output at the centers of points in the drawing's
@@ -261,7 +261,8 @@ try {
       await swipe('right')
       assert.equal(await device.getAttribute('data-page'),picker)
       if(key==='photo')await enter.click()
-      await row(1).click()
+      // The playing-album list opens on the current album, All photos, at the end.
+      await row(key==='photo'?5:1).click()
       assert.equal(await lcd.locator('[data-action-row]').count(), 0)
       await holdUntilList()
       assert.equal(await device.getAttribute('data-page'),prefs)
