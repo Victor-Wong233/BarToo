@@ -1,6 +1,7 @@
 import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
+import { playBootSound } from './boot-sound.js';
 import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName, booting } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import './photo-assets.js';
@@ -174,9 +175,23 @@ export function mountDevice(root,options={}){
   let pointer=null, powerFrame=0, holdTimer=0, lastSvg='', lastModules='', audioCtx=null, lastSignal='', destroyed=false, active=true;
   const featureList=(options.spec?.groups || []).flatMap(g=>g.features);
   const announce=(id,title)=>options.onContext?.({featureId:id,title:featureList.find(f=>f.id===id)?.title || title});
+  // Boot: run the 32 ms animation loop and play its sound once per boot.
+  let bootSound=null, bootSoundAt=null, bootFrame=0, lastBoot=0;
+  function followBoot(s){
+    if(booting(s)){
+      if(bootSoundAt!==s.bootAt){
+        bootSoundAt=s.bootAt;bootSound?.stop();bootSound=null;
+        try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audioCtx??=new Audio();void audioCtx.resume().catch(()=>{});bootSound=playBootSound(audioCtx);}}catch{/* Web Audio may be unavailable. */}
+      }
+      bootSound?.setLevel(s.volume,s.muted);
+      if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);
+    }else if(bootSound && s.standby){bootSound.stop();bootSound=null;}
+  }
   function render(){
     if(destroyed || !active)return;
-    const s=model.state, el=$('.bt-device-state'), keys=moduleKeys(s), state=s.standby?word('待机'):s.screenOff?word('息屏'):ui('active');
+    const s=model.state;
+    followBoot(s);
+    const el=$('.bt-device-state'), keys=moduleKeys(s), state=s.standby?word('待机'):s.screenOff?word('息屏'):ui('active');
     const currentMenu=menu(s);
     const hint=touchHint(s);
     const hintEl=$('[data-touch-hint]');
@@ -517,13 +532,11 @@ export function mountDevice(root,options={}){
   // Animated content (pixel works at 125 ms a frame, lyric effects) ticks at
   // 100 ms; other pages at 220 ms. Unchanged frames are skipped by render().
   let lastTick=0;
-  // The boot animation draws every 30 ms frame on its own animation loop.
-  let bootFrame=0, lastBoot=0;
   function bootLoop(){
     bootFrame=0;
     if(destroyed || !booting(model.state))return;
     const now=Date.now();
-    if(now-lastBoot>=30){lastBoot=now;model.tick(now);render();}
+    if(now-lastBoot>=32){lastBoot=now;model.tick(now);render();}
     bootFrame=requestAnimationFrame(bootLoop);
   }
   const timer=setInterval(()=>{

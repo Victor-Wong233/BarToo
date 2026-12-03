@@ -545,22 +545,22 @@ test('表盘设置末尾删除表盘：二次确认提示可在 App 重新下载
   assert.equal(d.state.faceId, 'status')
 })
 
-test('待机时长按电源开机：先播 7.2 秒像素电竞开机动画（240 帧 × 30 ms），期间不响应触控，结束后回到表盘', () => {
+test('待机时长按电源开机：先播 8 秒开机动画（硬件冷启动时长，250 帧 × 32 ms），期间不响应触控，结束后回到表盘', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('powerHold')
   assert.equal(d.state.standby, true)
   d.dispatch('powerHold')
   assert.equal(d.state.standby, false)
   assert.match(screenMarkup(d.state), /data-boot-frame="0"/)
-  d.dispatch('tick', 3000)
+  d.dispatch('tick', 3200)
   assert.match(screenMarkup(d.state), /data-boot-frame="100"/)
   d.dispatch('gesture', 'tap')
   assert.equal(d.state.stack.length, 0)
   d.dispatch('powerShort')
   assert.equal(d.state.standby, false)
-  d.dispatch('tick', 7199)
-  assert.match(screenMarkup(d.state), /data-boot-frame="239"/)
-  d.dispatch('tick', 7200)
+  d.dispatch('tick', 7999)
+  assert.match(screenMarkup(d.state), /data-boot-frame="249"/)
+  d.dispatch('tick', 8000)
   assert.doesNotMatch(screenMarkup(d.state), /data-boot-frame/)
   assert.equal(d.state.module, 'clock')
   // A short press from standby still wakes at once, with no animation.

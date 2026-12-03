@@ -412,16 +412,16 @@
     "en": "Power and standby"
   },
   "control.power.description": {
-    "sourceHash": "54deb0c5",
-    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press only shows a power icon at the top. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power restores the last content, and the ordinary knobs cannot wake it. In standby, holding power for about 1 s starts the device: the boot animation plays full screen first (7.2 s, 240 frames of 30 ms, matching the reference clip's length and frame rate), touch and keys do nothing while it plays, and the clock follows. The animation is drawn in front-end code for a pixel / gaming esports speaker: a white pixel frame traces itself, the Divoom wordmark (without the ® mark) scans in column by column and \"PIXEL GAMING AUDIO\" fades in, glitch slices with an RGB split, a pink and cyan neon frame with \"GAME ON · SOUND UP\", a green boot log scrolling, and a HUD with a pulsing speaker, equalisers and a loading bar, then a fade out."
+    "sourceHash": "ecbc39f1",
+    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press only shows a power icon at the top. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power restores the last content, and the ordinary knobs cannot wake it. In standby, holding power for about 1 s starts the device: the boot animation plays full screen first (8 s, the hardware's cold-start time, 250 frames of 32 ms, not skippable). Touch and keys do nothing while it plays; turning VOL changes the animation's pulse and the boot sound's volume in real time and mute silences it; the clock follows. The animation is drawn in front-end code as a 40 × 32 LED dot matrix in magenta, violet and cyan, showing a smart speaker starting up: the centre dot powers on and a scan line lights the rows, the matrix draws the device outline and checks the knobs, buttons and screen one by one, the driver rings pulse during a low-to-high calibration sweep, outer nodes send data into a central core as the network wakes, an aurora gathers into a line that opens into the Divoom wordmark (without the ® mark), a glint and a dot equaliser follow, and the dots switch off from the edges in to one last pixel. A row of progress dots along the top runs through the whole animation."
   },
   "control.power.check.1": {
     "sourceHash": "554ce371",
     "en": "On the photo page hold power and release early: the top slider goes away. Hold to the threshold and check that all three outputs turn off."
   },
   "control.power.check.2": {
-    "sourceHash": "797d71b9",
-    "en": "In standby turn VOL and LIGHT: it stays in standby. A short press on power returns to the previous content. In standby hold power for about 1 s: check that the boot animation plays in full for about 7.2 s, that touch does nothing meanwhile, and that the clock follows."
+    "sourceHash": "ffa8f92c",
+    "en": "In standby turn VOL and LIGHT: it stays in standby. A short press on power returns to the previous content. In standby hold power for about 1 s: check that the boot animation plays in full for 8 s, that touch does nothing meanwhile, that turning VOL changes its pulse and volume, and that the clock follows."
   },
   "overlay.feedback.title": {
     "sourceHash": "4691a287",

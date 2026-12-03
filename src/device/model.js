@@ -94,8 +94,8 @@ const trackNames = ['夜航', '窗边', '归途'];
 const clamp = (n, min=0, max=100) => Math.min(max, Math.max(min, n));
 const cycle = (n, size) => size ? (n % size + size) % size : 0;
 const digits = n => String(n).padStart(2, '0');
-// Boot animation length: 240 frames of 30 ms, like the reference clip.
-export const bootMs=7200, bootFrameMs=30;
+// Boot animation length: 8 s, the hardware's cold-start time (250 frames of 32 ms).
+export const bootMs=8000, bootFrameMs=32;
 /** True while the boot animation plays after a long press from standby. */
 export const booting=s=>s.bootAt!=null && s.now-s.bootAt<bootMs;
 export const holdSeconds = rules => ((rules?.powerHoldMs ?? 1000)/1000).toLocaleString('zh-CN', {maximumFractionDigits:3});
@@ -719,7 +719,9 @@ export class DeviceModel {
     } else if(type==='externalPlayback'){
       if(typeof value==='boolean' && canControlPlayback(s))s.playing=value;
     } else if(type==='powerShort'||type==='powerHold')this.hardware(type,value);
-    else if(!s.standby && !booting(s)) {
+    // During the boot animation only VOL reacts: it scales the animation and its sound.
+    else if(booting(s)){if(type==='volume'||type==='mute')this.hardware(type,value);}
+    else if(!s.standby) {
       if(type==='module')this.changeModule(value);
       else if(type==='gesture')this.gesture(value);
       else if(type==='select' && !s.screenOff)this.select(value);

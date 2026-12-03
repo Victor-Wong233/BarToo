@@ -779,7 +779,7 @@ function Screen({s,progress,sketch}) {
   const palette=['accent','text','muted','selection'].filter(key=>/^#[0-9a-f]{6}$/i.test(appearance[key])).map(key=>'--lcd-'+key+':'+appearance[key]).join(';');
   const on=!s.screenOff&&!s.standby;
   let inside=null;
-  if(on && booting(s))inside=html`<${BootAnimation} t=${s.now-s.bootAt}/>`;
+  if(on && booting(s))inside=html`<${BootAnimation} t=${s.now-s.bootAt} level=${Math.max(0,Math.min(1,(s.volume ?? 50)/100))}/>`;
   else if(on){
     const g=layoutOf(s);
     const top=m?.page==='settings'?0:g.headerHeight;
