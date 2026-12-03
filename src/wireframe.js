@@ -3,7 +3,7 @@ import { shellMessages } from './shell-words.js'
 import { localizeDevice } from './device/device-words.js'
 import './wireframe.css'
 import { mountDevice } from './device/index.js'
-import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albumPhotos, works, gridPages, popupPages, localeList, faceList, pixelDurations, lampColors, effects, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
+import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albumPhotos, works, gridPages, popupPages, localeList, faceList, pixelDurations, effects, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
 import { flatten, operationRoot } from './workbench.js'
 
 const prefix = 'bartoo.wireframe.v1.'
@@ -93,7 +93,8 @@ function loadProgress(storage, spec) {
   // Some submenus read the owning timer or parent page while calculating their rows.
   function rowsAt(stack) { return menu({...view,stack})?.rows ?? [] }
   try {
-    const counts = {color:lampColors.length, lightMode:effects.length+1, lightEffect:effects.length+1, lightSpeed:lightSpeeds.length,
+    if (!Number.isInteger(view.hue) || view.hue < 0 || view.hue > 359) return
+    const counts = {lightMode:effects.length+1, lightEffect:effects.length+1, lightSpeed:lightSpeeds.length,
       preset:settingsPanel({...view,settingsGroup:0})[0].options.length, lyricTheme:rowsAt([{page:'themes',cursor:0}]).length, pixelBorder:borderNames.length,
       photoTheme:photoThemes.length, photoOrder:photoOrders.length, dateFormat:dateFormats.length, settingsGroup:settingGroups.length}
     for (const [key,count] of Object.entries(counts)) if (!index(view[key],count)) return

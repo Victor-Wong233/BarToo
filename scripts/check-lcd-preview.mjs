@@ -159,7 +159,7 @@ async function checkWatchface(browser, dpr, referenceDesk = false) {
     const canvas = frame.locator(screenCanvas), mode = frame.locator('[data-lcd-mode]')
     await mode.selectOption('1')
     const description = await frame.locator('[data-touch=zoom] svg').textContent()
-    for (const text of ['周四 · 11.26', '15:33', '11月26日']) assert(description.includes(text), text)
+    for (const text of ['周四', '15:33', '2026-11-26']) assert(description.includes(text), text)
     await canvas.scrollIntoViewIfNeeded()
     await frame.waitForFunction(selector => {
       const canvas = document.querySelector(selector)
@@ -179,7 +179,7 @@ async function checkWatchface(browser, dpr, referenceDesk = false) {
       await page.waitForFunction(before => {
         const lcd = document.querySelector('[data-touch=zoom]')
         const text = lcd.querySelector('svg').textContent
-        return text.includes('07:08') && text.includes('周二 · 12.01') && text.includes('12月1日')
+        return text.includes('07:08') && text.includes('周二') && text.includes('2026-12-01')
           && lcd.querySelector('canvas').toDataURL() !== before
       }, before, {timeout:5000})
       const december = await readWatchface(canvas)

@@ -100,7 +100,8 @@ try {
     await tap(80, 14)
     assert.equal(await pageTitle(), '音效')
     await root.locator('.bt-labs [data-act=mute]').click()
-    for (let i = 0; i < 6; i++) await touch.press('ArrowUp')
+    // Groups wrap round: one step down from the first group is the last.
+    await touch.press('ArrowDown')
     assert.equal(await pageTitle(), '系统')
     await row(2).click()
     assert.equal(await pageTitle(), '恢复出厂')

@@ -78,7 +78,7 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   resumed.dispatch('powerShort')
   assert.equal(shown(resumed), 'clock')
   resumed.dispatch('module', 'settings')
-  for (let i = 0; i < 6; i++) resumed.dispatch('gesture', 'up')
+  for (let i = 0; i < 2; i++) resumed.dispatch('gesture', 'up')
   enter(resumed, 2, 2, 0)
   assert.equal(shown(resumed), 'reset')
   assert.equal(resumed.getProfile().faceId, 'status')
@@ -287,13 +287,17 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(shown(d), 'settings')
 })
 
-test('设置三组上下轮播、每组一屏操作；音效五项、RGB 静态/动态、电竞色与灯效图标、系统列表', () => {
+test('设置三组上下循环轮播、每组一屏操作；音效五项、RGB 静态色相/亮度滑条与动态灯效图标、系统列表', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'settings')
   const titles = []
   for (let i = 0; i < 4; i++) { titles.push(menu(d.state).title); d.dispatch('gesture', 'up') }
-  assert.deepEqual(titles, ['音效', 'RGB 灯光', '系统', '系统'])
-  d.dispatch('gesture', 'down')
+  // Groups wrap round both ways, like the modules left and right.
+  assert.deepEqual(titles, ['音效', 'RGB 灯光', '系统', '音效'])
+  assert.equal(menu(d.state).title, 'RGB 灯光')
+  d.dispatch('gesture', 'down'); d.dispatch('gesture', 'down')
+  assert.equal(menu(d.state).title, '系统')
+  d.dispatch('gesture', 'up'); d.dispatch('gesture', 'up')
   assert.equal(menu(d.state).title, 'RGB 灯光')
   // Left and right still move between modules, never between groups.
   d.dispatch('gesture', 'right')
@@ -301,16 +305,23 @@ test('设置三组上下轮播、每组一屏操作；音效五项、RGB 静态/
   assert.equal(d.state.overlay.kind, 'module')
   d.dispatch('gesture', 'left')
   assert.equal(menu(d.state).title, 'RGB 灯光')
-  // Lamp power and brightness are on the LIGHT knob: mode, colours and effects only.
-  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'swatches', 'effects'])
+  // Static: a hue slider and a brightness slider (the same level as the LIGHT knob).
+  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'hue', 'brightness', 'effects'])
+  assert.match(screenMarkup(d.state), /data-slider="hue"/)
+  assert.match(screenMarkup(d.state), /data-slider="brightness"/)
   d.dispatch('lamp')
-  d.dispatch('command', 'part:1:3')
-  assert.deepEqual([d.state.color, d.state.lightOn], [3, true])
+  d.dispatch('slider', { row: 1, ratio: 0.5 })
+  assert.deepEqual([d.state.hue, d.state.lightOn], [180, true])
+  d.dispatch('slider', { row: 2, ratio: 0.25 })
+  assert.equal(d.state.light, 25)
+  d.dispatch('slider', { row: 1, ratio: 7 })
+  assert.equal(d.state.hue, 359)
   assert.equal(shown(d), 'settings')
   d.dispatch('command', 'part:0:1')
   assert.equal(d.state.lightMode, 1)
-  d.dispatch('command', 'part:2:3')
+  d.dispatch('command', 'part:3:3')
   assert.equal(d.state.lightMode, 4)
+  assert.doesNotMatch(screenMarkup(d.state), /data-slider=/)
   assert.match(screenMarkup(d.state), /data-icon="rainbow"[^>]*data-effect="on"/)
   d.dispatch('command', 'part:0:0')
   assert.equal(d.state.lightMode, 0)
@@ -376,7 +387,7 @@ test('系统与表盘按同一时制和日期显示，所有表盘 12 小时读�
   const time=new Date(2026,10,30,15,47,12).getTime()
   const d=new DeviceModel(time,spec,{profile:{setupComplete:true,locale:'en',faceId:'digital'}})
   d.dispatch('gesture','hold')
-  enter(d,0,2,1,2,1)
+  enter(d,0,0,1,2,1)
   assert.equal(clockText(d.state),'03:47')
   assert.equal(clockPeriod(d.state),'PM')
   assert.equal(dateText(d.state),'2026-11-30')

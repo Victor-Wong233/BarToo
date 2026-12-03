@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
+import { photoNames, albums, albumPhotos, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -90,7 +90,44 @@ function LineFrames({x,y,value,color,width,elapsed,markY}) {
 
 // ---------------------------------------------------------------------------
 // Level one content pages.
-const photoPalettes=[['#efd391','#e6bc73','#b08259','#665246'],['#adcfc3','#ffe1a3','#709886','#3f6259'],['#d6aaaa','#ffe3c4','#ad7d86','#6f536d'],['#90a7bc','#f5d2ac','#677992','#3a515e']];
+// The four sample photos, drawn as flat illustrations on the 160 × 128 grid:
+// landscape (dawn lake), documentary (street in the rain), starry sky and
+// portrait. Bands stand in for gradients so every edge stays a whole pixel.
+const bands=(colors,top,bottom)=>{const h=(bottom-top)/colors.length;return colors.map((c,k)=>html`<${Rect} x=${0} y=${Math.round(top+k*h)} w=${160} h=${Math.round(top+(k+1)*h)-Math.round(top+k*h)} fill=${c}/>`);};
+const stars=Array.from({length:46},(_,k)=>{const a=(k*7919+13)%160, b=(k*104729+71)%84;return [a,b,k%7===0?2:1];});
+const photoScenes=[
+  () => html`${bands(['#f3b27e','#f6c18e','#f8d1a1','#fadfb6'],0,70)}
+    <circle cx="112" cy="46" r="12" fill="#fff1cf"/>
+    <path d="M0 70l26-22 18 12 30-26 26 20 22-14 38 30Z" fill="#9fb0bf"/>
+    <path d="M0 78l20-10 22 8 34-20 30 18 26-10 28 14v4H0Z" fill="#5c7479"/>
+    ${bands(['#7fa3b3','#7097a9','#628b9f','#557f93'],82,128)}
+    <${Rect} x=${100} y=${86} w=${24} h=${2} fill="#fbe3bd"/><${Rect} x=${104} y=${92} w=${16} h=${2} fill="#f2d3a8"/><${Rect} x=${108} y=${98} w=${8} h=${1} fill="#e9c69b"/>
+    <path d="M8 84l7-22 7 22Zm14 0l6-16 6 16Zm-24 0l5-14 5 14Z" fill="#2f4441"/>
+    <${Rect} x=${0} y=${82} w=${44} h=${3} fill="#2f4441"/>`,
+  () => html`${bands(['#a9a7a2','#b3b1ab','#bdbbb5'],0,64)}
+    <${Rect} x=${0} y=${22} w=${34} h=${66} fill="#6d6b67"/><${Rect} x=${36} y=${8} w=${30} h=${80} fill="#55534f"/>
+    <${Rect} x=${68} y=${30} w=${26} h=${58} fill="#7b7974"/><${Rect} x=${96} y=${14} w=${36} h=${74} fill="#4b4946"/><${Rect} x=${134} y=${34} w=${26} h=${54} fill="#696763"/>
+    ${[[4,28],[14,28],[24,28],[4,42],[24,42],[40,14],[52,14],[40,30],[52,46],[100,20],[112,20],[124,20],[100,36],[124,52],[138,40],[148,54]].map(([wx,wy])=>html`<${Rect} x=${wx} y=${wy} w=${6} h=${8} fill="#e8d6a0"/>`)}
+    <${Rect} x=${0} y=${88} w=${160} h=${40} fill="#3e3d3a"/>
+    ${[8,30,52,74,96,118,140].map(cx=>html`<${Rect} x=${cx} y=${104} w=${12} h=${4} fill="#8c8a85"/>`)}
+    <circle cx="58" cy="80" r="5" fill="#1e1d1b"/><path d="M52 84h12l2 22h-4l-2 14h-4l-2-14h-4Z" fill="#1e1d1b"/>
+    <path d="M40 76q18-16 36 0Z" fill="#c4473a"/><${Rect} x=${57} y=${76} w=${1} h=${10} fill="#1e1d1b"/>
+    ${[[20,6],[70,18],[120,4],[140,22],[90,40],[30,50],[110,60]].map(([rx,ry])=>html`<${Rect} x=${rx} y=${ry} w=${1} h=${6} fill="#d8d6d0" opacity=".7"/>`)}`,
+  () => html`${bands(['#070d22','#0b1430','#101b3d','#16234b','#1d2b57'],0,100)}
+    <path d="M0 74L160 18v22L0 96Z" fill="#22305e" opacity=".75"/>
+    ${stars.map(([x,y,r])=>html`<${Rect} x=${x} y=${y} w=${r} h=${r} fill=${r>1?'#fff6dc':'#c9d4ff'}/>`)}
+    <path d="M0 98l30-18 22 10 34-26 30 22 22-12 22 14v40H0Z" fill="#05080f"/>
+    <path d="M104 112l12-16 12 16Z" fill="#ffb35c"/><path d="M110 112l6-8 6 8Z" fill="#ffd89a"/>
+    <${Rect} x=${96} y=${112} w=${40} h=${1} fill="#3a2a18"/>`,
+  () => html`${bands(['#e7c3a7','#e3b99d','#dfb093','#d9a68a'],0,128)}
+    <circle cx="24" cy="26" r="10" fill="#f1d5bd" opacity=".7"/><circle cx="136" cy="40" r="14" fill="#f3dcc6" opacity=".6"/><circle cx="142" cy="96" r="8" fill="#efd0b6" opacity=".6"/>
+    <path d="M38 128q4-34 42-38q38 4 42 38Z" fill="#3d4f6e"/>
+    <${Rect} x=${73} y=${78} w=${14} h=${14} fill="#d9a07c"/>
+    <ellipse cx="80" cy="60" rx="20" ry="24" fill="#e8b693"/>
+    <path d="M58 62q-2-30 22-32q26 2 22 32q-4-18-22-20q-16 2-22 20Z" fill="#3a2a22"/>
+    <path d="M62 56q-6 16 2 30l-6-2q-6-14 4-28Z" fill="#3a2a22"/><path d="M98 56q6 16-2 30l6-2q6-14-4-28Z" fill="#3a2a22"/>
+    <path d="M70 96l10 8 10-8" stroke="#f3ece0" stroke-width="2" fill="none"/>`,
+];
 const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>`;
 
 function Empty({title,hint,icon='photo',hue=tone.muted}) {
@@ -103,14 +140,10 @@ function Empty({title,hint,icon='photo',hue=tone.muted}) {
 
 function Photo({s}) {
   if(!photoCount(s))return html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')} hue=${moduleHue.photo}/>`;
-  const i=albumPhotos[s.album][s.photoIndex], c=photoPalettes[i];
+  const i=albumPhotos[s.album][s.photoIndex];
   const time=[clockText(s),clockPeriod(s)].filter(Boolean).join(' ');
   const caption=say(s,albums[s.album]), count=(s.photoIndex+1)+'/'+photoCount(s);
-  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${c[0]} data-photo-position=${count}/>
-    <circle cx=${117-i*13} cy="32" r="14" fill=${c[1]}/>
-    <path d="M0 94L35 54l35 24 40-38 50 42v46H0Z" fill=${c[2]}/>
-    <path d="M0 96l47-20 33 15 43-16 37-6v59H0Z" fill=${c[3]}/>
-    ${i===1?html`<path d="m59 80 16-13 17 13Z" fill="#a5654d"/><${Rect} x=${64} y=${80} w=${21} h=${15} fill="#e7c58d"/>`:null}
+  return html`<g data-photo-position=${count} data-photo=${photoNames[i]}>${photoScenes[i]()}</g>
     ${s.photoTheme?html`<rect x="2" y="2" width="156" height="124" stroke="#f6f2ea" stroke-width="4" fill="none" rx="4"/>`:null}
     ${s.photoClock?html`<${Glass} x=${4} y=${4} w=${Math.min(126,Math.max(50,textWidth(time)+12))} h=${20} r=${10}/><${Text} x=${10} y=${19} value=${time} maxWidth=${116}/>`:null}
     ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
@@ -240,12 +273,12 @@ const themeOverride=s=>s.lcdTheme && s.lcdTheme!=='lime'?lcdThemes[s.lcdTheme] ?
 const lcdAccent=s=>themeOverride(s).accent ?? (/^#[0-9a-f]{6}$/i.test(s.rules?.appearance?.accent ?? '')?s.rules.appearance.accent:lcdThemes.lime.accent);
 
 // Same-level position for content pages: small carousel dots float in after
-// an up/down switch and fade out. Watch faces show none: the face itself is
-// the feedback. Settings keep their dots on screen.
+// an up/down switch and fade out (pixel works, lyric effects). Watch faces
+// and photos show none: the picture itself is the feedback. Settings keep
+// their dots on screen.
 const railHold=900, railFade=600;
 function contentPosition(s) {
   switch(s.module){
-    case 'photo': return [s.photoIndex,photoCount(s)];
     case 'pixel': return [s.work[s.category],workCount(s)];
     case 'lyrics': return [s.lyricTheme,themes.length];
   }
@@ -396,7 +429,7 @@ function Tile({s,i,x,y,w,h,label,focus,selected}) {
   const color=focus?tone.accent:tone.text;
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
     <${Rect} x=${x} y=${y+1} w=${w} h=${h-2} fill=${focus?tone.focus:tone.surface} r=${metrics.pill} stroke=${focus?tone.accent:'none'} stroke-opacity=".55"/>
-    <${Rect} x=${px} y=${py} w=${20} h=${14} fill=${['#c59c72','#7ea49b','#c68e89','#8c92b4'][f]} r=${3}/><${Line} x1=${px+3} y1=${py+11} x2=${px+8} y2=${py+6} color=${tone.text} width=${2}/><${Line} x1=${px+8} y1=${py+6} x2=${px+17} y2=${py+11} color=${tone.text} width=${2}/>
+    <svg x=${px} y=${py} width="25" height="20" viewBox="0 0 160 128" data-photo-thumb=${photoNames[f]}>${photoScenes[f]()}</svg>
     <${LineFrames} x=${x+6} y=${y+38} value=${label} color=${color} width=${w-10} elapsed=${s.now-s.lastTouch} markY=${y+h-3}/>
     ${selected?html`<${Check} x=${x+w-19} cy=${y+12}/>`:null}
   </${Hit}>`;
@@ -435,10 +468,34 @@ function PresetChips({s,c,i,top}) {
     </${Part}>`;
   });
 }
+// Touch sliders for small screens: the whole 32 px row is the target and the
+// thumb follows the finger (lcd index.js reads `data-slider-track`, the
+// track's first x and its length, to turn a touch into a 0–1 ratio). A 6 px
+// track drawn in 2 px steps (whole pixels, no blur): the hue wheel, or the
+// chosen hue from dim to full for brightness. The thumb is a white pill in a
+// glass ring so it reads on any colour. No labels or numbers.
+function Slider({s,c,i,x,y,w,h}) {
+  const x0=x+4, len=w-8, cy=y+Math.round(h/2), hue=c.kind==='hue';
+  const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
+  const ratio=hue?c.value/359:(c.value-low)/Math.max(1,high-low);
+  const segments=[];
+  for(let k=0;k<len;k+=2){
+    const t=k/(len-2), end=k===0||k>=len-2;
+    const fill=hue?hueColor(Math.round(t*359)):mix(tone.bg,hueColor(s.hue),0.12+0.88*t);
+    segments.push(html`<${Rect} x=${x0+k} y=${cy-3+(end?1:0)} w=${2} h=${end?4:6} fill=${fill}/>`);
+  }
+  const tx=x0+Math.round(ratio*(len-1));
+  return html`<${Hit} attrs=${{'data-screen-command':'slider:'+i,'data-slider':c.kind,'data-slider-track':x0+' '+len,'aria-label':say(s,c.label)}} x=${x} y=${y} w=${w} h=${h}>
+    <g data-slider-value=${String(c.value)}>${segments}</g>
+    <${Rect} x=${tx-3} y=${cy-8} w=${6} h=${16} fill=${tone.bg} r=${3}/>
+    <${Rect} x=${tx-2} y=${cy-7} w=${4} h=${14} fill=${tone.text} r=${2} data-slider-thumb=${hue?hueColor(c.value):'1'}/>
+  </${Hit}>`;
+}
+
 // Settings groups: a title band (the group name, centred) so each screen says
 // what it is at a glance, then the controls from y 26. The RGB group shows the
-// grid that belongs to its mode: eight colour blocks when static, eight effect
-// icons when dynamic, both in the same 4 × 2 layout filling the width.
+// controls that belong to its mode: a hue slider and a brightness slider when
+// static, a 4 × 2 grid of eight effect icons when dynamic.
 function SettingsPanel({s,m}) {
   const R=metrics.panelRow, G=2, x=7, W=146, top=26;
   // Colour and effect keys share one 4 × 2 grid across the full width.
@@ -453,19 +510,10 @@ function SettingsPanel({s,m}) {
         const at=y;y+=R+6;
         return html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,c.label)}</desc><${Segments} s=${s} i=${i} x=${x} y=${at} w=${W} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/></g>`;
       }
-      case 'swatches': {
+      case 'hue': case 'brightness': {
         if(dynamic)return null;
-        // Eight colour blocks in the same 4 × 2 grid as the dynamic effects,
-        // no names. The chosen block has a one-pixel white ring around it.
-        const at=y;
-        return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
-          const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=j===c.index;
-          const bw=24, bh=18, bx=kx+Math.round((kw-bw)/2), by=ky+Math.round((R-bh)/2);
-          return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
-            ${on?html`<${Rect} x=${bx-3} y=${by-3} w=${bw+6} h=${bh+6} fill="none" stroke=${tone.text} stroke-width="1" r=${6} data-swatch-ring="1"/>`:null}
-            <${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${colorValues[j]} r=${4} data-color-swatch=${String(j)}/>
-          </${Part}>`;
-        })}</g>`;
+        const at=y;y+=R;
+        return html`<g data-row-kind=${c.kind} data-row=${i}><desc>${say(s,c.label)}</desc><${Slider} s=${s} c=${c} i=${i} x=${x} y=${at} w=${W} h=${R}/></g>`;
       }
       case 'effects': {
         if(!dynamic)return null;

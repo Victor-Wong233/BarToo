@@ -33,7 +33,9 @@ export const popupPages=new Set(['photoMenu']);
 export const gearPages=new Set(['faces','categories','themes']);
 const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'themes'};
 export const albums = ['全部照片', '家人', '旅行'];
-export const albumPhotos = [[0, 1, 2, 3], [2], [0, 1, 3]];
+export const albumPhotos = [[0, 1, 2, 3], [3], [0, 1, 2]];
+// The four sample photos: landscape, documentary, starry sky, portrait.
+export const photoNames = ['风景', '纪实', '星空', '人像'];
 export const categories = ['我的创作', '推荐'];
 export const works = [['桌面伙伴', '蓝色行星'], ['琥珀小猫', '夜航飞船', '像素电台']];
 // Every work is a 64 × 64 colour animation looping 16 frames of 125 ms;
@@ -50,9 +52,14 @@ export const presets = ['Original', 'Hi-Fi', 'Outdoor', 'Retro', 'Gaming'];
 export const settingGroups = ['音效', 'RGB 灯光', '系统'];
 export const settingKeys = ['sound', 'rgb', 'system'];
 // Esports RGB recommendations: saturated neon hues that read on a desk strip.
-// Eight, in spectrum order, laid out like the eight dynamic effects.
-export const lampColors = ['电竞红', '熔岩橙', '酸性绿', '极光青', '电光蓝', '赛博紫', '霓虹粉', '霜白'];
-export const colorValues = ['#ff2d55', '#ff6a1a', '#7cff2e', '#00e5ff', '#2e7bff', '#8b5cff', '#ff3df0', '#eef3ff'];
+// Static light colour: any hue on the full-saturation wheel, picked on a hue
+// slider; the brightness slider under it sets the strip level (same value as
+// the LIGHT knob). Default 345°, a neon esports red.
+export const hueColor=h=>{
+  const f=n=>{const k=(n+h/60)%6;return Math.round(255*(1-Math.max(0,Math.min(k,4-k,1))));};
+  return '#'+[f(5),f(3),f(1)].map(v=>v.toString(16).padStart(2,'0')).join('');
+};
+export const lampColor=s=>hueColor(s.hue);
 const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
 const trackNames = ['夜航', '窗边', '归途'];
 const clamp = (n, min=0, max=100) => Math.min(max, Math.max(min, n));
@@ -67,7 +74,7 @@ const newTimer = (hour) => ({ enabled:false, hour, minute:0, days:[0,1,2,3,4,5,6
 function makeState(now) {
   return {
     now, region:'lyrics-enabled', module:'clock', standby:false, screenOff:false, volume:32, muted:false,
-    light:50, lightOn:true, color:0, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
+    light:50, lightOn:true, hue:345, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
     usbReady:true, playing:true, hasLyrics:true, metadataAvailable:true, pendingTrack:null, trackIndex:0, progress:0, mediaRemainder:0,
     setupComplete:true, locale:'zh-Hans',faceId:'digital',clockFace:0, temperatureUnit:'C',
     album:0, photoIndex:0, photoPaused:false, photoAt:now, browseAlbum:0,
@@ -109,9 +116,9 @@ export function clockPeriod(s) {
 }
 export function dateText(s) {
   const d=new Date(s.now+s.offsetMs);
-  if(s.dateFormat===2)return d.getFullYear()+'-'+digits(d.getMonth()+1)+'-'+digits(d.getDate());
-  if(s.dateFormat===1)return digits(d.getMonth()+1)+'/'+digits(d.getDate());
-  return new Intl.DateTimeFormat(s.locale || 'zh-Hans',{month:'short',day:'numeric'}).format(d);
+  const parts={yyyy:String(d.getFullYear()),mm:digits(d.getMonth()+1),dd:digits(d.getDate())};
+  const format=dateFormats[s.dateFormat] ?? dateFormats[0];
+  return format.replace(/yyyy|mm|dd/g,key=>parts[key]);
 }
 export function trackName(s) { return trackNames[s.trackIndex] || ''; }
 export function temperatureText(s) {
@@ -146,7 +153,7 @@ export const borderNames=['无边框','氛围光','像素框'];
 export const effects=['呼吸','流光','闪烁','彩虹','波浪','星光','跑马','律动'];
 export const effectIcons=['breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
 export const lightSpeeds=['最慢','慢','中','快','最快'];
-export const dateFormats=['月 日','MM/DD','yyyy-mm-dd'];
+export const dateFormats=['yyyy-mm-dd','dd-mm-yyyy','mm-dd-yyyy','yyyy.mm.dd','dd.mm.yyyy','mm.dd.yyyy','yyyy/mm/dd','dd/mm/yyyy','mm/dd/yyyy'];
 export const screenTimeouts=[0,30,60];
 // Values that used to cycle in place now open a short choice list: the row
 // only shows a chevron, and the list marks the current value.
@@ -168,7 +175,8 @@ export function settingsPanel(s, group=s.settingsGroup) {
     }
     case 'rgb': return [
       {kind:'segment',label:'模式',options:['静态','动态'],index:s.lightMode?1:0},
-      {kind:'swatches',label:'灯光颜色',options:lampColors,index:s.color},
+      {kind:'hue',label:'色相',value:s.hue},
+      {kind:'brightness',label:'亮度',value:s.light},
       {kind:'effects',label:'灯效',options:effects,icons:effectIcons,index:Math.max(0,s.lightEffect-1),on:Boolean(s.lightMode)}];
     case 'system': return [
       {kind:'link',label:'语言'},
@@ -204,7 +212,7 @@ export function menu(s) {
     case 'photoMenu':rows=['我的照片','当前播放',photoModes[photoMode(s)],'照片设置'];break;
     case 'choice': { const c=choices[layer.key]; rows=c.options(s); checked=c.get(s); title=c.title; raw=Boolean(c.raw); break; }
     case 'browseAlbums':rows=albums;break;
-    case 'photoGrid':rows=s.empty?[]:albumPhotos[s.browseAlbum].map((_,i)=>'照片 '+(i+1));checked=s.browseAlbum===s.album?s.photoIndex:-1;break;
+    case 'photoGrid':rows=s.empty?[]:albumPhotos[s.browseAlbum].map(i=>photoNames[i]);checked=s.browseAlbum===s.album?s.photoIndex:-1;break;
     case 'photoSettings':
       rows=['播放速度','幻灯片主题','显示顺序','倒转顺序','显示时钟','显示天气'];
       controls=[{kind:'link',value:secondsLabel(photoSpeed(s))},{kind:'link',choice:'photoTheme'},{kind:'link',choice:'photoOrder'},
@@ -337,10 +345,11 @@ export class DeviceModel {
       if(moved && s.module===next)this.note(modules[next],'module');
       return;
     }
-    // Settings: up and down move between groups (carousel dots); each group is one screen.
+    // Settings: up and down move between groups (carousel dots), wrapping round
+    // like the modules do left and right; each group is one screen.
     if(!layer && s.module==='settings') {
       if(key==='up'||key==='down'){
-        const next=clamp(s.settingsGroup+(key==='up'?1:-1),0,settingGroups.length-1);
+        const next=cycle(s.settingsGroup+(key==='up'?1:-1),settingGroups.length);
         if(next!==s.settingsGroup){s.settingsGroup=next;s.settingsCursor=0;s.overlay=null;}
       }
       if(key==='tap') return this.select(s.settingsCursor);
@@ -392,6 +401,19 @@ export class DeviceModel {
     if(key==='volume')s.muted=false;
     if(key==='light')s.lightOn=true;
   }
+  // Settings sliders follow the finger: `ratio` is the thumb position 0–1 on
+  // the track of row `row` (hue or brightness in the RGB group).
+  slide({row,ratio}={}) {
+    const s=this.state, c=s.module==='settings' && !s.stack.length?settingsPanel(s)[row]:null;
+    if(!c || !Number.isFinite(ratio))return;
+    const r=Math.min(1,Math.max(0,ratio));
+    s.settingsCursor=row;s.lightOn=true;
+    if(c.kind==='hue')s.hue=Math.round(r*359);
+    if(c.kind==='brightness'){
+      const low=this.rules.model?.rangeMin ?? 0, high=this.rules.model?.rangeMax ?? 100;
+      s.light=Math.round(low+r*(high-low));
+    }
+  }
   panelAction(i,part) {
     const s=this.state, controls=settingsPanel(s), c=controls[i];
     if(!c)return;
@@ -407,11 +429,8 @@ export class DeviceModel {
         const dynamic=part===undefined?!s.lightMode:part===1;
         s.lightMode=dynamic?(s.lightEffect||1):0;s.lightOn=true;return;
       }
-      case 'rgb:1':
-        if(part!==undefined && part<lampColors.length){s.color=part;s.lightOn=true;}
-        return;
       // Picking an effect turns dynamic mode on with that effect.
-      case 'rgb:2':
+      case 'rgb:3':
         if(part!==undefined && part<effects.length){s.lightMode=s.lightEffect=part+1;s.lightOn=true;}
         return;
       case 'system:0': return this.open('language');
@@ -576,6 +595,7 @@ export class DeviceModel {
       else if(type==='select' && !s.screenOff)this.select(value);
       else if(type==='command' && !s.screenOff)this.command(value);
       else if(type==='scroll' && !s.screenOff)this.scrollList(Number(value));
+      else if(type==='slider' && !s.screenOff)this.slide(value);
       else this.hardware(type,value);
     }
     if(photoMenuWasOpen && this.state.module==='photo' && !this.state.stack.length)this.state.photoAt=this.state.now;
