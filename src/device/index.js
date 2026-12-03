@@ -2,7 +2,7 @@ import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
 import { playBootSound } from './boot-sound.js';
-import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting } from './model.js';
+import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
@@ -68,6 +68,8 @@ function motionKind(a,b,type,value){
   if(a.page!==b.page)return 'fade';
   // Groups wrap round: follow the swipe, not the index order.
   if(a.group!==b.group)return type==='gesture'&&(value==='up'||value==='down')?value:b.group>a.group?'up':'down';
+  // Photos move with the slideshow theme instead (screen.js PhotoTransition).
+  if(a.content!==b.content && b.module==='photo' && !b.depth)return null;
   if(a.content!==b.content && type==='gesture' && (value==='up'||value==='down'))return value;
   return 'fade';
 }
@@ -186,6 +188,7 @@ export function mountDevice(root,options={}){
       bootSound?.setLevel(s.volume,s.muted);
       if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);
     }else if(bootSound && s.standby){bootSound.stop();bootSound=null;}
+    if(photoMoving(s,Date.now()) && !bootFrame)bootFrame=requestAnimationFrame(bootLoop);
   }
   function render(){
     if(destroyed || !active)return;
@@ -539,20 +542,22 @@ export function mountDevice(root,options={}){
   });
   listen(window,'bartoo:ui-language',()=>{localizeControls();lastSvg='';render();});
   render();
-  // Animated content (pixel works at 125 ms a frame, lyric effects, photo
-  // slideshow themes), also under a manage sheet, ticks at
+  // Animated content (pixel works at 125 ms a frame, lyric effects), also
+  // under a manage sheet, ticks at
   // 100 ms; other pages at 220 ms. Unchanged frames are skipped by render().
   let lastTick=0;
+  // The boot animation and photo slideshow themes run at about 30 fps.
   function bootLoop(){
     bootFrame=0;
-    if(destroyed || !booting(model.state))return;
+    if(destroyed)return;
     const now=Date.now();
+    if(!(booting(model.state) || photoMoving(model.state,now))){if(model.state.photoShift){model.tick(now);render();}return;}
     if(now-lastBoot>=32){lastBoot=now;model.tick(now);render();}
     bootFrame=requestAnimationFrame(bootLoop);
   }
   const timer=setInterval(()=>{
-    if(booting(model.state)){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
-    const s=model.state, top=s.stack.at(-1)?.page, live=(!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics' || s.module==='photo');
+    if(booting(model.state) || photoMoving(model.state,Date.now())){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
+    const s=model.state, top=s.stack.at(-1)?.page, live=(!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics');
     const now=Date.now();if(!live && now-lastTick<220)return;
     lastTick=now;model.tick(now);render();
   },100);

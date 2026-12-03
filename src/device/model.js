@@ -116,7 +116,7 @@ function makeState(now) {
     usbReady:true, playing:true, hasLyrics:true, metadataAvailable:true, pendingTrack:null, trackIndex:0, progress:0, mediaRemainder:0,
     setupComplete:true, locale:'zh-Hans',faceId:'digital',clockFace:0, temperatureUnit:'C',
     album:allAlbum, photoIndex:0, photoPaused:false, photoAt:now, browseAlbum:allAlbum, library:[...photoIds], albumSets:albumSets.map(a=>[...a]), removedFaces:[],
-    photoSpeedMs:null, photoTheme:0, photoOrder:0, photoReverse:false, photoClock:false, photoWeather:false,weatherC:22,
+    photoSpeedMs:null, photoTheme:0, photoShift:null, photoOrder:0, photoReverse:false, photoClock:false, photoWeather:false,weatherC:22,
     category:0, work:[0,0], singleWork:false,pixelDuration:0,pixelBorder:0,pixelAt:now,
     lyricMixed:false,
     lyricTheme:0, empty:false, preset:0, storageFreeMb:86, firmware:'102601', displayBrightness:80, displayTimeout:0, lastTouch:now,
@@ -171,9 +171,14 @@ export function photoOrderFor(s,album=s.album) {
   return s.photoReverse?sequence.reverse():sequence;
 }
 function advancePhoto(s,step) {
-  const sequence=photoOrderFor(s);
+  const sequence=photoOrderFor(s), from=s.photoIndex;
   if(sequence.length)s.photoIndex=sequence[cycle(sequence.indexOf(s.photoIndex)+step,sequence.length)];
+  // The slideshow theme animates the change from the previous photo.
+  if(s.photoIndex!==from)s.photoShift={from,at:s.now,dir:step<0?-1:1};
 }
+// How long a slideshow theme takes to move to the next photo.
+export const photoShiftMs=700;
+export const photoMoving=(s,now=s.now)=>s.module==='photo' && !!s.photoShift && now-s.photoShift.at<photoShiftMs;
 export function workCount(s) { return s.empty && s.category === 0 ? 0 : works[s.category].length; }
 const optionsLabel = {clockMenu:'表盘',pixelMenu:'像素播放',faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认' };
 const enabled = b => b ? '开启' : '关闭';
@@ -188,9 +193,9 @@ export const confirmKinds={
 };
 const newTitles={setupLanguage:'选择语言',photoMenu:'照片',browseAlbums:'选择相簿',photoGrid:'选择照片',photoView:'照片',photoSettings:'照片设置',photoSpeed:'播放速度',pixelDuration:'播放时长',pixelBorder:'播放边框'};
 const secondsLabel=ms=>ms>=60000?'1 分钟':(ms/1000)+' 秒';
-// Slideshow themes: six popular looks, each with its own looping background
-// drawn in code around the photo (screen.js PhotoTheme).
-export const photoThemes=['拍立得','胶片','霓虹','黑胶','音浪','极光'];
+// Slideshow themes: how the full-screen photo moves to the next one, like the
+// iPhone's slideshow themes but without zooming (screen.js PhotoTransition).
+export const photoThemes=['溶解','推移','滑入','擦除','百叶窗','像素化'];
 export const photoOrders=['顺序播放','打乱顺序'];
 // Photo play modes on the overlay's third key, like a music player: single
 // (repeat one photo), loop through the album, shuffle. Tapping cycles them.
@@ -647,6 +652,7 @@ export class DeviceModel {
     if(!Number.isFinite(now)) return;
     const s=this.state, dt=Math.max(0,now-s.now);s.now=now;
     if(s.overlay && now>=s.overlay.until)s.overlay=null;
+    if(s.photoShift && now-s.photoShift.at>=photoShiftMs)s.photoShift=null;
     if(s.bootAt!=null && now-s.bootAt>=bootMs){s.bootAt=null;s.lastTouch=now;s.photoAt=now;s.pixelAt=now;}
     if(!s.standby && (s.sleepAt && now>=s.sleepAt))this.power(true);
     const d=new Date(now+s.offsetMs);

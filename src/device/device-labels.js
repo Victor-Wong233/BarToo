@@ -4,12 +4,12 @@ export const languageColumns = ["en","zh-Hans","zh-Hant","ja","de","th","ru","ko
 
 export const deviceLabels = {
   "混合效果": ["Mixed", "混合效果", "混合效果", "ミックス", "Gemischt", "ผสม", "Микс", "믹스", "Kết hợp", "Mixte", "Karışık", "Mixto", "Misto", "Campuran", "Misto", "Мікс", "Blandat", "Blandet", "Mieszany"],
-  "拍立得": ["Instant", "拍立得", "拍立得", "インスタント", "Sofortbild", "โพลารอยด์", "Моментальное", "인스턴트", "Ảnh lấy liền", "Instantané", "Anlık", "Instantánea", "Instantânea", "Instan", "Istantanea", "Миттєве", "Direktbild", "Øjebliksbillede", "Natychmiastowe"],
-  "胶片": ["Film", "胶片", "膠片", "フィルム", "Film", "ฟิล์ม", "Плёнка", "필름", "Phim", "Pellicule", "Film", "Película", "Filme", "Film", "Pellicola", "Плівка", "Film", "Film", "Klisza"],
-  "霓虹": ["Neon", "霓虹", "霓虹", "ネオン", "Neon", "นีออน", "Неон", "네온", "Neon", "Néon", "Neon", "Neón", "Néon", "Neon", "Neon", "Неон", "Neon", "Neon", "Neon"],
-  "黑胶": ["Vinyl", "黑胶", "黑膠", "レコード", "Vinyl", "แผ่นเสียง", "Винил", "바이닐", "Đĩa than", "Vinyle", "Plak", "Vinilo", "Vinil", "Vinil", "Vinile", "Вініл", "Vinyl", "Vinyl", "Winyl"],
-  "音浪": ["Wave", "音浪", "音浪", "サウンド波", "Klangwelle", "คลื่นเสียง", "Звук. волна", "사운드 웨이브", "Sóng nhạc", "Onde", "Ses dalgası", "Onda", "Onda", "Gelombang", "Onda", "Хвиля", "Ljudvåg", "Lydbølge", "Fala"],
-  "极光": ["Aurora", "极光", "極光", "オーロラ", "Polarlicht", "แสงเหนือ", "Сияние", "오로라", "Cực quang", "Aurore", "Kutup ışığı", "Aurora", "Aurora", "Aurora", "Aurora", "Сяйво", "Norrsken", "Nordlys", "Zorza"],
+  "溶解": ["Dissolve", "溶解", "溶解", "ディゾルブ", "Überblenden", "ละลาย", "Растворение", "디졸브", "Hòa tan", "Fondu", "Çözülme", "Disolver", "Dissolver", "Larut", "Dissolvenza", "Розчинення", "Upplösning", "Opløsning", "Przenikanie"],
+  "推移": ["Push", "推移", "推移", "プッシュ", "Schieben", "ผลัก", "Сдвиг", "밀기", "Đẩy", "Pousser", "İtme", "Empujar", "Empurrar", "Dorong", "Spinta", "Зсув", "Skjut", "Skub", "Pchnięcie"],
+  "滑入": ["Slide", "滑入", "滑入", "スライド", "Gleiten", "เลื่อน", "Наплыв", "슬라이드", "Trượt", "Glisser", "Kaydırma", "Deslizar", "Deslizar", "Geser", "Scorri", "Наплив", "Glid", "Glid", "Wsuń"],
+  "擦除": ["Wipe", "擦除", "擦除", "ワイプ", "Wischen", "กวาด", "Шторка", "와이프", "Quét", "Balayage", "Silme", "Barrido", "Varrer", "Sapu", "Tendina", "Шторка", "Torka", "Visk", "Wycieranie"],
+  "百叶窗": ["Blinds", "百叶窗", "百葉窗", "ブラインド", "Jalousie", "มู่ลี่", "Жалюзи", "블라인드", "Rèm", "Stores", "Jaluzi", "Persianas", "Persianas", "Tirai", "Veneziane", "Жалюзі", "Persienn", "Persienne", "Żaluzje"],
+  "像素化": ["Pixelate", "像素化", "像素化", "ピクセル化", "Verpixeln", "พิกเซล", "Пикселы", "픽셀화", "Điểm ảnh", "Pixeliser", "Pikselleştir", "Pixelar", "Pixelizar", "Piksel", "Pixel", "Пікселі", "Pixla", "Pixeler", "Pikseloza"],
   "当前为 24 小时制": ["Now 24-hour", "当前为 24 小时制", "目前為 24 小時制", "24時間表示", "Jetzt 24 Std.", "ตอนนี้ 24 ชม.", "Сейчас 24 ч", "현재 24시간제", "Đang 24 giờ", "Format 24 h", "Şu an 24 saat", "Ahora 24 h", "Agora 24 h", "Kini 24 jam", "Ora 24 ore", "Зараз 24 год", "Nu 24 tim", "Nu 24 timer", "Teraz 24 h"],
   "当前为 12 小时制": ["Now 12-hour", "当前为 12 小时制", "目前為 12 小時制", "12時間表示", "Jetzt 12 Std.", "ตอนนี้ 12 ชม.", "Сейчас 12 ч", "현재 12시간제", "Đang 12 giờ", "Format 12 h", "Şu an 12 saat", "Ahora 12 h", "Agora 12 h", "Kini 12 jam", "Ora 12 ore", "Зараз 12 год", "Nu 12 tim", "Nu 12 timer", "Teraz 12 h"],
   "律动光柱": ["EQ bars", "律动光柱", "律動光柱", "EQバー", "EQ-Balken", "แท่ง EQ", "Полосы EQ", "EQ 바", "Cột EQ", "Barres EQ", "EQ çubuk", "Barras EQ", "Barras EQ", "Batang EQ", "Barre EQ", "Смуги EQ", "EQ-staplar", "EQ-søjler", "Słupki EQ"],

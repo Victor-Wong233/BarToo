@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -116,89 +116,51 @@ function Empty({title,hint,icon='photo',hue=tone.muted}) {
     <${Text} x=${80} y=${98} value=${hint} fill=${tone.muted} anchor="middle" maxWidth=${144}/>`;
 }
 
-// Slideshow themes: six popular looks, each a looping background drawn in
-// code around the photo, in the speaker's neon palette. Everything is a
+// Slideshow themes: how the full-screen photo moves to the next one, like
+// the iPhone's slideshow themes but flat (no zooming or 3D). Each is a
 // function of the clock, so a frame always looks the same.
-//   0 Instant: a white instant-photo card bobbing over drifting confetti
-//   1 Film: the photo in a film frame, sprocket holes running past
-//   2 Neon: a pink and cyan frame with a light chasing round it over a
-//     pulsing grid
-//   3 Vinyl: the photo as a record sleeve, a spinning record sliding out
-//   4 Wave: the photo over an equaliser of bouncing bars and its reflection
-//   5 Aurora: the photo floating over flowing aurora bands
-const themeNeon=['#ff3dbb','#8a5cff','#2de2ff','#ffd23f'];
-const loop=(v,n)=>((v%n)+n)%n;
-function PhotoTheme({s,id}) {
-  const t=s.now ?? 0;
+//   0 Dissolve: the new photo fades in over the old one
+//   1 Push: the new photo pushes the old one out, in the swipe direction
+//   2 Slide: the new photo slides in over the old one, which stays put
+//   3 Wipe: a bright edge sweeps across and leaves the new photo behind it
+//   4 Blinds: eight 16 px horizontal slats turn open onto the new photo
+//   5 Pixel: 16 px blocks of the new photo appear in a scattered order
+const blockOrder=Array.from({length:80},(_,k)=>(k*37+11)%80);
+const ease=p=>p<.5?4*p*p*p:1-(-2*p+2)**3/2;
+function PhotoTransition({s,id}) {
+  const shift=s.photoShift, list=albumList(s), from=shift?list[shift.from]:undefined;
+  if(!photoMoving(s) || from===undefined || from===id)return html`<${PhotoImage} id=${id}/>`;
+  const p=ease(Math.min(1,Math.max(0,(s.now-shift.at)/photoShiftMs))), dir=shift.dir;
+  // Every frame gets its own clip id: several screens can share one page.
+  const key='ph-move-'+(s.photoTheme ?? 0)+'-'+id+'-'+Math.round(p*1000);
+  const clip=rects=>html`<clipPath id=${key}>${rects}</clipPath>`;
+  const old=html`<${PhotoImage} id=${from}/>`;
   switch(s.photoTheme ?? 0){
     case 1: {
-      const holes=[], shift=loop(t*0.03,12);
-      for(let k=-1;k<15;k++)for(const y of [17,105])holes.push(html`<${Rect} x=${Math.round(k*12-shift)} y=${y} w=${6} h=${6} fill="#d8d2c4" r=${1}/>`);
-      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#08080a"/><${Rect} x=${0} y=${12} w=${160} h=${104} fill="#1c1a17"/>
-        ${holes}
-        <${PhotoImage} id=${id} x=${34} y=${28} w=${92} h=${72}/><rect x="33.5" y="27.5" width="93" height="73" fill="none" stroke="#3a362f"/>`;
+      const y=Math.round(128*p)*dir;
+      return html`<g transform=${'translate(0 '+(-y)+')'}>${old}</g><g transform=${'translate(0 '+(dir*128-y)+')'}><${PhotoImage} id=${id}/></g>`;
     }
     case 2: {
-      const pulse=0.5+0.5*Math.sin(t/400), lines=[];
-      for(let x=0;x<160;x+=10)lines.push(html`<${Rect} x=${x} y=${0} w=${1} h=${128} fill="#8a5cff" opacity=${(0.08+0.1*pulse).toFixed(2)}/>`);
-      for(let y=4;y<128;y+=10)lines.push(html`<${Rect} x=${0} y=${y} w=${160} h=${1} fill="#8a5cff" opacity=${(0.08+0.1*pulse).toFixed(2)}/>`);
-      // A light runs round the frame (perimeter 2 × (104 + 84)).
-      const x0=28,y0=22,w=104,h=84,per=2*(w+h), dots=[];
-      for(let k=0;k<14;k++){
-        let d=loop(t*0.12-k*2,per), x, y;
-        if(d<w){x=x0+d;y=y0;}else if((d-=w)<h){x=x0+w;y=y0+d;}else if((d-=h)<w){x=x0+w-d;y=y0+h;}else{d-=w;x=x0;y=y0+h-d;}
-        dots.push(html`<${Rect} x=${Math.round(x)-1} y=${Math.round(y)-1} w=${3} h=${3} fill=${k<3?'#ffffff':'#2de2ff'} opacity=${(1-k/14).toFixed(2)}/>`);
-      }
-      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#0a0820"/>${lines}
-        <rect x="25.5" y="19.5" width="109" height="89" fill="none" stroke="#2de2ff" opacity=${(0.4+0.4*pulse).toFixed(2)}/>
-        <rect x="27" y="21" width="106" height="86" fill="none" stroke="#ff3dbb" stroke-width="2"/>
-        <${PhotoImage} id=${id} x=${30} y=${24} w=${100} h=${80}/>${dots}`;
+      const y=Math.round(128*(1-p))*dir;
+      return html`${old}<g transform=${'translate(0 '+y+')'}><${Rect} x=${0} y=${dir>0?-2:128} w=${160} h=${2} fill="#000" opacity=".45"/><${PhotoImage} id=${id}/></g>`;
     }
     case 3: {
-      const a=t/1000*Math.PI*0.9, out=Math.round(8*Math.sin(t/1600)), cx=98+out, cy=64;
-      const grooves=[40,34,28,22].map(r=>html`<circle cx=${cx} cy=${cy} r=${r} fill="none" stroke="#2a2a2e"/>`);
-      const sheen=[0,Math.PI].map(o=>html`<line x1=${(cx+Math.cos(a+o)*14).toFixed(1)} y1=${(cy+Math.sin(a+o)*14).toFixed(1)} x2=${(cx+Math.cos(a+o)*42).toFixed(1)} y2=${(cy+Math.sin(a+o)*42).toFixed(1)} stroke="#5a5a64" stroke-width="2"/>`);
-      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#140d0a"/>
-        <circle cx=${cx} cy=${cy} r="46" fill="#0c0c0e"/>${grooves}${sheen}
-        <circle cx=${cx} cy=${cy} r="11" fill="#ff3dbb"/><circle cx=${cx} cy=${cy} r="2" fill="#140d0a"/>
-        <${Rect} x=${12} y=${22} w=${86} h=${86} fill="#000" opacity=".5"/>
-        <${PhotoImage} id=${id} x=${10} y=${20} w=${84} h=${84}/>`;
+      const w=Math.round(162*p), x=dir>0?0:160-w, edge=dir>0?w-2:160-w;
+      return html`${old}${clip(html`<rect x=${x} y="0" width=${w} height="128"/>`)}<g clip-path=${'url(#'+key+')'}><${PhotoImage} id=${id}/></g>
+        <${Rect} x=${edge} y=${0} w=${2} h=${128} fill="#ffffff" opacity=".9"/>`;
     }
     case 4: {
-      const bars=[];
-      for(let k=0;k<20;k++){
-        const h=Math.round(6+28*Math.abs(Math.sin(k*0.7+t/260)*Math.cos(k*0.23-t/410))), c=themeNeon[k%3===0?0:k%3===1?1:2], x=1+k*8;
-        bars.push(html`<${Rect} x=${x} y=${116-h} w=${6} h=${h} fill=${c}/><${Rect} x=${x} y=${118} w=${6} h=${Math.min(10,Math.round(h/3))} fill=${c} opacity=".3"/>`);
-      }
-      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#070611"/>${bars}<${Rect} x=${0} y=${116} w=${160} h=${1} fill="#2de2ff" opacity=".5"/>
-        <${PhotoImage} id=${id} x=${35} y=${6} w=${90} h=${72}/>`;
+      const slats=[];
+      const h=Math.round(16*p);
+      for(let k=0;k<8 && h;k++)slats.push(html`<rect x="0" y=${dir>0?k*16:k*16+16-h} width="160" height=${h}/>`);
+      return html`${old}${clip(slats)}<g clip-path=${'url(#'+key+')'}><${PhotoImage} id=${id}/></g>`;
     }
     case 5: {
-      const cells=[];
-      for(let j=0;j<32;j++)for(let i=0;i<40;i++){
-        const x=i*4, y=j*4, crest=64+Math.sin(x*0.04+t/900)*26+Math.sin(x*0.09-t/700)*8;
-        const b=Math.exp(-((y-crest)**2)/(2*22*22));
-        if(b<0.06)continue;
-        const u=loop(i/40*0.7+t/6000,1)*3, c=themeNeon[Math.floor(u)%3];
-        cells.push(html`<${Rect} x=${x} y=${y} w=${4} h=${4} fill=${c} opacity=${(b*0.7).toFixed(2)}/>`);
-      }
-      const bob=Math.round(2*Math.sin(t/700));
-      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#060818"/>${cells}
-        <${Rect} x=${32} y=${27+bob} w=${100} h=${80} fill="#000" opacity=".4" r=${3}/>
-        <${PhotoImage} id=${id} x=${30} y=${24+bob} w=${100} h=${80} r=${3}/>`;
+      const n=Math.round(80*p), cells=blockOrder.slice(0,n).map(k=>html`<rect x=${(k%10)*16} y=${Math.floor(k/10)*16} width="16" height="16"/>`);
+      return html`${old}${clip(cells)}<g clip-path=${'url(#'+key+')'}><${PhotoImage} id=${id}/></g>`;
     }
-    default: {
-      const bits=[];
-      for(let k=0;k<26;k++){
-        const x=(k*37)%156, y=Math.round(loop(k*53-t*0.018*(1+k%3),140))-8;
-        bits.push(html`<${Rect} x=${x} y=${y} w=${k%4?2:3} h=${k%4?2:3} fill=${themeNeon[k%4]} opacity=".8"/>`);
-      }
-      const bob=Math.round(2*Math.sin(t/900));
-      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#1a1426"/>${bits}
-        <${Rect} x=${33} y=${15+bob} w=${98} h=${104} fill="#000" opacity=".35" r=${2}/>
-        <${Rect} x=${31} y=${12+bob} w=${98} h=${104} fill="#f6f2ea" r=${2}/>
-        <${PhotoImage} id=${id} x=${35} y=${16+bob} w=${90} h=${72}/>`;
-    }
+    default:
+      return html`${old}<g opacity=${p.toFixed(2)}><${PhotoImage} id=${id}/></g>`;
   }
 }
 
@@ -207,7 +169,7 @@ function Photo({s}) {
   const i=albumList(s)[s.photoIndex];
   const time=[clockText(s),clockPeriod(s)].filter(Boolean).join(' ');
   const caption=say(s,albums[s.album]), count=(s.photoIndex+1)+'/'+photoCount(s);
-  return html`<g data-photo-position=${count} data-photo=${photoNames[i]} data-photo-theme=${s.photoTheme}><${PhotoTheme} s=${s} id=${i}/></g>
+  return html`<g data-photo-position=${count} data-photo=${photoNames[i]} data-photo-theme=${s.photoTheme}><${PhotoTransition} s=${s} id=${i}/></g>
     ${s.photoClock?html`<${Glass} x=${4} y=${4} w=${Math.min(126,Math.max(50,textWidth(time)+12))} h=${20} r=${10}/><${Text} x=${10} y=${19} value=${time} maxWidth=${116}/>`:null}
     ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
     <desc>${caption+' '+count}</desc>`;
