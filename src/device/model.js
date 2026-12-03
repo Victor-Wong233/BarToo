@@ -16,12 +16,16 @@ export const pixelDurations=[0,3000,5000,10000,15000,30000,60000];
 // screen-shaped (5:4) 50 × 40 stacked previews, 2 × 2 without names, switched
 // up and down with carousel dots; an album's photos are a 3 × 3 grid of
 // 44 × 30 crops, nine fully on screen with even gaps, scrolling with the bar.
-export const gridPages=new Set(['photoGrid','browseAlbums']);
-export const gridSpecs={browseAlbums:{columns:2,width:50,height:40,gapX:16,gapY:8,left:20,top:7,perPage:4},photoGrid:{columns:3,width:44,height:30,gapX:5,gapY:4,left:9,top:2}};
-export const albumPage=(s,layer=s.stack.at(-1))=>Math.floor((layer?.cursor ?? 0)/gridSpecs.browseAlbums.perPage);
+export const gridPages=new Set(['photoGrid','browseAlbums','pixelBorder']);
+export const gridSpecs={browseAlbums:{columns:2,width:50,height:40,gapX:16,gapY:8,left:20,top:7,perPage:4},photoGrid:{columns:3,width:44,height:30,gapX:5,gapY:4,left:9,top:2},
+  // Play border: the same 2 × 2 screen-shaped previews as Choose album, without the stacked cards.
+  pixelBorder:{columns:2,width:50,height:40,gapX:16,gapY:12,left:20,top:5,perPage:4}};
+/** Grid pages that turn whole screens of four with up and down. */
+export const pagedGrids=new Set(['browseAlbums','pixelBorder']);
+export const albumPage=(s,layer=s.stack.at(-1))=>Math.floor((layer?.cursor ?? 0)/(gridSpecs[layer?.page]?.perPage ?? gridSpecs.browseAlbums.perPage));
 // Pages that never scroll under the finger: overlays, popups and pages that
 // switch whole screens.
-export const fixedPages=new Set(['photoMenu','photoView','confirm','browseAlbums']);
+export const fixedPages=new Set(['photoMenu','photoView','confirm','browseAlbums','pixelBorder']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
 // The header is a 24 px band; rows start 2 px under it with a 2 px gap between
 // them, so three rows fill the 102 px below with the same space top and bottom.
@@ -36,13 +40,15 @@ export function listGeometry(s,page,count) {
   const lines=fixedPages.has(page)?0:Math.ceil(count/columns), content=Math.max(0,lines*pitch-(lines?pitch-row:0));
   return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport),cell:spec};
 }
-const moduleSettings={clock:'clockSettings',photo:'photoSettings',pixel:'pixelSettings',lyrics:'lyricSettings'};
+// Pixel keeps its options on its own page (no gear): the source segment, play
+// time and border sit in the first-level list.
+const moduleSettings={clock:'clockSettings',photo:'photoSettings',lyrics:'lyricSettings'};
 // Photos open a local overlay over the content: four icons, no title; a tap
 // on blank space closes it. Pages that have module settings use the standard
 // header instead: back at the left, the title centred, the gear at the right.
 export const popupPages=new Set(['photoMenu','confirm']);
 /** Pages whose header carries the settings gear at the top right. */
-export const gearPages=new Set(['faces','categories','themes']);
+export const gearPages=new Set(['faces','themes']);
 const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'themes'};
 // Albums work like the iPhone's: named albums hold some of the photos, three
 // of them start empty, and the last album, All photos, holds every photo on
@@ -88,6 +94,10 @@ const trackNames = ['夜航', '窗边', '归途'];
 const clamp = (n, min=0, max=100) => Math.min(max, Math.max(min, n));
 const cycle = (n, size) => size ? (n % size + size) % size : 0;
 const digits = n => String(n).padStart(2, '0');
+// Boot animation length: 240 frames of 30 ms, like the reference clip.
+export const bootMs=7200, bootFrameMs=30;
+/** True while the boot animation plays after a long press from standby. */
+export const booting=s=>s.bootAt!=null && s.now-s.bootAt<bootMs;
 export const holdSeconds = rules => ((rules?.powerHoldMs ?? 1000)/1000).toLocaleString('zh-CN', {maximumFractionDigits:3});
 export function dialRatio(s,value) {
   const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
@@ -96,7 +106,7 @@ export function dialRatio(s,value) {
 const newTimer = (hour) => ({ enabled:false, hour, minute:0, days:[0,1,2,3,4,5,6], last:'' });
 function makeState(now) {
   return {
-    now, region:'lyrics-enabled', module:'clock', standby:false, screenOff:false, volume:32, muted:false,
+    now, bootAt:null, region:'lyrics-enabled', module:'clock', standby:false, screenOff:false, volume:32, muted:false,
     light:50, lightOn:true, hue:345, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
     usbReady:true, playing:true, hasLyrics:true, metadataAvailable:true, pendingTrack:null, trackIndex:0, progress:0, mediaRemainder:0,
     setupComplete:true, locale:'zh-Hans',faceId:'digital',clockFace:0, temperatureUnit:'C',
@@ -171,7 +181,7 @@ export const confirmKinds={
   reset:{text:'将清除本机模拟设置',action:'继续',danger:true},
   confirmReset:{text:'再次确认恢复出厂？',action:'恢复出厂',danger:true}
 };
-const newTitles={setupLanguage:'选择语言',clockSettings:'表盘设置',photoMenu:'照片',browseAlbums:'选择相簿',photoGrid:'选择照片',photoView:'照片',photoSettings:'照片设置',photoSpeed:'播放速度',categories:'像素播放',pixelSettings:'像素设置',pixelDuration:'播放时长',pixelBorder:'播放边框',lyricSettings:'歌词设置'};
+const newTitles={setupLanguage:'选择语言',clockSettings:'表盘设置',photoMenu:'照片',browseAlbums:'选择相簿',photoGrid:'选择照片',photoView:'照片',photoSettings:'照片设置',photoSpeed:'播放速度',categories:'像素播放',pixelDuration:'播放时长',pixelBorder:'播放边框',lyricSettings:'歌词设置'};
 const secondsLabel=ms=>ms>=60000?'1 分钟':(ms/1000)+' 秒';
 export const photoThemes=['原图','相框'];
 export const photoOrders=['顺序播放','打乱顺序'];
@@ -181,7 +191,8 @@ export const photoModes=['单张播放','循环播放','随机播放'];
 export const photoMode=s=>s.photoPaused?0:s.photoOrder===1?2:1;
 // Pixel art fills a centred 128 × 128 square; the border fills the 16 px
 // columns on either side.
-export const borderNames=['无边框','氛围光','像素框'];
+// Eight play borders, shown as previews without names; the first is none.
+export const borderNames=['无边框','氛围光','像素框','霓虹双线','扫描线','流光渐变','像素砖块','律动光柱'];
 export const effects=['呼吸','流光','闪烁','彩虹','波浪','星光','跑马','律动'];
 export const effectIcons=['breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
 export const lightSpeeds=['最慢','慢','中','快','最快'];
@@ -192,8 +203,7 @@ export const screenTimeouts=[0,30,60];
 export const choices={
   dateFormat:{title:'日期格式',options:()=>dateFormats,get:s=>s.dateFormat,set:(s,i)=>{s.dateFormat=i;}},
   temperatureUnit:{title:'温度单位',raw:true,options:()=>['°C','°F'],get:s=>s.temperatureUnit==='F'?1:0,set:(s,i)=>{s.temperatureUnit=i?'F':'C';}},
-  photoTheme:{title:'幻灯片主题',options:()=>photoThemes,get:s=>s.photoTheme,set:(s,i)=>{s.photoTheme=i;}},
-  photoOrder:{title:'显示顺序',options:()=>photoOrders,get:s=>s.photoOrder,set:(s,i)=>{s.photoOrder=i;}}
+  photoTheme:{title:'幻灯片主题',options:()=>photoThemes,get:s=>s.photoTheme,set:(s,i)=>{s.photoTheme=i;}}
 };
 const presetName=s=>(s.rules?.soundPresets || presets)[s.preset];
 const photoSpeed=s=>s.photoSpeedMs ?? s.rules?.model?.photoIntervalMs ?? 5000;
@@ -248,18 +258,20 @@ export function menu(s) {
     // Inside an album the header shows its name and, at the right, the
     // multi-select key; picked photos are kept on the layer.
     case 'photoGrid':rows=albumList(s,s.browseAlbum).map(i=>photoNames[i]);title=albums[s.browseAlbum];break;
-    case 'photoView':rows=['从此张播放','删除照片'];title=albums[s.browseAlbum];break;
+    case 'photoView':rows=['返回','从此张播放','删除照片'];title=albums[s.browseAlbum];break;
     case 'confirm': rows=['取消',confirmKinds[layer.key].action]; title=confirmKinds[layer.key].text; break;
     case 'photoSettings':
-      rows=['播放速度','幻灯片主题','显示顺序','倒转顺序','显示时钟','显示天气'];
-      controls=[{kind:'link',value:secondsLabel(photoSpeed(s))},{kind:'link',choice:'photoTheme'},{kind:'link',choice:'photoOrder'},
+      // The play order is set on the photo overlay (single / loop / shuffle).
+      rows=['播放速度','幻灯片主题','倒转顺序','显示时钟','显示天气'];
+      controls=[{kind:'link',value:secondsLabel(photoSpeed(s))},{kind:'link',choice:'photoTheme'},
         {kind:'switch',on:s.photoReverse},{kind:'switch',on:s.photoClock},{kind:'switch',on:s.photoWeather}];
       break;
     case 'photoSpeed':rows=photoSpeeds.map(secondsLabel);checked=photoSpeeds.indexOf(photoSpeed(s));break;
-    case 'categories':rows=categories;checked=s.singleWork?-1:s.category;break;
-    case 'pixelSettings':
-      rows=['播放时长','播放边框'];
-      controls=[{kind:'link',value:s.pixelDuration?secondsLabel(pixelDurations[s.pixelDuration]):'播放一遍'},{kind:'link',value:borderNames[s.pixelBorder]}];
+    // Pixel play: the source is a two-way segment like RGB static / dynamic,
+    // then play time and border as links.
+    case 'categories':
+      rows=['播放来源','播放时长','播放边框'];
+      controls=[{kind:'segment',options:categories,index:s.category},{kind:'link',value:s.pixelDuration?secondsLabel(pixelDurations[s.pixelDuration]):'播放一遍'},{kind:'link'}];
       break;
     case 'pixelDuration':rows=pixelDurations.map(n=>n?secondsLabel(n):'播放一遍');checked=s.pixelDuration;break;
     case 'pixelBorder':rows=borderNames;checked=s.pixelBorder;break;
@@ -352,6 +364,7 @@ export class DeviceModel {
   }
   power(standby) {
     const s=this.state;
+    s.bootAt=null;
     s.standby=standby; s.screenOff=false; s.playing=false; s.overlay=null; s.powerStarted=null;
     s.lastTouch=s.now; s.photoAt=s.now; s.event=standby?'已进入待机':'已唤醒设备';
     if(standby) {s.sleepAt=0;s.pendingTrack=null;}
@@ -402,11 +415,12 @@ export class DeviceModel {
       if((key==='up'||key==='down') && list.length){layer.index=cycle(layer.index+(key==='up'?1:-1),list.length);s.levelAt=s.now;}
       return;
     }
-    // Choose album turns whole screens of four: up and down move a page.
-    if(m && m.page==='browseAlbums') {
+    // Choose album and the play borders turn whole screens of four: up and
+    // down move a page.
+    if(m && pagedGrids.has(m.page)) {
       if(key==='tap') return this.select(m.cursor);
       if(key==='up'||key==='down'){
-        const per=gridSpecs.browseAlbums.perPage, pages=Math.ceil(m.rows.length/per);
+        const per=gridSpecs[m.page].perPage, pages=Math.ceil(m.rows.length/per);
         const next=clamp(albumPage(s)+(key==='up'?1:-1),0,pages-1);
         if(next!==albumPage(s)){layer.cursor=next*per;layer.keyed=true;s.levelAt=s.now;}
       }
@@ -418,7 +432,7 @@ export class DeviceModel {
       return;
     }
     if(key==='tap') return this.open(modulePicker[s.module]);
-    if(key==='hold') return this.open(s.module==='photo'?'albums':moduleSettings[s.module]);
+    if(key==='hold') return this.open(s.module==='photo'?'albums':moduleSettings[s.module] ?? modulePicker[s.module]);
     if(key!=='up' && key!=='down') return;
     const step=key==='up'?1:-1;
     // Content pages show the same-level position rail briefly after a switch.
@@ -452,6 +466,9 @@ export class DeviceModel {
     // A settings row can hold several targets: `part:<row>:<target>`.
     const part=/^part:(\d+):(\d+)$/.exec(key);
     if(part && m.page==='settings')return this.panelAction(Number(part[1]),Number(part[2]));
+    if(part && m.page==='categories' && part[1]==='0' && Number(part[2])<categories.length){
+      s.category=Number(part[2]);s.singleWork=false;s.pixelAt=s.now;layer.cursor=0;
+    }
   }
   step(key,direction) {
     const s=this.state, low=this.rules.model?.rangeMin ?? 0, high=this.rules.model?.rangeMax ?? 100;
@@ -537,21 +554,22 @@ export class DeviceModel {
         if(layer.selecting){layer.picked=layer.picked.includes(id)?layer.picked.filter(x=>x!==id):[...layer.picked,id];return;}
         return this.open('photoView',null,{index:i,sheet:true});
       }
-      // Single photo sheet: play the album from this photo, or delete it.
+      // Single photo sheet: back to the album, play the album from this photo, or delete it.
       case 'photoView': {
         const layer=s.stack.at(-1);
-        if(i===1)return this.open('confirm','deletePhoto',{photo:albumList(s,s.browseAlbum)[layer.index]});
+        if(i===0)return pop();
+        if(i===2)return this.open('confirm','deletePhoto',{photo:albumList(s,s.browseAlbum)[layer.index]});
         s.album=s.browseAlbum;s.photoIndex=layer.index;s.photoPaused=false;s.photoAt=s.now;return done();
       }
       case 'albums':s.album=i;s.photoIndex=photoOrderFor(s)[0];s.photoAt=s.now;return done(albums[i]);
       case 'photoSettings':
         if(i===0)return this.open('photoSpeed');
-        if(i===1||i===2)return this.open('choice',i===1?'photoTheme':'photoOrder');
-        {const key=['photoReverse','photoClock','photoWeather'][i-3];s[key]=!s[key];return;}
+        if(i===1)return this.open('choice','photoTheme');
+        {const key=['photoReverse','photoClock','photoWeather'][i-2];s[key]=!s[key];return;}
       case 'photoSpeed':s.photoSpeedMs=photoSpeeds[i];s.photoAt=s.now;return pop();
       case 'categories':
-        s.category=i;s.singleWork=false;s.pixelAt=s.now;return done();
-      case 'pixelSettings':return this.open(i?'pixelBorder':'pixelDuration');
+        if(i===0){s.category=s.category?0:1;s.singleWork=false;s.pixelAt=s.now;return;}
+        return this.open(i===1?'pixelDuration':'pixelBorder');
       case 'pixelDuration':case 'pixelBorder':s[page]=i;s.pixelAt=s.now;return pop();
       case 'lyricSettings':s.lyricMixed=Boolean(i);return;
       case 'works':if(workCount(s)){s.work[s.category]=i;s.pixelAt=s.now;s.singleWork=true;}return done();
@@ -615,14 +633,17 @@ export class DeviceModel {
         if(s.lyricMixed)s.lyricTheme=cycle(s.lyricTheme+1,themes.length);
         this.note(type==='next'?'下一首':'上一首','track',type);
         s.hasLyrics=false;s.pendingTrack=s.metadataAvailable?{at:s.now+440,action:s.overlay}:null;return;
-      case 'powerShort':if(s.standby)return this.power(false);return this.note('按住约 '+holdSeconds(this.rules)+' 秒待机','power');
-      case 'powerHold':if(!s.standby)return this.power(true);return;
+      case 'powerShort':if(booting(s))return;if(s.standby)return this.power(false);return this.note('按住约 '+holdSeconds(this.rules)+' 秒待机','power');
+      // Holding power in standby starts the device: the boot animation plays
+      // first, then the clock. A short press still wakes it at once.
+      case 'powerHold':if(s.standby){this.power(false);s.bootAt=s.now;return;}if(booting(s))return;return this.power(true);
     }
   }
   tick(now) {
     if(!Number.isFinite(now)) return;
     const s=this.state, dt=Math.max(0,now-s.now);s.now=now;
     if(s.overlay && now>=s.overlay.until)s.overlay=null;
+    if(s.bootAt!=null && now-s.bootAt>=bootMs){s.bootAt=null;s.lastTouch=now;s.photoAt=now;s.pixelAt=now;}
     if(!s.standby && (s.sleepAt && now>=s.sleepAt))this.power(true);
     const d=new Date(now+s.offsetMs);
     for(const [name,off] of [['powerOffTimer',true],['powerOnTimer',false]]) {
@@ -698,7 +719,7 @@ export class DeviceModel {
     } else if(type==='externalPlayback'){
       if(typeof value==='boolean' && canControlPlayback(s))s.playing=value;
     } else if(type==='powerShort'||type==='powerHold')this.hardware(type,value);
-    else if(!s.standby) {
+    else if(!s.standby && !booting(s)) {
       if(type==='module')this.changeModule(value);
       else if(type==='gesture')this.gesture(value);
       else if(type==='select' && !s.screenOff)this.select(value);

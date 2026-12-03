@@ -8,6 +8,8 @@ The 12 px LCD strike `public/fonts/bartoo-lcd-12.bin` is derived from Fusion Pix
 
 The six sample photos in `src/device/photos/` (160 × 128, reduced to 256-colour PNG without metadata) were supplied by the project owner for the simulator's photo module.
 
+The Divoom wordmark in the boot animation (`src/device/lcd/boot.js`) is redrawn as a pixel bitmap from artwork supplied by the project owner, without the registered mark. Divoom is a trademark of its owner; the wordmark is not covered by the project's code license.
+
 The QR renderer uses the MIT-licensed [node-qrcode](https://github.com/soldair/node-qrcode) package. The lockfile pins JavaScript dependencies. The desktop production build includes the notices for bundled dependencies in `licenses/dependencies.md`. Development-only tools keep their own notices in their installed packages.
 
 The distributable site includes the project license at `licenses/BarToo.txt` and the [additional QR upstream notices](public/licenses/qr-notices.txt).

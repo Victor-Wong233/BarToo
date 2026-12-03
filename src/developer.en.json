@@ -196,8 +196,8 @@
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "8beb07c6",
-    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a rounded, translucent sheet inset 7 px from the sides and 6 px from the top, which drops in from slightly above while growing and fading in, and fades out on close; inside, a row of four large monochrome pixel icons (album as stacked photos, play this album as a photo with a play badge at the bottom right, play mode, and settings as a gear) in one filled style with 2 px strokes and rounded corners, with no backing tile, no text and no selected mark. Like a music player, the play mode cycles through single, loop and shuffle, and the icon shows the current mode; after a change the overlay stays open, the notice \"Single photo\", \"Loop\" or \"Shuffle\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo play mode only controls photos; music playback is controlled from the phone or computer."
+    "sourceHash": "e202ed2d",
+    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a rounded, translucent sheet inset 7 px from the sides and 6 px from the top, which drops in from slightly above while growing and fading in, and fades out on close; inside, a row of four large monochrome pixel icons (album as stacked photos, play this album as a photo with a play badge at the bottom right, play mode, and settings as a gear) in one filled style with 2 px strokes and rounded corners, with no backing tile, no text and no selected mark. Like a music player, the play mode cycles through single, loop and shuffle, and the icon shows the current mode; after a change the overlay stays open, the notice \"Single photo\", \"Loop\" or \"Shuffle\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list and Lyrics opens the list of five effects; both are sub pages with the shared header, whose gear at the top right opens the module's settings. Pixel opens its pixel playback page (a two-way source segment, play time and play border), with every option in the first-level list and no gear. The photo play mode only controls photos; music playback is controlled from the phone or computer."
   },
   "nav.quick.check.1": {
     "sourceHash": "b9d3aa6b",
@@ -252,8 +252,8 @@
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "d205415f",
-    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large pixel icons, without text, backing tiles or a selected mark: album (stacked photos icon; Choose album → the album's photos → a single photo), play this album (photo with a play badge at the bottom right; album name list), play mode (cycles single → loop → shuffle; loop follows the current order, shuffle uses the shuffled order), and photo settings (gear) (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After a play mode change the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom, and no carousel dots appear when paging up or down. The sample photos are six 160 × 128 photos supplied by the product owner (mountain lake, street portrait, New York taxi, golden retriever, French breakfast, Italian coast). Albums work like the iPhone's: Family and Travel each hold some of the photos, Night and Starry sky start empty (there is no Favourites feature), and the last album, All photos, holds every photo on the device. Choose album shows four whole 50 × 40 cover previews per screen in the screen's 5:4 shape (2 × 2, each with two stacked cards behind it to read as an album, 3 px corners, with even margins and gaps), without album names; up and down swipes switch whole screens, and grey carousel dots at the right show which one; an empty album shows the grey default photo icon. Inside an album the header shows its name with the multi-select key at the right; photos are a 3 × 3 grid of 44 × 30 px crops with 2 px corners, nine fully visible, scrolling up and down, with no text, and a scroll bar on the right when there are more. While selecting, each photo shows a pixel rounded box at its bottom right on a solid dark backing, with no transparency: a grey empty box when unpicked, a solid white box with a 2 px check when picked; once at least one is picked, a floating delete key (trash and count, centred on the same row) appears at the top and asks for confirmation. A tap on a photo opens it full screen with the same top sheet as the photo home, holding two icons: play from this photo, and delete the local photo (with confirmation); a tap on the photo shows or hides the sheet, and up and down swipes move through the album. Deleting a photo removes it from the device and every album. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: tapping a photo in an album opens it on its own; Play from here starts playback from that photo in the current play mode and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
+    "sourceHash": "b03dd08c",
+    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large pixel icons, without text, backing tiles or a selected mark: album (stacked photos icon; Choose album → the album's photos → a single photo), play this album (photo with a play badge at the bottom right; album name list), play mode (cycles single → loop → shuffle; loop follows the current order, shuffle uses the shuffled order), and photo settings (gear) (playback speed, slideshow theme, reverse order, show clock, show weather; the play order comes only from the overlay's play mode and is not repeated in settings; theme and order open option lists, the last three are switches). After a play mode change the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom, and no carousel dots appear when paging up or down. The sample photos are six 160 × 128 photos supplied by the product owner (mountain lake, street portrait, New York taxi, golden retriever, French breakfast, Italian coast). Albums work like the iPhone's: Family and Travel each hold some of the photos, Night and Starry sky start empty (there is no Favourites feature), and the last album, All photos, holds every photo on the device. Choose album shows four whole 50 × 40 cover previews per screen in the screen's 5:4 shape (2 × 2, each with two stacked cards behind it to read as an album, 3 px corners, with even margins and gaps), without album names; up and down swipes switch whole screens, and grey carousel dots at the right show which one; an empty album shows the grey default photo icon. Inside an album the header shows its name with the multi-select key at the right; photos are a 3 × 3 grid of 44 × 30 px crops with 2 px corners, nine fully visible, scrolling up and down, with no text, and a scroll bar on the right when there are more. While selecting, each photo shows a pixel rounded box at its bottom right on a solid dark backing, with no transparency: a grey empty box when unpicked, a solid white box with a 2 px check when picked; once at least one is picked, a floating delete key (trash and count, centred on the same row) appears at the top and asks for confirmation. A tap on a photo opens it full screen with the same top sheet as the photo home, holding three icons: back (to the album grid, the same meaning as the header back), play from this photo, and delete the local photo (with confirmation); a tap on the photo shows or hides the sheet, and up and down swipes move through the album. Deleting a photo removes it from the device and every album. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: tapping a photo in an album opens it on its own; Play from here starts playback from that photo in the current play mode and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
   },
   "module.photos.check.1": {
     "sourceHash": "5582e2fe",
@@ -272,8 +272,8 @@
     "en": "Pixel art"
   },
   "module.pixel.description": {
-    "sourceHash": "da952a5d",
-    "en": "A tap opens the pixel playback sub page: the shared header has back on the left and a gear at the top right for pixel settings, and the list has only two playback options, My creations and Recommended; a tap switches the playing category. The pixel settings sub page has playback duration (play once, or 3, 5, 10, 15, 30, 60 s) and playback border, with only an enter mark on the right of each row. A long press opens the same settings. Works are colour pixel animations drawn at 64 × 64 (desk buddy, blue planet, amber cat, night ship, pixel radio; 16 frames of 125 ms each), scaled 2× to fill the canvas. Pixel art plays in a 1:1 area of 128 × 128 px, centred horizontally; the playback border decides the remaining strips on the left and right. Three are simulated for now: no border (default, black sides), ambient light (soft bands in the work's main colour) and pixel frame (a checker pixel border). In the trial a category plays as a whole, and up and down swipes change the work within it. \"Play once\" changes after one 2 s animation loop."
+    "sourceHash": "8e21f1f3",
+    "en": "A tap opens the pixel playback page: the shared header has back on the left and a centred title, with no gear. The first-level list holds, in order: the playback source (a two-way segment like RGB lighting's static / dynamic: My creations | Recommended; a tap switches the playing category and stays on the page), playback duration (play once, or 3, 5, 10, 15, 30, 60 s) and playback border; a longer list scrolls up and down with a scroll bar on the right. A long press on the content opens the same page. The playback border page follows Choose album: four 50 × 40 previews per screen (2 × 2) in the screen's 5:4 shape, each the current work with that border and 3 px corners, without border names; up and down switch whole screens, with carousel dots on the right. There are eight, the first (no border) chosen by default; the chosen one has a white ring and a check. It is a single choice with no delete or multi-select, and a tap returns to the pixel playback page. Works are colour pixel animations drawn at 64 × 64 (desk buddy, blue planet, amber cat, night ship, pixel radio; 16 frames of 125 ms each), scaled 2× to fill the canvas. Pixel art plays in a 1:1 area of 128 × 128 px, centred horizontally; the playback border decides the remaining strips on the left and right. Eight are simulated: no border (default, black sides), ambient light (soft bands in the work's main colour), pixel frame (a checker pixel border), neon lines (a pink and a cyan neon tube breathing slowly), scanlines (alternate rows with a bright band sweeping down), colour flow (pixel cells flowing round the colour wheel), pixel bricks (an offset brick wall) and EQ bars (light bars growing in from the screen edges with the beat). In the trial a category plays as a whole, and up and down swipes change the work within it. \"Play once\" changes after one 2 s animation loop."
   },
   "module.pixel.check.1": {
     "sourceHash": "081ff27b",
@@ -284,8 +284,8 @@
     "en": "In category mode the next work shows after the set duration. With \"play once\" the next work shows after one 2 s loop; check that works are in colour and keep animating."
   },
   "module.pixel.check.3": {
-    "sourceHash": "b35979c7",
-    "en": "Open the same settings from a long press and from the header gear; check the seven durations and the way back. Switch the three borders one by one and check that the work stays in the horizontally centred 128 × 128 px area, with no border by default."
+    "sourceHash": "da1b3069",
+    "en": "Check that a tap and a long press both open the pixel playback page with no gear, and that the two-way segment switches the source and stays on the page; check the seven durations and the way back. On the playback border page check four unnamed previews per screen and whole-screen up and down switching; choose each of the eight borders and check that the work stays in the horizontally centred 128 × 128 px area, with no border by default."
   },
   "module.lyrics.title": {
     "sourceHash": "c12e7692",
@@ -412,16 +412,16 @@
     "en": "Power and standby"
   },
   "control.power.description": {
-    "sourceHash": "206e39d7",
-    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press only shows a power icon at the top. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power restores the last content, and the ordinary knobs cannot wake it."
+    "sourceHash": "54deb0c5",
+    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press only shows a power icon at the top. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power restores the last content, and the ordinary knobs cannot wake it. In standby, holding power for about 1 s starts the device: the boot animation plays full screen first (7.2 s, 240 frames of 30 ms, matching the reference clip's length and frame rate), touch and keys do nothing while it plays, and the clock follows. The animation is drawn in front-end code for a pixel / gaming esports speaker: a white pixel frame traces itself, the Divoom wordmark (without the ® mark) scans in column by column and \"PIXEL GAMING AUDIO\" fades in, glitch slices with an RGB split, a pink and cyan neon frame with \"GAME ON · SOUND UP\", a green boot log scrolling, and a HUD with a pulsing speaker, equalisers and a loading bar, then a fade out."
   },
   "control.power.check.1": {
     "sourceHash": "554ce371",
     "en": "On the photo page hold power and release early: the top slider goes away. Hold to the threshold and check that all three outputs turn off."
   },
   "control.power.check.2": {
-    "sourceHash": "8a6cdda3",
-    "en": "In standby turn VOL and LIGHT: it stays in standby. Press power to return to the previous content."
+    "sourceHash": "797d71b9",
+    "en": "In standby turn VOL and LIGHT: it stays in standby. A short press on power returns to the previous content. In standby hold power for about 1 s: check that the boot animation plays in full for about 7.2 s, that touch does nothing meanwhile, and that the clock follows."
   },
   "overlay.feedback.title": {
     "sourceHash": "4691a287",
@@ -912,8 +912,8 @@
     "en": "Choose album: four 5:4 cover previews per screen, switched whole screens at a time, then a 3 × 3 photo grid"
   },
   "path.modules.photos.quick.library.pick": {
-    "sourceHash": "1da001a4",
-    "en": "Tap an album, then a photo to open it; play from it or delete it"
+    "sourceHash": "a55fa557",
+    "en": "Tap an album, then a photo to open it; go back, play from it or delete it"
   },
   "path.modules.photos.quick.library.pick.result": {
     "sourceHash": "3d5fc4ed",
@@ -1008,8 +1008,8 @@
     "en": "Tap the content · pixel playback sub page"
   },
   "path.modules.pixel.quick.list": {
-    "sourceHash": "19f8a034",
-    "en": "Two playback options: My creations, Recommended"
+    "sourceHash": "b3b83190",
+    "en": "Playback source, two-way: My creations | Recommended"
   },
   "path.modules.pixel.quick.list.pick": {
     "sourceHash": "54889f68",
@@ -1036,8 +1036,8 @@
     "en": "Nothing happens; pixel playback stays"
   },
   "path.modules.pixel.quick.settings": {
-    "sourceHash": "fb6e1615",
-    "en": "Tap the header gear at the top right · pixel settings"
+    "sourceHash": "355e4ced",
+    "en": "First-level list · play time, play border"
   },
   "path.modules.pixel.quick.settings.back": {
     "sourceHash": "e29775ac",
@@ -1048,16 +1048,16 @@
     "en": "Back to pixel playback"
   },
   "path.modules.pixel.hold": {
-    "sourceHash": "b9c4a3da",
-    "en": "Hold content for pixel art settings"
+    "sourceHash": "1e133930",
+    "en": "Hold content for the pixel playback page"
   },
   "path.modules.pixel.hold.interval": {
     "sourceHash": "c85bcfda",
     "en": "Play once or for 3, 5, 10, 15, 30 or 60 seconds"
   },
   "path.modules.pixel.hold.border": {
-    "sourceHash": "47a50464",
-    "en": "Choose the playback border: none (default), ambient light, pixel frame"
+    "sourceHash": "ff814a7b",
+    "en": "Choose the playback border: 2 × 2 previews, eight styles, none by default"
   },
   "path.modules.pixel.hold.back": {
     "sourceHash": "58257eab",
@@ -1308,8 +1308,8 @@
     "en": "Photos → albums"
   },
   "path.navigation.hold.pixel": {
-    "sourceHash": "3563b2d3",
-    "en": "Pixel → pixel settings"
+    "sourceHash": "abdbab23",
+    "en": "Pixel → pixel playback page"
   },
   "path.navigation.hold.lyrics": {
     "sourceHash": "b1488a77",

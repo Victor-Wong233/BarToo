@@ -1,7 +1,7 @@
 import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
-import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
+import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName, booting } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
@@ -49,7 +49,7 @@ function slider(type,title,code,action){
 function motionKey(s){
   const m=menu(s);
   return {dark:s.screenOff||s.standby,module:s.module,depth:s.stack.length,page:m?.page,group:s.settingsGroup,
-    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme,s.stack.at(-1)?.index,m?.page==='browseAlbums'?Math.floor(m.cursor/4):''].join('/'),
+    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme,s.stack.at(-1)?.index,m?.page==='browseAlbums'||m?.page==='pixelBorder'?Math.floor(m.cursor/4):''].join('/'),
     keys:moduleKeys(s)};
 }
 function motionKind(a,b,type,value){
@@ -357,14 +357,14 @@ export function mountDevice(root,options={}){
   }
   function startPower(e,el){
     pointer={kind:'power',id:e.pointerId,el,at:performance.now(),completed:false};
-    if(!model.state.standby){
-      const draw=()=>{
-        if(pointer?.kind!=='power')return;
-        if(performance.now()-pointer.at>=(rules.powerHoldMs ?? 1000)){
-          pointer.completed=true;dispatch('powerHold');
-        }else{render();powerFrame=requestAnimationFrame(draw);}
-      };powerFrame=requestAnimationFrame(draw);
-    }
+    // Running: the top slider fills while held. Standby: the screen stays dark
+    // and a full hold starts the device with the boot animation.
+    const draw=()=>{
+      if(pointer?.kind!=='power')return;
+      if(performance.now()-pointer.at>=(rules.powerHoldMs ?? 1000)){
+        pointer.completed=true;dispatch('powerHold');
+      }else{if(!model.state.standby)render();powerFrame=requestAnimationFrame(draw);}
+    };powerFrame=requestAnimationFrame(draw);
   }
   listen(host,'pointerdown',e=>{
     if(e.button!==0 || pointer)return;
@@ -438,7 +438,7 @@ export function mountDevice(root,options={}){
       const x=Math.abs(dx),y=Math.abs(dy);
       if(Math.max(x,y)>=12){
         if(x>=y*1.25)dispatch('gesture',dx<0?'left':'right');
-        else if(y>=x*1.25 && (!p.page || p.page==='settings' || p.page==='photoView' || p.page==='browseAlbums'))dispatch('gesture',dy<0?'up':'down');
+        else if(y>=x*1.25 && (!p.page || p.page==='settings' || p.page==='photoView' || p.page==='browseAlbums' || p.page==='pixelBorder'))dispatch('gesture',dy<0?'up':'down');
       }else if(!p.moved && Math.max(x,y)<=7)tapScreen(p,e);
     }
     stopPointer();
@@ -517,7 +517,17 @@ export function mountDevice(root,options={}){
   // Animated content (pixel works at 125 ms a frame, lyric effects) ticks at
   // 100 ms; other pages at 220 ms. Unchanged frames are skipped by render().
   let lastTick=0;
+  // The boot animation draws every 30 ms frame on its own animation loop.
+  let bootFrame=0, lastBoot=0;
+  function bootLoop(){
+    bootFrame=0;
+    if(destroyed || !booting(model.state))return;
+    const now=Date.now();
+    if(now-lastBoot>=30){lastBoot=now;model.tick(now);render();}
+    bootFrame=requestAnimationFrame(bootLoop);
+  }
   const timer=setInterval(()=>{
+    if(booting(model.state)){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
     const s=model.state, live=!s.stack.length && (s.module==='pixel' || s.module==='lyrics');
     const now=Date.now();if(!live && now-lastTick<220)return;
     lastTick=now;model.tick(now);render();
@@ -541,6 +551,6 @@ export function mountDevice(root,options={}){
   function cancelGesture(){
     if(pointer)stopPointer();
   }
-  return {getState:()=>model.getState(),dispatch,jumpTo,restartOnboarding,setActive,cancelGesture,destroy(){destroyed=true;controller.abort();clearInterval(timer);clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);if(audioCtx)void audioCtx.close().catch(()=>{});root.replaceChildren();}};
+  return {getState:()=>model.getState(),dispatch,jumpTo,restartOnboarding,setActive,cancelGesture,destroy(){destroyed=true;controller.abort();clearInterval(timer);clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);cancelAnimationFrame(bootFrame);if(audioCtx)void audioCtx.close().catch(()=>{});root.replaceChildren();}};
 }
 

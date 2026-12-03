@@ -2,10 +2,11 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode, pagedGrids, booting } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
+import { BootAnimation } from './lcd/boot.js';
 import { tone, moduleHue, metrics, lcdThemes } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone } from './lcd/ui.js';
@@ -128,33 +129,71 @@ function Photo({s}) {
 }
 
 // Pixel art plays 1:1 in a centred 128 × 128 square (x 16–143). The border
-// setting fills the 16 px columns either side: none (glass), ambient light
-// (the work's hue fading outwards) or a pixel frame.
+// setting fills the 16 px columns either side with one of eight styles:
+// none (glass), ambient light (the work's hue fading outwards), a pixel
+// checker frame, neon double lines, CRT scanlines with a sweep, a flowing
+// colour gradient, pixel bricks and equaliser light bars. Animated styles
+// move with the work's clock.
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
-function PixelBorder({mode,hue}) {
-  if(mode===1){
-    // Ambient: four 4 px bands per side, from 45 % of the hue at the art to glass at the edge.
-    return [0,1,2,3].map(k=>{
-      const fill=mix(tone.bg,hue,[0.45,0.28,0.15,0.06][k]);
-      return html`<${Rect} x=${12-k*4} y=${0} w=${4} h=${128} fill=${fill}/><${Rect} x=${144+k*4} y=${0} w=${4} h=${128} fill=${fill}/>`;
-    });
-  }
-  if(mode===2){
-    // Pixel frame: a 4 px checker strip one cell in from each side.
-    const cells=[];
-    for(let y=0;y<128;y+=4){
-      const on=(y/4)%2===0, a=on?hue:mix(tone.bg,hue,0.3), b=on?mix(tone.bg,hue,0.3):hue;
-      cells.push(html`<${Rect} x=${4} y=${y} w=${4} h=${4} fill=${a}/><${Rect} x=${8} y=${y} w=${4} h=${4} fill=${b}/><${Rect} x=${148} y=${y} w=${4} h=${4} fill=${a}/><${Rect} x=${152} y=${y} w=${4} h=${4} fill=${b}/>`);
+const neon={pink:'#ff3dd8',cyan:'#38f4ff'};
+const sides=(x,y,w,h,fill)=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${fill}/><${Rect} x=${160-x-w} y=${y} w=${w} h=${h} fill=${fill}/>`;
+function PixelBorder({mode,hue,t=0}) {
+  switch(mode){
+    case 1:
+      // Ambient: four 4 px bands per side, from 45 % of the hue at the art to glass at the edge.
+      return [0,1,2,3].map(k=>sides(12-k*4,0,4,128,mix(tone.bg,hue,[0.45,0.28,0.15,0.06][k])));
+    case 2: {
+      // Pixel frame: a 4 px checker strip one cell in from each side.
+      const cells=[];
+      for(let y=0;y<128;y+=4){
+        const on=(y/4)%2===0, a=on?hue:mix(tone.bg,hue,0.3), b=on?mix(tone.bg,hue,0.3):hue;
+        cells.push(html`<${Rect} x=${4} y=${y} w=${4} h=${4} fill=${a}/><${Rect} x=${8} y=${y} w=${4} h=${4} fill=${b}/><${Rect} x=${148} y=${y} w=${4} h=${4} fill=${a}/><${Rect} x=${152} y=${y} w=${4} h=${4} fill=${b}/>`);
+      }
+      return cells;
     }
-    return cells;
+    case 3: {
+      // Neon: a pink tube and a cyan tube per side, breathing slowly.
+      const glow=0.18+0.1*Math.sin(t/500);
+      return html`${sides(6,0,6,128,mix(tone.bg,neon.pink,glow))}${sides(8,0,2,128,neon.pink)}${sides(12,0,1,128,neon.cyan)}`;
+    }
+    case 4: {
+      // Scanlines: every other row in the hue, a bright band sweeping down.
+      const rows=[], band=Math.floor(t/16)%160-16;
+      for(let y=0;y<128;y+=2)rows.push(sides(0,y,16,1,mix(tone.bg,hue,y>=band&&y<band+12?0.9:0.32)));
+      return rows;
+    }
+    case 5: {
+      // Flowing gradient: 4 px cells walking round the colour wheel.
+      const cells=[];
+      for(let y=0;y<128;y+=4)cells.push(sides(2,y,12,4,hueColor(Math.round(y*2.8+t/8)%360)));
+      return cells;
+    }
+    case 6: {
+      // Pixel bricks: 8 × 4 bricks with dark mortar, every other row offset.
+      const bricks=[], face=mix(tone.bg,hue,0.6), edge=mix(tone.bg,hue,0.85);
+      for(let row=0;row<32;row++){
+        const y=row*4, spans=row%2?[[0,3],[4,11],[12,15]]:[[0,7],[8,15]];
+        for(const [a,b] of spans)bricks.push(sides(a,y,b-a,3,face),sides(a,y,b-a,1,edge));
+      }
+      return bricks;
+    }
+    case 7: {
+      // Equaliser: bars grow in from the screen edges with the beat.
+      const bars=[];
+      for(let k=0;k<16;k++){
+        const len=3+Math.round(13*Math.abs(Math.sin(t/260+k*0.85)*Math.sin(t/610+k*0.37)));
+        bars.push(sides(0,k*8+1,len,6,mix(tone.bg,hue,0.35+0.6*len/16)));
+      }
+      return bars;
+    }
+    default: return null;
   }
-  return null;
 }
 function Pixel({s}) {
   if(!workCount(s))return html`<${Empty} title=${say(s,categories[s.category])} hint=${say(s,'在 App 添加作品')} icon="pixel"/>`;
   const id=s.work[s.category], hue=workHue[s.category][id];
   // A 64 × 64 colour animation shown at 2× in the 128 × 128 square.
-  return html`<${Backdrop}/><g data-pixel-border=${s.pixelBorder}><${PixelBorder} mode=${s.pixelBorder} hue=${hue}/></g>
+  return html`<${Backdrop}/><g data-pixel-border=${s.pixelBorder}><${PixelBorder} mode=${s.pixelBorder} hue=${hue} t=${s.now-s.pixelAt}/></g>
     <g data-pixel-canvas="16 0 128 128" data-pixel-frame=${workFrame(s)}>${workPaths(s.category,id,workFrame(s)).map(([c,d])=>html`<path fill=${c} d=${d}/>`)}</g>
     <desc>${say(s,categories[s.category])+' · '+works[s.category][id]+' '+(id+1)+'/'+workCount(s)}</desc>`;
 }
@@ -397,7 +436,9 @@ function List({s,m}) {
     const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
-    if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus}/>`;
+    const control=m.controls?.[i];
+    if(control?.kind==='segment')item=html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,m.rows[i])}</desc><${Segments} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} options=${control.options} active=${control.index} labelOf=${o=>say(s,o)}/></g>`;
+    else if(control)item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus}/>`;
     else if(m.page==='browseAlbums')item=html`<${AlbumTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
     else if(grid)item=html`<${PhotoTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
     else {
@@ -463,20 +504,20 @@ function PhotoTile({s,i,x,y,w,h,focus}) {
 }
 
 // A single photo, full screen. A tap shows or hides the same kind of
-// floating sheet as the photo overlay, here with two icons: play the album
-// from this photo, and delete it from the device.
-export const viewSheet={x:36,y:6,w:88,h:44,r:10};
+// floating sheet as the photo overlay, here with three icons: back to the
+// album, play the album from this photo, and delete it from the device.
+export const viewSheet={x:18,y:6,w:124,h:44,r:10};
 function PhotoView({s,m}) {
   const layer=s.stack.at(-1), list=albumList(s,s.browseAlbum), id=list[layer.index];
-  const {x:sx,y:sy,w:sw,h:sh,r}=viewSheet, kw=36, left=sx+Math.round((sw-2*kw)/2);
+  const {x:sx,y:sy,w:sw,h:sh,r}=viewSheet, kw=36, kinds=['goBack','nowPlaying','delete'], left=sx+Math.round((sw-kinds.length*kw)/2);
   const photo=id===undefined?html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')}/>`:
     html`<g data-photo-view=${photoNames[id]} data-photo-position=${(layer.index+1)+'/'+list.length}><${PhotoImage} id=${id}/></g>`;
   return html`<${Area} name="content">${photo}<desc>${say(s,albums[s.browseAlbum])+' '+(layer.index+1)+'/'+list.length}</desc></${Area}>
     ${layer.sheet && id!==undefined?html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
       <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
-      ${['nowPlaying','delete'].map((kind,i)=>{
+      ${kinds.map((kind,i)=>{
         const x=left+i*kw;
-        return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc><${Icon} kind=${kind} x=${x+6} y=${sy+10} level=${i?'w':'w'}/></${Hit}>`;
+        return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc><${Icon} kind=${kind} x=${x+4} y=${sy+8}/></${Hit}>`;
       })}
     </g></${Area}>`:null}`;
 }
@@ -694,22 +735,39 @@ function Page({s,m}) {
     const under={...s,stack:top?.page==='photoView'?[...below.slice(0,-1),{...top,sheet:false}]:below};
     return html`<g data-under="1" pointer-events="none"><${HitsOff}><${Page} s=${under} m=${menu(under)}/></${HitsOff}></g><g data-popup="confirm"><${ConfirmPopup} s=${s} m=${m}/></g>`;
   }
-  if(m.page==='browseAlbums')return html`<${AlbumPages} s=${s} m=${m}/>`;
+  if(pagedGrids.has(m.page))return html`<${GridPages} s=${s} m=${m}/>`;
   return html`<${List} s=${s} m=${m}/>`;
 }
-// Choose album: one screen holds four whole previews (2 × 2); up and down
-// switch screens, and grey carousel dots at the right show which one.
-function AlbumPages({s,m}) {
-  const g=layoutOf(s), c=gridSpecs.browseAlbums, page=albumPage(s), pages=Math.ceil(m.rows.length/c.perPage);
-  const keyed=Boolean(s.stack.at(-1)?.keyed), top=g.contentY+c.top;
+// Choose album and the play borders: one screen holds four whole previews
+// (2 × 2); up and down switch screens, and grey carousel dots at the right
+// show which one.
+function GridPages({s,m}) {
+  const g=layoutOf(s), c=gridSpecs[m.page], page=albumPage(s), pages=Math.ceil(m.rows.length/c.perPage);
+  const keyed=Boolean(s.stack.at(-1)?.keyed), top=g.contentY+c.top, albumsPage=m.page==='browseAlbums';
+  const stack=albumsPage?albumStack:0, Tile=albumsPage?AlbumTile:BorderTile;
   const tiles=[];
   for(let k=0;k<c.perPage;k++){
     const i=page*c.perPage+k;
     if(i>=m.rows.length)break;
-    const x=c.left+(k%2)*(c.width+c.gapX), y=top+Math.floor(k/2)*(c.height+c.gapY+albumStack);
-    tiles.push(html`<${AlbumTile} s=${s} i=${i} x=${x} y=${y} w=${c.width} h=${c.height} focus=${keyed && i===m.cursor}/>`);
+    const x=c.left+(k%2)*(c.width+c.gapX), y=top+Math.floor(k/2)*(c.height+c.gapY+stack);
+    tiles.push(html`<${Tile} s=${s} i=${i} x=${x} y=${y} w=${c.width} h=${c.height} focus=${keyed && i===m.cursor} selected=${i===m.checked}/>`);
   }
   return html`<${Backdrop}/><${Area} name="content"><g data-album-page=${page+'/'+pages}>${tiles}</g>${pages>1?html`<${Dots} index=${page} count=${pages} cy=${77}/>`:null}</${Area}><${Header} s=${s} m=${m} g=${g}/>`;
+}
+// Play border preview: the whole screen at the screen's 5:4 shape (50 × 40),
+// the current work in the middle and the border either side; no name. The
+// chosen border has a white ring and a check, like a list's single choice.
+function BorderTile({s,i,x,y,w,h,focus,selected}) {
+  const id=s.work[s.category], hue=workHue[s.category]?.[id] ?? tone.accent, key='bd-clip-'+i, k=w/160;
+  const art=workCount(s)?workPaths(s.category,id,workFrame(s)).map(([c,d])=>html`<path fill=${c} d=${d}/>`):null;
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,'播放边框')+' '+(i+1)}</desc>
+    <g data-border-preview=${i}><clipPath id=${key}><rect x=${x} y=${y} width=${w} height=${h} rx=${albumRadius}/></clipPath>
+      <g clip-path=${'url(#'+key+')'}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg}/>
+        <g transform=${'translate('+x+' '+y+') scale('+k+')'}><${PixelBorder} mode=${i} hue=${hue} t=${s.now-s.pixelAt}/>${art}</g></g></g>
+    ${selected?html`<rect x=${x-1.5} y=${y-1.5} width=${w+3} height=${h+3} rx=${albumRadius+1} fill="none" stroke=${tone.text} data-border-chosen="1"/>
+      <${Rect} x=${x+w-15} y=${y+h-15} w=${13} h=${13} fill=${tone.bg} r=${3}/><${Check} x=${x+w-13} cy=${y+h-8}/>`:null}
+    ${focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${albumRadius} fill="none" stroke=${tone.accent}/>`:null}
+  </${Hit}>`;
 }
 function Screen({s,progress,sketch}) {
   const m=menu(s);
@@ -718,7 +776,8 @@ function Screen({s,progress,sketch}) {
   const palette=['accent','text','muted','selection'].filter(key=>/^#[0-9a-f]{6}$/i.test(appearance[key])).map(key=>'--lcd-'+key+':'+appearance[key]).join(';');
   const on=!s.screenOff&&!s.standby;
   let inside=null;
-  if(on){
+  if(on && booting(s))inside=html`<${BootAnimation} t=${s.now-s.bootAt}/>`;
+  else if(on){
     const g=layoutOf(s);
     const top=m?.page==='settings'?0:g.headerHeight;
     const page=html`<${Page} s=${s} m=${m}/>`;
