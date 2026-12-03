@@ -24,11 +24,11 @@ test('every device label supplies a value in every registered locale', () => {
 });
 
 const pages = [
-  'setupLanguage', 'faces', 'clockSettings', 'photoMenu', 'browseAlbums', 'photoGrid',
-  'photoSettings', 'photoSpeed', 'albums', 'categories',
-  'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings', 'preset',
+  'setupLanguage', 'faces', 'clockMenu', 'photoMenu', 'browseAlbums', 'photoGrid',
+  'photoSettings', 'photoSpeed', 'albums', 'pixelMenu',
+  'pixelDuration', 'pixelBorder', 'works', 'themes', 'preset',
   'calibrate', 'hour', 'minute', 'powerOnTimer', 'powerOffTimer', 'days',
-  'language', 'about', 'deleteFaces', 'photoView', 'quick',
+  'language', 'about', 'photoView', 'quick',
   ...['deletePhotos', 'deletePhoto', 'deleteFace', 'reset', 'confirmReset'].map(key => 'confirm:' + key),
   ...settingGroups.map((_, group) => 'settings/' + group)
 ];

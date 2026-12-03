@@ -250,43 +250,53 @@ try {
   })
   await check('04 · 连续旋转重置淡出时间，切换旋钮只显示最新浮层', checkFade)
   await check('05 · 短按和长按的不同入口、逐级返回与内容选择', async () => {
-    for (const [key, picker, prefs] of [['clock','faces','clockSettings'],['photo','photoMenu','albums'],['lyrics','themes','lyricSettings']]) {
-      await device.locator('[data-module-key=' + key + ']').click()
+    // Photo: the overlay's second icon opens the playing album list.
+    {
+      await device.locator('[data-module-key=photo]').click()
       await lcd.click()
-      assert.equal(await device.getAttribute('data-page'),picker)
-      // The header gear (faces, pixel playback, lyric effects) or the photo bar's second icon.
-      const enter=key==='photo'?row(1):lcd.locator('[data-screen-command=settings]')
-      await enter.click()
-      assert.equal(await device.getAttribute('data-page'),prefs)
+      assert.equal(await device.getAttribute('data-page'),'photoMenu')
+      await row(1).click()
+      assert.equal(await device.getAttribute('data-page'),'albums')
       await swipe('right')
-      assert.equal(await device.getAttribute('data-page'),picker)
-      if(key==='photo')await enter.click()
+      assert.equal(await device.getAttribute('data-page'),'photoMenu')
+      await row(1).click()
       // The playing-album list opens on the current album, All photos, at the end.
-      await row(key==='photo'?4:1).click()
+      await row(4).click()
       assert.equal(await lcd.locator('[data-action-row]').count(), 0)
       await holdUntilList()
-      assert.equal(await device.getAttribute('data-page'),prefs)
+      assert.equal(await device.getAttribute('data-page'),'albums')
       await swipe('right')
       assert.equal(await lcd.locator('[data-action-row]').count(), 0)
+    }
+    // Watch face and pixel: a tap or hold opens the manage sheet; no gear anywhere.
+    for (const [key, sheet, list, toggle] of [['clock','clockMenu','faces',1],['pixel','pixelMenu','pixelDuration',0]]) {
+      await device.locator('[data-module-key=' + key + ']').click()
+      await lcd.click()
+      assert.equal(await device.getAttribute('data-page'),sheet)
+      assert.equal(await lcd.locator('[data-screen-command=settings]').count(), 0)
+      await row(key==='clock'?0:1).click()
+      assert.equal(await device.getAttribute('data-page'),list)
+      await swipe('right')
+      assert.equal(await device.getAttribute('data-page'),sheet)
+      // The unit / source key switches in place and the sheet stays.
+      await row(toggle).click()
+      assert.equal(await device.getAttribute('data-page'),sheet)
+      await swipe('right')
+      assert.equal(await lcd.locator('[data-action-row]').count(), 0)
+      await holdUntilList()
+      assert.equal(await device.getAttribute('data-page'),sheet)
+      await swipe('right')
       assert.equal(await device.getAttribute('data-module'), key)
     }
-    // Pixel play has no gear: the source segment, play time and border sit in its list.
-    await device.locator('[data-module-key=pixel]').click()
+    // Lyrics: a tap or hold opens the effect list; Mixed is its last row.
+    await device.locator('[data-module-key=lyrics]').click()
     await lcd.click()
-    assert.equal(await device.getAttribute('data-page'),'categories')
+    assert.equal(await device.getAttribute('data-page'),'themes')
     assert.equal(await lcd.locator('[data-screen-command=settings]').count(), 0)
     await row(1).click()
-    assert.equal(await device.getAttribute('data-page'),'pixelDuration')
-    await swipe('right')
-    await lcd.locator('[data-screen-command="part:0:1"]').first().click()
-    assert.equal(await device.getAttribute('data-page'),'categories')
-    await row(2).click()
-    assert.equal(await device.getAttribute('data-page'),'pixelBorder')
-    await swipe('right')
-    await swipe('right')
     assert.equal(await lcd.locator('[data-action-row]').count(), 0)
     await holdUntilList()
-    assert.equal(await device.getAttribute('data-page'),'categories')
+    assert.equal(await device.getAttribute('data-page'),'themes')
     await swipe('right')
   })
   await check('06 · 静态色相与亮度滑条：点按与拖动都跟手，机身灯带颜色与亮度同步', async () => {

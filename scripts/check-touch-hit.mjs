@@ -48,13 +48,11 @@ try {
     const row = i => touch.locator('[data-action-row="' + i + '"]')
     async function point(x, y) {
       await svg.scrollIntoViewIfNeeded()
-      const bounds = await svg.boundingBox()
-      const offset = await svg.evaluate((el, xy) => {
+      // The drawing can be replaced between calls, so map the point in one step.
+      return svg.evaluate((el, xy) => {
         const p = new DOMPoint(...xy).matrixTransform(el.getScreenCTM())
-        const b = el.getBoundingClientRect()
-        return { x: p.x - b.left, y: p.y - b.top }
+        return { x: p.x, y: p.y }
       }, [x, y])
-      return { x: bounds.x + offset.x, y: bounds.y + offset.y }
     }
     async function tap(x, y) {
       const p = await point(x, y)
@@ -65,27 +63,37 @@ try {
     await tap(80, 126)
     assert.equal(await root.getAttribute('data-screen-off'), 'false')
     assert.equal(await touch.locator('[data-action-row]').count(), 0)
+    // A tap on the watch face opens its manage sheet; the first key is the face list.
     await tap(80, 126)
+    assert.equal(await root.getAttribute('data-page'), 'clockMenu')
+    await tap(26, 28)
     assert.equal(await pageTitle(), '表盘列表')
-    // The face list uses the shared header: back on the left, the gear on the
+    // The face list uses the shared header: back on the left, delete on the
     // right. The title band between them is blank and does nothing.
     assert.equal(await touch.locator('[data-screen-back]').count(), 1)
-    assert.equal(await touch.locator('[data-screen-command=settings]').count(), 1)
+    assert.equal(await touch.locator('[data-screen-command=delete]').count(), 1)
+    assert.equal(await touch.locator('[data-screen-command=settings]').count(), 0)
     await tap(80, 14)
     assert.equal(await pageTitle(), '表盘列表')
     await tap(16, 14)
-    assert.equal(await pageTitle(), '表盘')
+    assert.equal(await root.getAttribute('data-page'), 'clockMenu')
+    // A tap outside the sheet closes it.
     await tap(80, 126)
+    assert.equal(await root.getAttribute('data-page'), 'clock')
+    await tap(80, 126)
+    await tap(26, 28)
     assert.equal(await pageTitle(), '表盘列表')
     await touch.press('ArrowUp')
     await touch.press('Enter')
-    assert.equal(await pageTitle(), '表盘')
+    assert.equal(await root.getAttribute('data-page'), 'clock')
     await root.locator('[data-gesture=tap]').click()
+    await row(0).click()
     assert.equal(await row(1).locator('[data-checked]').count(), 1)
     await tap(80, 8)
     assert.equal(await pageTitle(), '表盘列表')
     await tap(16, 14)
-    assert.equal(await pageTitle(), '表盘')
+    await tap(80, 100)
+    assert.equal(await root.getAttribute('data-page'), 'clock')
 
     await root.locator('[data-module-key=settings]').click()
     // Settings rows reach the bottom edge; only the title band is blank.

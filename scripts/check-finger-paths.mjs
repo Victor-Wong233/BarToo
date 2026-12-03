@@ -28,9 +28,12 @@ async function setup(width, dpr) {
 
 function finger(harness, surface) {
   const {host,cdp} = harness
-  const svg = host.locator('[data-touch='+surface+'] svg').first()
+  // The drawing is replaced on every animated frame (slideshow themes), so
+  // resolve it from the stable touch surface inside the page.
+  const surfaceEl = host.locator('[data-touch='+surface+']').first()
   async function coords(points) {
-    return svg.evaluate((screen, points) => {
+    return surfaceEl.evaluate((surfaceNode, points) => {
+      const screen = surfaceNode.querySelector('svg')
       screen.scrollIntoView({block:'center',inline:'center',behavior:'instant'})
       const scroll=screen.closest('[data-lcd-scroll]')
       function transform([x,y]) {return new DOMPoint(x,y).matrixTransform(screen.getScreenCTM())}
@@ -97,10 +100,12 @@ async function gestures(w, dpr) {
       await f.stroke([[80,50],[80,75],[80,94]])
       await expected(h.host,{face:initial},task+' 下滑恢复前一款')
       await f.stroke([[80,65]],{hold:760})
-      await expected(h.host,{page:'clockSettings'},task+' 稳定长按仅执行一次')
-      await f.tap(12,14)
-      await expected(h.host,{page:'clock'},task+' 返回')
+      await expected(h.host,{page:'clockMenu'},task+' 稳定长按仅执行一次')
+      await f.tap(80,90)
+      await expected(h.host,{page:'clock'},task+' 点弹窗外关闭')
       await f.tap(80,64)
+      await expected(h.host,{page:'clockMenu'},task+' 点按打开管理弹窗')
+      await f.tap(26,28)
       await expected(h.host,{page:'faces'},task+' 点开列表')
       const before=await snapshot(h.host)
       // The face list is a sub page with the shared header. A tap on the title
@@ -111,8 +116,8 @@ async function gestures(w, dpr) {
       await f.tap(80,14)
       await expected(h.host,{page:'faces'},task+' 点标题空白不响应')
       await f.tap(12,14)
-      await expected(h.host,{page:'clock'},task+' 顶栏返回关闭')
-      await f.tap(80,64)
+      await expected(h.host,{page:'clockMenu'},task+' 顶栏返回弹窗')
+      await f.tap(26,28)
       await expected(h.host,{page:'faces',cursor:before.cursor},task+' 重新打开列表')
       await settled(h.host)
       await f.stroke([[60,boundary-1.5],[60,second+1.5]])
@@ -180,6 +185,8 @@ async function faces() {
     await mkdir(output,{recursive:true})
     for(const [index,face] of spec.behavior.watchfaces.entries()) {
       await f.tap(75,60)
+      await expected(h.host,{page:'clockMenu'},'表盘管理弹窗 '+face.id)
+      await f.tap(26,28)
       // The list opens with the current face centred, so the next one is in view.
       const scroll=await settled(h.host)
       const y=overlays.contentY+index*(overlays.rowHeight+overlays.rowGap)-scroll+12

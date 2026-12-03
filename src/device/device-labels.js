@@ -3,6 +3,15 @@
 export const languageColumns = ["en","zh-Hans","zh-Hant","ja","de","th","ru","ko","vi","fr","tr","es","pt","id","it","uk","sv","da","pl"];
 
 export const deviceLabels = {
+  "混合效果": ["Mixed", "混合效果", "混合效果", "ミックス", "Gemischt", "ผสม", "Микс", "믹스", "Kết hợp", "Mixte", "Karışık", "Mixto", "Misto", "Campuran", "Misto", "Мікс", "Blandat", "Blandet", "Mieszany"],
+  "溶解": ["Dissolve", "溶解", "溶解", "ディゾルブ", "Überblenden", "ละลาย", "Растворение", "디졸브", "Hòa tan", "Fondu", "Çözülme", "Disolver", "Dissolver", "Larut", "Dissolvenza", "Розчинення", "Upplösning", "Opløsning", "Przenikanie"],
+  "推移": ["Push", "推移", "推移", "プッシュ", "Schieben", "ผลัก", "Сдвиг", "밀기", "Đẩy", "Pousser", "İtme", "Empujar", "Empurrar", "Dorong", "Spinta", "Зсув", "Skjut", "Skub", "Pchnięcie"],
+  "滑入": ["Slide", "滑入", "滑入", "スライド", "Gleiten", "เลื่อน", "Наплыв", "슬라이드", "Trượt", "Glisser", "Kaydırma", "Deslizar", "Deslizar", "Geser", "Scorri", "Наплив", "Glid", "Glid", "Wsuń"],
+  "擦除": ["Wipe", "擦除", "擦除", "ワイプ", "Wischen", "กวาด", "Шторка", "와이프", "Quét", "Balayage", "Silme", "Barrido", "Varrer", "Sapu", "Tendina", "Шторка", "Torka", "Visk", "Wycieranie"],
+  "百叶窗": ["Blinds", "百叶窗", "百葉窗", "ブラインド", "Jalousie", "มู่ลี่", "Жалюзи", "블라인드", "Rèm", "Stores", "Jaluzi", "Persianas", "Persianas", "Tirai", "Veneziane", "Жалюзі", "Persienn", "Persienne", "Żaluzje"],
+  "像素化": ["Pixelate", "像素化", "像素化", "ピクセル化", "Verpixeln", "พิกเซล", "Пикселы", "픽셀화", "Điểm ảnh", "Pixeliser", "Pikselleştir", "Pixelar", "Pixelizar", "Piksel", "Pixel", "Пікселі", "Pixla", "Pixeler", "Pikseloza"],
+  "当前为 24 小时制": ["Now 24-hour", "当前为 24 小时制", "目前為 24 小時制", "24時間表示", "Jetzt 24 Std.", "ตอนนี้ 24 ชม.", "Сейчас 24 ч", "현재 24시간제", "Đang 24 giờ", "Format 24 h", "Şu an 24 saat", "Ahora 24 h", "Agora 24 h", "Kini 24 jam", "Ora 24 ore", "Зараз 24 год", "Nu 24 tim", "Nu 24 timer", "Teraz 24 h"],
+  "当前为 12 小时制": ["Now 12-hour", "当前为 12 小时制", "目前為 12 小時制", "12時間表示", "Jetzt 12 Std.", "ตอนนี้ 12 ชม.", "Сейчас 12 ч", "현재 12시간제", "Đang 12 giờ", "Format 12 h", "Şu an 12 saat", "Ahora 12 h", "Agora 12 h", "Kini 12 jam", "Ora 12 ore", "Зараз 12 год", "Nu 12 tim", "Nu 12 timer", "Teraz 12 h"],
   "律动光柱": ["EQ bars", "律动光柱", "律動光柱", "EQバー", "EQ-Balken", "แท่ง EQ", "Полосы EQ", "EQ 바", "Cột EQ", "Barres EQ", "EQ çubuk", "Barras EQ", "Barras EQ", "Batang EQ", "Barre EQ", "Смуги EQ", "EQ-staplar", "EQ-søjler", "Słupki EQ"],
   "像素砖块": ["Pixel bricks", "像素砖块", "像素磚塊", "ピクセル煉瓦", "Pixelsteine", "อิฐพิกเซล", "Пикс. кирпичи", "픽셀 벽돌", "Gạch pixel", "Briques pixel", "Piksel tuğla", "Ladrillos", "Tijolos", "Bata piksel", "Mattoni pixel", "Пікс. цегла", "Pixeltegel", "Pixelsten", "Cegiełki"],
   "流光渐变": ["Colour flow", "流光渐变", "流光漸變", "カラーフロー", "Farbfluss", "ไล่สี", "Перелив", "컬러 플로", "Chuyển màu", "Flux couleur", "Renk akışı", "Flujo de color", "Fluxo de cor", "Alur warna", "Flusso colore", "Перелив", "Färgflöde", "Farveflow", "Przepływ"],

@@ -2,7 +2,7 @@ import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
 import { playBootSound } from './boot-sound.js';
-import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName, booting } from './model.js';
+import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
@@ -21,8 +21,8 @@ const hwTitles={previous:'@上一首',next:'@下一首',source:'sourceToggle',po
 const idForModule=k=>'module.'+(k==='photo'?'photos':k);
 const hwId={previous:'previous',next:'next',source:'source',powerShort:'power',powerHold:'power',volume:'volume',mute:'volume',light:'light',lamp:'light'};
 const moduleActions={
-  clock:['表盘列表','表盘设置'], photo:['照片','切换相簿'], pixel:['像素分类','像素设置'],
-  lyrics:['歌词主题','歌词设置'], settings:[]
+  clock:['快捷操作'], photo:['照片','切换相簿'], pixel:['快捷操作'],
+  lyrics:['歌词效果'], settings:[]
 };
 function touchHint(s) {
   if(s.standby || s.screenOff)return '';
@@ -68,6 +68,8 @@ function motionKind(a,b,type,value){
   if(a.page!==b.page)return 'fade';
   // Groups wrap round: follow the swipe, not the index order.
   if(a.group!==b.group)return type==='gesture'&&(value==='up'||value==='down')?value:b.group>a.group?'up':'down';
+  // Photos move with the slideshow theme instead (screen.js PhotoTransition).
+  if(a.content!==b.content && b.module==='photo' && !b.depth)return null;
   if(a.content!==b.content && type==='gesture' && (value==='up'||value==='down'))return value;
   return 'fade';
 }
@@ -186,6 +188,7 @@ export function mountDevice(root,options={}){
       bootSound?.setLevel(s.volume,s.muted);
       if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);
     }else if(bootSound && s.standby){bootSound.stop();bootSound=null;}
+    if(photoMoving(s,Date.now()) && !bootFrame)bootFrame=requestAnimationFrame(bootLoop);
   }
   function render(){
     if(destroyed || !active)return;
@@ -402,15 +405,20 @@ export function mountDevice(root,options={}){
     // retarget a touch to a nearby row on a small preview.
     const target=el.ownerDocument.elementFromPoint(e.clientX,e.clientY);
     const at=target && el.contains(target)?target:e.target;
-    // Settings sliders take the finger at once and follow it: no hold, no swipe.
-    const slider=!caught && !model.state.screenOff && at?.closest?.('[data-slider-track]');
-    if(slider){
-      const [x0,len]=slider.dataset.sliderTrack.split(' ').map(Number);
-      pointer={kind:'slider',el,id:e.pointerId,row:Number(slider.dataset.screenCommand.split(':')[1]),x0,len};
-      slide(e);return;
-    }
+    // Touch slop in LCD pixels. At real size on a phone one LCD pixel is about
+    // 0.23 mm, so a fixed 7 px slop (1.6 mm) and 12 px swipe (2.8 mm) let a
+    // resting finger turn taps into drags, swipes or nothing at all. The tap
+    // slop is at least 16 CSS px (about 2.5 mm) and a swipe at least 32 CSS px,
+    // in LCD pixels at this preview size, capped at 16 and 32 LCD px so tiny
+    // thumbnails still tell a swipe from a tap.
+    const scale=inverse?Math.hypot(inverse.a,inverse.b):1;
+    const slop=Math.min(16,Math.max(7,16*scale)), swipe=Math.min(32,Math.max(12,32*scale));
+    // Settings sliders follow the finger once it moves sideways; a vertical
+    // move is a group swipe, and a tap jumps the thumb to the finger.
+    const track=!caught && !model.state.screenOff && at?.closest?.('[data-slider-track]');
+    const slider=track?(([x0,len])=>({row:Number(track.dataset.screenCommand.split(':')[1]),x0,len}))(track.dataset.sliderTrack.split(' ').map(Number)):null;
     pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(at),page:menu(model.state)?.page,moved:false,held:false,
-      caught,list:list?{layer:list.layer,start:list.layer.scroll ?? 0}:null,dragging:false,samples:[]};
+      caught,list:list?{layer:list.layer,start:list.layer.scroll ?? 0}:null,dragging:false,samples:[],slop,swipe,slider};
     if(caught){render();return;}
     const pressed=hitRect(at);
     if(pressed)raster.setPress?.(pressed);
@@ -426,7 +434,10 @@ export function mountDevice(root,options={}){
     if(!pointer || pointer.id!==e.pointerId || pointer.kind==='power')return;
     if(pointer.kind==='slider')return slide(e);
     const [dx,dy]=delta(pointer,e);
-    if(Math.max(Math.abs(dx),Math.abs(dy))>7){pointer.moved=true;clearTimeout(holdTimer);raster.setPress?.(null);}
+    if(Math.max(Math.abs(dx),Math.abs(dy))>(pointer.slop ?? 7)){pointer.moved=true;clearTimeout(holdTimer);raster.setPress?.(null);}
+    if(pointer.kind==='touch' && pointer.slider && pointer.moved && Math.abs(dx)>Math.abs(dy)){
+      pointer={...pointer.slider,kind:'slider',el:pointer.el,id:pointer.id};return slide(e);
+    }
     if(pointer.kind==='touch' && pointer.list && !pointer.held){
       if(!pointer.dragging && pointer.moved && Math.abs(dy)>=Math.abs(dx))pointer.dragging=true;
       const list=listScroll();
@@ -449,12 +460,14 @@ export function mountDevice(root,options={}){
     if(p.kind==='power' && !p.completed)dispatch('powerShort');
     if(p.kind==='knob' && !p.moved)dispatch(p.el.dataset.act);
     if(p.kind==='touch' && p.dragging){stopPointer();fling(p);return;}
+    if(p.kind==='touch' && p.slider && !p.moved && !p.held){pointer={...p.slider,kind:'slider',el:p.el,id:p.id};slide(e);return stopPointer();}
     if(p.kind==='touch' && !p.held && !p.caught){
       const x=Math.abs(dx),y=Math.abs(dy);
-      if(Math.max(x,y)>=12){
-        if(x>=y*1.25)dispatch('gesture',dx<0?'left':'right');
-        else if(y>=x*1.25 && (!p.page || p.page==='settings' || p.page==='photoView' || p.page==='browseAlbums' || p.page==='pixelBorder'))dispatch('gesture',dy<0?'up':'down');
-      }else if(!p.moved && Math.max(x,y)<=7)tapScreen(p,e);
+      // A swipe needs its own distance and a clear direction (1.4 : 1).
+      if(Math.max(x,y)>=(p.swipe ?? 12)){
+        if(x>=y*1.4)dispatch('gesture',dx<0?'left':'right');
+        else if(y>=x*1.4 && (!p.page || p.page==='settings' || p.page==='photoView' || p.page==='browseAlbums' || p.page==='pixelBorder'))dispatch('gesture',dy<0?'up':'down');
+      }else if(!p.moved && Math.max(x,y)<=(p.slop ?? 7))tapScreen(p,e);
     }
     stopPointer();
   });
@@ -529,19 +542,22 @@ export function mountDevice(root,options={}){
   });
   listen(window,'bartoo:ui-language',()=>{localizeControls();lastSvg='';render();});
   render();
-  // Animated content (pixel works at 125 ms a frame, lyric effects) ticks at
+  // Animated content (pixel works at 125 ms a frame, lyric effects), also
+  // under a manage sheet, ticks at
   // 100 ms; other pages at 220 ms. Unchanged frames are skipped by render().
   let lastTick=0;
+  // The boot animation and photo slideshow themes run at about 30 fps.
   function bootLoop(){
     bootFrame=0;
-    if(destroyed || !booting(model.state))return;
+    if(destroyed)return;
     const now=Date.now();
+    if(!(booting(model.state) || photoMoving(model.state,now))){if(model.state.photoShift){model.tick(now);render();}return;}
     if(now-lastBoot>=32){lastBoot=now;model.tick(now);render();}
     bootFrame=requestAnimationFrame(bootLoop);
   }
   const timer=setInterval(()=>{
-    if(booting(model.state)){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
-    const s=model.state, live=!s.stack.length && (s.module==='pixel' || s.module==='lyrics');
+    if(booting(model.state) || photoMoving(model.state,Date.now())){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
+    const s=model.state, top=s.stack.at(-1)?.page, live=(!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics');
     const now=Date.now();if(!live && now-lastTick<220)return;
     lastTick=now;model.tick(now);render();
   },100);

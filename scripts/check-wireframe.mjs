@@ -72,7 +72,7 @@ try {
   assert.equal(await host.getAttribute('data-region'),'basic')
   if (!await wf.locator('.wf-reference[open]').count()) await wf.locator('.wf-reference summary').click()
   const originalLocale=await host.getAttribute('data-locale')
-  for (const [template,pageName] of [['fullscreen','clock'],['list','clockSettings'],['popup','photoMenu'],['grid','photoGrid'],['feedback','clock']]) {
+  for (const [template,pageName] of [['fullscreen','clock'],['list','faces'],['popup','photoMenu'],['grid','photoGrid'],['feedback','clock']]) {
     await wf.locator('[data-wf-template-try="'+template+'"]').click()
     await waitPage(pageName)
     assert.equal(await wf.locator('[data-wf-template="'+template+'"]').getAttribute('data-wf-current'),'true')
@@ -125,6 +125,8 @@ try {
   const mainScreen = main.locator('[data-testid=device-screen]')
   await mainScreen.locator('[data-action-row="1"]').click()
   await main.locator('[data-gesture=tap]').click()
+  // The watch face sheet's first key opens the face list.
+  await mainScreen.locator('[data-action-row="0"]').click()
   await mainScreen.locator('[data-action-row="1"]').click()
   assert.equal(await main.getAttribute('data-locale'), 'zh-Hans')
   assert.equal(await main.getAttribute('data-face-id'), 'stacked')
@@ -142,6 +144,7 @@ try {
   await wf.locator('[data-wf-restart]').click()
   await screen.locator('[data-action-row="1"]').click()
   await host.locator('[data-gesture=tap]').click()
+  await screen.locator('[data-action-row="0"]').click()
   await screen.locator('[data-action-row="1"]').click()
   await start('page/photo')
   await host.locator('[data-region]').selectOption('basic')
