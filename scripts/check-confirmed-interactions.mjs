@@ -74,8 +74,12 @@ try {
   await at(main,'photoGrid')
   await row(1).click()
   await at(main,'photoView')
-  // The single photo shows the icon sheet: play from this photo, delete.
+  // The single photo shows the icon sheet: back, play from this photo, delete.
   await row(0).click()
+  await at(main,'photoGrid')
+  await row(1).click()
+  await at(main,'photoView')
+  await row(1).click()
   await at(main,'photo')
   // The photo shows no caption while it plays; its position is kept as data.
   const photoLabel = () => screen.locator('[data-photo-position]').getAttribute('data-photo-position')

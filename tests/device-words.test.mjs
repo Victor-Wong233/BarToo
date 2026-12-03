@@ -25,7 +25,7 @@ test('every device label supplies a value in every registered locale', () => {
 
 const pages = [
   'setupLanguage', 'faces', 'clockSettings', 'photoMenu', 'browseAlbums', 'photoGrid',
-  'photoSettings', 'photoSpeed', 'albums', 'categories', 'pixelSettings',
+  'photoSettings', 'photoSpeed', 'albums', 'categories',
   'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings', 'preset',
   'calibrate', 'hour', 'minute', 'powerOnTimer', 'powerOffTimer', 'days',
   'language', 'about', 'deleteFaces', 'photoView', 'quick',

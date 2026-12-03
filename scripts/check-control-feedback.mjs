@@ -250,7 +250,7 @@ try {
   })
   await check('04 · 连续旋转重置淡出时间，切换旋钮只显示最新浮层', checkFade)
   await check('05 · 短按和长按的不同入口、逐级返回与内容选择', async () => {
-    for (const [key, picker, prefs] of [['clock','faces','clockSettings'],['photo','photoMenu','albums'],['pixel','categories','pixelSettings'],['lyrics','themes','lyricSettings']]) {
+    for (const [key, picker, prefs] of [['clock','faces','clockSettings'],['photo','photoMenu','albums'],['lyrics','themes','lyricSettings']]) {
       await device.locator('[data-module-key=' + key + ']').click()
       await lcd.click()
       assert.equal(await device.getAttribute('data-page'),picker)
@@ -270,6 +270,24 @@ try {
       assert.equal(await lcd.locator('[data-action-row]').count(), 0)
       assert.equal(await device.getAttribute('data-module'), key)
     }
+    // Pixel play has no gear: the source segment, play time and border sit in its list.
+    await device.locator('[data-module-key=pixel]').click()
+    await lcd.click()
+    assert.equal(await device.getAttribute('data-page'),'categories')
+    assert.equal(await lcd.locator('[data-screen-command=settings]').count(), 0)
+    await row(1).click()
+    assert.equal(await device.getAttribute('data-page'),'pixelDuration')
+    await swipe('right')
+    await lcd.locator('[data-screen-command="part:0:1"]').first().click()
+    assert.equal(await device.getAttribute('data-page'),'categories')
+    await row(2).click()
+    assert.equal(await device.getAttribute('data-page'),'pixelBorder')
+    await swipe('right')
+    await swipe('right')
+    assert.equal(await lcd.locator('[data-action-row]').count(), 0)
+    await holdUntilList()
+    assert.equal(await device.getAttribute('data-page'),'categories')
+    await swipe('right')
   })
   await check('06 · 静态色相与亮度滑条：点按与拖动都跟手，机身灯带颜色与亮度同步', async () => {
     await device.locator('[data-module-key=settings]').click()

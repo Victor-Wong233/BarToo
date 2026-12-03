@@ -59,7 +59,6 @@ test('手动唤醒沿用灯带开关，运行中的设备到开机时刻保持�
 test('内容列表和模块设置按实际入口返回，选中内容立即回到全屏', () => {
   const flows = [
     ['clock', 'faces', 'clockSettings'],
-    ['pixel', 'categories', 'pixelSettings'],
     ['lyrics', 'themes', 'lyricSettings']
   ]
   for (const [key, picker, settings] of flows) {
@@ -88,6 +87,18 @@ test('内容列表和模块设置按实际入口返回，选中内容立即回�
   device.dispatch('gesture', 'back')
   device.dispatch('gesture', 'hold')
   assert.equal(menu(device.state).page, 'albums')
+  // Pixel has no gear: tap and hold both open its play page, whose options sit in the list.
+  const pixel = new DeviceModel(0, spec)
+  pixel.dispatch('module', 'pixel')
+  pixel.dispatch('gesture', 'hold')
+  assert.equal(menu(pixel.state).page, 'categories')
+  pixel.dispatch('command', 'settings')
+  assert.equal(menu(pixel.state).page, 'categories')
+  pixel.dispatch('select', 1)
+  assert.equal(menu(pixel.state).page, 'pixelDuration')
+  pixel.dispatch('gesture', 'back')
+  pixel.dispatch('gesture', 'back')
+  assert.equal(menu(pixel.state), null)
   device.dispatch('select', 1)
   assert.equal(menu(device.state), null)
   assert.equal(device.state.album, 1)

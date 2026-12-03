@@ -44,11 +44,11 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
 function* screens(locale) {
   const fresh = () => new DeviceModel(Date.UTC(2026, 10, 30, 2, 8), spec, { profile: { setupComplete: true, locale, faceId: 'digital' } })
   const pages = ['faces', 'clockSettings', 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
-    'categories', 'pixelSettings', 'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings',
+    'categories', 'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings',
     'language', 'about', 'deleteFaces']
   for (const page of pages) {
     const d = fresh()
-    d.state.module = { faces: 'clock', clockSettings: 'clock', deleteFaces: 'clock', categories: 'pixel', pixelSettings: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', lyricSettings: 'lyrics' }[page] ?? 'photo'
+    d.state.module = { faces: 'clock', clockSettings: 'clock', deleteFaces: 'clock', categories: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', lyricSettings: 'lyrics' }[page] ?? 'photo'
     const rows = menu({ ...d.state, stack: [{ page, cursor: 0 }] }).rows.length
     for (let cursor = 0; cursor < Math.max(1, rows); cursor += 2) {
       d.state.stack = [{ page, cursor }]

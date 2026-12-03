@@ -3,6 +3,13 @@
 export const languageColumns = ["en","zh-Hans","zh-Hant","ja","de","th","ru","ko","vi","fr","tr","es","pt","id","it","uk","sv","da","pl"];
 
 export const deviceLabels = {
+  "律动光柱": ["EQ bars", "律动光柱", "律動光柱", "EQバー", "EQ-Balken", "แท่ง EQ", "Полосы EQ", "EQ 바", "Cột EQ", "Barres EQ", "EQ çubuk", "Barras EQ", "Barras EQ", "Batang EQ", "Barre EQ", "Смуги EQ", "EQ-staplar", "EQ-søjler", "Słupki EQ"],
+  "像素砖块": ["Pixel bricks", "像素砖块", "像素磚塊", "ピクセル煉瓦", "Pixelsteine", "อิฐพิกเซล", "Пикс. кирпичи", "픽셀 벽돌", "Gạch pixel", "Briques pixel", "Piksel tuğla", "Ladrillos", "Tijolos", "Bata piksel", "Mattoni pixel", "Пікс. цегла", "Pixeltegel", "Pixelsten", "Cegiełki"],
+  "流光渐变": ["Colour flow", "流光渐变", "流光漸變", "カラーフロー", "Farbfluss", "ไล่สี", "Перелив", "컬러 플로", "Chuyển màu", "Flux couleur", "Renk akışı", "Flujo de color", "Fluxo de cor", "Alur warna", "Flusso colore", "Перелив", "Färgflöde", "Farveflow", "Przepływ"],
+  "扫描线": ["Scanlines", "扫描线", "掃描線", "走査線", "Scanlines", "เส้นสแกน", "Строки", "스캔라인", "Đường quét", "Lignes CRT", "Tarama çizgisi", "Líneas CRT", "Linhas CRT", "Garis pindai", "Linee CRT", "Рядки", "Scanlinjer", "Scanlinjer", "Linie CRT"],
+  "霓虹双线": ["Neon lines", "霓虹双线", "霓虹雙線", "ネオン線", "Neonlinien", "เส้นนีออน", "Неон. линии", "네온 라인", "Viền neon", "Lignes néon", "Neon çizgi", "Líneas neón", "Linhas neon", "Garis neon", "Linee neon", "Неон. лінії", "Neonlinjer", "Neonlinjer", "Linie neon"],
+  "播放来源": ["Source", "播放来源", "播放來源", "再生ソース", "Quelle", "แหล่งเล่น", "Источник", "재생 소스", "Nguồn phát", "Source", "Kaynak", "Fuente", "Fonte", "Sumber", "Sorgente", "Джерело", "Källa", "Kilde", "Źródło"],
+  "返回": ["Back", "返回", "返回", "戻る", "Zurück", "กลับ", "Назад", "뒤로", "Quay lại", "Retour", "Geri", "Atrás", "Voltar", "Kembali", "Indietro", "Назад", "Tillbaka", "Tilbage", "Wstecz"],
   "音效": ["Sound", "音效", "音效", "サウンド", "Klang", "เสียง", "Звук", "사운드", "Âm thanh", "Son", "Ses", "Sonido", "Som", "Suara", "Suono", "Звук", "Ljud", "Lyd", "Dźwięk"],
   "卡拉OK填充": ["Karaoke fill", "卡拉OK填充", "卡拉OK填色", "カラオケ", "Karaoke", "คาราโอเกะ", "Караоке", "가라오케", "Karaoke", "Karaoké", "Karaoke", "Karaoke", "Karaoke", "Karaoke", "Karaoke", "Караоке", "Karaoke", "Karaoke", "Karaoke"],
   "逐字弹跳": ["Bounce", "逐字弹跳", "逐字彈跳", "バウンス", "Hüpfen", "เด้ง", "Прыжки", "바운스", "Nảy chữ", "Rebond", "Zıplama", "Rebote", "Salto", "Memantul", "Rimbalzo", "Стрибки", "Studs", "Hop", "Skoki"],
