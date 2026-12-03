@@ -94,12 +94,16 @@ function LineFrames({x,y,value,color,width,elapsed,markY}) {
 // Sample photos are 160 × 128 bitmaps. `PhotoImage` draws one into any box,
 // cropping to fill it (thumbnails) or fitting the whole screen. Without a
 // registered bitmap (Node checks) it draws the photo's average tone.
+// The library repeats the six bitmaps as variants (as shot, mirrored, a
+// closer crop) so an album can hold more than one screen of photos.
 function PhotoImage({id,x=0,y=0,w=160,h=128,r=0}) {
-  const src=photoSource(id), clip=r?'url(#ph-clip-'+[x,y,w,h,r].join('-')+')':undefined;
-  const body=src?html`<image href=${src} x=${x} y=${y} width=${w} height=${h} preserveAspectRatio="xMidYMid slice" image-rendering="pixelated"/>`:
-    html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${photoTones[id] ?? tone.surface}/>`;
-  if(!r)return html`<g data-photo-id=${id}>${body}</g>`;
-  return html`<g data-photo-id=${id}><clipPath id=${'ph-clip-'+[x,y,w,h,r].join('-')}><rect x=${x} y=${y} width=${w} height=${h} rx=${r}/></clipPath><g clip-path=${clip}>${body}</g></g>`;
+  const base=id%6, variant=Math.floor(id/6)%3, src=photoSource(base), key='ph-clip-'+[id,x,y,w,h,r].join('-');
+  const zx=variant===2?Math.round(w*.2):0, zy=variant===2?Math.round(h*.2):0;
+  const image=src?html`<image href=${src} x=${x-zx} y=${y-zy} width=${w+2*zx} height=${h+2*zy} preserveAspectRatio="xMidYMid slice" image-rendering="pixelated"/>`:
+    html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${photoTones[base] ?? tone.surface}/>`;
+  const body=variant===1?html`<g transform=${'translate('+(2*x+w)+' 0) scale(-1 1)'}>${image}</g>`:image;
+  if(!r && !zx)return html`<g data-photo-id=${id}>${body}</g>`;
+  return html`<g data-photo-id=${id}><clipPath id=${key}><rect x=${x} y=${y} width=${w} height=${h} rx=${r}/></clipPath><g clip-path=${'url(#'+key+')'}>${body}</g></g>`;
 }
 const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>`;
 
@@ -384,7 +388,7 @@ function List({s,m}) {
   const items=[];
   for(let i=0;i<m.rows.length;i++){
     const line=Math.floor(i/geo.columns), col=i%geo.columns;
-    const x=g.contentX+(grid?col*(geo.cell.width+geo.cell.gapX):0);
+    const x=grid?(geo.cell.left ?? g.contentX)+col*(geo.cell.width+geo.cell.gapX):g.contentX;
     const y=Math.round(geo.top+line*geo.pitch-scroll), h=geo.row;
     if(y+h<=geo.top || y>=bottom)continue;
     const live=y>=geo.top && y+h<=bottom;
@@ -423,15 +427,22 @@ function List({s,m}) {
   const list=html`<${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
   return html`<${Backdrop}/>${list}<${Header} s=${s} m=${m} g=${g}/>`;
 }
-// Album preview: the cover photo at the screen's 5:4 shape, no name. An
-// empty album shows the grey default photo icon on a plain tile.
+// Album preview: the cover photo at the screen's 5:4 shape, no name, with
+// two cards stacked behind it (each 2 px higher and 3 px narrower a side) so
+// it reads as an album. An empty album shows the grey default photo icon on
+// a plain card. Small corners (3 px), like the rest of the screen.
+const albumStack=4, albumRadius=3;
 function AlbumTile({s,i,x,y,w,h,focus}) {
-  const list=albumList(s,i), cover=list[0];
-  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,albums[i])}</desc>
-    <g data-album=${albums[i]} data-album-count=${list.length}>${cover===undefined?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.pill}/>
+  const list=albumList(s,i), cover=list[0], r=albumRadius;
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y-albumStack} w=${w} h=${h+albumStack}><desc>${say(s,albums[i])}</desc>
+    <g data-album=${albums[i]} data-album-count=${list.length}>
+      <${Rect} x=${x+6} y=${y-4} w=${w-12} h=${h} fill="#2a2d33" r=${r} data-album-layer="2"/>
+      <${Rect} x=${x+3} y=${y-2} w=${w-6} h=${h} fill="#3e424a" r=${r} data-album-layer="1"/>
+      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>
+      ${cover===undefined?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/>
       <${Icon} kind="album" x=${x+Math.round(w/2)-12} y=${y+Math.round(h/2)-12} level="d" data-album-empty="1"/>`:
-      html`<${PhotoImage} id=${cover} x=${x} y=${y} w=${w} h=${h} r=${metrics.pill}/>`}</g>
-    ${focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${metrics.pill} fill="none" stroke=${tone.accent}/>`:null}
+      html`<${PhotoImage} id=${cover} x=${x} y=${y} w=${w} h=${h} r=${r}/>`}</g>
+    ${focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${r} fill="none" stroke=${tone.accent}/>`:null}
   </${Hit}>`;
 }
 // Album photos: 46 × 32 crops, no words. While selecting, every photo shows
@@ -442,9 +453,10 @@ function PhotoTile({s,i,x,y,w,h,focus}) {
   const layer=s.stack.at(-1), id=albumList(s,s.browseAlbum)[i];
   const picking=Boolean(layer?.selecting), picked=picking && layer.picked.includes(id);
   const mx=x+w-14, my=y+h-14;
-  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,photoNames[id])}</desc>
-    <g data-photo-thumb=${photoNames[id]}><${PhotoImage} id=${id} x=${x} y=${y} w=${w} h=${h} r=${3}/></g>
-    ${picked?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="3" fill="none" stroke=${tone.text}/>`:focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="3" fill="none" stroke=${tone.accent}/>`:null}
+  // The target takes in half of each gap, so a 44 × 30 photo is a 49 × 34 target.
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x-2} y=${y-2} w=${w+5} h=${h+4}><desc>${say(s,photoNames[id])}</desc>
+    <g data-photo-thumb=${photoNames[id]}><${PhotoImage} id=${id} x=${x} y=${y} w=${w} h=${h} r=${2}/></g>
+    ${picked?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="2" fill="none" stroke=${tone.text}/>`:focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="2" fill="none" stroke=${tone.accent}/>`:null}
     ${picking?html`<${Rect} x=${mx+1} y=${my+1} w=${10} h=${10} fill=${tone.bg} r=${2}/>
       <${Icon} kind=${picked?'picked':'select'} x=${mx} y=${my} level=${picked?'w':'l'} data-picked=${picked?'1':'0'}/>`:null}
   </${Hit}>`;
@@ -689,15 +701,15 @@ function Page({s,m}) {
 // switch screens, and grey carousel dots at the right show which one.
 function AlbumPages({s,m}) {
   const g=layoutOf(s), c=gridSpecs.browseAlbums, page=albumPage(s), pages=Math.ceil(m.rows.length/c.perPage);
-  const keyed=Boolean(s.stack.at(-1)?.keyed), top=g.contentY+1;
+  const keyed=Boolean(s.stack.at(-1)?.keyed), top=g.contentY+c.top;
   const tiles=[];
   for(let k=0;k<c.perPage;k++){
     const i=page*c.perPage+k;
     if(i>=m.rows.length)break;
-    const x=c.left+(k%2)*(c.width+c.gapX), y=top+Math.floor(k/2)*(c.height+c.gapY);
+    const x=c.left+(k%2)*(c.width+c.gapX), y=top+Math.floor(k/2)*(c.height+c.gapY+albumStack);
     tiles.push(html`<${AlbumTile} s=${s} i=${i} x=${x} y=${y} w=${c.width} h=${c.height} focus=${keyed && i===m.cursor}/>`);
   }
-  return html`<${Backdrop}/><${Area} name="content"><g data-album-page=${page+'/'+pages}>${tiles}</g>${pages>1?html`<${Dots} index=${page} count=${pages} cy=${top+c.height+Math.round(c.gapY/2)}/>`:null}</${Area}><${Header} s=${s} m=${m} g=${g}/>`;
+  return html`<${Backdrop}/><${Area} name="content"><g data-album-page=${page+'/'+pages}>${tiles}</g>${pages>1?html`<${Dots} index=${page} count=${pages} cy=${77}/>`:null}</${Area}><${Header} s=${s} m=${m} g=${g}/>`;
 }
 function Screen({s,progress,sketch}) {
   const m=menu(s);

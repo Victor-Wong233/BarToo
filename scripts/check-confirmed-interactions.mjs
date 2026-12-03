@@ -83,9 +83,9 @@ try {
     const box = await screen.locator('svg').boundingBox()
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * .8)
   }
-  assert.match(await photoLabel(),/2\/6$/)
+  assert.match(await photoLabel(),/2\/15$/)
   await page.clock.fastForward(interval+250)
-  assert.match(await photoLabel(),/3\/6$/,'从此张播放后按间隔播放下一张')
+  assert.match(await photoLabel(),/3\/15$/,'从此张播放后按间隔播放下一张')
   await tap()
   assert.match(await row(2).textContent(),/循环播放/)
   await row(2).click()
