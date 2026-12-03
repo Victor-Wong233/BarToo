@@ -84,7 +84,8 @@ try {
   // The photo shows no caption while it plays; its position is kept as data.
   const photoLabel = () => screen.locator('[data-photo-position]').getAttribute('data-photo-position')
   const blank = async () => {
-    const box = await screen.locator('svg').boundingBox()
+    // The slideshow theme animates, so the drawing is replaced every frame: aim at the screen box.
+    const box = await screen.boundingBox()
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * .8)
   }
   assert.match(await photoLabel(),/2\/15$/)

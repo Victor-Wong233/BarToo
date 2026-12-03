@@ -256,13 +256,13 @@ export function mountWireframe(root, {spec, deviceSpec = spec, onDiscuss, onCont
   }
   function tryTemplate(template) {
     mode(false)
-    // The photo overlay is the only popup left; the face list is a sub page.
+    // Popups: the photo overlay; lists: the face list, opened from the watch face sheet.
     device.jumpTo(['grid','popup'].includes(template.id)?'photo':'clock')
     if (['list','popup','grid'].includes(template.id)) device.dispatch('gesture','tap')
     // The photo popup's first key opens albums; the first album shows the grid.
     if (template.id==='grid') { device.dispatch('select',0); device.dispatch('select',0) }
-    // A list: the face list's header gear opens the clock settings list.
-    if (template.id==='list') device.dispatch('command','settings')
+    // A list: the watch face sheet's first key opens the face list.
+    if (template.id==='list') device.dispatch('select',0)
     if (template.id==='feedback') {
       const range=spec.behavior.model
       const step=range.volumeStep || 1

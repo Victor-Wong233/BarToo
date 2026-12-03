@@ -65,6 +65,7 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   assert.deepEqual(faceList(d.state).map(face => face.id), ids)
   for (let i = 0; i < ids.length; i++) {
     d.dispatch('gesture', 'tap')
+    enter(d, 0)
     assert.ok(rows(d).includes(i))
     enter(d, i)
     assert.equal(d.state.faceId, ids[i])
@@ -99,12 +100,14 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
 test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生触区与草图共用同一批按钮', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('gesture', 'tap')
+  d.dispatch('select', 0)
   d.dispatch('mute')
   const svg = screenMarkup(d.state)
-  // Pages with module settings: back at the left, title centred, gear at the right.
+  // The face list: back at the left, title centred, the delete key at the right.
   assert.doesNotMatch(svg, /data-popup="1"/)
   assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="24"/)
-  assert.match(svg, /data-screen-command="settings"><rect x="124" y="0" width="36" height="24"/)
+  assert.match(svg, /data-screen-command="delete"><rect x="124" y="0" width="36" height="24"/)
+  assert.doesNotMatch(svg, /data-gear="1"/)
   assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="109" y="5" width="14"/)
   assert.match(svg, /data-action-row="0"><rect x="7" y="26" width="146" height="32"/)
   assert.match(svg, /data-action-row="1"><rect x="7" y="60" width="146" height="32"/)
@@ -272,14 +275,17 @@ test('像素作品为 64 × 64 彩色动画，默认播一遍（16 帧 × 125 ms
   assert.equal(d.state.work[0], 0)
   d.dispatch('gesture', 'up')
   assert.deepEqual([d.state.category, d.state.work[0]], [0, 1])
+  // A tap opens the manage sheet: source (person / heart), play time, border.
   d.dispatch('gesture', 'tap')
-  assert.deepEqual(menu(d.state).rows, ['播放来源', '播放时长', '播放边框'])
-  assert.deepEqual(menu(d.state).controls[0].options, ['我的创作', '推荐'])
-  // No gear: the options live on this page.
-  assert.doesNotMatch(screenMarkup(d.state), /data-screen-command="settings"/)
-  assert.match(screenMarkup(d.state), /data-row-kind="segment"/)
+  assert.equal(shown(d), 'pixelMenu')
+  assert.deepEqual(menu(d.state).rows, ['我的创作', '播放时长', '播放边框'])
+  let sheet = screenMarkup(d.state)
+  assert.match(sheet, /data-popup="pixelMenu"/)
+  for (const kind of ['person', 'timer', 'frame']) assert.match(sheet, new RegExp('data-sheet-key="' + kind + '"'))
+  assert.doesNotMatch(sheet, /data-screen-command="settings"/)
   enter(d, 1, 6)
   assert.equal(d.state.pixelDuration, 6)
+  assert.equal(shown(d), 'pixelMenu')
   // Borders: eight unnamed screen-shaped previews, four per screen, the first (none) chosen.
   enter(d, 2)
   assert.equal(shown(d), 'pixelBorder')
@@ -297,13 +303,19 @@ test('像素作品为 64 × 64 彩色动画，默认播一遍（16 帧 × 125 ms
   assert.match(svg, /data-border-preview="7"/)
   d.dispatch('select', 6)
   assert.equal(d.state.pixelBorder, 6)
-  assert.equal(shown(d), 'categories')
-  d.dispatch('command', 'part:0:1')
+  assert.equal(shown(d), 'pixelMenu')
+  // The source key switches in place: the heart icon and a note under the sheet.
+  enter(d, 0)
   assert.equal(d.state.singleWork, false)
   assert.equal(d.state.category, 1)
+  assert.equal(shown(d), 'pixelMenu')
+  sheet = screenMarkup(d.state)
+  assert.match(sheet, /data-sheet-key="heart"/)
+  assert.match(sheet, /data-feedback-kind="sheet"/)
+  assert.match(sheet, /<desc>推荐<\/desc>/)
   d.dispatch('gesture', 'back')
   d.dispatch('gesture', 'hold')
-  assert.equal(shown(d), 'categories')
+  assert.equal(shown(d), 'pixelMenu')
   d.dispatch('gesture', 'back')
   assert.equal(d.state.work[1], 0)
   d.dispatch('tick', 120001)
@@ -313,8 +325,16 @@ test('像素作品为 64 × 64 彩色动画，默认播一遍（16 帧 × 125 ms
 test('歌词自动混合只在有效换歌时改变，手选样式后固定；基础配置无歌词模块', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'lyrics')
+  // Mixed is the last lyric effect; no settings page.
   d.dispatch('gesture', 'hold')
-  enter(d, 0, 1)
+  assert.equal(shown(d), 'themes')
+  assert.equal(menu(d.state).rows.at(-1), '混合效果')
+  assert.doesNotMatch(screenMarkup(d.state), /data-gear/)
+  enter(d, 5)
+  assert.equal(shown(d), 'lyrics')
+  assert.equal(d.state.lyricMixed, true)
+  d.dispatch('gesture', 'tap')
+  assert.equal(menu(d.state).checked, 5)
   d.dispatch('gesture', 'back')
   d.dispatch('tick', 6000)
   assert.equal(d.state.lyricTheme, 0)
@@ -417,10 +437,19 @@ test('十九种语言的子页居中标题逐段完整显示，照片弹窗只�
     const bar=screenMarkup(d.state).split('data-sketch-region="popup"')[1]
     assert.doesNotMatch(bar, /data-lcd-text/, locale + ': photo popup has no words')
     for(let i=0;i<4;i++)assert.ok(bar.includes('<desc>'+localizeDevice(menu(d.state).rows[i],locale).replaceAll('&','&amp;')+'</desc>'), locale+' '+i)
-    for(const module of ['clock','photo','pixel']){
+    // The watch face and pixel sheets are icons only too.
+    for(const module of ['clock','pixel']){
+      d.dispatch('module',module)
+      d.dispatch('gesture','tap')
+      const sheet=screenMarkup(d.state).split('data-sketch-region="popup"')[1]
+      assert.doesNotMatch(sheet, /data-lcd-text/, locale + ': '+module+' popup has no words')
+      d.dispatch('gesture','back')
+    }
+    for(const [module,open] of [['clock',[0]],['photo',null],['pixel',[1]]]){
       d.dispatch('module',module)
       d.dispatch('mute')
       d.dispatch('gesture','hold')
+      if(open)enter(d,...open)
       const header=svg=>svg.split('data-sketch-region="header"')[1].split('data-sketch-region="feedback"')[0]
       check(d,header,localizeDevice(menu(d.state).title,locale),136)
       d.dispatch('mute')
@@ -432,8 +461,14 @@ test('十九种语言的子页居中标题逐段完整显示，照片弹窗只�
 test('系统与表盘按同一时制和日期显示，所有表盘 12 小时读数可辨上午下午', () => {
   const time=new Date(2026,10,30,15,47,12).getTime()
   const d=new DeviceModel(time,spec,{profile:{setupComplete:true,locale:'en',faceId:'digital'}})
-  d.dispatch('gesture','hold')
-  enter(d,0,0,1,2,1)
+  // Watch face sheet: the hour cycle and the unit switch in place.
+  d.dispatch('gesture','tap')
+  enter(d,2)
+  assert.equal(d.state.overlay.text,'当前为 12 小时制')
+  assert.match(screenMarkup(d.state),/data-sheet-key="clock12"/)
+  enter(d,1)
+  assert.equal(d.state.overlay.text,'华氏度')
+  assert.match(screenMarkup(d.state),/data-sheet-key="tempF"/)
   assert.equal(clockText(d.state),'03:47')
   assert.equal(clockPeriod(d.state),'PM')
   assert.equal(dateText(d.state),'2026-11-30')
@@ -443,12 +478,17 @@ test('系统与表盘按同一时制和日期显示，所有表盘 12 小时读�
     assert.match(screenMarkup(d.state), /<desc>PM<\/desc>/)
     d.dispatch('gesture','up')
   }
-  // Time format lives in the face settings only.
+  // Time format lives on the watch face sheet only.
   d.dispatch('gesture','hold')
-  enter(d,1)
+  enter(d,2)
+  assert.equal(d.state.overlay.text,'当前为 24 小时制')
   assert.equal(clockText(d.state),'15:47')
+  // Date format opens the choice list titled Date format.
+  enter(d,3)
+  assert.equal(menu(d.state).title,'日期格式')
+  enter(d,1)
+  assert.equal(dateText(d.state),'30-11-2026')
   assert.equal(clockPeriod(d.state),'')
-  assert.equal(dateText(d.state),'2026-11-30')
 })
 
 test('相簿像 iPhone：两个空相簿与末尾全部照片，选择相簿整屏四个切换，多选删除、单张删除都经统一确认弹窗', () => {
@@ -522,27 +562,41 @@ test('相簿像 iPhone：两个空相簿与末尾全部照片，选择相簿整�
   assert.doesNotMatch(screenMarkup(d.state), /data-screen-command="select"/)
 })
 
-test('表盘设置末尾删除表盘：二次确认提示可在 App 重新下载，至少保留一个表盘', () => {
+test('表盘列表右上角删除键进入删除模式：行尾改为删除标记，二次确认提示可在 App 重新下载，至少保留一个表盘', () => {
   const d = new DeviceModel(0, spec)
-  d.dispatch('gesture', 'hold')
-  assert.equal(menu(d.state).rows.at(-1), '删除表盘')
-  enter(d, 3)
-  assert.equal(menu(d.state).title, '删除表盘')
-  assert.equal((screenMarkup(d.state).match(/data-delete-face=/g) ?? []).length, 3)
+  d.dispatch('gesture', 'tap')
+  assert.deepEqual(menu(d.state).rows, ['表盘列表', '温度单位', '24 小时制', '日期格式'])
+  enter(d, 0)
+  assert.equal(shown(d), 'faces')
+  let svg = screenMarkup(d.state)
+  assert.match(svg, /data-header-key="delete"/)
+  assert.match(svg, /data-checked="1"/)
+  d.dispatch('command', 'delete')
+  svg = screenMarkup(d.state)
+  assert.match(svg, /data-header-active="1"/)
+  assert.doesNotMatch(svg, /data-checked/)
+  assert.equal((svg.match(/data-delete-face=/g) ?? []).length, 3)
   enter(d, 0)
   assert.equal(shown(d), 'confirm')
   assert.equal(menu(d.state).title, '删除后可通过 App 下载使用')
   enter(d, 1)
-  assert.equal(shown(d), 'deleteFaces')
+  assert.equal(shown(d), 'faces')
+  assert.equal(d.state.stack.at(-1).deleting, true)
   assert.equal(menu(d.state).rows.length, 5)
   // The current face was deleted: the clock falls back to the first one left.
   assert.equal(d.state.faceId, 'stacked')
   for (let i = 0; i < 4; i++) enter(d, 0, 1)
   assert.deepEqual(menu(d.state).rows, ['时间与状态'])
   enter(d, 0)
-  assert.equal(shown(d), 'deleteFaces')
+  assert.equal(shown(d), 'faces')
   assert.equal(d.state.overlay.text, '至少保留一个表盘')
   assert.equal(d.state.faceId, 'status')
+  // Back first leaves delete mode, then the list.
+  d.dispatch('gesture', 'back')
+  assert.equal(shown(d), 'faces')
+  assert.equal(d.state.stack.at(-1).deleting, false)
+  d.dispatch('gesture', 'back')
+  assert.equal(shown(d), 'clockMenu')
 })
 
 test('待机时长按电源开机：先播 8 秒开机动画（硬件冷启动时长，250 帧 × 32 ms），期间不响应触控，结束后回到表盘', () => {

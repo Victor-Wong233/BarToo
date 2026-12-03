@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode, pagedGrids, booting } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -116,13 +116,98 @@ function Empty({title,hint,icon='photo',hue=tone.muted}) {
     <${Text} x=${80} y=${98} value=${hint} fill=${tone.muted} anchor="middle" maxWidth=${144}/>`;
 }
 
+// Slideshow themes: six popular looks, each a looping background drawn in
+// code around the photo, in the speaker's neon palette. Everything is a
+// function of the clock, so a frame always looks the same.
+//   0 Instant: a white instant-photo card bobbing over drifting confetti
+//   1 Film: the photo in a film frame, sprocket holes running past
+//   2 Neon: a pink and cyan frame with a light chasing round it over a
+//     pulsing grid
+//   3 Vinyl: the photo as a record sleeve, a spinning record sliding out
+//   4 Wave: the photo over an equaliser of bouncing bars and its reflection
+//   5 Aurora: the photo floating over flowing aurora bands
+const themeNeon=['#ff3dbb','#8a5cff','#2de2ff','#ffd23f'];
+const loop=(v,n)=>((v%n)+n)%n;
+function PhotoTheme({s,id}) {
+  const t=s.now ?? 0;
+  switch(s.photoTheme ?? 0){
+    case 1: {
+      const holes=[], shift=loop(t*0.03,12);
+      for(let k=-1;k<15;k++)for(const y of [17,105])holes.push(html`<${Rect} x=${Math.round(k*12-shift)} y=${y} w=${6} h=${6} fill="#d8d2c4" r=${1}/>`);
+      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#08080a"/><${Rect} x=${0} y=${12} w=${160} h=${104} fill="#1c1a17"/>
+        ${holes}
+        <${PhotoImage} id=${id} x=${34} y=${28} w=${92} h=${72}/><rect x="33.5" y="27.5" width="93" height="73" fill="none" stroke="#3a362f"/>`;
+    }
+    case 2: {
+      const pulse=0.5+0.5*Math.sin(t/400), lines=[];
+      for(let x=0;x<160;x+=10)lines.push(html`<${Rect} x=${x} y=${0} w=${1} h=${128} fill="#8a5cff" opacity=${(0.08+0.1*pulse).toFixed(2)}/>`);
+      for(let y=4;y<128;y+=10)lines.push(html`<${Rect} x=${0} y=${y} w=${160} h=${1} fill="#8a5cff" opacity=${(0.08+0.1*pulse).toFixed(2)}/>`);
+      // A light runs round the frame (perimeter 2 × (104 + 84)).
+      const x0=28,y0=22,w=104,h=84,per=2*(w+h), dots=[];
+      for(let k=0;k<14;k++){
+        let d=loop(t*0.12-k*2,per), x, y;
+        if(d<w){x=x0+d;y=y0;}else if((d-=w)<h){x=x0+w;y=y0+d;}else if((d-=h)<w){x=x0+w-d;y=y0+h;}else{d-=w;x=x0;y=y0+h-d;}
+        dots.push(html`<${Rect} x=${Math.round(x)-1} y=${Math.round(y)-1} w=${3} h=${3} fill=${k<3?'#ffffff':'#2de2ff'} opacity=${(1-k/14).toFixed(2)}/>`);
+      }
+      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#0a0820"/>${lines}
+        <rect x="25.5" y="19.5" width="109" height="89" fill="none" stroke="#2de2ff" opacity=${(0.4+0.4*pulse).toFixed(2)}/>
+        <rect x="27" y="21" width="106" height="86" fill="none" stroke="#ff3dbb" stroke-width="2"/>
+        <${PhotoImage} id=${id} x=${30} y=${24} w=${100} h=${80}/>${dots}`;
+    }
+    case 3: {
+      const a=t/1000*Math.PI*0.9, out=Math.round(8*Math.sin(t/1600)), cx=98+out, cy=64;
+      const grooves=[40,34,28,22].map(r=>html`<circle cx=${cx} cy=${cy} r=${r} fill="none" stroke="#2a2a2e"/>`);
+      const sheen=[0,Math.PI].map(o=>html`<line x1=${(cx+Math.cos(a+o)*14).toFixed(1)} y1=${(cy+Math.sin(a+o)*14).toFixed(1)} x2=${(cx+Math.cos(a+o)*42).toFixed(1)} y2=${(cy+Math.sin(a+o)*42).toFixed(1)} stroke="#5a5a64" stroke-width="2"/>`);
+      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#140d0a"/>
+        <circle cx=${cx} cy=${cy} r="46" fill="#0c0c0e"/>${grooves}${sheen}
+        <circle cx=${cx} cy=${cy} r="11" fill="#ff3dbb"/><circle cx=${cx} cy=${cy} r="2" fill="#140d0a"/>
+        <${Rect} x=${12} y=${22} w=${86} h=${86} fill="#000" opacity=".5"/>
+        <${PhotoImage} id=${id} x=${10} y=${20} w=${84} h=${84}/>`;
+    }
+    case 4: {
+      const bars=[];
+      for(let k=0;k<20;k++){
+        const h=Math.round(6+28*Math.abs(Math.sin(k*0.7+t/260)*Math.cos(k*0.23-t/410))), c=themeNeon[k%3===0?0:k%3===1?1:2], x=1+k*8;
+        bars.push(html`<${Rect} x=${x} y=${116-h} w=${6} h=${h} fill=${c}/><${Rect} x=${x} y=${118} w=${6} h=${Math.min(10,Math.round(h/3))} fill=${c} opacity=".3"/>`);
+      }
+      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#070611"/>${bars}<${Rect} x=${0} y=${116} w=${160} h=${1} fill="#2de2ff" opacity=".5"/>
+        <${PhotoImage} id=${id} x=${35} y=${6} w=${90} h=${72}/>`;
+    }
+    case 5: {
+      const cells=[];
+      for(let j=0;j<32;j++)for(let i=0;i<40;i++){
+        const x=i*4, y=j*4, crest=64+Math.sin(x*0.04+t/900)*26+Math.sin(x*0.09-t/700)*8;
+        const b=Math.exp(-((y-crest)**2)/(2*22*22));
+        if(b<0.06)continue;
+        const u=loop(i/40*0.7+t/6000,1)*3, c=themeNeon[Math.floor(u)%3];
+        cells.push(html`<${Rect} x=${x} y=${y} w=${4} h=${4} fill=${c} opacity=${(b*0.7).toFixed(2)}/>`);
+      }
+      const bob=Math.round(2*Math.sin(t/700));
+      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#060818"/>${cells}
+        <${Rect} x=${32} y=${27+bob} w=${100} h=${80} fill="#000" opacity=".4" r=${3}/>
+        <${PhotoImage} id=${id} x=${30} y=${24+bob} w=${100} h=${80} r=${3}/>`;
+    }
+    default: {
+      const bits=[];
+      for(let k=0;k<26;k++){
+        const x=(k*37)%156, y=Math.round(loop(k*53-t*0.018*(1+k%3),140))-8;
+        bits.push(html`<${Rect} x=${x} y=${y} w=${k%4?2:3} h=${k%4?2:3} fill=${themeNeon[k%4]} opacity=".8"/>`);
+      }
+      const bob=Math.round(2*Math.sin(t/900));
+      return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#1a1426"/>${bits}
+        <${Rect} x=${33} y=${15+bob} w=${98} h=${104} fill="#000" opacity=".35" r=${2}/>
+        <${Rect} x=${31} y=${12+bob} w=${98} h=${104} fill="#f6f2ea" r=${2}/>
+        <${PhotoImage} id=${id} x=${35} y=${16+bob} w=${90} h=${72}/>`;
+    }
+  }
+}
+
 function Photo({s}) {
   if(!photoCount(s))return html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')} hue=${moduleHue.photo}/>`;
   const i=albumList(s)[s.photoIndex];
   const time=[clockText(s),clockPeriod(s)].filter(Boolean).join(' ');
   const caption=say(s,albums[s.album]), count=(s.photoIndex+1)+'/'+photoCount(s);
-  return html`<g data-photo-position=${count} data-photo=${photoNames[i]}><${PhotoImage} id=${i}/></g>
-    ${s.photoTheme?html`<rect x="2" y="2" width="156" height="124" stroke="#f6f2ea" stroke-width="4" fill="none" rx="4"/>`:null}
+  return html`<g data-photo-position=${count} data-photo=${photoNames[i]} data-photo-theme=${s.photoTheme}><${PhotoTheme} s=${s} id=${i}/></g>
     ${s.photoClock?html`<${Glass} x=${4} y=${4} w=${Math.min(126,Math.max(50,textWidth(time)+12))} h=${20} r=${10}/><${Text} x=${10} y=${19} value=${time} maxWidth=${116}/>`:null}
     ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
     <desc>${caption+' '+count}</desc>`;
@@ -324,6 +409,8 @@ function Content({s}) {
 // an album (filled while selecting).
 export function headerKey(s,m) {
   if(gearPages.has(m.page))return {command:'settings',kind:'gear',label:'设置'};
+  // Face list: delete mode on and off; red while on.
+  if(m.page==='faces')return {command:'delete',kind:'trash',label:'删除',active:Boolean(s.stack.at(-1)?.deleting)};
   if(m.page==='photoGrid' && m.rows.length)return {command:'select',kind:s.stack.at(-1)?.selecting?'picked':'select',label:'多选'};
   return null;
 }
@@ -344,7 +431,7 @@ function Header({s,m,g}) {
     <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.bg}/>
     ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${2} y=${Math.round(height/2)-8}/></${Hit}>`:null}
     ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
-    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Icon} kind=${key.kind} x=${139} y=${Math.round(height/2)-8} data-gear=${key.command==='settings'?'1':undefined} data-header-key=${key.command}/></${Hit}>`:null}
+    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Icon} kind=${key.kind} x=${139} y=${Math.round(height/2)-8} mono=${key.active} color=${key.active?tone.danger:undefined} data-gear=${key.command==='settings'?'1':undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
   </${Area}>`;
 }
 
@@ -389,24 +476,33 @@ function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
   </${Hit}>`;
 }
 
-// Photos overlay: a floating sheet inset 7 px from the sides and 6 px from
-// the top, with rounded corners and a translucent glass fill so the photo
-// shows through: it reads as a popup over the content, not a new page. Four
-// large icons, no words, no boxes and no selected mark: album (stacked
-// photos), play this album (photo with a play badge), the current play mode
-// (single, loop or shuffle; a tap cycles it) and settings. Feedback
-// appears under the sheet. The raster lifts `data-popup-layer` into its own
-// layer so the sheet can drop in and fade out over the unchanged photo.
+// Manage overlay (photo, watch face, pixel): a floating sheet inset 7 px
+// from the sides and 6 px from the top, with rounded corners and a
+// translucent glass fill so the content shows through: it reads as a popup
+// over the content, not a new page. Large icons, no words, no boxes and no
+// selected mark. Photo: album (stacked photos), play this album, the current
+// play mode (single, loop or shuffle; a tap cycles it) and settings. Watch
+// face: face list, temperature unit (°C / °F), hour cycle (24 / 12) and
+// date format. Pixel: source (a person for my works, a heart for
+// recommended), play time and border. Keys that switch in place show the
+// new value as their icon and say it under the sheet. The raster lifts
+// `data-popup-layer` into its own layer so the sheet can drop in and fade
+// out over the unchanged content.
 export const photoSheet={x:7,y:6,w:146,h:44,r:10};
-function PhotoBar({s,m}) {
-  const kinds=['album','nowPlaying',['repeatOne','repeat','shuffle'][photoMode(s)],'settings'];
-  const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-4*kw)/2);
+const sheetKinds={
+  photoMenu:s=>['album','nowPlaying',['repeatOne','repeat','shuffle'][photoMode(s)],'settings'],
+  clockMenu:s=>['faceList',s.temperatureUnit==='F'?'tempF':'tempC',s.use24?'clock24':'clock12','calendar'],
+  pixelMenu:s=>[s.category?'heart':'person','timer','frame']
+};
+function IconSheet({s,m}) {
+  const kinds=sheetKinds[m.page](s);
+  const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-kinds.length*kw)/2);
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
     <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
     ${kinds.map((kind,i)=>{
       const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
-        <${Icon} kind=${kind} x=${x+4} y=${sy+8}/>
+        <${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>
       </${Hit}>`;
     })}
   </g></${Area}>`;
@@ -444,7 +540,7 @@ function List({s,m}) {
     else {
       const visual=w;
       let tx=x+metrics.textInset;
-      const faced=m.page==='faces'||m.page==='deleteFaces', trash=m.page==='deleteFaces';
+      const faced=m.page==='faces', trash=faced && Boolean(s.stack.at(-1)?.deleting);
       const thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5} y=${y+2}/>`:null;
       if(thumb)tx=x+46;
       const width=x+visual-tx-(selected||trash?22:metrics.textInset);
@@ -611,7 +707,24 @@ function Slider({s,c,i,x,y,w,h}) {
   </${Hit}>`;
 }
 
-// Settings groups: a title band (the group name, centred) so each screen says
+// Settings title: a left-aligned path like a folder, "Settings › RGB light":
+// the parent in grey, a fine chevron, the group name in white. A path too
+// long for the band tries the 10 px strike, then shows the parent as the
+// settings gear.
+function Breadcrumb({s,title}) {
+  const parent=say(s,'设置'), x=7, room=146;
+  for(const size of [undefined,'small']){
+    const pw=textWidth(parent,size), tw=textWidth(title,size);
+    if(pw+13+tw<=room)return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
+      <${Text} x=${x} y=${17} value=${parent} fill=${tone.muted} size=${size}/>
+      <${Icon} kind="chevron" x=${x+pw-1} y=${5}/>
+      <${Text} x=${x+pw+13} y=${17} value=${title} fill=${tone.text} size=${size}/></g>`;
+  }
+  return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
+    <${Icon} kind="gear" x=${x-2} y=${4}/><${Icon} kind="chevron" x=${x+11} y=${5}/>
+    <${Text} x=${x+24} y=${17} value=${title} fill=${tone.text} maxWidth=${room-24}/></g>`;
+}
+// Settings groups: a title band (the group path, left-aligned) so each screen says
 // what it is at a glance, then the controls from y 26. The RGB group shows the
 // controls that belong to its mode: a hue slider and a brightness slider when
 // static, a 4 × 2 grid of eight effect icons when dynamic.
@@ -654,7 +767,7 @@ function SettingsPanel({s,m}) {
     }
   });
   return html`<${Backdrop}/>
-    <${Area} name="content"><g data-settings-title="1"><${Text} x=${80} y=${17} value=${title} fill=${tone.text} anchor="middle"/></g>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${76}/></${Area}>`;
+    <${Area} name="content"><${Breadcrumb} s=${s} title=${title}/>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${76}/></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -717,7 +830,8 @@ function Overlay({s,progress}) {
 // Mute status: one small icon, fixed at the top right; a header gear moves it left.
 function MutedBadge({s,m}) {
   const header=m && m.page!=='settings' && !popupPages.has(m.page);
-  const x=m && m.page!=='settings' && headerKey(s,m)?108:142, y=header?4:0;
+  // Under a manage sheet it moves just below the sheet's right end.
+  const x=m && m.page!=='settings' && headerKey(s,m)?108:142, y=header?4:m && sheetPages.has(m.page)?52:0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
     <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.bg} r=${4}/>
     <${Icon} kind="mute" x=${x} y=${y} data-status-icon="mute"/>
@@ -728,7 +842,7 @@ function MutedBadge({s,m}) {
 function Page({s,m}) {
   if(!m)return html`<${Content} s=${s}/>`;
   if(m.page==='settings')return html`<${SettingsPanel} s=${s} m=${m}/>`;
-  if(m.page==='photoMenu')return html`<${Content} s=${s}/><g data-popup="photoMenu"><${PhotoBar} s=${s} m=${m}/></g>`;
+  if(sheetPages.has(m.page))return html`<${Content} s=${s}/><g data-popup=${m.page}><${IconSheet} s=${s} m=${m}/></g>`;
   if(m.page==='photoView')return html`<${PhotoView} s=${s} m=${m}/>`;
   if(m.page==='confirm'){
     const below=s.stack.slice(0,-1), top=below.at(-1);

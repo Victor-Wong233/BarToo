@@ -43,12 +43,12 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
 // Every page a person can reach, in every settings group and both light modes.
 function* screens(locale) {
   const fresh = () => new DeviceModel(Date.UTC(2026, 10, 30, 2, 8), spec, { profile: { setupComplete: true, locale, faceId: 'digital' } })
-  const pages = ['faces', 'clockSettings', 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
-    'categories', 'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings',
-    'language', 'about', 'deleteFaces']
+  const pages = ['faces', 'clockMenu', 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
+    'pixelMenu', 'pixelDuration', 'pixelBorder', 'works', 'themes',
+    'language', 'about']
   for (const page of pages) {
     const d = fresh()
-    d.state.module = { faces: 'clock', clockSettings: 'clock', deleteFaces: 'clock', categories: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', lyricSettings: 'lyrics' }[page] ?? 'photo'
+    d.state.module = { faces: 'clock', clockMenu: 'clock', pixelMenu: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics' }[page] ?? 'photo'
     const rows = menu({ ...d.state, stack: [{ page, cursor: 0 }] }).rows.length
     for (let cursor = 0; cursor < Math.max(1, rows); cursor += 2) {
       d.state.stack = [{ page, cursor }]
@@ -65,7 +65,7 @@ function* screens(locale) {
   }
   // Every confirmation popup, over the page it belongs to.
   for (const [key, under, module] of [['deletePhotos', { page: 'photoGrid', cursor: 0, selecting: true, picked: [1] }, 'photo'], ['deletePhoto', { page: 'photoView', cursor: 0, index: 0, sheet: true }, 'photo'],
-    ['deleteFace', { page: 'deleteFaces', cursor: 0 }, 'clock'], ['reset', null, 'settings'], ['confirmReset', null, 'settings']]) {
+    ['deleteFace', { page: 'faces', cursor: 0, deleting: true }, 'clock'], ['reset', null, 'settings'], ['confirmReset', null, 'settings']]) {
     const d = fresh()
     Object.assign(d.state, { module, settingsGroup: 2 })
     d.state.stack = [...(under ? [under] : []), { page: 'confirm', key, cursor: 0 }]

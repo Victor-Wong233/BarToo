@@ -25,7 +25,7 @@ export const pagedGrids=new Set(['browseAlbums','pixelBorder']);
 export const albumPage=(s,layer=s.stack.at(-1))=>Math.floor((layer?.cursor ?? 0)/(gridSpecs[layer?.page]?.perPage ?? gridSpecs.browseAlbums.perPage));
 // Pages that never scroll under the finger: overlays, popups and pages that
 // switch whole screens.
-export const fixedPages=new Set(['photoMenu','photoView','confirm','browseAlbums','pixelBorder']);
+export const fixedPages=new Set(['photoMenu','clockMenu','pixelMenu','photoView','confirm','browseAlbums','pixelBorder']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
 // The header is a 24 px band; rows start 2 px under it with a 2 px gap between
 // them, so three rows fill the 102 px below with the same space top and bottom.
@@ -40,16 +40,18 @@ export function listGeometry(s,page,count) {
   const lines=fixedPages.has(page)?0:Math.ceil(count/columns), content=Math.max(0,lines*pitch-(lines?pitch-row:0));
   return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport),cell:spec};
 }
-// Pixel keeps its options on its own page (no gear): the source segment, play
-// time and border sit in the first-level list.
-const moduleSettings={clock:'clockSettings',photo:'photoSettings',lyrics:'lyricSettings'};
-// Photos open a local overlay over the content: four icons, no title; a tap
-// on blank space closes it. Pages that have module settings use the standard
-// header instead: back at the left, the title centred, the gear at the right.
-export const popupPages=new Set(['photoMenu','confirm']);
-/** Pages whose header carries the settings gear at the top right. */
-export const gearPages=new Set(['faces','themes']);
-const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'themes'};
+// Only photos keep a settings page (opened from the photo overlay).
+const moduleSettings={photo:'photoSettings'};
+// Every module's manage keys share the photo overlay: a tap on the content
+// opens a local sheet of large icons over it, no title; a tap on blank space
+// closes it. Watch face: face list, temperature unit, hour cycle, date
+// format. Pixel: source (mine / recommended), play time, play border.
+// Lyrics have one thing to manage, so a tap opens the effect list directly.
+export const popupPages=new Set(['photoMenu','clockMenu','pixelMenu','confirm']);
+export const sheetPages=new Set(['photoMenu','clockMenu','pixelMenu']);
+/** Pages whose header carries the settings gear at the top right (none since 1.4). */
+export const gearPages=new Set();
+const modulePicker={clock:'clockMenu',photo:'photoMenu',pixel:'pixelMenu',lyrics:'themes'};
 // Albums work like the iPhone's: named albums hold some of the photos, three
 // of them start empty, and the last album, All photos, holds every photo on
 // the device. Deleting a photo removes it from the device and every album.
@@ -73,7 +75,10 @@ export const animatedWork=(s,i=s.work[s.category])=>Boolean(works[s.category]?.[
 export const workFrame=(s)=>Math.floor(Math.max(0,s.now-s.pixelAt)/125)%16;
 // Lyric effects: five widely used animated lyric styles. The first, a
 // karaoke fill that sweeps each line, animates continuously and is the default.
+// The effect list ends with Mixed, which moves to the next style on each new
+// track.
 export const themes = ['卡拉OK填充', '逐字弹跳', '渐隐上滚', '打字机', '霓虹呼吸'];
+export const mixedTheme = '混合效果';
 export const presets = ['Original', 'Hi-Fi', 'Outdoor', 'Retro', 'Gaming'];
 // Settings keep only what the screen is for: sound presets, RGB light and
 // system. Brightness, source, time, timers and one-off standby are set by the
@@ -170,7 +175,7 @@ function advancePhoto(s,step) {
   if(sequence.length)s.photoIndex=sequence[cycle(sequence.indexOf(s.photoIndex)+step,sequence.length)];
 }
 export function workCount(s) { return s.empty && s.category === 0 ? 0 : works[s.category].length; }
-const optionsLabel = {faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认', deleteFaces:'删除表盘' };
+const optionsLabel = {clockMenu:'表盘',pixelMenu:'像素播放',faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认' };
 const enabled = b => b ? '开启' : '关闭';
 // One popup for every confirmation: a local sheet over the page, the message
 // on top and two buttons side by side, Cancel on the left.
@@ -181,9 +186,11 @@ export const confirmKinds={
   reset:{text:'将清除本机模拟设置',action:'继续',danger:true},
   confirmReset:{text:'再次确认恢复出厂？',action:'恢复出厂',danger:true}
 };
-const newTitles={setupLanguage:'选择语言',clockSettings:'表盘设置',photoMenu:'照片',browseAlbums:'选择相簿',photoGrid:'选择照片',photoView:'照片',photoSettings:'照片设置',photoSpeed:'播放速度',categories:'像素播放',pixelDuration:'播放时长',pixelBorder:'播放边框',lyricSettings:'歌词设置'};
+const newTitles={setupLanguage:'选择语言',photoMenu:'照片',browseAlbums:'选择相簿',photoGrid:'选择照片',photoView:'照片',photoSettings:'照片设置',photoSpeed:'播放速度',pixelDuration:'播放时长',pixelBorder:'播放边框'};
 const secondsLabel=ms=>ms>=60000?'1 分钟':(ms/1000)+' 秒';
-export const photoThemes=['原图','相框'];
+// Slideshow themes: six popular looks, each with its own looping background
+// drawn in code around the photo (screen.js PhotoTheme).
+export const photoThemes=['拍立得','胶片','霓虹','黑胶','音浪','极光'];
 export const photoOrders=['顺序播放','打乱顺序'];
 // Photo play modes on the overlay's third key, like a music player: single
 // (repeat one photo), loop through the album, shuffle. Tapping cycles them.
@@ -246,13 +253,12 @@ export function menu(s) {
   switch(page) {
     case 'settings': controls=settingsPanel(s); rows=controls.map(rowLabel); title=settingGroups[s.settingsGroup]; break;
     case 'quick': rows=[{clock:'表盘列表',photo:'选相簿',pixel:'选作品',lyrics:'歌词主题'}[s.module],...(s.module==='photo'?[s.photoPaused?'继续轮播':'停留此张']:[])]; break;
-    case 'faces': rows=installedFaces(s).map(f=>f.title); checked=s.clockFace; break;
-    case 'clockSettings':
-      rows=['日期格式','24 小时制','温度单位','删除表盘'];
-      controls=[{kind:'link',choice:'dateFormat'},{kind:'switch',on:s.use24},{kind:'link',choice:'temperatureUnit'},{kind:'link'}];
-      break;
-    case 'deleteFaces': rows=installedFaces(s).map(f=>f.title); break;
+    // The face list: the header's right key is delete; in delete mode each
+    // row carries a trash mark instead of the selected check.
+    case 'faces': rows=installedFaces(s).map(f=>f.title); checked=layer.deleting?-1:s.clockFace; break;
+    case 'clockMenu':rows=['表盘列表','温度单位','24 小时制','日期格式'];break;
     case 'photoMenu':rows=['我的照片','当前播放',photoModes[photoMode(s)],'照片设置'];break;
+    case 'pixelMenu':rows=[categories[s.category],'播放时长','播放边框'];break;
     case 'choice': { const c=choices[layer.key]; rows=c.options(s); checked=c.get(s); title=c.title; raw=Boolean(c.raw); break; }
     case 'browseAlbums':rows=albums;break;
     // Inside an album the header shows its name and, at the right, the
@@ -267,18 +273,11 @@ export function menu(s) {
         {kind:'switch',on:s.photoReverse},{kind:'switch',on:s.photoClock},{kind:'switch',on:s.photoWeather}];
       break;
     case 'photoSpeed':rows=photoSpeeds.map(secondsLabel);checked=photoSpeeds.indexOf(photoSpeed(s));break;
-    // Pixel play: the source is a two-way segment like RGB static / dynamic,
-    // then play time and border as links.
-    case 'categories':
-      rows=['播放来源','播放时长','播放边框'];
-      controls=[{kind:'segment',options:categories,index:s.category},{kind:'link',value:s.pixelDuration?secondsLabel(pixelDurations[s.pixelDuration]):'播放一遍'},{kind:'link'}];
-      break;
     case 'pixelDuration':rows=pixelDurations.map(n=>n?secondsLabel(n):'播放一遍');checked=s.pixelDuration;break;
     case 'pixelBorder':rows=borderNames;checked=s.pixelBorder;break;
-    case 'lyricSettings':rows=['固定样式','自动混合'];checked=Number(s.lyricMixed);break;
     case 'albums': rows=albums; checked=s.album; break;
     case 'works': rows=workCount(s)?works[s.category]:[]; checked=workCount(s)?s.work[s.category]:-1; break;
-    case 'themes': rows=themes; checked=s.lyricTheme; break;
+    case 'themes': rows=[...themes,mixedTheme]; checked=s.lyricMixed?themes.length:s.lyricTheme; break;
     case 'setupLanguage':case 'language': rows=localeList(s).map(l=>l.label);checked=page==='setupLanguage'?-1:localeList(s).findIndex(l=>l.id===s.locale);break;
     case 'about': {
       const total=s.rules?.model?.storageMb ?? 128;
@@ -382,6 +381,7 @@ export class DeviceModel {
     if ((key==='back'||key==='right') && layer) {
       // Back first leaves multi-select, then the page.
       if(layer.page==='photoGrid' && layer.selecting){layer.selecting=false;layer.picked=[];return;}
+      if(layer.page==='faces' && layer.deleting){layer.deleting=false;return;}
       if(layer.page!=='setupLanguage')s.stack.pop();
       s.overlay=null;return;
     }
@@ -452,6 +452,7 @@ export class DeviceModel {
     if(key==='settings' && gearPages.has(m.page))return this.open(moduleSettings[s.module]);
     const layer=s.stack.at(-1);
     if(m.page==='photoGrid' && key==='select'){layer.selecting=!layer.selecting;layer.picked=[];return;}
+    if(m.page==='faces' && key==='delete'){layer.deleting=!layer.deleting;return;}
     if(m.page==='photoGrid' && key==='delete' && layer.picked?.length)return this.open('confirm','deletePhotos');
     if(key==='next'||key==='previous') {
       // One viewport further; the focus lands on the first fully visible row.
@@ -466,9 +467,6 @@ export class DeviceModel {
     // A settings row can hold several targets: `part:<row>:<target>`.
     const part=/^part:(\d+):(\d+)$/.exec(key);
     if(part && m.page==='settings')return this.panelAction(Number(part[1]),Number(part[2]));
-    if(part && m.page==='categories' && part[1]==='0' && Number(part[2])<categories.length){
-      s.category=Number(part[2]);s.singleWork=false;s.pixelAt=s.now;layer.cursor=0;
-    }
   }
   step(key,direction) {
     const s=this.state, low=this.rules.model?.rangeMin ?? 0, high=this.rules.model?.rangeMax ?? 100;
@@ -526,15 +524,25 @@ export class DeviceModel {
         if(i===0) return this.open({clock:'faces',photo:'albums',pixel:'works',lyrics:'themes'}[s.module]);
         if(s.module==='photo' && i===1) {s.photoPaused=!s.photoPaused;s.photoAt=s.now;return done(s.photoPaused?'已停留此张':'已继续轮播');}
         return;
-      case 'faces':this.setFace(i);return done();
-      case 'clockSettings':
-        if(i===1){s.use24=!s.use24;return;}
-        if(i===3)return this.open('deleteFaces');
-        return this.open('choice',i?'temperatureUnit':'dateFormat');
-      // The last face stays: it is the floor the clock always has to show.
-      case 'deleteFaces':
-        if(installedFaces(s).length<=1)return this.note('至少保留一个表盘');
-        return this.open('confirm','deleteFace',{face:installedFaces(s)[i].id});
+      // In delete mode a row asks to delete that face; the last face stays,
+      // it is the floor the clock always has to show.
+      case 'faces':
+        if(s.stack.at(-1).deleting){
+          if(installedFaces(s).length<=1)return this.note('至少保留一个表盘');
+          return this.open('confirm','deleteFace',{face:installedFaces(s)[i].id});
+        }
+        this.setFace(i);return done();
+      // Watch face sheet: the unit and hour cycle switch in place and say
+      // what they are now under the icons; list and date format open pages.
+      case 'clockMenu':
+        if(i===0)return this.open('faces');
+        if(i===1){s.temperatureUnit=s.temperatureUnit==='F'?'C':'F';return this.note(s.temperatureUnit==='F'?'华氏度':'摄氏度','sheet');}
+        if(i===2){s.use24=!s.use24;return this.note(s.use24?'当前为 24 小时制':'当前为 12 小时制','sheet');}
+        return this.open('choice','dateFormat');
+      // Pixel sheet: the source switches in place (mine / recommended).
+      case 'pixelMenu':
+        if(i===0){s.category=s.category?0:1;s.singleWork=false;s.pixelAt=s.now;return this.note(categories[s.category],'sheet');}
+        return this.open(i===1?'pixelDuration':'pixelBorder');
       case 'confirm':return this.confirm(i===1);
       case 'choice':choices[s.stack.at(-1).key].set(s,i);return pop();
       // The overlay stays open after the single / slideshow toggle; its
@@ -567,13 +575,9 @@ export class DeviceModel {
         if(i===1)return this.open('choice','photoTheme');
         {const key=['photoReverse','photoClock','photoWeather'][i-2];s[key]=!s[key];return;}
       case 'photoSpeed':s.photoSpeedMs=photoSpeeds[i];s.photoAt=s.now;return pop();
-      case 'categories':
-        if(i===0){s.category=s.category?0:1;s.singleWork=false;s.pixelAt=s.now;return;}
-        return this.open(i===1?'pixelDuration':'pixelBorder');
       case 'pixelDuration':case 'pixelBorder':s[page]=i;s.pixelAt=s.now;return pop();
-      case 'lyricSettings':s.lyricMixed=Boolean(i);return;
       case 'works':if(workCount(s)){s.work[s.category]=i;s.pixelAt=s.now;s.singleWork=true;}return done();
-      case 'themes':s.lyricTheme=i;s.lyricMixed=false;return done();
+      case 'themes':if(i<themes.length){s.lyricTheme=i;s.lyricMixed=false;}else s.lyricMixed=true;return done();
       case 'setupLanguage':case 'language':
         s.locale=localeList(s)[i].id;s.language=m.rows[i];
         if(page==='setupLanguage'){s.setupComplete=true;s.module='clock';this.setFace(0);return done();}

@@ -56,27 +56,38 @@ test('手动唤醒沿用灯带开关，运行中的设备到开机时刻保持�
   assert.equal(running.lightOn, true)
 })
 
-test('内容列表和模块设置按实际入口返回，选中内容立即回到全屏', () => {
-  const flows = [
-    ['clock', 'faces', 'clockSettings'],
-    ['lyrics', 'themes', 'lyricSettings']
-  ]
-  for (const [key, picker, settings] of flows) {
+test('内容列表和管理弹窗按实际入口返回，选中内容立即回到全屏', () => {
+  // Watch face and pixel: a tap (or hold) opens the manage sheet over the
+  // content; a tap on blank space closes it. No page carries the gear.
+  for (const [key, sheet, list] of [['clock', 'clockMenu', 'faces'], ['pixel', 'pixelMenu', 'pixelDuration']]) {
     const device = new DeviceModel(0, spec)
     device.dispatch('module', key)
     device.dispatch('gesture', 'tap')
-    assert.equal(menu(device.state).page, picker)
+    assert.equal(menu(device.state).page, sheet)
     device.dispatch('command', 'settings')
-    assert.equal(menu(device.state).page, settings)
+    assert.equal(menu(device.state).page, sheet)
+    device.dispatch('select', key === 'clock' ? 0 : 1)
+    assert.equal(menu(device.state).page, list)
     device.dispatch('gesture', 'right')
-    assert.equal(menu(device.state).page, picker)
-    device.dispatch('select', 1)
+    assert.equal(menu(device.state).page, sheet)
+    device.dispatch('gesture', 'back')
     assert.equal(menu(device.state), null)
     device.dispatch('gesture', 'hold')
-    assert.equal(menu(device.state).page, settings)
+    assert.equal(menu(device.state).page, sheet)
     device.dispatch('gesture', 'back')
     assert.equal(menu(device.state), null)
   }
+  // Lyrics: one thing to manage, so tap and hold open the effect list.
+  const lyrics = new DeviceModel(0, spec)
+  lyrics.dispatch('module', 'lyrics')
+  lyrics.dispatch('gesture', 'tap')
+  assert.equal(menu(lyrics.state).page, 'themes')
+  lyrics.dispatch('command', 'settings')
+  assert.equal(menu(lyrics.state).page, 'themes')
+  lyrics.dispatch('select', 1)
+  assert.equal(menu(lyrics.state), null)
+  lyrics.dispatch('gesture', 'hold')
+  assert.equal(menu(lyrics.state).page, 'themes')
   const device = new DeviceModel(0, spec)
   device.dispatch('module', 'photo')
   device.dispatch('gesture', 'tap')
@@ -87,18 +98,6 @@ test('内容列表和模块设置按实际入口返回，选中内容立即回�
   device.dispatch('gesture', 'back')
   device.dispatch('gesture', 'hold')
   assert.equal(menu(device.state).page, 'albums')
-  // Pixel has no gear: tap and hold both open its play page, whose options sit in the list.
-  const pixel = new DeviceModel(0, spec)
-  pixel.dispatch('module', 'pixel')
-  pixel.dispatch('gesture', 'hold')
-  assert.equal(menu(pixel.state).page, 'categories')
-  pixel.dispatch('command', 'settings')
-  assert.equal(menu(pixel.state).page, 'categories')
-  pixel.dispatch('select', 1)
-  assert.equal(menu(pixel.state).page, 'pixelDuration')
-  pixel.dispatch('gesture', 'back')
-  pixel.dispatch('gesture', 'back')
-  assert.equal(menu(pixel.state), null)
   device.dispatch('select', 1)
   assert.equal(menu(device.state), null)
   assert.equal(device.state.album, 1)
