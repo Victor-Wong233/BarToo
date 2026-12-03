@@ -622,3 +622,25 @@ test('待机时长按电源开机：先播 8 秒开机动画（硬件冷启动�
   d.dispatch('powerShort')
   assert.doesNotMatch(screenMarkup(d.state), /data-boot-frame/)
 })
+
+test('slideshow themes are full-screen transitions between photos, never zooming', () => {
+  const d = new DeviceModel(0, spec, { profile: { setupComplete: true, locale: 'zh-Hans', faceId: 'stacked' } })
+  const s = d.state
+  s.module = 'photo'
+  d.tick(1000)
+  for (let theme = 0; theme < 6; theme++) {
+    s.photoTheme = theme
+    const before = s.photoIndex
+    d.dispatch('gesture', 'up')
+    assert.notEqual(s.photoIndex, before)
+    assert.equal(s.photoShift.from, before)
+    d.tick(s.photoShift.at + 350)
+    const mid = screenMarkup(s)
+    // Both photos are drawn half way through, and nothing is scaled.
+    assert.equal((mid.match(/data-photo-id=/g) || []).length, 2, 'theme ' + theme)
+    assert.doesNotMatch(mid, /scale\((?!-1 1)/)
+    d.tick(s.photoShift.at + 700)
+    assert.equal(s.photoShift, null)
+    assert.equal((screenMarkup(s).match(/data-photo-id=/g) || []).length, 1)
+  }
+})
