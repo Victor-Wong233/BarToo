@@ -196,16 +196,16 @@
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "9f02e9e5",
-    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a rounded, translucent sheet inset 7 px from the sides and 6 px from the top, which drops in from slightly above while growing and fading in, and fades out on close; inside, a row of four large monochrome pixel icons (albums, now playing, single / slideshow, settings) in one framed line-art style (settings is two slider bars inside a frame), with no backing tile and no text; the current one is white with a short bar under it. After the single / slideshow toggle the overlay stays open; the notice \"Single photo\" or \"Slideshow\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo single / slideshow toggle only controls photos; music playback is controlled from the phone or computer."
+    "sourceHash": "8beb07c6",
+    "en": "Each module opens its own entry on a tap. Photos opens a partial overlay at the top: a rounded, translucent sheet inset 7 px from the sides and 6 px from the top, which drops in from slightly above while growing and fading in, and fades out on close; inside, a row of four large monochrome pixel icons (album as stacked photos, play this album as a photo with a play badge at the bottom right, play mode, and settings as a gear) in one filled style with 2 px strokes and rounded corners, with no backing tile, no text and no selected mark. Like a music player, the play mode cycles through single, loop and shuffle, and the icon shows the current mode; after a change the overlay stays open, the notice \"Single photo\", \"Loop\" or \"Shuffle\" shows in the middle of the screen, and only a tap on blank space outside the overlay closes it. The clock opens the face list, Pixel opens a two-item playback list (My creations, Recommended) and Lyrics opens the list of five effects. All three are sub pages with the shared header, whose gear at the top right opens the module's settings. The photo play mode only controls photos; music playback is controlled from the phone or computer."
   },
   "nav.quick.check.1": {
     "sourceHash": "b9d3aa6b",
     "en": "Tap each module and check the entry content and the current selection. The four photo icons are recognisable without text or backing tiles."
   },
   "nav.quick.check.2": {
-    "sourceHash": "a0d612ed",
-    "en": "Tap the single / slideshow toggle in the photo overlay: the notice shows in the middle of the screen and the overlay stays open until a tap on blank space outside it. From the photo overlay open the album list and go back: it returns to the overlay first. Entering albums from a long press on the content returns to the content in one step."
+    "sourceHash": "bfeca725",
+    "en": "Tap the play mode key in the photo overlay repeatedly: single, loop and shuffle take turns and the icon changes with them; the notice shows in the middle of the screen and the overlay stays open until a tap on blank space outside it. From the photo overlay open the album list and go back: it returns to the overlay first. Entering albums from a long press on the content returns to the content in one step."
   },
   "nav.onboarding.title": {
     "sourceHash": "d76edf14",
@@ -252,8 +252,8 @@
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "e1b2e878",
-    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large black, white and grey pixel icons, without text or backing tiles: albums (My photos: albums → photo grid), the playing album (album name list), the single / slideshow toggle, and photo settings (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After the single / slideshow toggle the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: picking a thumbnail in My photos shows that photo full screen and stays there. After the slideshow is switched on by hand, it continues from that photo and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
+    "sourceHash": "c2f1ccbf",
+    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large pixel icons, without text, backing tiles or a selected mark: album (stacked photos icon; My photos: albums → photo grid), play this album (photo with a play badge; album name list), play mode (cycles single → loop → shuffle; loop follows the current order, shuffle uses the shuffled order), and photo settings (gear) (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After a play mode change the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: picking a thumbnail in My photos shows that photo full screen and stays there. After loop playback is switched on by hand, it continues from that photo and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
   },
   "module.photos.check.1": {
     "sourceHash": "79924feb",
@@ -888,16 +888,16 @@
     "en": "Go back to the photo menu, then back to fullscreen"
   },
   "path.modules.photos.quick.slideshow": {
-    "sourceHash": "785552bf",
-    "en": "Toggle single / slideshow; the overlay stays and the notice shows in the middle of the screen"
+    "sourceHash": "38406a40",
+    "en": "Switch the play mode (single / loop / shuffle); the overlay stays and the notice shows in the middle of the screen"
   },
   "path.modules.photos.quick.slideshow.stop": {
     "sourceHash": "45f3f20f",
     "en": "Stay on the current photo independently of music"
   },
   "path.modules.photos.quick.slideshow.resume": {
-    "sourceHash": "57911e15",
-    "en": "Start slideshow; wait a full interval before advancing, keeping audio unchanged"
+    "sourceHash": "8a88d293",
+    "en": "Switch to Loop to restart timing from the current photo; it advances after a full interval, keeping audio unchanged"
   },
   "path.modules.photos.quick.close": {
     "sourceHash": "06d4f7da",

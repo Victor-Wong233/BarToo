@@ -84,7 +84,7 @@ try {
     assert.equal(await photoLabel(),selected,'点缩略图后应跨播放间隔停留在同一张')
   }
   await tap()
-  assert.match(await row(2).textContent(),/幻灯片播放/)
+  assert.match(await row(2).textContent(),/单张播放/)
   await row(2).click()
   // The toggle keeps the overlay open; a tap on blank space below it closes it.
   await at(main,'photoMenu')

@@ -114,7 +114,7 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
     for (const [i, x] of [[0, 8], [1, 44], [2, 80], [3, 116]]) {
       assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="6" width="36" height="44"'))
     }
-    for (const kind of ['album', 'nowPlaying', 'single', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '"'))
+    for (const kind of ['album', 'nowPlaying', 'repeat', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '"'))
     assert.equal(bar.includes('data-sketch-guides'), sketch)
   }
   d.dispatch('gesture', 'back')
@@ -152,11 +152,12 @@ test('点缩略图停留单张，手滑与切相簿保留模式，主动开幻�
   const current = d.state.photoIndex
   d.dispatch('externalPlayback', false)
   d.dispatch('gesture', 'tap')
-  assert.equal(menu(d.state).rows[2], '幻灯片播放')
+  assert.equal(menu(d.state).rows[2], '单张播放')
   enter(d, 2)
   // The overlay stays open; the mode note sits under the icons.
   assert.equal(shown(d), 'photoMenu')
   assert.equal(d.state.overlay.kind, 'photoMode')
+  assert.equal(menu(d.state).rows[2], '循环播放')
   d.dispatch('gesture', 'back')
   assert.equal(d.state.photoPaused, false)
   assert.equal(d.state.photoIndex, current)
