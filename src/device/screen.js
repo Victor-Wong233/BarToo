@@ -90,43 +90,68 @@ function LineFrames({x,y,value,color,width,elapsed,markY}) {
 
 // ---------------------------------------------------------------------------
 // Level one content pages.
-// The four sample photos, drawn as flat illustrations on the 160 × 128 grid:
-// landscape (dawn lake), documentary (street in the rain), starry sky and
-// portrait. Bands stand in for gradients so every edge stays a whole pixel.
-const bands=(colors,top,bottom)=>{const h=(bottom-top)/colors.length;return colors.map((c,k)=>html`<${Rect} x=${0} y=${Math.round(top+k*h)} w=${160} h=${Math.round(top+(k+1)*h)-Math.round(top+k*h)} fill=${c}/>`);};
-const stars=Array.from({length:46},(_,k)=>{const a=(k*7919+13)%160, b=(k*104729+71)%84;return [a,b,k%7===0?2:1];});
+// The four sample photos, painted with soft gradients so they read like
+// photographs once the 160 × 128 panel samples them: landscape (mountain lake
+// at sunrise), documentary (city street in the rain at dusk), starry sky
+// (Milky Way over a tent) and portrait (head and shoulders on warm bokeh).
+// Gradient ids repeat in every copy (thumbnails) with identical stops, so
+// whichever copy the browser resolves draws the same picture.
+const lg=(id,stops,x2=0,y2=1)=>html`<linearGradient id=${id} x1="0" y1="0" x2=${x2} y2=${y2}>${stops.map(([o,c,a=1])=>html`<stop offset=${o} stop-color=${c} stop-opacity=${a}/>`)}</linearGradient>`;
+const rg=(id,stops)=>html`<radialGradient id=${id}>${stops.map(([o,c,a=1])=>html`<stop offset=${o} stop-color=${c} stop-opacity=${a}/>`)}</radialGradient>`;
+const stars=Array.from({length:70},(_,k)=>{const a=(k*7919+13)%160, b=(k*104729+71)%92;return [a,b,k%9===0?1.1:k%3===0?.7:.45];});
+const rain=Array.from({length:34},(_,k)=>[(k*37+11)%164-2,(k*53+7)%120]);
 const photoScenes=[
-  () => html`${bands(['#f3b27e','#f6c18e','#f8d1a1','#fadfb6'],0,70)}
-    <circle cx="112" cy="46" r="12" fill="#fff1cf"/>
-    <path d="M0 70l26-22 18 12 30-26 26 20 22-14 38 30Z" fill="#9fb0bf"/>
-    <path d="M0 78l20-10 22 8 34-20 30 18 26-10 28 14v4H0Z" fill="#5c7479"/>
-    ${bands(['#7fa3b3','#7097a9','#628b9f','#557f93'],82,128)}
-    <${Rect} x=${100} y=${86} w=${24} h=${2} fill="#fbe3bd"/><${Rect} x=${104} y=${92} w=${16} h=${2} fill="#f2d3a8"/><${Rect} x=${108} y=${98} w=${8} h=${1} fill="#e9c69b"/>
-    <path d="M8 84l7-22 7 22Zm14 0l6-16 6 16Zm-24 0l5-14 5 14Z" fill="#2f4441"/>
-    <${Rect} x=${0} y=${82} w=${44} h=${3} fill="#2f4441"/>`,
-  () => html`${bands(['#a9a7a2','#b3b1ab','#bdbbb5'],0,64)}
-    <${Rect} x=${0} y=${22} w=${34} h=${66} fill="#6d6b67"/><${Rect} x=${36} y=${8} w=${30} h=${80} fill="#55534f"/>
-    <${Rect} x=${68} y=${30} w=${26} h=${58} fill="#7b7974"/><${Rect} x=${96} y=${14} w=${36} h=${74} fill="#4b4946"/><${Rect} x=${134} y=${34} w=${26} h=${54} fill="#696763"/>
-    ${[[4,28],[14,28],[24,28],[4,42],[24,42],[40,14],[52,14],[40,30],[52,46],[100,20],[112,20],[124,20],[100,36],[124,52],[138,40],[148,54]].map(([wx,wy])=>html`<${Rect} x=${wx} y=${wy} w=${6} h=${8} fill="#e8d6a0"/>`)}
-    <${Rect} x=${0} y=${88} w=${160} h=${40} fill="#3e3d3a"/>
-    ${[8,30,52,74,96,118,140].map(cx=>html`<${Rect} x=${cx} y=${104} w=${12} h=${4} fill="#8c8a85"/>`)}
-    <circle cx="58" cy="80" r="5" fill="#1e1d1b"/><path d="M52 84h12l2 22h-4l-2 14h-4l-2-14h-4Z" fill="#1e1d1b"/>
-    <path d="M40 76q18-16 36 0Z" fill="#c4473a"/><${Rect} x=${57} y=${76} w=${1} h=${10} fill="#1e1d1b"/>
-    ${[[20,6],[70,18],[120,4],[140,22],[90,40],[30,50],[110,60]].map(([rx,ry])=>html`<${Rect} x=${rx} y=${ry} w=${1} h=${6} fill="#d8d6d0" opacity=".7"/>`)}`,
-  () => html`${bands(['#070d22','#0b1430','#101b3d','#16234b','#1d2b57'],0,100)}
-    <path d="M0 74L160 18v22L0 96Z" fill="#22305e" opacity=".75"/>
-    ${stars.map(([x,y,r])=>html`<${Rect} x=${x} y=${y} w=${r} h=${r} fill=${r>1?'#fff6dc':'#c9d4ff'}/>`)}
-    <path d="M0 98l30-18 22 10 34-26 30 22 22-12 22 14v40H0Z" fill="#05080f"/>
-    <path d="M104 112l12-16 12 16Z" fill="#ffb35c"/><path d="M110 112l6-8 6 8Z" fill="#ffd89a"/>
-    <${Rect} x=${96} y=${112} w=${40} h=${1} fill="#3a2a18"/>`,
-  () => html`${bands(['#e7c3a7','#e3b99d','#dfb093','#d9a68a'],0,128)}
-    <circle cx="24" cy="26" r="10" fill="#f1d5bd" opacity=".7"/><circle cx="136" cy="40" r="14" fill="#f3dcc6" opacity=".6"/><circle cx="142" cy="96" r="8" fill="#efd0b6" opacity=".6"/>
-    <path d="M38 128q4-34 42-38q38 4 42 38Z" fill="#3d4f6e"/>
-    <${Rect} x=${73} y=${78} w=${14} h=${14} fill="#d9a07c"/>
-    <ellipse cx="80" cy="60" rx="20" ry="24" fill="#e8b693"/>
-    <path d="M58 62q-2-30 22-32q26 2 22 32q-4-18-22-20q-16 2-22 20Z" fill="#3a2a22"/>
-    <path d="M62 56q-6 16 2 30l-6-2q-6-14 4-28Z" fill="#3a2a22"/><path d="M98 56q6 16-2 30l6-2q6-14-4-28Z" fill="#3a2a22"/>
-    <path d="M70 96l10 8 10-8" stroke="#f3ece0" stroke-width="2" fill="none"/>`,
+  () => html`<defs>${lg('ph-l-sky',[[0,'#2d4a7a'],[.45,'#c98a86'],[.75,'#f4b97c'],[1,'#fde2a8']])}${rg('ph-l-sun',[[0,'#fffbe8'],[.25,'#ffe7b0',.95],[1,'#ffc98a',0]])}
+      ${lg('ph-l-far',[[0,'#8d8fb0'],[1,'#b9a3a8']])}${lg('ph-l-mid',[[0,'#4f5f7e'],[1,'#6e7389']])}${lg('ph-l-near',[[0,'#24323f'],[1,'#3a4650']])}
+      ${lg('ph-l-lake',[[0,'#f2c491'],[.3,'#a7a3b0'],[1,'#2c4560']])}${lg('ph-l-glit',[[0,'#fff3d0',0],[.5,'#fff3d0',.9],[1,'#fff3d0',0]],1,0)}</defs>
+    <rect width="160" height="80" fill="url(#ph-l-sky)"/>
+    <circle cx="104" cy="64" r="34" fill="url(#ph-l-sun)"/><circle cx="104" cy="66" r="7" fill="#fff8e2"/>
+    <path d="M0 66l18-14 14 8 22-24 16 14 12-8 24 22 18-14 18 12 18-8v32H0Z" fill="url(#ph-l-far)"/>
+    <path d="M54 36l7 7-3 1-4-3-3 3-3-1Z" fill="#ece4ea" opacity=".85"/>
+    <path d="M0 74l22-16 18 10 26-20 24 18 20-10 26 16 24-12v34H0Z" fill="url(#ph-l-mid)"/>
+    <path d="M0 80h160v48H0Z" fill="url(#ph-l-lake)"/>
+    <path d="M0 80l22 6 18-3 26 9 24-5 20 4 26-6 24 5v-10H0Z" fill="#5d6680" opacity=".45"/>
+    ${[84,90,97,105,114].map((y,k)=>html`<rect x=${104-(14-k*2)} y=${y} width=${(14-k*2)*2} height="1.4" fill="url(#ph-l-glit)"/>`)}
+    <path d="M0 128V92l6-20 5 14 4-22 6 24 4-12 5 16 3-10 6 18h14l2 28Z" fill="url(#ph-l-near)"/>
+    <path d="M128 128l4-24 4 10 5-22 5 20 4-8 4 12 6-6v18Z" fill="url(#ph-l-near)"/>`,
+  () => html`<defs>${lg('ph-d-sky',[[0,'#3c4658'],[1,'#8a8c94']])}${lg('ph-d-bld',[[0,'#2c313b'],[1,'#454a52']])}${lg('ph-d-road',[[0,'#3b3f47'],[1,'#17191d']])}
+      ${rg('ph-d-lamp',[[0,'#ffd88a',.95],[.35,'#ffb85a',.45],[1,'#ff9a3a',0]])}${lg('ph-d-refl',[[0,'#ffcf7a',.7],[1,'#ffcf7a',0]])}${lg('ph-d-umb',[[0,'#ff6a55'],[1,'#a8261c']])}</defs>
+    <rect width="160" height="128" fill="url(#ph-d-sky)"/>
+    <path d="M0 20h30v68H0Zm32-14h34v82H32Zm36 24h24v58H68Zm26-16h38v74H94Zm40 22h26v52h-26Z" fill="url(#ph-d-bld)"/>
+    ${[[4,26],[12,26],[20,26],[4,38],[20,50],[36,12],[46,12],[56,24],[36,36],[46,48],[72,36],[82,48],[98,20],[110,20],[122,32],[98,44],[110,56],[138,42],[148,54]].map(([wx,wy],k)=>html`<rect x=${wx} y=${wy} width="6" height="7" fill=${k%3?'#f3c77a':'#ffe2a6'} opacity=${k%4?.85:.55}/>`)}
+    <rect y="86" width="160" height="42" fill="url(#ph-d-road)"/>
+    ${[20,48,108,146].map(x=>html`<rect x=${x-2} y="88" width="4" height="34" fill="url(#ph-d-refl)"/>`)}
+    <rect x="26" y="44" width="2" height="44" fill="#1c1e22"/><circle cx="27" cy="44" r="16" fill="url(#ph-d-lamp)"/><circle cx="27" cy="44" r="2.5" fill="#fff1c8"/>
+    <rect x="124" y="50" width="2" height="38" fill="#1c1e22"/><circle cx="125" cy="50" r="14" fill="url(#ph-d-lamp)"/><circle cx="125" cy="50" r="2" fill="#fff1c8"/>
+    ${[8,32,56,80,104,128,152].map(x=>html`<rect x=${x} y="104" width="12" height="2.5" fill="#9a9890" opacity=".5"/>`)}
+    <path d="M70 88q2-6 6-6q4 0 6 6l1 24h-3l-1 12h-6l-1-12h-3Z" fill="#141518"/><circle cx="76" cy="78" r="4.5" fill="#141518"/>
+    <path d="M58 74q18-20 36 0q-9-3-18-3t-18 3Z" fill="url(#ph-d-umb)"/><rect x="75.5" y="72" width="1" height="12" fill="#141518"/>
+    <path d="M62 112q14 6 28 0q-14 10-28 0Z" fill="#a8261c" opacity=".35"/>
+    ${rain.map(([x,y])=>html`<rect x=${x} y=${y} width=".7" height="7" fill="#d9dde6" opacity=".45" transform=${'rotate(12 '+x+' '+y+')'}/>`)}`,
+  () => html`<defs>${lg('ph-s-sky',[[0,'#05081a'],[.6,'#121b43'],[1,'#2b2f5e']])}${lg('ph-s-way',[[0,'#6b5aa8',0],[.35,'#8a7cc8',.55],[.5,'#e6dcff',.7],[.65,'#7a8fd0',.5],[1,'#4b6ab0',0]],.35,1)}
+      ${rg('ph-s-core',[[0,'#fff2dc',.8],[.5,'#d8b8e8',.35],[1,'#8070c0',0]])}${rg('ph-s-tent',[[0,'#ffd08a',.9],[.4,'#ff9c4a',.4],[1,'#ff8a30',0]])}${lg('ph-s-hill',[[0,'#0c1022'],[1,'#030408']])}</defs>
+    <rect width="160" height="128" fill="url(#ph-s-sky)"/>
+    <path d="M-10 104L120 -10h60L40 124Z" fill="url(#ph-s-way)" opacity=".85"/>
+    <ellipse cx="74" cy="56" rx="26" ry="12" fill="url(#ph-s-core)" transform="rotate(-42 74 56)"/>
+    ${stars.map(([x,y,r])=>html`<circle cx=${x} cy=${y} r=${r} fill=${r>1?'#fff6dc':'#d4dcff'}/>`)}
+    <path d="M0 100l24-14 18 8 30-22 26 18 20-10 24 12 18-6v42H0Z" fill="url(#ph-s-hill)"/>
+    <circle cx="116" cy="112" r="22" fill="url(#ph-s-tent)"/>
+    <path d="M104 116l12-16 12 16Z" fill="#ffb560"/><path d="M112 116l4-6 4 6Z" fill="#fff0c8"/>
+    <rect x="94" y="116" width="44" height="1" fill="#5a3a1c" opacity=".7"/>`,
+  () => html`<defs>${lg('ph-p-bg',[[0,'#3a2e3a'],[.5,'#8a5e52'],[1,'#d8a07a']],1,1)}${rg('ph-p-bok',[[0,'#ffe0b0',.75],[1,'#ffd09a',0]])}
+      ${rg('ph-p-face',[[0,'#f6cfb0'],[.7,'#e2a888'],[1,'#c2846a']])}${lg('ph-p-hair',[[0,'#2a1c18'],[1,'#4a3026']],1,1)}${lg('ph-p-coat',[[0,'#5a6e92'],[1,'#26324a']])}${lg('ph-p-neck',[[0,'#b87a5e'],[1,'#d89c7e']])}</defs>
+    <rect width="160" height="128" fill="url(#ph-p-bg)"/>
+    ${[[22,24,14],[138,30,18],[146,92,12],[16,96,10],[118,8,8],[34,62,6]].map(([x,y,r])=>html`<circle cx=${x} cy=${y} r=${r} fill="url(#ph-p-bok)"/>`)}
+    <path d="M34 128q4-30 46-36q42 6 46 36Z" fill="url(#ph-p-coat)"/>
+    <path d="M70 92l10 12 10-12" fill="#e9e2d6"/>
+    <rect x="72" y="76" width="16" height="18" fill="url(#ph-p-neck)"/>
+    <ellipse cx="80" cy="58" rx="19" ry="23" fill="url(#ph-p-face)"/>
+    <path d="M59 62q-4-34 22-36q26 2 21 36q-2-16-12-22q-10 8-28 6q-2 6-3 16Z" fill="url(#ph-p-hair)"/>
+    <path d="M60 52q-8 22 0 38l-6-4q-6-18 6-34Zm40 0q8 22 0 38l6-4q6-18-6-34Z" fill="url(#ph-p-hair)"/>
+    <ellipse cx="73" cy="58" rx="2" ry="1.4" fill="#3a2620"/><ellipse cx="87" cy="58" rx="2" ry="1.4" fill="#3a2620"/>
+    <path d="M75 70q5 3 10 0" stroke="#a85a4a" stroke-width="1.2" fill="none"/>
+    <ellipse cx="70" cy="65" rx="3.5" ry="2" fill="#f0a090" opacity=".35"/><ellipse cx="90" cy="65" rx="3.5" ry="2" fill="#f0a090" opacity=".35"/>
+    <path d="M98 44q4 14 0 30" stroke="#ffd9a8" stroke-width="1.2" fill="none" opacity=".6"/>`,
 ];
 const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>`;
 
@@ -470,25 +495,28 @@ function PresetChips({s,c,i,top}) {
 }
 // Touch sliders for small screens: the whole 32 px row is the target and the
 // thumb follows the finger (lcd index.js reads `data-slider-track`, the
-// track's first x and its length, to turn a touch into a 0–1 ratio). A 6 px
-// track drawn in 2 px steps (whole pixels, no blur): the hue wheel, or the
-// chosen hue from dim to full for brightness. The thumb is a white pill in a
-// glass ring so it reads on any colour. No labels or numbers.
+// track's first x and its length, to turn a touch into a 0–1 ratio). A 10 px
+// track drawn in 2 px steps (whole pixels, no blur) with rounded ends: the hue
+// wheel, or the chosen hue from dim to full for brightness. The thumb is a
+// thick white ring filled with the colour under it, so the pick stays visible
+// on any part of the track. No labels or numbers.
 function Slider({s,c,i,x,y,w,h}) {
-  const x0=x+4, len=w-8, cy=y+Math.round(h/2), hue=c.kind==='hue';
+  const R=8, x0=x+R+1, len=w-2*R-2, cy=y+Math.round(h/2), hue=c.kind==='hue', T=10;
   const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
   const ratio=hue?c.value/359:(c.value-low)/Math.max(1,high-low);
+  const colorAt=t=>hue?hueColor(Math.round(t*359)):mix(tone.bg,hueColor(s.hue),0.12+0.88*t);
   const segments=[];
   for(let k=0;k<len;k+=2){
-    const t=k/(len-2), end=k===0||k>=len-2;
-    const fill=hue?hueColor(Math.round(t*359)):mix(tone.bg,hueColor(s.hue),0.12+0.88*t);
-    segments.push(html`<${Rect} x=${x0+k} y=${cy-3+(end?1:0)} w=${2} h=${end?4:6} fill=${fill}/>`);
+    // Round the ends: the outer two steps lose a pixel or two top and bottom.
+    const edge=Math.min(k,len-2-k), inset=edge<2?2:edge<4?1:0;
+    segments.push(html`<${Rect} x=${x0+k} y=${cy-T/2+inset} w=${2} h=${T-2*inset} fill=${colorAt(k/(len-2))}/>`);
   }
-  const tx=x0+Math.round(ratio*(len-1));
+  const tx=x0+Math.round(ratio*(len-1)), pick=colorAt(Math.max(0,Math.min(1,ratio)));
   return html`<${Hit} attrs=${{'data-screen-command':'slider:'+i,'data-slider':c.kind,'data-slider-track':x0+' '+len,'aria-label':say(s,c.label)}} x=${x} y=${y} w=${w} h=${h}>
     <g data-slider-value=${String(c.value)}>${segments}</g>
-    <${Rect} x=${tx-3} y=${cy-8} w=${6} h=${16} fill=${tone.bg} r=${3}/>
-    <${Rect} x=${tx-2} y=${cy-7} w=${4} h=${14} fill=${tone.text} r=${2} data-slider-thumb=${hue?hueColor(c.value):'1'}/>
+    <circle cx=${tx} cy=${cy} r=${R+1} fill=${tone.bg}/>
+    <circle cx=${tx} cy=${cy} r=${R} fill=${tone.text}/>
+    <circle cx=${tx} cy=${cy} r=${R-3} fill=${pick} data-slider-thumb=${hue?hueColor(c.value):pick}/>
   </${Hit}>`;
 }
 

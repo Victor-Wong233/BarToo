@@ -32,8 +32,8 @@ export const popupPages=new Set(['photoMenu']);
 /** Pages whose header carries the settings gear at the top right. */
 export const gearPages=new Set(['faces','categories','themes']);
 const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'themes'};
-export const albums = ['全部照片', '家人', '旅行'];
-export const albumPhotos = [[0, 1, 2, 3], [3], [0, 1, 2]];
+export const albums = ['全部照片', '家人', '旅行', '夜景', '收藏'];
+export const albumPhotos = [[0, 1, 2, 3], [3], [0, 1, 2], [1, 2], [0, 3]];
 // The four sample photos: landscape, documentary, starry sky, portrait.
 export const photoNames = ['风景', '纪实', '星空', '人像'];
 export const categories = ['我的创作', '推荐'];

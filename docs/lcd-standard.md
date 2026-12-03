@@ -38,7 +38,7 @@ Settings is a vertical carousel of three groups, each one screen: Sound effects,
 
 设置为上下轮播的三组，每组一屏：音效、RGB 灯光、系统，首尾循环（系统再上滑回到音效）。每组顶部 24 px 标题带居中显示组名，第一眼即可认出功能；控件从 y 26 开始。音效为两列五个预设色块（原声、高保真、户外、复古、游戏），选中项为主题色实底反白。系统为普通列表（语言、设备信息、恢复出厂），列表项左侧不加图标；设备信息只显示可用空间（MB，最大 128 MB）与 6 位固件版本号。实体按键与旋钮能完成的功能（音量、静音、灯光开关与亮度、音源）不列入设置；屏幕亮度、自动息屏、时间设置、定时开关机与单次待机仅为 App 设置项，设备屏幕不显示。
 
-RGB group / RGB 组: title "RGB lighting", then Static | Dynamic. Static shows two touch sliders, each a full-row 146 × 32 target: hue (a full-saturation colour wheel, default 345° esports red) at y 64 and brightness (the chosen colour from dark to bright, the same value as the LIGHT knob) at y 96. The track is 6 px tall in 2 px segments; the thumb is a white pill with a dark outline. Pressing jumps to that position and the thumb follows the finger; no text or value is shown. Dynamic shows eight effect icon keys in two rows of four (breathe, flow, flash, rainbow, wave, sparkle, chase, beat), no tiles; the current effect is a white icon with a short accent bar. 标题「RGB 灯光」，下方静态/动态。静态显示两条触屏滑动条，各占满一行 146 × 32 触区：y 64 为色相条（全饱和色环，默认 345° 电竞红），y 96 为亮度条（所选颜色由暗到亮，与 LIGHT 旋钮同一数值）。滑轨高 6 px、以 2 px 分段绘制，滑块为带深色描边的白色胶囊；按下即跳到该位置并跟手拖动，不显示文字与数值。动态显示两行共八个灯效图标键（呼吸、流光、闪烁、彩虹、波浪、星光、跑马、律动），无底色块，当前灯效为白色图标加主题色短线。
+RGB group / RGB 组: title "RGB lighting", then Static | Dynamic. Static shows two touch sliders, each a full-row 146 × 32 target: hue (a full-saturation colour wheel, default 345° esports red) at y 64 and brightness (the chosen colour from dark to bright, the same value as the LIGHT knob) at y 96. The track is 10 px tall in 2 px segments with rounded ends; the thumb is a thick white ring filled with the chosen colour. Pressing jumps to that position and the thumb follows the finger; no text or value is shown. Dynamic shows eight effect icon keys in two rows of four (breathe, flow, flash, rainbow, wave, sparkle, chase, beat), no tiles; the current effect is a white icon with a short accent bar. 标题「RGB 灯光」，下方静态/动态。静态显示两条触屏滑动条，各占满一行 146 × 32 触区：y 64 为色相条（全饱和色环，默认 345° 电竞红），y 96 为亮度条（所选颜色由暗到亮，与 LIGHT 旋钮同一数值）。滑轨高 10 px、以 2 px 分段绘制、两端圆角，滑块为粗白圈，圈内显示当前所选颜色；按下即跳到该位置并跟手拖动，不显示文字与数值。动态显示两行共八个灯效图标键（呼吸、流光、闪烁、彩虹、波浪、星光、跑马、律动），无底色块，当前灯效为白色图标加主题色短线。
 
 ### Scrolling / 滚动
 
@@ -60,7 +60,7 @@ Two indicators, two concepts, two greys. Position marks never use the theme colo
 | Carousel dots · 轮播点 | A vertical column of 2 px dots at x 156, pitch 4; the current screen is a 2 × 5 white bar, the others one dark grey. x 156 处竖排 2 px 小点，当前屏为 2 × 5 白色短条，其余为同一深灰。 | Settings groups (always on); work screens (float in after an up/down switch, then fade). Faces and photos show none. 设置组常驻；作品上下切换后浮现再淡出；表盘与照片不显示。 |
 | Module · 模块 | A row of 2 px dots at the bottom (y 121); the current module is a 6 × 2 white bar, the others one dark grey. 底部 y 121 一排 2 px 小点，当前模块为 6 × 2 白色短条，其余为同一深灰。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
 
-Switching watch faces or photos shows no text overlay and no dots; the content itself is the feedback. The four sample photos are Landscape, Documentary, Starry sky and Portrait. 切换表盘或照片不弹文字、不显示轮播点，内容本身就是反馈。四张示例照片为风景、纪实、星空、人像。
+Switching watch faces or photos shows no text overlay and no dots; the content itself is the feedback. The four sample photos are Landscape, Documentary, Starry sky and Portrait, painted with soft gradients; the simulator has five albums (All photos, Family, Travel, Night, Favourites). 切换表盘或照片不弹文字、不显示轮播点，内容本身就是反馈。四张示例照片为风景、纪实、星空、人像，以柔和渐变绘制；模拟器有五个相簿（全部照片、家人、旅行、夜景、收藏）。
 
 ## 2. Frames / 标准框
 
