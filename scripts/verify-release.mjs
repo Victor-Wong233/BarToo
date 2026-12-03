@@ -160,6 +160,8 @@ function checkModel() {
   assert.notEqual(act('tick', now + model.photoIntervalMs).photoIndex, initial)
   act('gesture', 'tap')
   assert.equal(menu(m.getState()).page, 'photoMenu')
+  // The play-mode key cycles loop → shuffle → single.
+  act('select', 2)
   act('select', 2)
   const paused = m.getState().photoIndex
   assert(m.getState().photoPaused)
