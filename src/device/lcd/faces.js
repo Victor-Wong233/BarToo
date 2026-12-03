@@ -69,12 +69,9 @@ function faceParts(s) {
 function digital(s, p) {
   const width = dotWidth(p.time, 5), x = Math.round((160 - width) / 2)
   const limit = (s.muted ? 118 : 150) - x
-  const day = s.dateFormat === 0 ? '· ' + pad(p.d.getMonth() + 1) + '.' + pad(p.d.getDate()) : ''
-  // The weekday keeps a trailing space so the screen text still reads "周四 · 11.26".
-  const week = day ? p.week + ' ' : p.week, weekWidth = textWidth(week, 'small')
+  // The weekday sits above the numerals; the full date, in the chosen format, below.
   return html`
-    <${Text} x=${x} y=${30} value=${week} fill=${tone.muted} maxWidth=${limit} size="small"/>
-    ${day && weekWidth + textWidth(day, 'small') <= limit ? html`<${Text} x=${x + weekWidth} y=${30} value=${day} fill=${tone.muted} size="small"/>` : null}
+    <${Text} x=${x} y=${30} value=${p.week} fill=${tone.muted} maxWidth=${limit} size="small"/>
     <${DotDigits} x=${x} y=${44} text=${p.time} pitch=${5} colon=${p.blink}/>
     <${Rect} x=${x} y=${90} w=${width} h=${1} fill=${tone.line}/>
     <${Text} x=${x} y=${110} value=${p.date} maxWidth=${p.period ? 104 - x : 150 - x} size="small"/>

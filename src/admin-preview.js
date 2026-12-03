@@ -1,6 +1,7 @@
 import { t, adminLocale } from './admin-i18n.js'
 import { DeviceModel, available, canControlPlayback, externalPlaybackAction, holdSeconds, moduleKeys, modules, regions, scenarios, sourceName, trackName } from './device/model.js'
 import { screenMarkup, screenLabel } from './device/screen.js'
+import './device/photo-assets.js'
 import { createLcdRaster } from './device/lcd-raster.js'
 import { el, button, field, link } from './admin-dom.js'
 import { localizeDevice } from './device/device-words.js'

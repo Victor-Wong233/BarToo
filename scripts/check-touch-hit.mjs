@@ -60,14 +60,6 @@ try {
       const p = await point(x, y)
       await page.mouse.click(p.x, p.y)
     }
-    // Lists scroll edge to edge; only short lists leave blank space below.
-    async function checkBlank(title, below = true) {
-      if (below) await tap(80, 126)
-      assert.equal(await pageTitle(), title)
-      await tap(80, 14)
-      assert.equal(await pageTitle(), title)
-    }
-
     await root.locator('[data-scenario]').selectOption('night')
     assert.match(await notice.innerText(),/轻点屏幕唤醒/)
     await tap(80, 126)
@@ -100,25 +92,35 @@ try {
     await tap(80, 14)
     assert.equal(await pageTitle(), '音效')
     await root.locator('.bt-labs [data-act=mute]').click()
-    for (let i = 0; i < 6; i++) await touch.press('ArrowUp')
+    // Groups wrap round: one step down from the first group is the last.
+    await touch.press('ArrowDown')
+    assert.equal(await pageTitle(), '系统')
+    // Factory reset asks twice, in the shared popup: message on top, Cancel
+    // left, the action right. A tap outside the sheet cancels.
+    await row(2).click()
+    assert.equal(await pageTitle(), '将清除本机模拟设置')
+    await tap(80, 8)
     assert.equal(await pageTitle(), '系统')
     await row(2).click()
-    assert.equal(await pageTitle(), '恢复出厂')
-    await row(2).click()
-    await checkBlank('再次确认')
-    // Move only a few pixels from the confirmation row to the empty area below it.
-    const lastRow = await row(1).boundingBox()
-    const x = lastRow.x + lastRow.width / 2, edge = lastRow.y + lastRow.height
+    await row(1).click()
+    assert.equal(await pageTitle(), '再次确认恢复出厂？')
+    // A tap on the sheet between its buttons does nothing.
+    await tap(80, 30)
+    assert.equal(await pageTitle(), '再次确认恢复出厂？')
+    // Move only a few pixels from a button onto the sheet below it.
+    const button = await row(1).boundingBox()
+    const x = button.x + button.width / 2, edge = button.y + button.height
     await page.mouse.move(x, edge - 2)
     await page.mouse.down()
     await page.mouse.move(x, edge + 2)
     await page.mouse.up()
-    assert.equal(await pageTitle(), '再次确认')
+    assert.equal(await pageTitle(), '再次确认恢复出厂？')
     assert.equal(await root.getAttribute('data-muted'), 'true')
     await row(0).click()
-    assert.equal(await pageTitle(), '恢复出厂')
+    assert.equal(await pageTitle(), '系统')
     assert.equal(await root.getAttribute('data-muted'), 'true')
     await row(2).click()
+    await row(1).click()
     await row(1).click()
     assert.equal(await root.getAttribute('data-page'), 'setupLanguage')
     assert.equal(await shortcuts.count(),0)
@@ -127,7 +129,7 @@ try {
     assert.equal(await pageTitle(), '表盘')
     assert.equal(await root.getAttribute('data-muted'), 'false')
     assert.equal(await root.getAttribute('data-locale'),'zh-Hans')
-    console.log('PASS ' + kind + ' · 首触唤醒、顶栏返回与标题空白、键盘确认、子页空白、出厂重选语言及滑出行取消')
+    console.log('PASS ' + kind + ' · 首触唤醒、顶栏返回与标题空白、键盘确认、确认弹窗点外取消与面板空白、出厂重选语言及滑出按钮取消')
   }
   assert.deepEqual(errors, [])
 } finally { await browser.close() }

@@ -28,7 +28,8 @@ const pages = [
   'photoSettings', 'photoSpeed', 'albums', 'categories', 'pixelSettings',
   'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings', 'preset',
   'calibrate', 'hour', 'minute', 'powerOnTimer', 'powerOffTimer', 'days',
-  'language', 'about', 'reset', 'confirmReset', 'quick',
+  'language', 'about', 'deleteFaces', 'photoView', 'quick',
+  ...['deletePhotos', 'deletePhoto', 'deleteFace', 'reset', 'confirmReset'].map(key => 'confirm:' + key),
   ...settingGroups.map((_, group) => 'settings/' + group)
 ];
 
@@ -46,6 +47,7 @@ test('actual menu titles, content rows and alternate states have device translat
       for (const moduleName of page === 'quick' ? ['clock', 'photo', 'pixel', 'lyrics'] : ['settings']) {
         state.module = moduleName;
         if (page.startsWith('settings/')) { state.settingsGroup = Number(page.split('/')[1]); state.stack = []; }
+        else if (page.startsWith('confirm:')) state.stack = [{page: 'confirm', key: page.slice(8)}];
         else state.stack = ['days', 'hour', 'minute'].includes(page) ? [{page: 'powerOnTimer'}, {page}] : [{page}];
         const current = menu(state);
         labels.add(current.title);

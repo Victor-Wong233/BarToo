@@ -45,15 +45,31 @@ function* screens(locale) {
   const fresh = () => new DeviceModel(Date.UTC(2026, 10, 30, 2, 8), spec, { profile: { setupComplete: true, locale, faceId: 'digital' } })
   const pages = ['faces', 'clockSettings', 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
     'categories', 'pixelSettings', 'pixelDuration', 'pixelBorder', 'works', 'themes', 'lyricSettings',
-    'language', 'about', 'reset', 'confirmReset']
+    'language', 'about', 'deleteFaces']
   for (const page of pages) {
     const d = fresh()
-    d.state.module = { faces: 'clock', clockSettings: 'clock', categories: 'pixel', pixelSettings: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', lyricSettings: 'lyrics' }[page] ?? 'photo'
+    d.state.module = { faces: 'clock', clockSettings: 'clock', deleteFaces: 'clock', categories: 'pixel', pixelSettings: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', lyricSettings: 'lyrics' }[page] ?? 'photo'
     const rows = menu({ ...d.state, stack: [{ page, cursor: 0 }] }).rows.length
     for (let cursor = 0; cursor < Math.max(1, rows); cursor += 2) {
       d.state.stack = [{ page, cursor }]
       yield [page + '@' + cursor, d]
     }
+  }
+  // Albums: an empty one, multi-select with a pick, a single photo with its sheet.
+  for (const [name, browseAlbum, layer] of [['photoGrid/empty', 2, { page: 'photoGrid', cursor: 0 }], ['photoGrid/select', 4, { page: 'photoGrid', cursor: 0, selecting: true, picked: [0, 2] }],
+    ['photoView', 4, { page: 'photoView', cursor: 0, index: 1, sheet: true }]]) {
+    const d = fresh()
+    Object.assign(d.state, { module: 'photo', browseAlbum })
+    d.state.stack = [{ page: 'browseAlbums', cursor: 0 }, layer]
+    yield [name, d]
+  }
+  // Every confirmation popup, over the page it belongs to.
+  for (const [key, under, module] of [['deletePhotos', { page: 'photoGrid', cursor: 0, selecting: true, picked: [1] }, 'photo'], ['deletePhoto', { page: 'photoView', cursor: 0, index: 0, sheet: true }, 'photo'],
+    ['deleteFace', { page: 'deleteFaces', cursor: 0 }, 'clock'], ['reset', null, 'settings'], ['confirmReset', null, 'settings']]) {
+    const d = fresh()
+    Object.assign(d.state, { module, settingsGroup: 2 })
+    d.state.stack = [...(under ? [under] : []), { page: 'confirm', key, cursor: 0 }]
+    yield ['confirm/' + key, d]
   }
   for (const key of Object.keys(choices)) {
     const d = fresh()
@@ -82,7 +98,7 @@ test('热区：所有可点目标不小于 32 × 32 px（约 7 mm；贴顶边的
     assert.ok(list.length, name)
     for (const t of list) {
       // Header keys sit against the top edge, where the bezel adds depth: 32 wide, 24 tall.
-      const minHeight = t.y === 0 && t.name === 'data-screen-back="1"' || t.y === 0 && t.name.startsWith('data-screen-command="settings"') ? metrics.edgeTarget : metrics.minTarget
+      const minHeight = t.y === 0 && t.name === 'data-screen-back="1"' || t.y === 0 && /^data-screen-command="(?:settings|select|delete)"/.test(t.name) ? metrics.edgeTarget : metrics.minTarget
       assert.ok(t.w >= metrics.minTarget && t.h >= minHeight, name + ' ' + t.name + ' ' + t.w + '×' + t.h)
       assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.w <= 160 && t.y + t.h <= 128, name + ' ' + t.name + ' off screen')
     }

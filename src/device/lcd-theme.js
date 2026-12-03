@@ -62,7 +62,7 @@ export const metrics = {
   panelGap: 1,
   radius: 6,          // tiles and buttons
   pill: 8,            // focus pill
-  rail: 157,          // x of the scroll bar (dots take 156-157); content keeps 7 px margins
+  rail: 157,          // x of the scroll bar (carousel dots share it); content keeps 7 px margins
   icon: 16            // icon box; pixel icons are 12 × 12 one-pixel bitmaps inside it
 }
 

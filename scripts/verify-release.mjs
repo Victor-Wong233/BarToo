@@ -160,6 +160,8 @@ function checkModel() {
   assert.notEqual(act('tick', now + model.photoIntervalMs).photoIndex, initial)
   act('gesture', 'tap')
   assert.equal(menu(m.getState()).page, 'photoMenu')
+  // The play-mode key cycles loop → shuffle → single.
+  act('select', 2)
   act('select', 2)
   const paused = m.getState().photoIndex
   assert(m.getState().photoPaused)
@@ -255,11 +257,12 @@ function checkContentChoices(now) {
   act('module', 'settings')
   for (let i = 0; i < 4; i++) act('gesture', 'up') // System group
   act('select', 2)
-  act('select', 2)
-  assert.equal(menu(m.getState()).page, 'confirmReset')
+  act('select', 1)
+  assert.equal(m.getState().stack.at(-1)?.key, 'confirmReset')
   act('select', 0)
   assert.equal(m.getState().lightSpeed, 4, 'Cancel reset should keep settings')
   act('select', 2)
+  act('select', 1)
   act('select', 1)
   assert.equal(m.getState().module, 'clock', 'Confirmed reset should return home')
   assert.equal(m.getState().lightSpeed, new DeviceModel(now, spec).getState().lightSpeed)

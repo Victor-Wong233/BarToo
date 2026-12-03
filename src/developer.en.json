@@ -176,8 +176,8 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "2a5cf4ff",
-    "en": "Level-one pages use left and right swipes only to switch modules; up and down swipes change content at the same level: watch face, photo, pixel work, lyric effect or settings group. A tap opens the current module's entry and a long press goes straight to its settings. Only Photos keeps a partial overlay: four large icons in a row at the top, closed by a tap outside it. The entries of the clock, pixel and lyrics modules are sub pages with the shared header: a back mark on the left (36 × 32 px target), a centred title, and a gear on the right (36 × 32 px target) that opens the module's settings. The title area in the middle of the header is blank and ignores taps. A right swipe also goes back one level. Only pages made of list rows follow the finger; after release they glide with the finger's speed, stop on a whole row and bounce at both ends. Dragging does not change the focus, and a 1 px line on the right shows the list position. Position marks (the right-hand line, the vertical carousel dots and the module dots at the bottom) use two greys only: the current position is a single white mark and every other position the same dark grey, never the theme colour. List focus is only an accent-tinted pill with accent text, with no bar at the left of the row; a selected item is shown by the check alone. The back and gear icons share one grey and the same 12 px size. Blank space in the settings carousel and in lists does not select the focused item."
+    "sourceHash": "6ff40287",
+    "en": "Level-one pages use left and right swipes only to switch modules (wrapping from last to first); up and down swipes change content at the same level (settings groups wrap too): watch face, photo, pixel work, lyric effect or settings group. A tap opens the current module's entry and a long press goes straight to its settings. Only Photos keeps a partial overlay: four large icons in a row at the top, closed by a tap outside it. The entries of the clock, pixel and lyrics modules are sub pages with the shared header: a back mark on the left (36 × 24 px target), a centred title, and a solid pixel gear on the right (36 × 24 px target, with a square hole and eight teeth) that opens the module's settings. The title area in the middle of the header is blank and ignores taps. A right swipe also goes back one level. Only pages made of list rows follow the finger; after release they glide with the finger's speed, stop on a whole row and bounce at both ends. Dragging does not change the focus, and a 1 px line on the right shows the list position. Position marks (the right-hand line, the vertical carousel dots and the module dots at the bottom) use two greys only, never the theme colour: the right-hand line and dots are 1 px wide, the current position in the same light grey as the back icon and the rest one step darker; the bottom module dots keep a white current mark and the same dark grey for the rest. List focus is only an accent-tinted pill with accent text, with no bar at the left of the row; a selected item is shown by the check alone. The back and gear icons share one grey and the same 12 px size. Blank space in the settings carousel and in lists does not select the focused item. Every confirmation (deleting photos, deleting a face, factory reset) uses the same local popup: the page dims, a centred rounded sheet holds the message on top and two buttons side by side below it, Cancel on the left and the action on the right (red when it deletes); a tap outside the sheet cancels."
   },
   "nav.touch.check.1": {
     "sourceHash": "bba757cc",
@@ -232,8 +232,8 @@
     "en": "Clock faces"
   },
   "module.clock.description": {
-    "sourceHash": "030ddac3",
-    "en": "The device has six switchable watch faces. On the clock page an up or down swipe changes the face at once, with no text and no carousel dots. A tap opens the face list as a sub page with the shared header: back on the left, the title in the middle and a gear at the top right. The list is only for quick switching and marks the current face with a check (a pixel icon with no round backing). The header gear and a long press on the full screen open the same clock settings: 24-hour time is a switch, while date format (month day, MM/DD, yyyy-mm-dd) and temperature unit (°C / °F) open option lists. Time and date formats are set only in the clock settings; the Settings module does not repeat them. The trial default face and the six designs are in behavior.watchfaces. A chosen face shows full screen and is remembered after a reload."
+    "sourceHash": "56c32fdd",
+    "en": "The device has six switchable watch faces. On the clock page an up or down swipe changes the face at once, with no text and no carousel dots. A tap opens the face list as a sub page with the shared header: back on the left, the title in the middle and a gear at the top right. The list is only for quick switching and marks the current face with a check (a pixel icon with no round backing). The header gear and a long press on the full screen open the same clock settings: 24-hour time is a switch, while date format (nine options: yyyy-mm-dd (default), dd-mm-yyyy, mm-dd-yyyy, yyyy.mm.dd, dd.mm.yyyy, mm.dd.yyyy, yyyy/mm/dd, dd/mm/yyyy, mm/dd/yyyy; faces show the full date in the chosen format) and temperature unit (°C / °F) open option lists. Time and date formats are set only in the clock settings; the Settings module does not repeat them. The last row of the clock settings is Delete faces: its page, titled Delete faces, lists the faces on the device with a delete icon at the right; a tap opens the confirmation popup, which says the face can be downloaded again in the App. At least one face always stays: deleting the last one shows a light notice in the middle of the screen, \"Keep at least one face\"; that face is the floor of the clock function. The trial default face and the six designs are in behavior.watchfaces. A chosen face shows full screen and is remembered after a reload."
   },
   "module.clock.check.1": {
     "sourceHash": "4fd369bf",
@@ -252,12 +252,12 @@
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "c2f1ccbf",
-    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large pixel icons, without text, backing tiles or a selected mark: album (stacked photos icon; My photos: albums → photo grid), play this album (photo with a play badge; album name list), play mode (cycles single → loop → shuffle; loop follows the current order, shuffle uses the shuffled order), and photo settings (gear) (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After a play mode change the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: picking a thumbnail in My photos shows that photo full screen and stays there. After loop playback is switched on by hand, it continues from that photo and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
+    "sourceHash": "d205415f",
+    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large pixel icons, without text, backing tiles or a selected mark: album (stacked photos icon; Choose album → the album's photos → a single photo), play this album (photo with a play badge at the bottom right; album name list), play mode (cycles single → loop → shuffle; loop follows the current order, shuffle uses the shuffled order), and photo settings (gear) (playback speed, slideshow theme, display order, reverse order, show clock, show weather; theme and order open option lists, the last three are switches). After a play mode change the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. During normal playback the photo is full screen with no album name or count at the bottom, and no carousel dots appear when paging up or down. The sample photos are six 160 × 128 photos supplied by the product owner (mountain lake, street portrait, New York taxi, golden retriever, French breakfast, Italian coast). Albums work like the iPhone's: Family and Travel each hold some of the photos, Night and Starry sky start empty (there is no Favourites feature), and the last album, All photos, holds every photo on the device. Choose album shows four whole 50 × 40 cover previews per screen in the screen's 5:4 shape (2 × 2, each with two stacked cards behind it to read as an album, 3 px corners, with even margins and gaps), without album names; up and down swipes switch whole screens, and grey carousel dots at the right show which one; an empty album shows the grey default photo icon. Inside an album the header shows its name with the multi-select key at the right; photos are a 3 × 3 grid of 44 × 30 px crops with 2 px corners, nine fully visible, scrolling up and down, with no text, and a scroll bar on the right when there are more. While selecting, each photo shows a pixel rounded box at its bottom right on a solid dark backing, with no transparency: a grey empty box when unpicked, a solid white box with a 2 px check when picked; once at least one is picked, a floating delete key (trash and count, centred on the same row) appears at the top and asks for confirmation. A tap on a photo opens it full screen with the same top sheet as the photo home, holding two icons: play from this photo, and delete the local photo (with confirmation); a tap on the photo shows or hides the sheet, and up and down swipes move through the album. Deleting a photo removes it from the device and every album. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: tapping a photo in an album opens it on its own; Play from here starts playback from that photo in the current play mode and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer."
   },
   "module.photos.check.1": {
-    "sourceHash": "79924feb",
-    "en": "Switch albums from the overlay and from a long press and compare the back stacks. During a slideshow, pick another photo in My photos and wait more than two intervals: it stays on the chosen photo. Tap the slideshow icon: the overlay stays; after a tap on blank space closes it, the timer restarts from that photo and the next photo in the queue shows after one interval."
+    "sourceHash": "5582e2fe",
+    "en": "Switch albums from the overlay and from a long press and compare the back stacks. In All photos open the second photo and choose Play from here: the next photo shows after one interval; after switching to single play the photo stays across intervals. Pick two photos: the delete key appears at the top and picked and unpicked marks are clearly different; Cancel in the confirmation keeps them, Delete removes both from every album; an empty album shows the grey photo icon."
   },
   "module.photos.check.2": {
     "sourceHash": "b43a648e",
@@ -308,24 +308,24 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "4167b739",
-    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, with a column of small grey carousel dots on the right showing the group; content keeps the same 7 px margin on both sides and the dots sit in the right margin. Each group shows its name centred at the top (Sound effects, RGB lighting, System), so the function is clear at first glance. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then eight colour blocks when static or eight effect icon keys when dynamic, both in the same 4 × 2 grid across the width. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
+    "sourceHash": "c629481e",
+    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, wrapping round (an up swipe from System returns to Sound effects), with a column of small grey carousel dots on the right showing the group; content keeps the same 7 px margin on both sides and the dots sit in the right margin. Each group shows its name centred at the top (Sound effects, RGB lighting, System), so the function is clear at first glance. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then a hue slider and a brightness slider when static, or eight effect icon keys (4 × 2 grid) when dynamic. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
   },
   "module.settings.check.1": {
     "sourceHash": "29e59f4e",
     "en": "Browse the three groups up and down; moving the focus applies nothing. Confirm that Settings has no brightness, screen-off, time, timer, volume, mute, light on/off or source. After a sub page or the second confirmation, back returns to the same group."
   },
   "module.settings.check.2": {
-    "sourceHash": "3ebb5aa4",
-    "en": "In the RGB group operate static / dynamic, swatches and effects directly; turning the physical LIGHT knob keeps the strip and the feedback in step."
+    "sourceHash": "057e18d8",
+    "en": "In the RGB group operate static / dynamic, the hue and brightness sliders and the effects directly; turning the physical LIGHT knob keeps the strip, the brightness slider and the feedback in step."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
     "en": "Companion album management"
   },
   "photos.app.description": {
-    "sourceHash": "fdf66138",
-    "en": "Import, crop and delete in the companion app. Browse albums on the device and hold the selected photo as defined by D02. Queue editing and synchronization scope need review."
+    "sourceHash": "268b251e",
+    "en": "Import, crop and album arrangement live in the companion app. The device browses albums and photos, can delete local photos one at a time or several at once (with confirmation), and plays from the chosen photo as defined by D02. Queue editing and synchronization scope need review."
   },
   "photos.app.check.1": {
     "sourceHash": "a435cd93",
@@ -480,12 +480,12 @@
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "e2f52513",
-    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows eight colour blocks (24 × 18 px, in targets of about 36 × 32 px) in the same 4 × 2 grid as the dynamic effect icons, filling the width, with common gaming-light colours in spectrum order: esports red, lava orange, acid green, aurora cyan, electric blue, cyber purple, neon pink and frost white. No colour names are shown; the chosen colour gets only a 1 px white ring. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off and brightness use the LIGHT knob and are not repeated here. Swatches and effects apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
+    "sourceHash": "b3e10ee9",
+    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows two touch sliders, each with a full-row 146 × 32 px target: a hue slider on top (full-saturation colour wheel, default 345° esports red) and a brightness slider below (the chosen colour from dark to bright, sharing its value with the LIGHT knob). Pressing jumps to that position and the thumb follows the finger; the track is 10 px tall with rounded ends, the thumb is a thick white ring filled with the chosen colour, and no text or value is shown. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off uses a short press of the LIGHT knob; brightness can be set with the LIGHT knob or the brightness slider. Slider and effect changes apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "6e70e2ca",
-    "en": "In static mode tap each of the eight colour blocks and confirm that no colour text appears and that the ring and the strip colour update."
+    "sourceHash": "b9d35357",
+    "en": "In static mode tap and drag the hue and brightness sliders; confirm the thumb follows the finger, no text appears, and the strip colour and brightness update together."
   },
   "settings.rgb.check.2": {
     "sourceHash": "7518edb9",
@@ -528,8 +528,8 @@
     "en": "System"
   },
   "settings.system.description": {
-    "sourceHash": "796477b6",
-    "en": "The System group is a three-row list: Language, Device info and Factory reset, with no icons on the left. Device info shows only two items: free space (in MB, at most 128 MB) and the six-digit firmware version; no other simulated information is shown. Language names and order are in settings.language. A reset first explains what will be cleared and asks for a second confirmation. The way back into new-device setup is in nav.onboarding."
+    "sourceHash": "ed79825f",
+    "en": "The System group is a three-row list: Language, Device info and Factory reset, with no icons on the left. Device info shows only two items: free space (in MB, at most 128 MB) and the six-digit firmware version; no other simulated information is shown. Language names and order are in settings.language. Factory reset uses the shared local confirmation popup: first it explains what will be cleared (Cancel | Continue), then asks again (Cancel | Factory reset), with the buttons side by side; a tap outside the popup cancels and a tap on blank space inside it does nothing. The way back into new-device setup is in nav.onboarding."
   },
   "settings.system.check.1": {
     "sourceHash": "4e5643b6",
@@ -540,8 +540,8 @@
     "en": "Start a reset on a test configuration: the scope and the second confirmation show; cancelling keeps the data."
   },
   "settings.system.check.3": {
-    "sourceHash": "5e3829bd",
-    "en": "On the second confirmation focus \"Confirm factory reset\" and tap the blank space below the rows. The menu and settings stay; only a tap on the confirm row clears them."
+    "sourceHash": "5401e48f",
+    "en": "In the second confirmation popup, slide from the Factory reset button onto blank space in the popup before releasing, or tap blank space in it. The popup and settings stay; only a tap on the button clears them."
   },
   "settings.language.title": {
     "sourceHash": "c247840c",
@@ -592,8 +592,8 @@
     "en": "Pause and resume on the host or simulate external input. Check progress stops and resumes while Photos keeps its mode."
   },
   "media.session.check.2": {
-    "sourceHash": "cb6c3f93",
-    "en": "Mute with VOL while playing. Verify the icon and continuing progress. Select a photo and restart its slideshow without changing the audio source."
+    "sourceHash": "9657738c",
+    "en": "Mute with VOL while playing. Verify the icon and continuing progress. Start playback from a photo in an album without changing the audio source."
   },
   "media.session.check.3": {
     "sourceHash": "88bf2649",
@@ -908,12 +908,12 @@
     "en": "Closes the overlay and returns to the current photo, with no photo information at the bottom"
   },
   "path.modules.photos.quick.library": {
-    "sourceHash": "f6ed7c5f",
-    "en": "My photos: browse albums and thumbnails"
+    "sourceHash": "1bebcded",
+    "en": "Choose album: four 5:4 cover previews per screen, switched whole screens at a time, then a 3 × 3 photo grid"
   },
   "path.modules.photos.quick.library.pick": {
-    "sourceHash": "bb97e34d",
-    "en": "Tap an album, then a thumbnail"
+    "sourceHash": "1da001a4",
+    "en": "Tap an album, then a photo to open it; play from it or delete it"
   },
   "path.modules.photos.quick.library.pick.result": {
     "sourceHash": "3d5fc4ed",
@@ -1152,8 +1152,8 @@
     "en": "Show that this source has no lyrics when unavailable"
   },
   "path.modules.settings": {
-    "sourceHash": "ef406993",
-    "en": "Settings · three groups in a vertical carousel, one screen each"
+    "sourceHash": "357837f6",
+    "en": "Settings · three groups in a wrapping vertical carousel, one screen each"
   },
   "path.modules.settings.sound": {
     "sourceHash": "b266367e",
@@ -1176,12 +1176,12 @@
     "en": "RGB lighting"
   },
   "path.modules.settings.rgb.static": {
-    "sourceHash": "fea25cbe",
-    "en": "Choose static → tap a recommended swatch"
+    "sourceHash": "a7c0c54e",
+    "en": "Choose static → drag the hue and brightness sliders"
   },
   "path.modules.settings.rgb.static.result": {
-    "sourceHash": "0b83b267",
-    "en": "Esports red, lava orange, acid green, aurora cyan, electric blue, cyber purple, neon pink, frost white; selection frame and strip colour in step"
+    "sourceHash": "2c71cb70",
+    "en": "Thumb follows the finger; strip colour and brightness in step"
   },
   "path.modules.settings.rgb.dynamic": {
     "sourceHash": "3965a280",

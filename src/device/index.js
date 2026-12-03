@@ -1,8 +1,9 @@
 import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
-import { DeviceModel, canControlPlayback, colorValues, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
+import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, modules, regions, scenarios, settingsFeature, sourceName } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
+import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
 
 const icons={
@@ -48,21 +49,24 @@ function slider(type,title,code,action){
 function motionKey(s){
   const m=menu(s);
   return {dark:s.screenOff||s.standby,module:s.module,depth:s.stack.length,page:m?.page,group:s.settingsGroup,
-    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme].join('/'),
+    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme,s.stack.at(-1)?.index,m?.page==='browseAlbums'?Math.floor(m.cursor/4):''].join('/'),
     keys:moduleKeys(s)};
 }
 function motionKind(a,b,type,value){
+  if(type==='slider')return null; // the thumb follows the finger without a page transition
   if(a.dark!==b.dark)return b.dark?null:'fade';
   if(b.dark)return null;
   if(a.module!==b.module){
     if(type==='gesture')return value==='left'?'left':'right';
     return b.keys.indexOf(b.module)>a.keys.indexOf(a.module)?'left':'right';
   }
-  if(popupPages.has(a.page)&&a.depth===1&&b.depth===0 || popupPages.has(b.page)&&b.depth===1&&a.depth===0)return 'fade';
+  // Popups (the photo overlay, confirmations) fade over the page they belong to.
+  if(popupPages.has(a.page)&&a.depth===b.depth+1 || popupPages.has(b.page)&&b.depth===a.depth+1)return 'fade';
   if(b.depth>a.depth)return 'push';
   if(b.depth<a.depth)return 'pop';
   if(a.page!==b.page)return 'fade';
-  if(a.group!==b.group)return b.group>a.group?'up':'down';
+  // Groups wrap round: follow the swipe, not the index order.
+  if(a.group!==b.group)return type==='gesture'&&(value==='up'||value==='down')?value:b.group>a.group?'up':'down';
   if(a.content!==b.content && type==='gesture' && (value==='up'||value==='down'))return value;
   return 'fade';
 }
@@ -91,7 +95,9 @@ function touchHit(target) {
   if(command)return 'command/'+command.dataset.screenCommand;
   const row=target.closest('[data-action-row]');
   if(row)return Number(row.dataset.actionRow);
-  return target.closest('[data-screen-back]')?'back':'background';
+  if(target.closest('[data-screen-back]'))return 'back';
+  // Blank space on a popup sheet is part of the popup: it does nothing.
+  return target.closest('[data-popup-layer]')?'sheet':'background';
 }
 let panelInstance = 0
 function enclosure() {
@@ -207,7 +213,7 @@ export function mountDevice(root,options={}){
       const k=$('[data-knob="'+type+'"]');k.style.setProperty('--bt-angle',(-132+264*dialRatio(s,s[type]))+'deg');
     }
     for(const [act,b] of [['mute',s.muted],['lamp',s.lightOn]])all('[data-act="'+act+'"]').forEach(el=>el.setAttribute('aria-pressed',String(b)));
-    const color=colorValues[s.color], lvl=s.lightOn&&!s.standby?dialRatio(s,s.light):0;
+    const color=lampColor(s), lvl=s.lightOn&&!s.standby?dialRatio(s,s.light):0;
     host.style.setProperty('--bt-lamp-color',color);host.style.setProperty('--bt-lamp-power',lvl);
     host.style.setProperty('--bt-lamp-speed',(4.4-s.lightSpeed*.8)+'s');host.dataset.lightMode=s.lightMode;
     host.style.setProperty('--bt-lcd-intensity',String(s.screenOff||s.standby?1:Math.max(.08,s.displayBrightness/100)));
@@ -381,6 +387,13 @@ export function mountDevice(root,options={}){
     // retarget a touch to a nearby row on a small preview.
     const target=el.ownerDocument.elementFromPoint(e.clientX,e.clientY);
     const at=target && el.contains(target)?target:e.target;
+    // Settings sliders take the finger at once and follow it: no hold, no swipe.
+    const slider=!caught && !model.state.screenOff && at?.closest?.('[data-slider-track]');
+    if(slider){
+      const [x0,len]=slider.dataset.sliderTrack.split(' ').map(Number);
+      pointer={kind:'slider',el,id:e.pointerId,row:Number(slider.dataset.screenCommand.split(':')[1]),x0,len};
+      slide(e);return;
+    }
     pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(at),page:menu(model.state)?.page,moved:false,held:false,
       caught,list:list?{layer:list.layer,start:list.layer.scroll ?? 0}:null,dragging:false,samples:[]};
     if(caught){render();return;}
@@ -388,8 +401,15 @@ export function mountDevice(root,options={}){
     if(pressed)raster.setPress?.(pressed);
     holdTimer=setTimeout(()=>{if(!pointer || pointer.moved || pointer.kind!=='touch')return;pointer.held=true;dispatch('gesture','hold');},620);
   });
+  function slide(e){
+    const svg=pointer.el.querySelector('svg'), m=svg?.getScreenCTM();
+    if(!m)return;
+    const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()).x;
+    dispatch('slider',{row:pointer.row,ratio:(x-pointer.x0)/Math.max(1,pointer.len-1)});
+  }
   listen(host,'pointermove',e=>{
     if(!pointer || pointer.id!==e.pointerId || pointer.kind==='power')return;
+    if(pointer.kind==='slider')return slide(e);
     const [dx,dy]=delta(pointer,e);
     if(Math.max(Math.abs(dx),Math.abs(dy))>7){pointer.moved=true;clearTimeout(holdTimer);raster.setPress?.(null);}
     if(pointer.kind==='touch' && pointer.list && !pointer.held){
@@ -409,6 +429,7 @@ export function mountDevice(root,options={}){
   });
   listen(host,'pointerup',e=>{
     if(!pointer || pointer.id!==e.pointerId)return;
+    if(pointer.kind==='slider')return stopPointer();
     const p=pointer,[dx,dy]=delta(p,e);
     if(p.kind==='power' && !p.completed)dispatch('powerShort');
     if(p.kind==='knob' && !p.moved)dispatch(p.el.dataset.act);
@@ -417,7 +438,7 @@ export function mountDevice(root,options={}){
       const x=Math.abs(dx),y=Math.abs(dy);
       if(Math.max(x,y)>=12){
         if(x>=y*1.25)dispatch('gesture',dx<0?'left':'right');
-        else if(y>=x*1.25 && !(p.page && p.page!=='settings'))dispatch('gesture',dy<0?'up':'down');
+        else if(y>=x*1.25 && (!p.page || p.page==='settings' || p.page==='photoView' || p.page==='browseAlbums'))dispatch('gesture',dy<0?'up':'down');
       }else if(!p.moved && Math.max(x,y)<=7)tapScreen(p,e);
     }
     stopPointer();
@@ -432,7 +453,10 @@ export function mountDevice(root,options={}){
     if(typeof press.hit==='number')return dispatch('select',press.hit);
     if(press.hit.startsWith('command/'))return dispatch('command',press.hit.slice(8));
     // A tap outside a popup closes it.
+    if(press.hit==='sheet')return;
     if(press.hit==='back' || page==='quick' || popupPages.has(page))return dispatch('gesture','back');
+    // A tap on a single photo shows or hides its icon sheet.
+    if(page==='photoView')return dispatch('gesture','tap');
     if(!page)dispatch('gesture','tap');
   }
   for(const event of ['pointercancel','lostpointercapture'])listen(host,event,e=>{if(pointer?.id===e.pointerId)stopPointer();});

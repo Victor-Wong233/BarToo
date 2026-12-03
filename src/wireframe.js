@@ -3,7 +3,7 @@ import { shellMessages } from './shell-words.js'
 import { localizeDevice } from './device/device-words.js'
 import './wireframe.css'
 import { mountDevice } from './device/index.js'
-import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albumPhotos, works, gridPages, popupPages, localeList, faceList, pixelDurations, lampColors, effects, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
+import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albums, albumList, installedFaces, works, gridPages, popupPages, localeList, faceList, pixelDurations, effects, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
 import { flatten, operationRoot } from './workbench.js'
 
 const prefix = 'bartoo.wireframe.v1.'
@@ -85,15 +85,16 @@ function loadProgress(storage, spec) {
   if (Object.entries(base).some(([key, initial]) => !temporary.has(key) && !matches(state[key], initial))) return
   const index = (value, count) => Number.isSafeInteger(value) && value >= 0 && value < count
   const view = {...base,...state,rules:base.rules}
-  if (!localeList(view).some(l=>l.id===view.locale) || faceList(view)[view.clockFace]?.id!==view.faceId ||
-      !moduleKeys(view).includes(view.module) || !index(view.album,albumPhotos.length) || !index(view.browseAlbum,albumPhotos.length) ||
-      !index(view.photoIndex,albumPhotos[view.album].length) || !index(view.category,works.length) ||
+  if (!localeList(view).some(l=>l.id===view.locale) || installedFaces(view)[view.clockFace]?.id!==view.faceId ||
+      !moduleKeys(view).includes(view.module) || !index(view.album,albums.length) || !index(view.browseAlbum,albums.length) ||
+      !(index(view.photoIndex,albumList(view).length) || view.photoIndex===0 && !albumList(view).length) || !index(view.category,works.length) ||
       view.work.length!==works.length || !view.work.every((val,i)=>index(val,works[i].length)) || !index(view.pixelDuration,pixelDurations.length)) return
   // Use the model's row sets to validate preferences and every saved breadcrumb.
   // Some submenus read the owning timer or parent page while calculating their rows.
   function rowsAt(stack) { return menu({...view,stack})?.rows ?? [] }
   try {
-    const counts = {color:lampColors.length, lightMode:effects.length+1, lightEffect:effects.length+1, lightSpeed:lightSpeeds.length,
+    if (!Number.isInteger(view.hue) || view.hue < 0 || view.hue > 359) return
+    const counts = {lightMode:effects.length+1, lightEffect:effects.length+1, lightSpeed:lightSpeeds.length,
       preset:settingsPanel({...view,settingsGroup:0})[0].options.length, lyricTheme:rowsAt([{page:'themes',cursor:0}]).length, pixelBorder:borderNames.length,
       photoTheme:photoThemes.length, photoOrder:photoOrders.length, dateFormat:dateFormats.length, settingsGroup:settingGroups.length}
     for (const [key,count] of Object.entries(counts)) if (!index(view[key],count)) return
@@ -101,7 +102,7 @@ function loadProgress(storage, spec) {
     if (!view.stack.every((layer,i) => {
       const page = layer.page
       const rows = rowsAt(view.stack.slice(0,i+1))
-      return rows.length ? index(layer.cursor,rows.length) : page==='photoGrid' && layer.cursor===0 && view.empty
+      return rows.length ? index(layer.cursor,rows.length) : page==='photoGrid' && layer.cursor===0
     })) return
     if (!view.setupComplete && view.stack.at(-1)?.page!=='setupLanguage') return
   } catch { return }

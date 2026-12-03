@@ -5,7 +5,6 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
-import { lampColors } from '../src/device/model.js'
 import { palette } from '../src/device/lcd-theme.js'
 import { iconBitmaps } from '../src/device/lcd/ui.js'
 
@@ -83,7 +82,7 @@ async function holdUntilList() {
   const b = await lcd.boundingBox()
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
   await page.mouse.down()
-  try { await row(0).waitFor() } finally { await page.mouse.up() }
+  try { await lcd.locator('[data-action-row]').first().waitFor() } finally { await page.mouse.up() }
 }
 
 // Sample the composited output at the centers of points in the drawing's
@@ -262,7 +261,8 @@ try {
       await swipe('right')
       assert.equal(await device.getAttribute('data-page'),picker)
       if(key==='photo')await enter.click()
-      await row(1).click()
+      // The playing-album list opens on the current album, All photos, at the end.
+      await row(key==='photo'?4:1).click()
       assert.equal(await lcd.locator('[data-action-row]').count(), 0)
       await holdUntilList()
       assert.equal(await device.getAttribute('data-page'),prefs)
@@ -271,26 +271,39 @@ try {
       assert.equal(await device.getAttribute('data-module'), key)
     }
   })
-  await check('06 · 触摸每种静态预设色块，与机身灯带实际渲染色一致', async () => {
+  await check('06 · 静态色相与亮度滑条：点按与拖动都跟手，机身灯带颜色与亮度同步', async () => {
     await device.locator('[data-module-key=settings]').click()
     await swipe('up')
     assert((await caption()).includes('RGB'))
+    const hue = lcd.locator('[data-slider="hue"]')
+    await hue.waitFor({ state: 'visible' })
+    const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')'
     const colors = []
-    for (const [i, name] of lampColors.entries()) {
-      // RGB group, second row: five swatches on one screen, each its own target.
-      const target = lcd.locator('[data-screen-command="part:1:' + i + '"]')
-      assert.equal(await target.getAttribute('aria-label'), name)
-      const swatch = target.locator('[data-color-swatch]')
-      await swatch.waitFor({ state: 'visible' })
-      const paint = await swatch.evaluate(el => getComputedStyle(el).fill)
-      await swatch.click()
+    for (const at of [0.1, 0.4, 0.75]) {
+      const box = await hue.boundingBox()
+      await page.mouse.click(box.x + box.width * at, box.y + box.height / 2)
+      const thumb = await lcd.locator('[data-slider="hue"] [data-slider-thumb]').getAttribute('data-slider-thumb')
       await app.waitForFunction(expected => {
         const lamp = getComputedStyle(document.querySelector('.bt-strip'), '::before')
         return lamp.backgroundColor === expected && Number(lamp.opacity) > 0
-      }, paint, { timeout: 2000 })
-      colors.push({ name, paint })
+      }, rgb(thumb), { timeout: 2000 })
+      colors.push(thumb)
     }
-    assert.equal(new Set(colors.map(c => c.paint)).size, lampColors.length)
+    assert.equal(new Set(colors).size, 3, 'each hue tap picks a different colour')
+    // Drag: the value follows the finger across the track.
+    const box = await hue.boundingBox()
+    await page.mouse.move(box.x + box.width * 0.1, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2, { steps: 6 })
+    const mid = Number(await lcd.locator('[data-slider="hue"] [data-slider-value]').getAttribute('data-slider-value'))
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2, { steps: 6 })
+    await page.mouse.up()
+    const end = Number(await lcd.locator('[data-slider="hue"] [data-slider-value]').getAttribute('data-slider-value'))
+    assert(mid > 120 && mid < 240 && end > 280, 'hue follows the drag ' + mid + ' → ' + end)
+    const light = lcd.locator('[data-slider="brightness"]'), lbox = await light.boundingBox()
+    await page.mouse.click(lbox.x + lbox.width * 0.3, lbox.y + lbox.height / 2)
+    const level = Number(await device.locator('[data-val="light"]').first().textContent())
+    assert(level >= 22 && level <= 38, 'brightness slider sets the LIGHT level ' + level)
     report.evidence.colors = colors
   })
   await check('07 · 长按电源时顶部滑条增长，进入待机后清屏', async () => {

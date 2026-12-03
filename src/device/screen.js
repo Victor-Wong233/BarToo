@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { albums, albumPhotos, categories, clockText, clockPeriod, colorValues, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, gearPages, photoMode } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -10,6 +10,7 @@ import { tone, moduleHue, metrics, lcdThemes } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone } from './lcd/ui.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
+import { photoSource, photoTones } from './photo-art.js';
 
 const say=(s,text)=>localizeDevice(String(text),s.locale ?? 'zh-Hans');
 const Area=({name,children})=>html`<g data-sketch-region=${name}>${children}</g>`;
@@ -90,7 +91,20 @@ function LineFrames({x,y,value,color,width,elapsed,markY}) {
 
 // ---------------------------------------------------------------------------
 // Level one content pages.
-const photoPalettes=[['#efd391','#e6bc73','#b08259','#665246'],['#adcfc3','#ffe1a3','#709886','#3f6259'],['#d6aaaa','#ffe3c4','#ad7d86','#6f536d'],['#90a7bc','#f5d2ac','#677992','#3a515e']];
+// Sample photos are 160 × 128 bitmaps. `PhotoImage` draws one into any box,
+// cropping to fill it (thumbnails) or fitting the whole screen. Without a
+// registered bitmap (Node checks) it draws the photo's average tone.
+// The library repeats the six bitmaps as variants (as shot, mirrored, a
+// closer crop) so an album can hold more than one screen of photos.
+function PhotoImage({id,x=0,y=0,w=160,h=128,r=0}) {
+  const base=id%6, variant=Math.floor(id/6)%3, src=photoSource(base), key='ph-clip-'+[id,x,y,w,h,r].join('-');
+  const zx=variant===2?Math.round(w*.2):0, zy=variant===2?Math.round(h*.2):0;
+  const image=src?html`<image href=${src} x=${x-zx} y=${y-zy} width=${w+2*zx} height=${h+2*zy} preserveAspectRatio="xMidYMid slice" image-rendering="pixelated"/>`:
+    html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${photoTones[base] ?? tone.surface}/>`;
+  const body=variant===1?html`<g transform=${'translate('+(2*x+w)+' 0) scale(-1 1)'}>${image}</g>`:image;
+  if(!r && !zx)return html`<g data-photo-id=${id}>${body}</g>`;
+  return html`<g data-photo-id=${id}><clipPath id=${key}><rect x=${x} y=${y} width=${w} height=${h} rx=${r}/></clipPath><g clip-path=${'url(#'+key+')'}>${body}</g></g>`;
+}
 const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>`;
 
 function Empty({title,hint,icon='photo',hue=tone.muted}) {
@@ -103,14 +117,10 @@ function Empty({title,hint,icon='photo',hue=tone.muted}) {
 
 function Photo({s}) {
   if(!photoCount(s))return html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')} hue=${moduleHue.photo}/>`;
-  const i=albumPhotos[s.album][s.photoIndex], c=photoPalettes[i];
+  const i=albumList(s)[s.photoIndex];
   const time=[clockText(s),clockPeriod(s)].filter(Boolean).join(' ');
   const caption=say(s,albums[s.album]), count=(s.photoIndex+1)+'/'+photoCount(s);
-  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${c[0]} data-photo-position=${count}/>
-    <circle cx=${117-i*13} cy="32" r="14" fill=${c[1]}/>
-    <path d="M0 94L35 54l35 24 40-38 50 42v46H0Z" fill=${c[2]}/>
-    <path d="M0 96l47-20 33 15 43-16 37-6v59H0Z" fill=${c[3]}/>
-    ${i===1?html`<path d="m59 80 16-13 17 13Z" fill="#a5654d"/><${Rect} x=${64} y=${80} w=${21} h=${15} fill="#e7c58d"/>`:null}
+  return html`<g data-photo-position=${count} data-photo=${photoNames[i]}><${PhotoImage} id=${i}/></g>
     ${s.photoTheme?html`<rect x="2" y="2" width="156" height="124" stroke="#f6f2ea" stroke-width="4" fill="none" rx="4"/>`:null}
     ${s.photoClock?html`<${Glass} x=${4} y=${4} w=${Math.min(126,Math.max(50,textWidth(time)+12))} h=${20} r=${10}/><${Text} x=${10} y=${19} value=${time} maxWidth=${116}/>`:null}
     ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
@@ -240,12 +250,12 @@ const themeOverride=s=>s.lcdTheme && s.lcdTheme!=='lime'?lcdThemes[s.lcdTheme] ?
 const lcdAccent=s=>themeOverride(s).accent ?? (/^#[0-9a-f]{6}$/i.test(s.rules?.appearance?.accent ?? '')?s.rules.appearance.accent:lcdThemes.lime.accent);
 
 // Same-level position for content pages: small carousel dots float in after
-// an up/down switch and fade out. Watch faces show none: the face itself is
-// the feedback. Settings keep their dots on screen.
+// an up/down switch and fade out (pixel works, lyric effects). Watch faces
+// and photos show none: the picture itself is the feedback. Settings keep
+// their dots on screen.
 const railHold=900, railFade=600;
 function contentPosition(s) {
   switch(s.module){
-    case 'photo': return [s.photoIndex,photoCount(s)];
     case 'pixel': return [s.work[s.category],workCount(s)];
     case 'lyrics': return [s.lyricTheme,themes.length];
   }
@@ -271,8 +281,16 @@ function Content({s}) {
 // title centred, and on pages that have module settings a fine gear in a
 // 36 × 24 target at the right, mirrored about the centre. No icon before the
 // title and no rule under it. The band masks rows down to the list top.
+// The header's right key: the module settings gear, or multi-select inside
+// an album (filled while selecting).
+export function headerKey(s,m) {
+  if(gearPages.has(m.page))return {command:'settings',kind:'gear',label:'设置'};
+  if(m.page==='photoGrid' && m.rows.length)return {command:'select',kind:s.stack.at(-1)?.selecting?'picked':'select',label:'多选'};
+  return null;
+}
 function Header({s,m,g}) {
-  const back=m.page!=='setupLanguage', gear=gearPages.has(m.page);
+  const back=m.page!=='setupLanguage', key=headerKey(s,m), gear=Boolean(key);
+  const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
   // Centred when it fits between the back target and its mirror; a longer
   // title starts after the back mark and may use the right side too.
   // The band is one line tall: a title that does not fit centred tries the
@@ -286,9 +304,21 @@ function Header({s,m,g}) {
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.bg}/>
     ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${2} y=${Math.round(height/2)-8}/></${Hit}>`:null}
-    ${label}
-    ${gear?html`<${Hit} attrs=${{'data-screen-command':'settings'}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,'设置')}</desc><${Icon} kind="gear" x=${139} y=${Math.round(height/2)-8} data-gear="1"/></${Hit}>`:null}
+    ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
+    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Icon} kind=${key.kind} x=${139} y=${Math.round(height/2)-8} data-gear=${key.command==='settings'?'1':undefined} data-header-key=${key.command}/></${Hit}>`:null}
   </${Area}>`;
+}
+
+// Multi-select: once a photo is picked, a floating delete key replaces the
+// title (trash and the count on a raised capsule, both centred on its middle
+// row); it opens the confirmation.
+function FloatingDelete({s,count,height}) {
+  const label=String(count), w=Math.max(40,26+textWidth(label)), x=Math.round((160-w)/2);
+  return html`<${Hit} attrs=${{'data-screen-command':'delete','aria-label':say(s,'删除')}} x=${x-4} y=${0} w=${w+8} h=${height}>
+    <${Rect} x=${x} y=${2} w=${w} h=${height-4} fill=${tone.raised} r=${Math.round((height-4)/2)} stroke=${tone.line} data-floating-delete=${label}/>
+    <${Icon} kind="trash" x=${x+6} y=${Math.round(height/2)-8} mono=${true} color=${tone.danger}/>
+    <${Text} x=${x+22} y=${Math.round(height/2)+5} value=${label} fill=${tone.text}/>
+  </${Hit}>`;
 }
 
 // One focus language for every row: an accent-tinted pill and accent text.
@@ -353,53 +383,131 @@ function PhotoBar({s,m}) {
 // masks rows that slide beneath it.
 function List({s,m}) {
   const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
-  const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0;
+  const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0, keyed=Boolean(s.stack.at(-1)?.keyed);
   const bottom=geo.top+geo.viewport;
   const items=[];
   for(let i=0;i<m.rows.length;i++){
     const line=Math.floor(i/geo.columns), col=i%geo.columns;
-    const x=g.contentX+(grid?col*(g.gridCellWidth+g.gridColumnGap):0);
+    const x=grid?(geo.cell.left ?? g.contentX)+col*(geo.cell.width+geo.cell.gapX):g.contentX;
     const y=Math.round(geo.top+line*geo.pitch-scroll), h=geo.row;
     if(y+h<=geo.top || y>=bottom)continue;
     const live=y>=geo.top && y+h<=bottom;
-    const w=grid?g.gridCellWidth:160-2*g.contentX;
+    const w=grid?geo.cell.width:160-2*g.contentX;
     const selected=i===m.checked,focus=i===m.cursor;
     const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
     if(m.controls?.[i])item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus}/>`;
-    else if(grid)item=html`<${Tile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} label=${label} focus=${focus} selected=${selected}/>`;
+    else if(m.page==='browseAlbums')item=html`<${AlbumTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
+    else if(grid)item=html`<${PhotoTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
     else {
       const visual=w;
       let tx=x+metrics.textInset;
-      const thumb=m.page==='faces'?html`<${FaceThumb} id=${faceList(s)[i].id} x=${x+5} y=${y+2}/>`:null;
+      const faced=m.page==='faces'||m.page==='deleteFaces', trash=m.page==='deleteFaces';
+      const thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5} y=${y+2}/>`:null;
       if(thumb)tx=x+46;
-      const width=x+visual-tx-(selected?22:metrics.textInset);
+      const width=x+visual-tx-(selected||trash?22:metrics.textInset);
       const color=focus?tone.accent:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
         ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
         ${thumb}
         <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
         ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)}/>`:null}
+        ${trash?html`<${Icon} kind="trash" x=${x+visual-20} y=${y+Math.round(h/2)-6} mono=${true} color=${tone.danger} data-delete-face=${installedFaces(s)[i].id}/>`:null}
       </${Hit}>`;
     }
     // Rows sliding past an edge are drawn but not touchable.
     items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
   }
-  const empty=!m.rows.length?html`<${Text} x=${80} y=${82} value=${say(s,m.page==='works'?'在 App 添加作品':'空相簿')} fill=${tone.muted} anchor="middle"/>`:null;
+  // An empty list says so in the middle, in up to two lines; an empty album
+  // also shows the grey default photo icon.
+  const note=say(s,m.page==='works'?'在 App 添加作品':'空相簿'), noteLines=textWidth(note)<=144?[note]:splitLabel(note,144).slice(0,2);
+  const empty=!m.rows.length?html`${m.page==='photoGrid'?html`<${Icon} kind="album" x=${68} y=${38} level="d" data-album-empty="1"/>`:null}
+    ${noteLines.map((line,k)=>html`<${Text} x=${80} y=${(m.page==='photoGrid'?80:82)+k*16} value=${line} fill=${tone.muted} anchor="middle"/>`)}`:null;
   const list=html`<${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
   return html`<${Backdrop}/>${list}<${Header} s=${s} m=${m} g=${g}/>`;
 }
-function Tile({s,i,x,y,w,h,label,focus,selected}) {
-  // Photo grid tile: thumbnail on top, one label line below.
-  const f=albumPhotos[s.browseAlbum][i], px=x+6, py=y+6;
-  const color=focus?tone.accent:tone.text;
-  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-    <${Rect} x=${x} y=${y+1} w=${w} h=${h-2} fill=${focus?tone.focus:tone.surface} r=${metrics.pill} stroke=${focus?tone.accent:'none'} stroke-opacity=".55"/>
-    <${Rect} x=${px} y=${py} w=${20} h=${14} fill=${['#c59c72','#7ea49b','#c68e89','#8c92b4'][f]} r=${3}/><${Line} x1=${px+3} y1=${py+11} x2=${px+8} y2=${py+6} color=${tone.text} width=${2}/><${Line} x1=${px+8} y1=${py+6} x2=${px+17} y2=${py+11} color=${tone.text} width=${2}/>
-    <${LineFrames} x=${x+6} y=${y+38} value=${label} color=${color} width=${w-10} elapsed=${s.now-s.lastTouch} markY=${y+h-3}/>
-    ${selected?html`<${Check} x=${x+w-19} cy=${y+12}/>`:null}
+// Album preview: the cover photo at the screen's 5:4 shape, no name, with
+// two cards stacked behind it (each 2 px higher and 3 px narrower a side) so
+// it reads as an album. An empty album shows the grey default photo icon on
+// a plain card. Small corners (3 px), like the rest of the screen.
+const albumStack=4, albumRadius=3;
+function AlbumTile({s,i,x,y,w,h,focus}) {
+  const list=albumList(s,i), cover=list[0], r=albumRadius;
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y-albumStack} w=${w} h=${h+albumStack}><desc>${say(s,albums[i])}</desc>
+    <g data-album=${albums[i]} data-album-count=${list.length}>
+      <${Rect} x=${x+6} y=${y-4} w=${w-12} h=${h} fill="#2a2d33" r=${r} data-album-layer="2"/>
+      <${Rect} x=${x+3} y=${y-2} w=${w-6} h=${h} fill="#3e424a" r=${r} data-album-layer="1"/>
+      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>
+      ${cover===undefined?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/>
+      <${Icon} kind="album" x=${x+Math.round(w/2)-12} y=${y+Math.round((h-albumStack)/2)-12} level="d" data-album-empty="1"/>`:
+      html`<${PhotoImage} id=${cover} x=${x} y=${y} w=${w} h=${h} r=${r}/>`}</g>
+    ${focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${r} fill="none" stroke=${tone.accent}/>`:null}
   </${Hit}>`;
+}
+// Album photos: 46 × 32 crops, no words. While selecting, every photo shows
+// a pixel rounded box at its bottom right on a solid dark backing (no
+// transparency, whatever the photo's colours): empty for unpicked, solid
+// white with a 2 px check for picked.
+function PhotoTile({s,i,x,y,w,h,focus}) {
+  const layer=s.stack.at(-1), id=albumList(s,s.browseAlbum)[i];
+  const picking=Boolean(layer?.selecting), picked=picking && layer.picked.includes(id);
+  const mx=x+w-14, my=y+h-14;
+  // The target takes in half of each gap, so a 44 × 30 photo is a 49 × 34 target.
+  return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x-2} y=${y-2} w=${w+5} h=${h+4}><desc>${say(s,photoNames[id])}</desc>
+    <g data-photo-thumb=${photoNames[id]}><${PhotoImage} id=${id} x=${x} y=${y} w=${w} h=${h} r=${2}/></g>
+    ${picked?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="2" fill="none" stroke=${tone.text}/>`:focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="2" fill="none" stroke=${tone.accent}/>`:null}
+    ${picking?html`<${Rect} x=${mx+1} y=${my+1} w=${10} h=${10} fill=${tone.bg} r=${2}/>
+      <${Icon} kind=${picked?'picked':'select'} x=${mx} y=${my} level=${picked?'w':'l'} data-picked=${picked?'1':'0'}/>`:null}
+  </${Hit}>`;
+}
+
+// A single photo, full screen. A tap shows or hides the same kind of
+// floating sheet as the photo overlay, here with two icons: play the album
+// from this photo, and delete it from the device.
+export const viewSheet={x:36,y:6,w:88,h:44,r:10};
+function PhotoView({s,m}) {
+  const layer=s.stack.at(-1), list=albumList(s,s.browseAlbum), id=list[layer.index];
+  const {x:sx,y:sy,w:sw,h:sh,r}=viewSheet, kw=36, left=sx+Math.round((sw-2*kw)/2);
+  const photo=id===undefined?html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')}/>`:
+    html`<g data-photo-view=${photoNames[id]} data-photo-position=${(layer.index+1)+'/'+list.length}><${PhotoImage} id=${id}/></g>`;
+  return html`<${Area} name="content">${photo}<desc>${say(s,albums[s.browseAlbum])+' '+(layer.index+1)+'/'+list.length}</desc></${Area}>
+    ${layer.sheet && id!==undefined?html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
+      <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
+      ${['nowPlaying','delete'].map((kind,i)=>{
+        const x=left+i*kw;
+        return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc><${Icon} kind=${kind} x=${x+6} y=${sy+10} level=${i?'w':'w'}/></${Hit}>`;
+      })}
+    </g></${Area}>`:null}`;
+}
+
+// Confirmation popup, the same everywhere: a local sheet over the page it
+// belongs to (dimmed behind), the message centred on top, and two buttons
+// side by side under it: Cancel on the left, the action on the right (red
+// when it deletes). A tap outside the sheet cancels.
+export const confirmSheet={x:10,y:22,w:140,h:84,r:10};
+function ConfirmPopup({s,m}) {
+  const layer=s.stack.at(-1), kind=confirmKinds[layer.key];
+  const {x,y,w,h,r}=confirmSheet, pad=6, bh=32, by=y+h-pad-bh, bw=Math.floor((w-3*pad)/2);
+  const message=say(s,kind.text), room=w-16;
+  const lines=textWidth(message)<=room?[message]:splitLabel(message,room).slice(0,2);
+  const mid=y+Math.round((by-y)/2);
+  const text=lines.length===1?html`<${Text} x=${80} y=${mid+5} value=${lines[0]} anchor="middle" maxWidth=${room}/>`:
+    html`<${Text} x=${80} y=${mid-3} value=${lines[0]} anchor="middle" maxWidth=${room}/><${Text} x=${80} y=${mid+13} value=${lines[1]} anchor="middle" maxWidth=${room}/>`;
+  const button=(i,bx)=>{
+    const label=say(s,m.rows[i]), color=i&&kind.danger?tone.danger:tone.text, cx=bx+Math.round(bw/2);
+    const ink=textWidth(label)<=bw-8?html`<${Text} x=${cx} y=${by+21} value=${label} fill=${color} anchor="middle"/>`:
+      textWidth(label,'small')<=bw-8?html`<${Text} x=${cx} y=${by+20} value=${label} fill=${color} anchor="middle" size="small"/>`:
+      html`<${LineFrames} x=${bx+4} y=${by+20} value=${label} color=${color} width=${bw-8} elapsed=${s.now-s.lastTouch} markY=${by+bh-4}/>`;
+    return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${bx} y=${by} w=${bw} h=${bh}>
+      <${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${tone.surface} r=${metrics.pill} data-confirm-button=${i?'action':'cancel'}/>${ink}</${Hit}>`;
+  };
+  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#000" fill-opacity=".45" data-popup-scrim="1"/>
+    <${Area} name="popup"><g data-popup-layer=${[x,y,w,h].join(' ')} data-confirm=${layer.key}>
+      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} fill-opacity=".94" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
+      <g data-confirm-message=${kind.text}>${text}</g>
+      ${button(0,x+pad)}${button(1,x+2*pad+bw)}
+    </g></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -435,10 +543,37 @@ function PresetChips({s,c,i,top}) {
     </${Part}>`;
   });
 }
+// Touch sliders for small screens: the whole 32 px row is the target and the
+// thumb follows the finger (lcd index.js reads `data-slider-track`, the
+// track's first x and its length, to turn a touch into a 0–1 ratio). A 10 px
+// track drawn in 2 px steps (whole pixels, no blur) with rounded ends: the hue
+// wheel, or the chosen hue from dim to full for brightness. The thumb is a
+// thick white ring filled with the colour under it, so the pick stays visible
+// on any part of the track. No labels or numbers.
+function Slider({s,c,i,x,y,w,h}) {
+  const R=8, x0=x+R+1, len=w-2*R-2, cy=y+Math.round(h/2), hue=c.kind==='hue', T=10;
+  const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
+  const ratio=hue?c.value/359:(c.value-low)/Math.max(1,high-low);
+  const colorAt=t=>hue?hueColor(Math.round(t*359)):mix(tone.bg,hueColor(s.hue),0.12+0.88*t);
+  const segments=[];
+  for(let k=0;k<len;k+=2){
+    // Round the ends: the outer two steps lose a pixel or two top and bottom.
+    const edge=Math.min(k,len-2-k), inset=edge<2?2:edge<4?1:0;
+    segments.push(html`<${Rect} x=${x0+k} y=${cy-T/2+inset} w=${2} h=${T-2*inset} fill=${colorAt(k/(len-2))}/>`);
+  }
+  const tx=x0+Math.round(ratio*(len-1)), pick=colorAt(Math.max(0,Math.min(1,ratio)));
+  return html`<${Hit} attrs=${{'data-screen-command':'slider:'+i,'data-slider':c.kind,'data-slider-track':x0+' '+len,'aria-label':say(s,c.label)}} x=${x} y=${y} w=${w} h=${h}>
+    <g data-slider-value=${String(c.value)}>${segments}</g>
+    <circle cx=${tx} cy=${cy} r=${R+1} fill=${tone.bg}/>
+    <circle cx=${tx} cy=${cy} r=${R} fill=${tone.text}/>
+    <circle cx=${tx} cy=${cy} r=${R-3} fill=${pick} data-slider-thumb=${hue?hueColor(c.value):pick}/>
+  </${Hit}>`;
+}
+
 // Settings groups: a title band (the group name, centred) so each screen says
 // what it is at a glance, then the controls from y 26. The RGB group shows the
-// grid that belongs to its mode: eight colour blocks when static, eight effect
-// icons when dynamic, both in the same 4 × 2 layout filling the width.
+// controls that belong to its mode: a hue slider and a brightness slider when
+// static, a 4 × 2 grid of eight effect icons when dynamic.
 function SettingsPanel({s,m}) {
   const R=metrics.panelRow, G=2, x=7, W=146, top=26;
   // Colour and effect keys share one 4 × 2 grid across the full width.
@@ -453,19 +588,10 @@ function SettingsPanel({s,m}) {
         const at=y;y+=R+6;
         return html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,c.label)}</desc><${Segments} s=${s} i=${i} x=${x} y=${at} w=${W} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/></g>`;
       }
-      case 'swatches': {
+      case 'hue': case 'brightness': {
         if(dynamic)return null;
-        // Eight colour blocks in the same 4 × 2 grid as the dynamic effects,
-        // no names. The chosen block has a one-pixel white ring around it.
-        const at=y;
-        return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
-          const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=j===c.index;
-          const bw=24, bh=18, bx=kx+Math.round((kw-bw)/2), by=ky+Math.round((R-bh)/2);
-          return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
-            ${on?html`<${Rect} x=${bx-3} y=${by-3} w=${bw+6} h=${bh+6} fill="none" stroke=${tone.text} stroke-width="1" r=${6} data-swatch-ring="1"/>`:null}
-            <${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${colorValues[j]} r=${4} data-color-swatch=${String(j)}/>
-          </${Part}>`;
-        })}</g>`;
+        const at=y;y+=R;
+        return html`<g data-row-kind=${c.kind} data-row=${i}><desc>${say(s,c.label)}</desc><${Slider} s=${s} c=${c} i=${i} x=${x} y=${at} w=${W} h=${R}/></g>`;
       }
       case 'effects': {
         if(!dynamic)return null;
@@ -550,13 +676,41 @@ function Overlay({s,progress}) {
 // Mute status: one small icon, fixed at the top right; a header gear moves it left.
 function MutedBadge({s,m}) {
   const header=m && m.page!=='settings' && !popupPages.has(m.page);
-  const x=m && gearPages.has(m.page)?108:142, y=header?4:0;
+  const x=m && m.page!=='settings' && headerKey(s,m)?108:142, y=header?4:0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
     <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.bg} r=${4}/>
     <${Icon} kind="mute" x=${x} y=${y} data-status-icon="mute"/>
   </g>`;
 }
 
+// The page for a state; a confirmation draws the page under it first.
+function Page({s,m}) {
+  if(!m)return html`<${Content} s=${s}/>`;
+  if(m.page==='settings')return html`<${SettingsPanel} s=${s} m=${m}/>`;
+  if(m.page==='photoMenu')return html`<${Content} s=${s}/><g data-popup="photoMenu"><${PhotoBar} s=${s} m=${m}/></g>`;
+  if(m.page==='photoView')return html`<${PhotoView} s=${s} m=${m}/>`;
+  if(m.page==='confirm'){
+    const below=s.stack.slice(0,-1), top=below.at(-1);
+    const under={...s,stack:top?.page==='photoView'?[...below.slice(0,-1),{...top,sheet:false}]:below};
+    return html`<g data-under="1" pointer-events="none"><${HitsOff}><${Page} s=${under} m=${menu(under)}/></${HitsOff}></g><g data-popup="confirm"><${ConfirmPopup} s=${s} m=${m}/></g>`;
+  }
+  if(m.page==='browseAlbums')return html`<${AlbumPages} s=${s} m=${m}/>`;
+  return html`<${List} s=${s} m=${m}/>`;
+}
+// Choose album: one screen holds four whole previews (2 × 2); up and down
+// switch screens, and grey carousel dots at the right show which one.
+function AlbumPages({s,m}) {
+  const g=layoutOf(s), c=gridSpecs.browseAlbums, page=albumPage(s), pages=Math.ceil(m.rows.length/c.perPage);
+  const keyed=Boolean(s.stack.at(-1)?.keyed), top=g.contentY+c.top;
+  const tiles=[];
+  for(let k=0;k<c.perPage;k++){
+    const i=page*c.perPage+k;
+    if(i>=m.rows.length)break;
+    const x=c.left+(k%2)*(c.width+c.gapX), y=top+Math.floor(k/2)*(c.height+c.gapY+albumStack);
+    tiles.push(html`<${AlbumTile} s=${s} i=${i} x=${x} y=${y} w=${c.width} h=${c.height} focus=${keyed && i===m.cursor}/>`);
+  }
+  return html`<${Backdrop}/><${Area} name="content"><g data-album-page=${page+'/'+pages}>${tiles}</g>${pages>1?html`<${Dots} index=${page} count=${pages} cy=${77}/>`:null}</${Area}><${Header} s=${s} m=${m} g=${g}/>`;
+}
 function Screen({s,progress,sketch}) {
   const m=menu(s);
   const {width=160,height=128}=s.rules?.screen || {};
@@ -567,9 +721,7 @@ function Screen({s,progress,sketch}) {
   if(on){
     const g=layoutOf(s);
     const top=m?.page==='settings'?0:g.headerHeight;
-    const page=!m?html`<${Content} s=${s}/>`:m.page==='settings'?html`<${SettingsPanel} s=${s} m=${m}/>`:
-      m.page==='photoMenu'?html`<${Content} s=${s}/><g data-popup="photoMenu"><${PhotoBar} s=${s} m=${m}/></g>`:
-      html`<${List} s=${s} m=${m}/>`;
+    const page=html`<${Page} s=${s} m=${m}/>`;
     inside=html`      ${page}
       ${s.muted?html`<${MutedBadge} s=${s} m=${m}/>`:null}
       <${Overlay} s=${s} progress=${progress}/>

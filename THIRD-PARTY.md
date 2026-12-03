@@ -6,6 +6,8 @@ The LCD bitmap and optional web font are derived from GNU Unifont 17.0.05. The [
 
 The 12 px LCD strike `public/fonts/bartoo-lcd-12.bin` is derived from Fusion Pixel Font 12 px (with Ark Pixel, Cubic 11 and Galmuri glyphs) under the SIL Open Font License 1.1; its [notices and licenses](public/fonts/OFL-lcd-12.txt) travel with it. The same notice covers the sparse tables `bartoo-lcd-12-zh-hant.bin`, `bartoo-lcd-12-ja.bin` (regional forms from the Traditional Chinese and Japanese 12 px builds) and `bartoo-lcd-10.bin` (Latin, Greek and Cyrillic from the 10 px build, with Ark Pixel, Galmuri and BoutiqueBitmap9x9 glyphs).
 
+The six sample photos in `src/device/photos/` (160 × 128, reduced to 256-colour PNG without metadata) were supplied by the project owner for the simulator's photo module.
+
 The QR renderer uses the MIT-licensed [node-qrcode](https://github.com/soldair/node-qrcode) package. The lockfile pins JavaScript dependencies. The desktop production build includes the notices for bundled dependencies in `licenses/dependencies.md`. Development-only tools keep their own notices in their installed packages.
 
 The distributable site includes the project license at `licenses/BarToo.txt` and the [additional QR upstream notices](public/licenses/qr-notices.txt).
