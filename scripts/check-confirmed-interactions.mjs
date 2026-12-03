@@ -68,8 +68,8 @@ try {
   await tap()
   await row(0).click() // 选择相簿
   await at(main,'browseAlbums')
-  // All photos is the last album: move the focus there, then open it.
-  for(let i=0;i<5;i++)await main.locator('[data-gesture=up]').click()
+  // All photos is the last album, on the second screen of four.
+  await main.locator('[data-gesture=up]').click()
   await tap()
   await at(main,'photoGrid')
   await row(1).click()

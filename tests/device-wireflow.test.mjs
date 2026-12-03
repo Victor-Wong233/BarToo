@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { DeviceModel, clockPeriod, clockText, dateText, faceList, listGeometry, menu, photoOrderFor, temperatureText, workFrame } from '../src/device/model.js'
+import { DeviceModel, clockPeriod, clockText, dateText, faceList, menu, photoOrderFor, temperatureText, workFrame } from '../src/device/model.js'
 import { screenLabel, screenMarkup } from '../src/device/screen.js'
 import { localizeDevice } from '../src/device/device-words.js'
 import { textWidth } from '../src/device/lcd-text.js'
@@ -163,8 +163,8 @@ test('相簿内点缩略图进入单张，从此张播放；切相簿保留模�
   assert.equal(d.state.photoIndex, 0)
   d.dispatch('gesture', 'hold')
   assert.equal(shown(d), 'albums')
-  enter(d, 5)
-  assert.equal(d.state.album, 5)
+  enter(d, 4)
+  assert.equal(d.state.album, 4)
   assert.equal(d.state.photoPaused, false)
   d.dispatch('externalPlayback', false)
   d.dispatch('gesture', 'tap')
@@ -425,23 +425,28 @@ test('系统与表盘按同一时制和日期显示，所有表盘 12 小时读�
   assert.equal(dateText(d.state),'2026-11-30')
 })
 
-test('相簿像 iPhone：三个空相簿与末尾全部照片，多选删除、单张删除都经统一确认弹窗', () => {
+test('相簿像 iPhone：两个空相簿与末尾全部照片，选择相簿整屏四个切换，多选删除、单张删除都经统一确认弹窗', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'photo')
   d.dispatch('gesture', 'tap')
   enter(d, 0)
-  const albumsSvg = screenMarkup(d.state)
-  // Albums: screen-shaped previews, no names; empty albums show the grey photo icon.
-  // Two rows show at once (the third empty album is below, reached by scrolling).
-  assert.equal((albumsSvg.match(/data-album-empty="1"/g) ?? []).length, 2)
-  assert.equal(listGeometry(d.state, 'browseAlbums', 6).max, 74)
-  assert.match(albumsSvg, /data-action-row="0"><rect x="7" y="26" width="70" height="56"/)
-  assert.match(albumsSvg, /data-action-row="1"><rect x="83" y="26" width="70" height="56"/)
-  assert.doesNotMatch(albumsSvg, /<desc>家人<\/desc><path/)
-  assert.deepEqual(menu(d.state).rows, ['家人', '旅行', '收藏', '夜景', '星空', '全部照片'])
-  enter(d, 5)
-  // All photos: a 3 × 3 grid of crops with no words, album name in the header, multi-select at the right.
   let svg = screenMarkup(d.state)
+  // Choose album: four whole 5:4 previews per screen, no names, carousel dots at the right.
+  assert.deepEqual(menu(d.state).rows, ['家人', '旅行', '夜景', '星空', '全部照片'])
+  for (const [i, x, y] of [[0, 16, 27], [1, 84, 27], [2, 16, 79], [3, 84, 79]]) assert.ok(svg.includes('data-action-row="' + i + '"><rect x="' + x + '" y="' + y + '" width="60" height="48"'))
+  assert.equal((svg.match(/data-album-empty="1"/g) ?? []).length, 2)
+  assert.match(svg, /data-album-page="0\/2"/)
+  assert.match(svg, /data-carousel-dots="1\/2"/)
+  assert.doesNotMatch(svg, /data-scrollbar/)
+  assert.doesNotMatch(svg, /<desc>家人<\/desc><path/)
+  d.dispatch('gesture', 'up')
+  svg = screenMarkup(d.state)
+  assert.match(svg, /data-album-page="1\/2"/)
+  assert.ok(svg.includes('data-action-row="4"><rect x="16" y="27" width="60" height="48"'))
+  assert.doesNotMatch(svg, /data-action-row="0"/)
+  enter(d, 4)
+  // All photos: a 3 × 3 grid of crops with no words, album name in the header, multi-select at the right.
+  svg = screenMarkup(d.state)
   assert.equal(menu(d.state).title, '全部照片')
   assert.equal(menu(d.state).rows.length, 6)
   for (const [i, x, y] of [[0, 7, 26], [1, 57, 26], [2, 107, 26], [3, 7, 61]]) assert.ok(svg.includes('data-action-row="' + i + '"><rect x="' + x + '" y="' + y + '" width="46" height="32"'))
@@ -450,6 +455,8 @@ test('相簿像 iPhone：三个空相簿与末尾全部照片，多选删除、�
   enter(d, 0, 3)
   svg = screenMarkup(d.state)
   assert.equal((svg.match(/data-picked="1"/g) ?? []).length, 2)
+  assert.equal((svg.match(/data-picked="0"/g) ?? []).length, 4)
+  assert.doesNotMatch(svg, /fill-opacity="\.45"/)
   assert.match(svg, /data-floating-delete="2"/)
   d.dispatch('command', 'delete')
   assert.equal(shown(d), 'confirm')
@@ -472,6 +479,7 @@ test('相簿像 iPhone：三个空相簿与末尾全部照片，多选删除、�
   assert.equal(shown(d), 'photoGrid')
   assert.deepEqual(d.state.library, [2, 4, 5])
   d.dispatch('gesture', 'back')
+  d.dispatch('gesture', 'down')
   enter(d, 1)
   assert.deepEqual(menu(d.state).rows, ['纪实', '海岸'])
   d.dispatch('gesture', 'back')

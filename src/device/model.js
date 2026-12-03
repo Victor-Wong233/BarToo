@@ -12,13 +12,16 @@ export const installedFaces = s => faceList(s).filter(f=>!(s.removedFaces ?? [])
 export const localeList = s => s.rules?.locales ?? [{id:'en',label:'English'},{id:'zh-Hans',label:'简体中文'},{id:'ja',label:'日本語'}];
 export const photoSpeeds=[3000,5000,10000,15000,30000,60000];
 export const pixelDurations=[0,3000,5000,10000,15000,30000,60000];
-// Grid pages and their cells: albums show screen-shaped (5:4) previews two
-// across without names; an album's photos are a 3 × 3 grid of 46 × 32 crops
-// that fills the 102 px under the header exactly.
+// Grid pages and their cells. Choose album is whole screens of four
+// screen-shaped (5:4) 60 × 48 previews, 2 × 2 without names, switched up and
+// down with carousel dots; an album's photos are a 3 × 3 grid of 46 × 32
+// crops that fills the 102 px under the header exactly and scrolls.
 export const gridPages=new Set(['photoGrid','browseAlbums']);
-export const gridSpecs={browseAlbums:{columns:2,width:70,height:56,gapX:6,gapY:4},photoGrid:{columns:3,width:46,height:32,gapX:4,gapY:3}};
-// Pages drawn over other content that never scroll: overlays and popups.
-export const fixedPages=new Set(['photoMenu','photoView','confirm']);
+export const gridSpecs={browseAlbums:{columns:2,width:60,height:48,gapX:8,gapY:4,left:16,perPage:4},photoGrid:{columns:3,width:46,height:32,gapX:4,gapY:3}};
+export const albumPage=(s,layer=s.stack.at(-1))=>Math.floor((layer?.cursor ?? 0)/gridSpecs.browseAlbums.perPage);
+// Pages that never scroll under the finger: overlays, popups and pages that
+// switch whole screens.
+export const fixedPages=new Set(['photoMenu','photoView','confirm','browseAlbums']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
 // The header is a 24 px band; rows start 2 px under it with a 2 px gap between
 // them, so three rows fill the 102 px below with the same space top and bottom.
@@ -44,9 +47,9 @@ const modulePicker={clock:'faces',photo:'photoMenu',pixel:'categories',lyrics:'t
 // Albums work like the iPhone's: named albums hold some of the photos, three
 // of them start empty, and the last album, All photos, holds every photo on
 // the device. Deleting a photo removes it from the device and every album.
-export const albums = ['家人', '旅行', '收藏', '夜景', '星空', '全部照片'];
+export const albums = ['家人', '旅行', '夜景', '星空', '全部照片'];
 export const allAlbum = albums.length-1;
-export const albumSets = [[1, 3], [0, 2, 5], [], [], []];
+export const albumSets = [[1, 3], [0, 2, 5], [], []];
 // The six sample photos (160 × 128, supplied by the product owner).
 export const photoNames = ['风景', '人像', '纪实', '宠物', '美食', '海岸'];
 export const photoIds = photoNames.map((_,i)=>i);
@@ -395,6 +398,16 @@ export class DeviceModel {
       const list=albumList(s,s.browseAlbum);
       if(key==='tap'){layer.sheet=!layer.sheet;return;}
       if((key==='up'||key==='down') && list.length){layer.index=cycle(layer.index+(key==='up'?1:-1),list.length);s.levelAt=s.now;}
+      return;
+    }
+    // Choose album turns whole screens of four: up and down move a page.
+    if(m && m.page==='browseAlbums') {
+      if(key==='tap') return this.select(m.cursor);
+      if(key==='up'||key==='down'){
+        const per=gridSpecs.browseAlbums.perPage, pages=Math.ceil(m.rows.length/per);
+        const next=clamp(albumPage(s)+(key==='up'?1:-1),0,pages-1);
+        if(next!==albumPage(s)){layer.cursor=next*per;layer.keyed=true;s.levelAt=s.now;}
+      }
       return;
     }
     if(m) {

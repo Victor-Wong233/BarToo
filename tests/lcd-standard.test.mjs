@@ -56,8 +56,8 @@ function* screens(locale) {
     }
   }
   // Albums: an empty one, multi-select with a pick, a single photo with its sheet.
-  for (const [name, browseAlbum, layer] of [['photoGrid/empty', 2, { page: 'photoGrid', cursor: 0 }], ['photoGrid/select', 5, { page: 'photoGrid', cursor: 0, selecting: true, picked: [0, 2] }],
-    ['photoView', 5, { page: 'photoView', cursor: 0, index: 1, sheet: true }]]) {
+  for (const [name, browseAlbum, layer] of [['photoGrid/empty', 2, { page: 'photoGrid', cursor: 0 }], ['photoGrid/select', 4, { page: 'photoGrid', cursor: 0, selecting: true, picked: [0, 2] }],
+    ['photoView', 4, { page: 'photoView', cursor: 0, index: 1, sheet: true }]]) {
     const d = fresh()
     Object.assign(d.state, { module: 'photo', browseAlbum })
     d.state.stack = [{ page: 'browseAlbums', cursor: 0 }, layer]

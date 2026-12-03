@@ -262,7 +262,7 @@ try {
       assert.equal(await device.getAttribute('data-page'),picker)
       if(key==='photo')await enter.click()
       // The playing-album list opens on the current album, All photos, at the end.
-      await row(key==='photo'?5:1).click()
+      await row(key==='photo'?4:1).click()
       assert.equal(await lcd.locator('[data-action-row]').count(), 0)
       await holdUntilList()
       assert.equal(await device.getAttribute('data-page'),prefs)

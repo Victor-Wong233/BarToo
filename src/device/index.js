@@ -49,7 +49,7 @@ function slider(type,title,code,action){
 function motionKey(s){
   const m=menu(s);
   return {dark:s.screenOff||s.standby,module:s.module,depth:s.stack.length,page:m?.page,group:s.settingsGroup,
-    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme,s.stack.at(-1)?.index].join('/'),
+    content:[s.clockFace,s.photoIndex,s.work[s.category],s.lyricTheme,s.stack.at(-1)?.index,m?.page==='browseAlbums'?Math.floor(m.cursor/4):''].join('/'),
     keys:moduleKeys(s)};
 }
 function motionKind(a,b,type,value){
@@ -438,7 +438,7 @@ export function mountDevice(root,options={}){
       const x=Math.abs(dx),y=Math.abs(dy);
       if(Math.max(x,y)>=12){
         if(x>=y*1.25)dispatch('gesture',dx<0?'left':'right');
-        else if(y>=x*1.25 && (!p.page || p.page==='settings' || p.page==='photoView'))dispatch('gesture',dy<0?'up':'down');
+        else if(y>=x*1.25 && (!p.page || p.page==='settings' || p.page==='photoView' || p.page==='browseAlbums'))dispatch('gesture',dy<0?'up':'down');
       }else if(!p.moved && Math.max(x,y)<=7)tapScreen(p,e);
     }
     stopPointer();
