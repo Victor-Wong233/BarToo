@@ -51,10 +51,14 @@ export const HitsOff = ({children}) => html`<${Targets.Provider} value=${false}>
 // white mark and every other position one dark grey, so they stay visible
 // without taking the eye.
 const grey = ['#f4f1ea', '#87837a', '#504d47', '#36342f']
+// The right-hand rail (scroll bar and carousel dots) matches the back chevron:
+// one pixel wide, its lit mark in the same light action grey, the rest a step
+// down the ladder, so it reads as quietly as the header keys.
+const rail = {on: iconPalette.l, off: iconPalette.d, track: iconPalette.x}
 
 /** Scroll bar for continuous lists: a one-pixel line whose lit part is the
  * visible share of the list at the scroll offset. An overscroll shortens it.
- * One colour: a white thumb on a dark track. */
+ * A light grey thumb (the back chevron's grey) on a dark track. */
 export function Scrollbar({scroll, max, viewport, content, top, bottom}) {
   if (max <= 0) return null
   const track = bottom - top, over = scroll < 0 ? -scroll : scroll > max ? scroll - max : 0
@@ -62,8 +66,8 @@ export function Scrollbar({scroll, max, viewport, content, top, bottom}) {
   const y = top + Math.round((track - thumb) * Math.min(1, Math.max(0, scroll / max)))
   const x = metrics.rail
   return html`<g data-scrollbar=${Math.round(Math.min(max, Math.max(0, scroll))) + '/' + max}>
-    <${Rect} x=${x} y=${top} w=${1} h=${track} fill=${grey[3]}/>
-    <${Rect} x=${x} y=${y} w=${1} h=${thumb} fill=${grey[0]} data-scroll-thumb="1"/>
+    <${Rect} x=${x} y=${top} w=${1} h=${track} fill=${rail.track}/>
+    <${Rect} x=${x} y=${y} w=${1} h=${thumb} fill=${rail.on} data-scroll-thumb="1"/>
   </g>`
 }
 
@@ -71,20 +75,20 @@ export function Scrollbar({scroll, max, viewport, content, top, bottom}) {
 export const markTone = distance => grey[Math.min(3, Math.abs(distance))]
 
 /** Carousel dots for screens that switch as whole pages (settings groups,
- * photos, works): 2 px dots, the current one a 2 × 5 white bar, the others
- * one dark grey. Two tones only: the mark and the rest. */
+ * albums, works): one pixel wide like the scroll bar, the current one a 1 × 5
+ * bar in the back chevron's grey, the others 1 × 2 a step darker. */
 export function Dots({index, count, cy = 64, opacity, backdrop = false}) {
   if (count < 2) return null
   const pitch = 4, active = 5, height = (count - 1) * pitch + active
-  const top = Math.round(cy - height / 2), x = metrics.rail - 1
+  const top = Math.round(cy - height / 2), x = metrics.rail
   let y = top
   const dots = Array.from({length: count}, (_, i) => {
     const on = i === index, at = y
     y += on ? active + pitch - 2 : pitch
-    return html`<${Rect} x=${x} y=${at} w=${2} h=${on ? active : 2} fill=${on ? grey[0] : grey[2]} data-dot=${on ? 'on' : 'off'}/>`
+    return html`<${Rect} x=${x} y=${at} w=${1} h=${on ? active : 2} fill=${on ? rail.on : rail.off} data-dot=${on ? 'on' : 'off'}/>`
   })
   return html`<g data-carousel-dots=${index + 1 + '/' + count} opacity=${opacity}>
-    ${backdrop ? html`<${Rect} x=${x - 2} y=${top - 3} w=${6} h=${height + 6} fill=${tone.bg} r=${3}/>` : null}
+    ${backdrop ? html`<${Rect} x=${x - 2} y=${top - 3} w=${5} h=${height + 6} fill=${tone.bg} r=${3}/>` : null}
     ${dots}
   </g>`
 }

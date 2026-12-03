@@ -58,12 +58,12 @@ A page that holds only list rows is one continuous strip. 只有列表项的页�
 
 ### Position / 位置提示
 
-Two indicators, two concepts, two greys. Position marks never use the theme colour: the current position is one white mark (`#f4f1ea`) and every other position the same dark grey (`#504d47`) on a darker track (`#36342f`). 两种提示，对应两种概念，只用两种灰。位置提示不使用主题色：当前位置为单一白色标记，其余位置为同一深灰。
+Two indicators, two concepts, two greys. Position marks never use the theme colour. The right-hand rail matches the back chevron: one pixel wide, the current position in its light grey (`#c4bfb5`) and every other position one step down (`#504d47`) on a darker track (`#36342f`). The bottom module dots keep a white current mark (`#f4f1ea`). 两种提示，对应两种概念，只用两种灰。位置提示不使用主题色。右侧导航与返回图标一致：1 px 宽，当前位置为返回图标同一浅灰，其余位置低一级深灰；底部模块点当前仍为白色。
 
 | What / 什么 | Shape / 形式 | When / 何时 |
 | --- | --- | --- |
-| Scroll bar · 滑动条 | 1 px line at x 157 on a dark track; one white thumb; thumb length = visible share, position = scroll offset; an overscroll shortens it. x 157 处 1 px 细线，暗色轨道，滑块为单一白色；长度为可见比例，位置为滚动量，越界时缩短。 | Lists longer than the screen. 超过一屏的列表。 |
-| Carousel dots · 轮播点 | A vertical column of 2 px dots at x 156, pitch 4; the current screen is a 2 × 5 white bar, the others one dark grey. x 156 处竖排 2 px 小点，当前屏为 2 × 5 白色短条，其余为同一深灰。 | Settings groups (always on); work screens (float in after an up/down switch, then fade). Faces and photos show none. 设置组常驻；作品上下切换后浮现再淡出；表盘与照片不显示。 |
+| Scroll bar · 滑动条 | 1 px line at x 157 on a dark track; one light grey thumb (the back chevron's grey); thumb length = visible share, position = scroll offset; an overscroll shortens it. x 157 处 1 px 细线，暗色轨道，滑块为返回图标同一浅灰；长度为可见比例，位置为滚动量，越界时缩短。 | Lists longer than the screen. 超过一屏的列表。 |
+| Carousel dots · 轮播点 | A vertical column of 1 × 2 px marks at x 157, pitch 4; the current screen is a 1 × 5 bar in the back chevron's light grey, the others one dark grey. x 157 处竖排 1 × 2 px 细点，当前屏为 1 × 5 浅灰短条（与返回图标同色），其余为同一深灰。 | Settings groups (always on); work screens (float in after an up/down switch, then fade). Faces and photos show none. 设置组常驻；作品上下切换后浮现再淡出；表盘与照片不显示。 |
 | Module · 模块 | A row of 2 px dots at the bottom (y 121); the current module is a 6 × 2 white bar, the others one dark grey. 底部 y 121 一排 2 px 小点，当前模块为 6 × 2 白色短条，其余为同一深灰。 | One feedback period after a left/right swipe. 左右切换后显示一个反馈周期。 |
 
 Switching watch faces or photos shows no text overlay and no dots; the content itself is the feedback. The four sample photos are Landscape, Documentary, Starry sky and Portrait, painted with soft gradients; the simulator has five albums (All photos, Family, Travel, Night, Favourites). 切换表盘或照片不弹文字、不显示轮播点，内容本身就是反馈。四张示例照片为风景、纪实、星空、人像，以柔和渐变绘制；模拟器有五个相簿（全部照片、家人、旅行、夜景、收藏）。
