@@ -754,19 +754,22 @@ function GridPages({s,m}) {
   }
   return html`<${Backdrop}/><${Area} name="content"><g data-album-page=${page+'/'+pages}>${tiles}</g>${pages>1?html`<${Dots} index=${page} count=${pages} cy=${77}/>`:null}</${Area}><${Header} s=${s} m=${m} g=${g}/>`;
 }
-// Play border preview: the whole screen at the screen's 5:4 shape (50 × 40),
-// the current work in the middle and the border either side; no name. The
-// chosen border has a white ring and a check, like a list's single choice.
+// Play border preview: the whole screen at the screen's 5:4 shape (50 × 40)
+// with the border either side and, so the border stands out, the 1:1 pixel
+// area in the middle as a grey placeholder with the pixel display mark (like
+// an empty album); no name. The chosen border is outlined in the theme
+// highlight, the way touch selection reads everywhere.
 function BorderTile({s,i,x,y,w,h,focus,selected}) {
   const id=s.work[s.category], hue=workHue[s.category]?.[id] ?? tone.accent, key='bd-clip-'+i, k=w/160;
-  const art=workCount(s)?workPaths(s.category,id,workFrame(s)).map(([c,d])=>html`<path fill=${c} d=${d}/>`):null;
+  const side=Math.round(16*k), area=w-2*side, cx=x+Math.round(w/2), cy=y+Math.round(h/2);
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,'播放边框')+' '+(i+1)}</desc>
     <g data-border-preview=${i}><clipPath id=${key}><rect x=${x} y=${y} width=${w} height=${h} rx=${albumRadius}/></clipPath>
       <g clip-path=${'url(#'+key+')'}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg}/>
-        <g transform=${'translate('+x+' '+y+') scale('+k+')'}><${PixelBorder} mode=${i} hue=${hue} t=${s.now-s.pixelAt}/>${art}</g></g></g>
-    ${selected?html`<rect x=${x-1.5} y=${y-1.5} width=${w+3} height=${h+3} rx=${albumRadius+1} fill="none" stroke=${tone.text} data-border-chosen="1"/>
-      <${Rect} x=${x+w-15} y=${y+h-15} w=${13} h=${13} fill=${tone.bg} r=${3}/><${Check} x=${x+w-13} cy=${y+h-8}/>`:null}
-    ${focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${albumRadius} fill="none" stroke=${tone.accent}/>`:null}
+        <g transform=${'translate('+x+' '+y+') scale('+k+')'}><${PixelBorder} mode=${i} hue=${hue} t=${s.now-s.pixelAt}/></g>
+        <${Rect} x=${x+side} y=${y} w=${area} h=${h} fill=${tone.surface}/>
+        <${Icon} kind="pixelArea" x=${cx-13} y=${cy-13} data-border-area="1"/></g></g>
+    ${selected?html`<rect x=${x-1} y=${y-1} width=${w+2} height=${h+2} rx=${albumRadius+1} fill="none" stroke=${tone.accent} stroke-width="2" data-border-chosen="1"/>`:null}
+    ${focus && !selected?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${albumRadius} fill="none" stroke=${tone.text}/>`:null}
   </${Hit}>`;
 }
 function Screen({s,progress,sketch}) {

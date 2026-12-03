@@ -287,6 +287,9 @@ test('像素作品为 64 × 64 彩色动画，默认播一遍（16 帧 × 125 ms
   assert.equal((svg.match(/data-border-preview=/g) || []).length, 4)
   assert.match(svg, /data-carousel-dots="1\/2"/)
   assert.match(svg, /data-border-preview="0"[\s\S]*data-border-chosen/)
+  // The middle shows the grey pixel placeholder, not the work; the choice is a highlight outline, no check.
+  assert.equal((svg.match(/data-icon="pixelArea"/g) || []).length, 4)
+  assert.doesNotMatch(svg, /data-checked/)
   assert.doesNotMatch(svg, /霓虹双线|氛围光/)
   d.dispatch('gesture', 'up')
   svg = screenMarkup(d.state)
