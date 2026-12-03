@@ -440,7 +440,7 @@ function AlbumTile({s,i,x,y,w,h,focus}) {
       <${Rect} x=${x+3} y=${y-2} w=${w-6} h=${h} fill="#3e424a" r=${r} data-album-layer="1"/>
       <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>
       ${cover===undefined?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/>
-      <${Icon} kind="album" x=${x+Math.round(w/2)-12} y=${y+Math.round(h/2)-12} level="d" data-album-empty="1"/>`:
+      <${Icon} kind="album" x=${x+Math.round(w/2)-12} y=${y+Math.round((h-albumStack)/2)-12} level="d" data-album-empty="1"/>`:
       html`<${PhotoImage} id=${cover} x=${x} y=${y} w=${w} h=${h} r=${r}/>`}</g>
     ${focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${r} fill="none" stroke=${tone.accent}/>`:null}
   </${Hit}>`;
