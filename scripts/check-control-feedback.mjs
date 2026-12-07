@@ -320,7 +320,7 @@ try {
     assert.deepEqual(colors, ['#ffff00', '#0000ff', '#ffffff'])
     report.evidence.colors = colors
   })
-  await check('07 · 长按电源时顶部滑条增长，进入待机后清屏', async () => {
+  await check('07 · 长按电源时顶部滑条增长，进入待机后清屏；再长按开机，开机动画与开机音效同步', async () => {
     const button = device.locator('.bt-buttons [data-act=power]')
     await button.hover()
     await page.mouse.down()
@@ -333,6 +333,13 @@ try {
       await app.waitForFunction(() => document.querySelector('[data-testid=device]').dataset.standby === 'true')
       await waitForPixels(points, colors => colors.every(([r, g, b, a]) => r === 5 && g === 7 && b === 10 && a === 255), 'Standby progress bar remained visible')
     } finally { await page.mouse.up() }
+    // Holding again boots the device: the boot animation plays with the boot sound file.
+    await button.hover()
+    await page.mouse.down()
+    try { await app.waitForFunction(() => document.querySelector('[data-testid=device]').dataset.standby === 'false', null, { timeout: behavior.powerHoldMs + 2000 }) }
+    finally { await page.mouse.up() }
+    await app.waitForFunction(() => document.querySelector('[data-testid=device]').dataset.bootSound === 'file', null, { timeout: 2000 })
+    assert.equal(await app.evaluate(() => !!document.querySelector('[data-boot-frame]')), true, 'boot animation shows')
   })
   if (report.runtimeErrors.length) process.exitCode = 1
 } finally {
