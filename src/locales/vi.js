@@ -42,6 +42,7 @@ export default {
   "theme-lime": "Xanh chanh",
   "theme-orange": "Cam rực rỡ",
   "theme-night": "Vàng ban đêm",
+  "theme-ultra": "Kính Ultra",
   "pairPhone": "Ghép nối điện thoại",
   "unpairPhone": "Ngắt kết nối điện thoại",
   "bench": "Sự kiện thử",

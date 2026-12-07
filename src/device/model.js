@@ -730,7 +730,7 @@ export class DeviceModel {
         if(Number.isFinite(value.displayBrightness))s.displayBrightness=clamp(Math.round(value.displayBrightness),10,100);
       }
     } else if(type==='theme'){
-      if(['lime','orange','night'].includes(value))s.lcdTheme=value;
+      if(['lime','orange','night','ultra'].includes(value))s.lcdTheme=value;
     } else if(type==='pair'){
       // Test bench: the simulated phone pairs or disconnects from its own side.
       this.link('bt',typeof value==='boolean'?value:undefined);

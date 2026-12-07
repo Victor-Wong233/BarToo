@@ -42,6 +42,7 @@ export default {
   "theme-lime": "Limegrøn",
   "theme-orange": "Livlig orange",
   "theme-night": "Natgul",
+  "theme-ultra": "Ultra-glas",
   "pairPhone": "Par telefon",
   "unpairPhone": "Afbryd telefon",
   "bench": "Testhændelser",

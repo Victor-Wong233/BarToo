@@ -203,15 +203,18 @@ export function createLcdRaster(canvas, { width, height }) {
     const request = ++revision;
     const base = svg.cloneNode(true);
     const feedback = base.querySelector('[data-feedback-overlay]');
+    // Theme paint servers (Ultra glass gradients) go with every layer.
+    const defs = base.querySelector(':scope > defs');
+    const layer = () => { const node = base.cloneNode(false); if (defs) node.append(defs.cloneNode(true)); return node; };
     let top, sheet, sheetRect;
     if (feedback) {
-      top = base.cloneNode(false);
+      top = layer();
       top.append(feedback);
     }
     const popupNode = base.querySelector('[data-popup-layer]');
     if (popupNode) {
       sheetRect = popupNode.getAttribute('data-popup-layer').split(' ').map(Number);
-      sheet = base.cloneNode(false);
+      sheet = layer();
       sheet.append(popupNode);
     }
     const wanted = transition && transition.id !== lastTransition && !reduceMotion ? transition : null;

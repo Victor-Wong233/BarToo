@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { DeviceModel, menu, settingGroups, choices } from '../src/device/model.js'
 import { screenMarkup } from '../src/device/screen.js'
 import { textWidth } from '../src/device/lcd-text.js'
-import { palette, metrics, lcdThemes } from '../src/device/lcd-theme.js'
+import { palette, metrics, lcdThemes, glass } from '../src/device/lcd-theme.js'
 
 const spec = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
 const unescape = value => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>')
@@ -28,12 +28,21 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
   for (const surface of ['bg', 'surface', 'raised']) assert.ok(contrast(palette.muted, palette[surface]) >= 4.5, 'muted/' + surface)
   for (const surface of ['bg', 'surface', 'raised', 'selection']) assert.ok(contrast(palette.accent, palette[surface]) >= 4.5, 'accent/' + surface)
   assert.ok(contrast(palette.ink, palette.accent) >= 7, 'ink on accent')
-  // Simulator themes (lime, vibrant orange, night yellow) hold the same contrast.
+  // Simulator themes (lime, vibrant orange, night yellow, Ultra glass) hold the same contrast.
   for (const [name, theme] of Object.entries(lcdThemes)) {
-    assert.ok(contrast(palette.ink, theme.accent) >= 7, name + ' ink on accent')
-    for (const surface of ['bg', 'surface', 'raised']) assert.ok(contrast(theme.accent, palette[surface]) >= 4.5, name + ' accent/' + surface)
-    assert.ok(contrast(theme.accent, theme.selection) >= 4.5, name + ' accent/selection')
-    assert.ok(contrast(palette.text, theme.selection) >= 7, name + ' text/selection')
+    const ink = theme.ink ?? palette.ink, text = theme.text ?? palette.text, muted = theme.muted ?? palette.muted
+    assert.ok(contrast(ink, theme.accent) >= 7, name + ' ink on accent')
+    // A glass theme is checked against every opaque stop of its panes.
+    const surfaces = theme.glass ? [glass.bg, ...glass.surface, ...glass.raised] : ['bg', 'surface', 'raised'].map(key => palette[key])
+    for (const surface of surfaces) {
+      assert.ok(contrast(theme.accent, surface) >= 4.5, name + ' accent/' + surface)
+      assert.ok(contrast(text, surface) >= 7, name + ' text/' + surface)
+      assert.ok(contrast(muted, surface) >= 4.5, name + ' muted/' + surface)
+    }
+    for (const selection of theme.glass ? glass.focus : [theme.selection]) {
+      assert.ok(contrast(theme.accent, selection) >= 4.5, name + ' accent/selection')
+      assert.ok(contrast(text, selection) >= 7, name + ' text/selection')
+    }
   }
   assert.ok(contrast(palette.danger, palette.surface) >= 4.5, 'danger/surface')
   // The editable roles in the spec stay in step with the shipped palette.

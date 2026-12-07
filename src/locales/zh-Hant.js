@@ -42,6 +42,7 @@ export default {
   "theme-lime": "青檸綠",
   "theme-orange": "活力橙",
   "theme-night": "夜間暖黃",
+  "theme-ultra": "Ultra 玻璃",
   "pairPhone": "配對手機",
   "unpairPhone": "中斷手機連線",
   "bench": "測試事件",

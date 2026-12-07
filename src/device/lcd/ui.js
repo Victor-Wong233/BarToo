@@ -7,8 +7,14 @@ import { textGeometry, textWidth } from '../lcd-text.js'
 import { tone, metrics } from '../lcd-theme.js'
 import { iconCells, iconLevel, iconPaths, iconPalette, iconInkRows } from './icons.js'
 
-export const Rect = ({x, y, w, h, fill, r = 0, ...rest}) =>
-  html`<rect x=${x} y=${y} width=${w} height=${h} fill=${fill} rx=${r || undefined} ...${rest}/>`
+// Surfaces (tiles, capsules, the focus pill, accent fills) carry a one-pixel inner rim,
+// painted only when a theme sets --lcd-rim (the Ultra glass highlight).
+const glassFills = new Set([tone.surface, tone.raised, tone.focus, tone.accent])
+export const Rect = ({x, y, w, h, fill, r = 0, ...rest}) => {
+  const body = html`<rect x=${x} y=${y} width=${w} height=${h} fill=${fill} rx=${r || undefined} ...${rest}/>`
+  if (!glassFills.has(fill) || w < 4 || h < 4) return body
+  return html`${body}<rect x=${x + 0.5} y=${y + 0.5} width=${w - 1} height=${h - 1} rx=${Math.max(0, r - 0.5) || undefined} fill="none" stroke="var(--lcd-rim,none)" data-glass-rim="1"/>`
+}
 
 export const Line = ({x1, y1, x2, y2, color, width = 1}) =>
   html`<line x1=${Math.round(x1)} y1=${Math.round(y1)} x2=${Math.round(x2)} y2=${Math.round(y2)} stroke=${color} stroke-width=${width} stroke-linecap="round"/>`
@@ -109,7 +115,7 @@ export function Dots({index, count, cy = 64, opacity, backdrop = false}) {
     return html`<${Rect} x=${x} y=${at} w=${1} h=${on ? active : 2} fill=${on ? rail.on : rail.off} data-dot=${on ? 'on' : 'off'}/>`
   })
   return html`<g data-carousel-dots=${index + 1 + '/' + count} opacity=${opacity}>
-    ${backdrop ? html`<${Rect} x=${x - 2} y=${top - 3} w=${5} h=${height + 6} fill=${tone.bg} r=${3}/>` : null}
+    ${backdrop ? html`<${Rect} x=${x - 2} y=${top - 3} w=${5} h=${height + 6} fill=${tone.screen} r=${3}/>` : null}
     ${dots}
   </g>`
 }

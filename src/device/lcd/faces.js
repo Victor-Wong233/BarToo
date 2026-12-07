@@ -170,5 +170,5 @@ export function FaceThumb({id, x, y}) {
   if (id === 'calendar') ink = html`${bar(5, 4, 24, 5, moduleHue.clock)}${bar(5, 11, 24, 13, tone.surface)}${bar(12, 14, 10, 7, tone.text)}`
   if (id === 'seconds') ink = html`${bar(5, 7, 20, 8)}${bar(5, 19, 24, 2, tone.line)}${bar(5, 19, 12, 2)}`
   if (id === 'status') ink = html`${bar(5, 5, 22, 8)}${bar(5, 18, 9, 4, tone.muted)}${bar(17, 18, 11, 4, tone.text)}`
-  return html`<${Rect} x=${x} y=${y} w=${34} h=${28} fill=${tone.bg} r=${4} stroke=${tone.line}/>${ink}`
+  return html`<${Rect} x=${x} y=${y} w=${34} h=${28} fill=${tone.screen} r=${4} stroke=${tone.line}/>${ink}`
 }

@@ -42,6 +42,7 @@ export default {
   "theme-lime": "Limon yeşili",
   "theme-orange": "Canlı turuncu",
   "theme-night": "Gece sarısı",
+  "theme-ultra": "Ultra cam",
   "pairPhone": "Telefonu eşle",
   "unpairPhone": "Telefon bağlantısını kes",
   "bench": "Test olayları",

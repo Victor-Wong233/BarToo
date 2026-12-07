@@ -42,6 +42,7 @@ export default {
   "theme-lime": "Limettengrün",
   "theme-orange": "Kräftiges Orange",
   "theme-night": "Nachtgelb",
+  "theme-ultra": "Ultra-Glas",
   "pairPhone": "Handy koppeln",
   "unpairPhone": "Handy trennen",
   "bench": "Testereignisse",
