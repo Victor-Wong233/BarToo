@@ -39,8 +39,9 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
       assert.ok(contrast(text, surface) >= 7, name + ' text/' + surface)
       assert.ok(contrast(muted, surface) >= 4.5, name + ' muted/' + surface)
     }
+    // Chosen and focused text: the accent, or white on the watch layout's glass.
     for (const selection of theme.glass ? glass.focus : [theme.selection]) {
-      assert.ok(contrast(theme.accent, selection) >= 4.5, name + ' accent/selection')
+      assert.ok(contrast(theme.hilite ?? theme.accent, selection) >= 4.5, name + ' highlight/selection')
       assert.ok(contrast(text, selection) >= 7, name + ' text/selection')
     }
   }

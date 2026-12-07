@@ -7,12 +7,13 @@ import { textGeometry, textWidth } from '../lcd-text.js'
 import { tone, metrics } from '../lcd-theme.js'
 import { iconCells, iconLevel, iconPaths, iconPalette, iconInkRows } from './icons.js'
 
-// Surfaces (tiles, capsules, the focus pill, accent fills) carry a one-pixel inner rim,
-// painted only when a theme sets --lcd-rim (the Ultra glass highlight).
-const glassFills = new Set([tone.surface, tone.raised, tone.focus, tone.accent])
-export const Rect = ({x, y, w, h, fill, r = 0, ...rest}) => {
+// Raised keys and the focus pill carry a one-pixel inner rim, painted only
+// when a theme sets --lcd-rim (the Ultra glass highlight). Flat surfaces
+// (platters) never do; `glass` adds the rim to any other fill.
+const glassFills = new Set([tone.raised, tone.focus])
+export const Rect = ({x, y, w, h, fill, r = 0, glass = false, ...rest}) => {
   const body = html`<rect x=${x} y=${y} width=${w} height=${h} fill=${fill} rx=${r || undefined} ...${rest}/>`
-  if (!glassFills.has(fill) || w < 4 || h < 4) return body
+  if (!(glass || glassFills.has(fill)) || w < 4 || h < 4) return body
   return html`${body}<rect x=${x + 0.5} y=${y + 0.5} width=${w - 1} height=${h - 1} rx=${Math.max(0, r - 0.5) || undefined} fill="none" stroke="var(--lcd-rim,none)" data-glass-rim="1"/>`
 }
 
@@ -121,7 +122,7 @@ export function Dots({index, count, cy = 64, opacity, backdrop = false}) {
 }
 
 export const Switch = ({x, cy, on}) => html`<g data-switch=${on ? 'on' : 'off'}>
-  <${Rect} x=${x} y=${cy - 7} w=${26} h=${14} fill=${on ? tone.accent : tone.track} r=${7}/>
+  <${Rect} x=${x} y=${cy - 7} w=${26} h=${14} fill=${on ? tone.hilite : tone.track} r=${7}/>
   <circle cx=${on ? x + 19 : x + 7} cy=${cy} r="5" fill=${on ? tone.ink : tone.text}/>
 </g>`
 
