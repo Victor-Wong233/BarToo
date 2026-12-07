@@ -122,7 +122,7 @@ export function Dots({index, count, cy = 64, opacity, backdrop = false}) {
 }
 
 export const Switch = ({x, cy, on}) => html`<g data-switch=${on ? 'on' : 'off'}>
-  <${Rect} x=${x} y=${cy - 7} w=${26} h=${14} fill=${on ? tone.accent : tone.track} r=${7}/>
+  <${Rect} x=${x} y=${cy - 7} w=${26} h=${14} fill=${on ? tone.hilite : tone.track} r=${7}/>
   <circle cx=${on ? x + 19 : x + 7} cy=${cy} r="5" fill=${on ? tone.ink : tone.text}/>
 </g>`
 

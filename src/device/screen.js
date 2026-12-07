@@ -390,9 +390,9 @@ function WatchHeader({s,m,g}) {
   const back=m.page!=='setupLanguage', key=headerKey(s,m), height=g.headerHeight, title=say(s,m.title);
   const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
   const left=back?30:8, right=key?(s.muted?54:30):(s.muted?24:8), room=160-left-right, base=17;
-  const label=textWidth(title)<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.accent}/>`:
-    textWidth(title,'small')<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.accent} size="small"/>`:
-    html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.accent} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
+  const label=textWidth(title)<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text}/>`:
+    textWidth(title,'small')<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text} size="small"/>`:
+    html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.text} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.screen}/>
     ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}><${Rect} x=${4} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key="back"/><${Icon} kind="back" x=${5} y=${4} level="w"/></${Hit}>`:null}
@@ -441,7 +441,7 @@ function FocusPill({x,y,w,h,watch=false}) {
   return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/>`;
 }
 // The selected mark: the check alone, with no disc behind it (in the accent on a watch).
-const Check=({x,cy,watch=false})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} mono=${watch} color=${watch?tone.accent:undefined} data-checked="1"/>`;
+const Check=({x,cy,watch=false})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} mono=${watch} color=${watch?tone.hilite:undefined} data-checked="1"/>`;
 
 // Rows show no values: only a switch, or a chevron that opens the list where
 // the current value is marked.
@@ -452,7 +452,7 @@ function Trailing({s,c,right,cy}) {
   return [html`<${Icon} kind="chevron" x=${right-13} y=${cy-8}/>`,14];
 }
 function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
-  const color=c.danger?tone.danger:focus?tone.accent:tone.text, right=x+visual-6;
+  const color=c.danger?tone.danger:focus?tone.hilite:tone.text, right=x+visual-6;
   const lx=x+metrics.textInset, cy=y+Math.round(h/2);
   const [tail,tw]=Trailing({s,c,right,cy});
   if(c.kind==='info')return html`<g data-info-row=${String(i)}>
@@ -539,7 +539,7 @@ function List({s,m}) {
       const thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5} y=${y+2}/>`:null;
       if(thumb)tx=x+46;
       const width=x+visual-tx-(selected||trash?22:metrics.textInset);
-      const color=focus?tone.accent:tone.text;
+      const color=focus?tone.hilite:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
         ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h} watch=${watchUI(s)}/>`:watchUI(s)?html`<${Platter} x=${x} y=${y} w=${visual} h=${h} inset=${0}/>`:null}
         ${thumb}
@@ -656,7 +656,7 @@ const Part=({i,j,x,y,w,h,label,children})=>html`<${Hit} attrs=${label?{'data-scr
 function Segments({s,i,x,y,w,h,options,active,labelOf}) {
   const n=options.length, cw=Math.floor((w-(n-1)*2)/n), watch=watchUI(s);
   // Watch: a flat platter track, the chosen option a glass pill in the accent.
-  const ink=on=>on?(watch?tone.accent:tone.ink):tone.text;
+  const ink=on=>on?(watch?tone.hilite:tone.ink):tone.text;
   return html`${watch?html`<${Platter} x=${x} y=${y} w=${w} h=${h} inset=${0}/>`:html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.radius}/>`}
     ${options.map((option,j)=>{
       const on=j===active, cx=x+j*(cw+2), label=labelOf(option);
@@ -676,7 +676,7 @@ function PresetChips({s,c,i,top}) {
     const cx=last?x:x+(j%2)*(cw+gap), w=last?W:cw, y=top+row*(h+gap), on=j===c.index;
     const label=c.raw && !presets.includes(option)?option:say(s,option), watch=watchUI(s);
     // Watch: flat platters 4 px apart, the chosen preset the glass key.
-    const ink=on?(watch?tone.accent:tone.ink):tone.text;
+    const ink=on?(watch?tone.hilite:tone.ink):tone.text;
     return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${w} h=${h} label=${label}>
       ${watch?html`<${Platter} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.focus:tone.surface} data-preset=${on?'on':'off'}/>`:
         html`<${Rect} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.accent:tone.surface} r=${metrics.radius} data-preset=${on?'on':'off'}/>`}
@@ -698,7 +698,7 @@ function Breadcrumb({s,title}) {
     if(pw+13+tw<=room)return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
       <${Text} x=${x} y=${17} value=${parent} fill=${tone.muted} size=${size}/>
       <${Icon} kind="chevron" x=${x+pw-1} y=${iconYFor('chevron',textInk(title,17,size))}/>
-      <${Text} x=${x+pw+13} y=${17} value=${title} fill=${watchUI(s)?tone.accent:tone.text} size=${size}/></g>`;
+      <${Text} x=${x+pw+13} y=${17} value=${title} fill=${tone.text} size=${size}/></g>`;
   }
   return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
     <${Icon} kind="gear" x=${x-2} y=${iconYFor('gear',textInk(title,17))}/><${Icon} kind="chevron" x=${x+11} y=${iconYFor('chevron',textInk(title,17))}/>
@@ -906,7 +906,7 @@ function GlassDefs() {
   return html`<defs data-glass-defs="1">${glassStops('bt-glass',glass.surface)}${glassStops('bt-glass-raised',glass.raised)}${glassStops('bt-glass-focus',glass.focus)}
     <linearGradient id="bt-glass-rim" x1="0" y1="0" x2="0" y2="1">${glass.rim.map(([at,a])=>html`<stop offset=${at} stop-color="#ffffff" stop-opacity=${a}/>`)}</linearGradient></defs>`;
 }
-const glassVars=theme=>['--lcd-bg:'+glass.bg,'--lcd-surface:'+(theme.watch?glass.platter:'url(#bt-glass)'),'--lcd-raised:url(#bt-glass-raised)','--lcd-selection:url(#bt-glass-focus)',
+const glassVars=theme=>[...(theme.hilite?['--lcd-hilite:'+theme.hilite]:[]),'--lcd-bg:'+glass.bg,'--lcd-surface:'+(theme.watch?glass.platter:'url(#bt-glass)'),'--lcd-raised:url(#bt-glass-raised)','--lcd-selection:url(#bt-glass-focus)',
   '--lcd-rim:url(#bt-glass-rim)','--lcd-line:'+glass.line,'--lcd-ink:'+(theme.ink ?? '#000000')];
 function Screen({s,progress,sketch}) {
   const m=menu(s);

@@ -47,6 +47,9 @@ export const tone = {
   text: 'var(--lcd-text,' + palette.text + ')',
   muted: 'var(--lcd-muted,' + palette.muted + ')',
   accent: 'var(--lcd-accent,' + palette.accent + ')',
+  // The colour of a chosen or focused control's text, check and switch: the
+  // accent, except on the watch layout, where highlights are white on glass.
+  hilite: 'var(--lcd-hilite,var(--lcd-accent,' + palette.accent + '))',
   focus: 'var(--lcd-selection,' + palette.selection + ')',
   ink: 'var(--lcd-ink,' + palette.ink + ')',
   danger: palette.danger
@@ -82,7 +85,9 @@ export const lcdThemes = {
   // platters with clear space between them; glass (see `glass`) is kept for
   // the few keys that need to stand out: the round back and header keys,
   // the focus and selected keys, the manage keys, toasts and the main action.
-  ultra: { accent: '#ff7424', selection: '#371a0b', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', glass: true, watch: true } // Ultra 玻璃
+  // The orange stays on the watch faces only; chosen and focused controls
+  // are neutral glass with white text, so the interface stays calm.
+  ultra: { accent: '#ff7424', selection: '#2b2c30', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', hilite: '#ffffff', glass: true, watch: true } // Ultra 玻璃
 }
 export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄', ultra: 'Ultra 玻璃' }
 export const lcdThemeIds = Object.keys(lcdThemes)
@@ -91,16 +96,16 @@ export const lcdThemeIds = Object.keys(lcdThemes)
 // - body: a vertical gradient, lit at the top, darkest a little above the
 //   middle and lifting again at the bottom (light passing through the pane);
 //   the stops are opaque so text contrast can be checked against each one;
+// - focus: the chosen or focused key, a brighter neutral pane;
 // - rim: a one-pixel inner edge, bright at the top (the specular highlight),
 //   almost gone down the sides, catching a little light again at the bottom;
-// - focus: the same pane tinted with the accent.
 export const glass = {
   bg: '#000000',
   line: '#2a2b30',
   platter: '#1c1c1e', // flat content platters (lists, settings rows, chips)
   surface: ['#232428', '#141518', '#1a1b1f'],
   raised: ['#2f3035', '#1e1f23', '#26272b'],
-  focus: ['#47220e', '#2b1407', '#371a0b'],
+  focus: ['#3c3d42', '#25262a', '#303135'], // neutral, a step above raised
   stops: [0, 0.45, 1],
   rim: [[0, 0.55], [0.3, 0.12], [0.7, 0.04], [1, 0.2]]
 }
