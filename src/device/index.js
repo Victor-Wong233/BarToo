@@ -2,6 +2,8 @@ import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
 import { playBootSound } from './boot-sound.js';
+// The boot sound as a file (rendered from boot-sound.js by scripts/render-boot-sound.mjs).
+const bootSoundUrl=new URL('./audio/boot-sound.wav', import.meta.url).href;
 import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import './photo-assets.js';
@@ -178,12 +180,36 @@ export function mountDevice(root,options={}){
   const featureList=(options.spec?.groups || []).flatMap(g=>g.features);
   const announce=(id,title)=>options.onContext?.({featureId:id,title:featureList.find(f=>f.id===id)?.title || title});
   // Boot: run the 32 ms animation loop and play its sound once per boot.
-  let bootSound=null, bootSoundAt=null, bootFrame=0, lastBoot=0;
+  // Browsers only let audio start from a user gesture, and the boot begins
+  // when a hold completes (an animation frame, not a gesture), so pressing the
+  // power button unlocks the audio context and loads the sound file first.
+  let bootSound=null, bootSoundAt=null, bootFrame=0, lastBoot=0, bootBuffer=null, bootLoading=null;
+  function unlockAudio(){
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+      audioCtx??=new Audio();void audioCtx.resume().catch(()=>{});
+      bootLoading??=fetch(bootSoundUrl).then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error(String(r.status))))
+        .then(data=>audioCtx.decodeAudioData(data)).then(buffer=>{bootBuffer=buffer;}).catch(()=>{bootLoading=null;});
+    }catch{/* Web Audio may be unavailable. */}
+  }
+  function playBootFile(ctx,buffer){
+    const source=ctx.createBufferSource(), master=ctx.createGain();
+    source.buffer=buffer;master.gain.value=0;source.connect(master).connect(ctx.destination);source.start();
+    return {
+      setLevel(volume,muted){master.gain.setTargetAtTime(muted?0:Math.max(0,Math.min(100,volume))/100,ctx.currentTime,0.03);},
+      stop(){master.gain.setTargetAtTime(0,ctx.currentTime,0.02);setTimeout(()=>{try{source.stop();}catch{/* already ended */}source.disconnect();master.disconnect();},200);}
+    };
+  }
   function followBoot(s){
     if(booting(s)){
       if(bootSoundAt!==s.bootAt){
         bootSoundAt=s.bootAt;bootSound?.stop();bootSound=null;
-        try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audioCtx??=new Audio();void audioCtx.resume().catch(()=>{});bootSound=playBootSound(audioCtx);}}catch{/* Web Audio may be unavailable. */}
+        try{
+          unlockAudio();
+          // The file when it has loaded; the same sound synthesised otherwise.
+          if(audioCtx)bootSound=bootBuffer?playBootFile(audioCtx,bootBuffer):playBootSound(audioCtx);
+          host.dataset.bootSound=bootBuffer?'file':audioCtx?'synth':'none';
+        }catch{/* Web Audio may be unavailable. */}
       }
       bootSound?.setLevel(s.volume,s.muted);
       if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);
@@ -375,6 +401,7 @@ export function mountDevice(root,options={}){
   }
   function startPower(e,el){
     pointer={kind:'power',id:e.pointerId,el,at:performance.now(),completed:false};
+    unlockAudio();
     // Running: the top slider fills while held. Standby: the screen stays dark
     // and a full hold starts the device with the boot animation.
     const draw=()=>{
