@@ -42,6 +42,7 @@ export default {
   "theme-lime": "Hijau limau",
   "theme-orange": "Oranye cerah",
   "theme-night": "Kuning malam",
+  "theme-ultra": "Kaca Ultra",
   "pairPhone": "Pasangkan ponsel",
   "unpairPhone": "Putuskan ponsel",
   "bench": "Peristiwa uji",

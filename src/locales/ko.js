@@ -42,6 +42,7 @@ export default {
   "theme-lime": "라임 그린",
   "theme-orange": "비비드 오렌지",
   "theme-night": "나이트 옐로",
+  "theme-ultra": "Ultra 글래스",
   "pairPhone": "휴대폰 페어링",
   "unpairPhone": "휴대폰 연결 해제",
   "bench": "테스트 이벤트",

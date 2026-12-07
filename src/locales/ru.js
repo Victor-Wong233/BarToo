@@ -42,6 +42,7 @@ export default {
   "theme-lime": "Лаймовый",
   "theme-orange": "Яркий оранжевый",
   "theme-night": "Ночной жёлтый",
+  "theme-ultra": "Стекло Ultra",
   "pairPhone": "Подключить телефон",
   "unpairPhone": "Отключить телефон",
   "bench": "Тестовые события",

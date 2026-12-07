@@ -42,6 +42,7 @@ export default {
   "theme-lime": "เขียวมะนาว",
   "theme-orange": "ส้มสดใส",
   "theme-night": "เหลืองโหมดกลางคืน",
+  "theme-ultra": "กระจก Ultra",
   "pairPhone": "จับคู่โทรศัพท์",
   "unpairPhone": "ตัดการเชื่อมต่อโทรศัพท์",
   "bench": "เหตุการณ์ทดสอบ",

@@ -7,7 +7,7 @@ import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
 import { BootAnimation } from './lcd/boot.js';
-import { tone, moduleHue, metrics, lcdThemes } from './lcd-theme.js';
+import { tone, moduleHue, metrics, lcdThemes, glass } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor } from './lcd/ui.js';
 import { linkColors, slashedIcon, iconPaths } from './lcd/icons.js';
@@ -19,7 +19,7 @@ const Area=({name,children})=>html`<g data-sketch-region=${name}>${children}</g>
 
 // Every glyph, dot and hairline sits on a solid surface in whole pixels, so
 // the panel shows two-colour text with no baked-in antialiasing.
-const Backdrop=()=>html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${tone.bg}/>`;
+const Backdrop=()=>html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill=${tone.screen}/>`;
 
 // ---------------------------------------------------------------------------
 // Labels: never smaller than the 1× font. One line, or two lines in the same
@@ -107,7 +107,7 @@ function PhotoImage({id,x=0,y=0,w=160,h=128,r=0}) {
   if(!r && !zx)return html`<g data-photo-id=${id}>${body}</g>`;
   return html`<g data-photo-id=${id}><clipPath id=${key}><rect x=${x} y=${y} width=${w} height=${h} rx=${r}/></clipPath><g clip-path=${'url(#'+key+')'}>${body}</g></g>`;
 }
-const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>`;
+const Glass=({x,y,w,h,r=metrics.radius})=>html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.screen} r=${r}/>`;
 
 function Empty({title,hint,icon='photo',hue=tone.muted}) {
   return html`<${Backdrop}/>
@@ -391,7 +391,7 @@ function Header({s,m,g}) {
     textWidth(title,'small')<=room?html`<${Text} x=${80} y=${base} value=${title} fill=${tone.text} anchor="middle" size="small"/>`:
     html`<${LineFrames} x=${bw} y=${base} value=${title} color=${tone.text} width=${wide} elapsed=${s.now-s.lastTouch} markY=${height-3}/>`;
   return html`<${Area} name="header">
-    <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.bg}/>
+    <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.screen}/>
     ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${bw} h=${height}><${Icon} kind="back" x=${2} y=${Math.round(height/2)-8}/></${Hit}>`:null}
     ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
     ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Icon} kind=${key.kind} x=${139} y=${Math.round(height/2)-8} mono=${key.active} color=${key.active?tone.danger:undefined} data-gear=${key.command==='settings'?'1':undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
@@ -538,7 +538,7 @@ function AlbumTile({s,i,x,y,w,h,focus}) {
     <g data-album=${albums[i]} data-album-count=${list.length}>
       <${Rect} x=${x+6} y=${y-4} w=${w-12} h=${h} fill="#2a2d33" r=${r} data-album-layer="2"/>
       <${Rect} x=${x+3} y=${y-2} w=${w-6} h=${h} fill="#3e424a" r=${r} data-album-layer="1"/>
-      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg} r=${r}/>
+      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.screen} r=${r}/>
       ${cover===undefined?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/>
       <${Icon} kind="album" x=${x+Math.round(w/2)-12} y=${y+Math.round((h-albumStack)/2)-12} level="d" data-album-empty="1"/>`:
       html`<${PhotoImage} id=${cover} x=${x} y=${y} w=${w} h=${h} r=${r}/>`}</g>
@@ -557,7 +557,7 @@ function PhotoTile({s,i,x,y,w,h,focus}) {
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x-2} y=${y-2} w=${w+5} h=${h+4}><desc>${say(s,photoNames[id])}</desc>
     <g data-photo-thumb=${photoNames[id]}><${PhotoImage} id=${id} x=${x} y=${y} w=${w} h=${h} r=${2}/></g>
     ${picked?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="2" fill="none" stroke=${tone.text}/>`:focus?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx="2" fill="none" stroke=${tone.accent}/>`:null}
-    ${picking?html`<${Rect} x=${mx+1} y=${my+1} w=${10} h=${10} fill=${tone.bg} r=${2}/>
+    ${picking?html`<${Rect} x=${mx+1} y=${my+1} w=${10} h=${10} fill=${tone.screen} r=${2}/>
       <${Icon} kind=${picked?'picked':'select'} x=${mx} y=${my} level=${picked?'w':'l'} data-picked=${picked?'1':'0'}/>`:null}
   </${Hit}>`;
 }
@@ -783,7 +783,7 @@ function ModuleDots({s}) {
     x+=active?9:5;
     return html`<${Rect} x=${at} y=${121} w=${active?6:2} h=${2} fill=${markTone(active?0:2)} r=${1} data-module-dot=${key}/>`;
   });
-  return html`<${Rect} x=${x0-5} y=${117} w=${width+10} h=${10} fill=${tone.bg} r=${5}/>${dots}<desc>${say(s,modules[s.module])}</desc>`;
+  return html`<${Rect} x=${x0-5} y=${117} w=${width+10} h=${10} fill=${tone.screen} r=${5}/>${dots}<desc>${say(s,modules[s.module])}</desc>`;
 }
 function Overlay({s,progress}) {
   if(progress!==null)return html`<g data-power-progress="1" data-sketch-region="feedback" pointer-events="none">
@@ -800,7 +800,7 @@ function MutedBadge({s,m}) {
   // Under a manage sheet it moves just below the sheet's right end.
   const x=m && m.page!=='settings' && headerKey(s,m)?108:142, y=header?4:m && sheetPages.has(m.page)?52:0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
-    <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.bg} r=${4}/>
+    <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.screen} r=${4}/>
     <${Icon} kind="mute" x=${x} y=${y} data-status-icon="mute"/>
   </g>`;
 }
@@ -845,7 +845,7 @@ function BorderTile({s,i,x,y,w,h,focus,selected}) {
   const side=Math.round(16*k), area=w-2*side, cx=x+Math.round(w/2), cy=y+Math.round(h/2);
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,'播放边框')+' '+(i+1)}</desc>
     <g data-border-preview=${i}><clipPath id=${key}><rect x=${x} y=${y} width=${w} height=${h} rx=${albumRadius}/></clipPath>
-      <g clip-path=${'url(#'+key+')'}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.bg}/>
+      <g clip-path=${'url(#'+key+')'}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.screen}/>
         <g transform=${'translate('+x+' '+y+') scale('+k+')'}><${PixelBorder} mode=${i} hue=${hue} t=${s.now-s.pixelAt}/></g>
         <${Rect} x=${x+side} y=${y} w=${area} h=${h} fill=${tone.surface}/>
         <${Icon} kind="pixelArea" x=${cx-13} y=${cy-13} data-border-area="1"/></g></g>
@@ -853,11 +853,23 @@ function BorderTile({s,i,x,y,w,h,focus,selected}) {
     ${focus && !selected?html`<rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${albumRadius} fill="none" stroke=${tone.text}/>`:null}
   </${Hit}>`;
 }
+// Ultra glass: the gradients every surface is painted with, and the CSS
+// variables that point the surface tones at them. The rasterizer copies these
+// defs into each layer it renders on its own (feedback, popups).
+const glassStops=(id,colors)=>html`<linearGradient id=${id} x1="0" y1="0" x2="0" y2="1">${colors.map((c,i)=>html`<stop offset=${glass.stops[i]} stop-color=${c}/>`)}</linearGradient>`;
+function GlassDefs() {
+  return html`<defs data-glass-defs="1">${glassStops('bt-glass',glass.surface)}${glassStops('bt-glass-raised',glass.raised)}${glassStops('bt-glass-focus',glass.focus)}
+    <linearGradient id="bt-glass-rim" x1="0" y1="0" x2="0" y2="1">${glass.rim.map(([at,a])=>html`<stop offset=${at} stop-color="#ffffff" stop-opacity=${a}/>`)}</linearGradient></defs>`;
+}
+const glassVars=theme=>['--lcd-bg:'+glass.bg,'--lcd-surface:url(#bt-glass)','--lcd-raised:url(#bt-glass-raised)','--lcd-selection:url(#bt-glass-focus)',
+  '--lcd-rim:url(#bt-glass-rim)','--lcd-line:'+glass.line,'--lcd-ink:'+(theme.ink ?? '#000000')];
 function Screen({s,progress,sketch}) {
   const m=menu(s);
   const {width=160,height=128}=s.rules?.screen || {};
   const appearance={...s.rules?.appearance,...themeOverride(s)};
-  const palette=['accent','text','muted','selection'].filter(key=>/^#[0-9a-f]{6}$/i.test(appearance[key])).map(key=>'--lcd-'+key+':'+appearance[key]).join(';');
+  const glassy=Boolean(themeOverride(s).glass);
+  const palette=['accent','text','muted','selection'].filter(key=>/^#[0-9a-f]{6}$/i.test(appearance[key])).map(key=>'--lcd-'+key+':'+appearance[key])
+    .concat(glassy?glassVars(themeOverride(s)):[]).join(';');
   const on=!s.screenOff&&!s.standby;
   let inside=null;
   if(on && booting(s))inside=html`<${BootAnimation} t=${s.now-s.bootAt} level=${Math.max(0,Math.min(1,(s.volume ?? 50)/100))}/>`;
@@ -872,8 +884,8 @@ function Screen({s,progress,sketch}) {
   }
   // The drawing uses the source board's 160 × 128 coordinate grid. Fit the
   // entire grid inside the configured viewport without cropping touch targets.
-  return html`<svg width=${Number(width)} height=${Number(height)} viewBox="0 0 160 128" data-device-page=${m?.page ?? s.module} data-device-module=${s.module} data-setup-complete=${String(Boolean(s.setupComplete))} data-popup=${m&&popupPages.has(m.page)?'1':undefined} style=${palette} preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="160" height="128" fill="#05070a"/>${inside}</svg>`;
+  return html`<svg width=${Number(width)} height=${Number(height)} viewBox="0 0 160 128" data-lcd-theme=${s.lcdTheme ?? 'lime'} data-device-page=${m?.page ?? s.module} data-device-module=${s.module} data-setup-complete=${String(Boolean(s.setupComplete))} data-popup=${m&&popupPages.has(m.page)?'1':undefined} style=${palette} preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    ${glassy?html`<${GlassDefs}/>`:null}<rect x="0" y="0" width="160" height="128" fill=${glassy?glass.bg:'#05070a'}/>${inside}</svg>`;
 }
 
 export function screenMarkup(s, progress=null, {sketch=false}={}) {

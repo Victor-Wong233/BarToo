@@ -33,18 +33,22 @@ export const moduleHue = {
   settings: '#4fd9e8'  // cyan
 }
 
+// Surfaces read CSS variables so a theme can swap a flat fill for an SVG
+// paint server (the Ultra glass theme). `bg` stays a hex value for blends;
+// `screen` is the same base as a paint.
 export const tone = {
   bg: palette.bg,
-  surface: palette.surface,
-  raised: palette.raised,
-  line: palette.line,
+  screen: 'var(--lcd-bg,' + palette.bg + ')',
+  surface: 'var(--lcd-surface,' + palette.surface + ')',
+  raised: 'var(--lcd-raised,' + palette.raised + ')',
+  line: 'var(--lcd-line,' + palette.line + ')',
   track: palette.track,
   dim: palette.dim,
   text: 'var(--lcd-text,' + palette.text + ')',
   muted: 'var(--lcd-muted,' + palette.muted + ')',
   accent: 'var(--lcd-accent,' + palette.accent + ')',
   focus: 'var(--lcd-selection,' + palette.selection + ')',
-  ink: palette.ink,
+  ink: 'var(--lcd-ink,' + palette.ink + ')',
   danger: palette.danger
 }
 
@@ -72,6 +76,28 @@ export const metrics = {
 export const lcdThemes = {
   lime: { accent: '#c6f432', selection: '#232c10' },    // 青柠绿
   orange: { accent: '#ff8a2a', selection: '#33200f' },  // 活力橙
-  night: { accent: '#ffd66b', selection: '#2f2812' }    // 夜间暖黄
+  night: { accent: '#ffd66b', selection: '#2f2812' },   // 夜间暖黄
+  // Ultra glass: a rugged outdoor-watch look. True black base, a high-
+  // visibility international orange with black ink on it, white text, and
+  // every tile, capsule and focus pill drawn as SVG glass (see `glass`).
+  ultra: { accent: '#ff7424', selection: '#371a0b', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', glass: true } // Ultra 玻璃
 }
-export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄' }
+export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄', ultra: 'Ultra 玻璃' }
+export const lcdThemeIds = Object.keys(lcdThemes)
+
+// Ultra glass, drawn entirely in SVG as the fill of each surface:
+// - body: a vertical gradient, lit at the top, darkest a little above the
+//   middle and lifting again at the bottom (light passing through the pane);
+//   the stops are opaque so text contrast can be checked against each one;
+// - rim: a one-pixel inner edge, bright at the top (the specular highlight),
+//   almost gone down the sides, catching a little light again at the bottom;
+// - focus: the same pane tinted with the accent.
+export const glass = {
+  bg: '#000000',
+  line: '#2a2b30',
+  surface: ['#232428', '#141518', '#1a1b1f'],
+  raised: ['#2f3035', '#1e1f23', '#26272b'],
+  focus: ['#47220e', '#2b1407', '#371a0b'],
+  stops: [0, 0.45, 1],
+  rim: [[0, 0.55], [0.3, 0.12], [0.7, 0.04], [1, 0.2]]
+}
