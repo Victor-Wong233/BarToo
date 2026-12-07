@@ -606,10 +606,10 @@ export const iconLayersDim = Object.fromEntries(Object.keys(icons).map(kind => [
 
 // Link icons (connection toasts and the source toast) are the one exception
 // to the grey ladder: Bluetooth shows in its own blue, USB audio in bright
-// white. A lost link crosses the icon corner to corner with a red slash, and
+// purple. A lost link crosses the icon corner to corner with a red slash, and
 // the icon is cut back one pixel all round the slash (including diagonal
 // neighbours), so the slash never touches the icon.
-export const linkColors = { bluetooth: '#3d8eff', usb: '#f4f1ea', cut: '#ff453a' }
+export const linkColors = { bluetooth: '#3d8eff', usb: '#b86bff', cut: '#ff453a' }
 export function slashedIcon(kind) {
   const rows = icons[kind], n = rows.length
   const onSlash = (x, y) => x === y
