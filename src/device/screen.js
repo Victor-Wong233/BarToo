@@ -729,10 +729,18 @@ function Toast({message}) {
   return html`<${Rect} x=${6} y=${44} w=${148} h=${44} fill=${tone.raised} r=${12} stroke=${tone.line}/>
     <${Text} x=${12} y=${61} value=${first} maxWidth=${maxWidth}/><${Text} x=${12} y=${80} value=${second} maxWidth=${maxWidth}/>`;
 }
+// Connection toasts: the connection's icon and a short line in the middle
+// (a disconnected one dims its icon).
+function LinkToast({s,o}) {
+  const message=say(s,o.text), w=Math.min(148,Math.max(64,textWidth(message)+40)), x=Math.round((160-w)/2);
+  return html`<${Capsule} x=${x} y=${52} w=${w} h=${26}/>
+    <${Icon} kind=${o.value?.kind==='bt'?'bluetooth':'usb'} x=${x+10} y=${59} dim=${!o.value?.on} data-feedback-icon="link"/>
+    <${Text} x=${x+28} y=${70} value=${message} maxWidth=${w-36}/>`;
+}
 const toastIcons={mute:s=>s.muted?'mute':'volume',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
   track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
 function IconToast({s,o}) {
-  const kind=toastIcons[o.kind](s,o), dim=(o.kind==='source'&&s.source!=='USB'&&!s.btConnected)||(o.kind==='track'&&o.text==='无可用媒体会话');
+  const kind=toastIcons[o.kind](s,o), dim=(o.kind==='source'&&!(s.source==='USB'?s.usbReady:s.btConnected))||(o.kind==='track'&&o.text==='无可用媒体会话');
   return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${Icon} kind=${kind} x=${72} y=${8} dim=${dim} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
 }
 // Horizontal slider at the top: the control's icon, a grey track and a white fill.
@@ -767,7 +775,7 @@ function Overlay({s,progress}) {
     <${TopSlider} kind="power" ratio=${progress} feedback="power"><desc>${say(s,'按住待机')}</desc></${TopSlider}></g>`;
   if(!s.overlay)return null;
   const o=s.overlay;
-  const body=['volume','light'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleDots} s=${s}/>`:
+  const body=['volume','light'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleDots} s=${s}/>`:o.kind==='link'?html`<${LinkToast} s=${s} o=${o}/>`:
     toastIcons[o.kind]?html`<${IconToast} s=${s} o=${o}/>`:html`<${Toast} message=${o.literal?o.text:say(s,o.text)}/>`;
   return html`<g class="bt-feedback" data-sketch-region="feedback" data-feedback-overlay="1" data-feedback-kind=${o.kind} pointer-events="none">${body}</g>`;
 }

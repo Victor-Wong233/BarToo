@@ -400,8 +400,8 @@
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "7e802edd",
-    "en": "A short press switches between USB audio and Bluetooth, shown by a USB or Bluetooth icon at the top of the screen with no text. When Bluetooth is not connected the icon is dimmed to show that it is waiting. Pairing a new phone happens on the phone."
+    "sourceHash": "41b5019a",
+    "en": "A short press switches between USB audio and Bluetooth, shown by a USB or Bluetooth icon at the top of the screen with no text. When the chosen source is not connected (Bluetooth not paired, or USB audio (UAC) not plugged in) the icon is dimmed to show that it is waiting. Pairing a new phone happens on the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short toast with that connection's icon appears in the middle of the screen: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\" or \"USB audio disconnected\", with the icon dimmed on a disconnect. A new connection takes the speaker over: it switches to that source and pauses until playback starts. When the source in use disconnects, playback pauses, and if the other source is still connected the speaker switches back to it. The simulator page has test buttons beside the title: New user, first use (like a factory reset, choosing the language again), Connect / Disconnect Bluetooth and Connect / Disconnect UAC."
   },
   "control.source.check.1": {
     "sourceHash": "f118ab6b",
@@ -1986,5 +1986,9 @@
   "path.modules.settings.app": {
     "sourceHash": "396f1d31",
     "en": "App-only settings"
+  },
+  "control.source.check.2": {
+    "sourceHash": "ef0923bf",
+    "en": "With the simulator's test buttons connect Bluetooth, disconnect Bluetooth, disconnect UAC and connect UAC in turn; check each toast's icon and text in the middle, that the source switches or falls back, and that a disconnect pauses playback. Press New user, first use and check that it returns to choosing a language."
   }
 }

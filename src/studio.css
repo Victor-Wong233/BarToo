@@ -21,6 +21,12 @@ h1{font-size:clamp(1.75rem,3vw,2.65rem);line-height:1.2;margin:9px 0 0;letter-sp
 .version{font-size:.75rem;color:#babbba;letter-spacing:.05em;padding-bottom:2px}
 body[data-section=device] .page-heading{justify-content:flex-start;align-items:center;gap:clamp(12px,2vw,24px);padding-block:14px}
 body[data-section=device] .page-heading .version{margin-left:auto;white-space:nowrap;align-self:flex-end}
+.bench-events{display:none;gap:8px;flex-wrap:wrap}
+body[data-section=device] .bench-events{display:flex}
+.bench-events button{min-height:44px;padding:6px 14px;border:1px solid #4d514c;border-radius:7px;color:#e6d3ab;background:#202422;font:inherit;font-size:14px}
+.bench-events button:hover:not(:disabled){border-color:var(--gold)}
+.bench-events button[data-connected=true]{border-color:#6d7a52;color:#d7f08a}
+.bench-events button:disabled{opacity:.45}
 .mobile-share-open{display:grid;justify-items:center;align-content:center;gap:3px;flex:none;min-height:44px;padding:4px 6px;border:1px solid #4d514c;border-radius:7px;color:#e6d3ab;background:#202422;font-size:12px;line-height:1.2}
 .mobile-share-open:hover{border-color:var(--gold)}
 .mobile-share-open canvas,.mobile-share-dialog canvas{display:block;image-rendering:pixelated}

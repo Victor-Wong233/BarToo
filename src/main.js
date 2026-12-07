@@ -362,9 +362,32 @@ function start(spec, mountDevice) {
 
   $('#version').textContent = 'SPEC / ' + spec.version
   $('#changes').hidden = false
-  const deviceView=mountDevice($('#device-host'), { spec:canonical, storageKey:'bartoo.device.profile.v1', onContext: context => {
+  // Test events in the page heading: a new user's first start, and Bluetooth
+  // or USB audio (UAC) connecting and disconnecting, as the device sees them.
+  const bench = $('#bench-events')
+  function benchLabels(s) {
+    if (!s || !bench) return
+    for (const [kind, on, off] of [['bt', 'btUnlink', 'btLink'], ['uac', 'uacUnlink', 'uacLink']]) {
+      const button = bench.querySelector('[data-bench=' + kind + ']'), connected = kind === 'bt' ? s.btConnected : s.usbReady
+      const label = ui(connected ? on : off)
+      if (button.textContent !== label) button.textContent = label
+      button.dataset.connected = String(connected)
+      button.disabled = !s.setupComplete
+    }
+  }
+  const deviceView=mountDevice($('#device-host'), { spec:canonical, storageKey:'bartoo.device.profile.v1', onChange: benchLabels, onContext: context => {
     if (section === 'device' && byId.has(context?.featureId)) selectFeature(context.featureId)
   } })
+  bench?.addEventListener('click', event => {
+    const button = event.target.closest('[data-bench]')
+    if (!button) return
+    const kind = button.dataset.bench
+    if (kind === 'newUser') deviceView.dispatch('newUser')
+    else deviceView.dispatch('link', { kind, on: button.dataset.connected !== 'true' })
+    benchLabels(deviceView.getState())
+  })
+  benchLabels(deviceView.getState())
+  window.addEventListener('bartoo:ui-language', () => benchLabels(deviceView.getState()))
   if($('#device-host .bt-device')?.dataset.setupComplete==='false')feature=byId.get('nav.onboarding') ?? feature
   showDrafts()
   window.addEventListener('bartoo:ui-language', () => {
