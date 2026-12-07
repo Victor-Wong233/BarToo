@@ -655,13 +655,14 @@ const Part=({i,j,x,y,w,h,label,children})=>html`<${Hit} attrs=${label?{'data-scr
 // Segmented control: one track, the chosen option a solid accent pill.
 function Segments({s,i,x,y,w,h,options,active,labelOf}) {
   const n=options.length, cw=Math.floor((w-(n-1)*2)/n), watch=watchUI(s);
-  // Watch: a flat platter track, the chosen option a glass pill in the accent.
+  // Watch: a flat platter track, the chosen option a glass pill inset 3 px,
+  // its corners concentric with the track's (10 - 3 = 7 px).
   const ink=on=>on?(watch?tone.hilite:tone.ink):tone.text;
   return html`${watch?html`<${Platter} x=${x} y=${y} w=${w} h=${h} inset=${0}/>`:html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.radius}/>`}
     ${options.map((option,j)=>{
       const on=j===active, cx=x+j*(cw+2), label=labelOf(option);
       return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${cw} h=${h}>
-        ${on?(watch?html`<${Rect} x=${cx+3} y=${y+4} w=${cw-6} h=${h-8} fill=${tone.focus} r=${Math.round((h-8)/2)}/>`:html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`):null}
+        ${on?(watch?html`<${Rect} x=${cx+3} y=${y+4} w=${cw-6} h=${h-8} fill=${tone.focus} r=${plateR-3} data-segment-pill="1"/>`:html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`):null}
         ${textWidth(label)<=cw-10?html`<${Text} x=${cx+Math.round(cw/2)} y=${y+Math.round(h/2)+5} value=${label} fill=${ink(on)} anchor="middle"/>`:
           html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${ink(on)} width=${cw-10} elapsed=${s.now-s.lastTouch} height=${h}/>`}
       </${Part}>`;
