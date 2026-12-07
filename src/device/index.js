@@ -289,7 +289,7 @@ export function mountDevice(root,options={}){
     $('[data-status-source]').textContent=word(sourceName(s));
     $('[data-status-media]').textContent=s.standby?ui('audioOff'):s.muted?word('已静音'):s.playing?ui('playing'):ui('paused');
     $('[data-status-lamp]').textContent=!s.standby&&s.lightOn?word('灯带')+' '+Math.round(dialRatio(s,s.light)*100)+'%':ui('lampOff');
-    const eventSig=[s.standby,s.screenOff,s.module,s.volume,s.light,s.muted,s.lightOn,s.source,s.playing,s.region,s.scenario,s.overlay?.text,s.photoIndex,currentMenu?.page,currentMenu?.cursor,s.event,s.locale,s.faceId,s.setupComplete,s.work[s.category],s.lyricTheme].join('|');
+    const eventSig=[s.btConnected,s.usbReady,s.standby,s.screenOff,s.module,s.volume,s.light,s.muted,s.lightOn,s.source,s.playing,s.region,s.scenario,s.overlay?.text,s.photoIndex,currentMenu?.page,currentMenu?.cursor,s.event,s.locale,s.faceId,s.setupComplete,s.work[s.category],s.lyricTheme].join('|');
     if(eventSig!==lastSignal){lastSignal=eventSig;options.onChange?.(model.getState());}
   }
   function audition(s){

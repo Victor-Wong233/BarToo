@@ -374,6 +374,22 @@ export class DeviceModel {
     s.lastTouch=s.now; s.photoAt=s.now; s.event=standby?'已进入待机':'已唤醒设备';
     if(standby) {s.sleepAt=0;s.pendingTrack=null;}
   }
+  // A phone (Bluetooth) or a computer (USB audio, UAC) connects or
+  // disconnects. A new connection takes the speaker over; losing the one in
+  // use pauses and falls back to the other if it is still connected. The
+  // screen says what happened in a short toast with the connection's icon.
+  link(kind,on) {
+    const s=this.state, bt=kind==='bt', key=bt?'btConnected':'usbReady';
+    if(kind!=='bt' && kind!=='uac')return;
+    if(typeof on!=='boolean')on=!s[key];
+    if(s[key]===on)return;
+    s[key]=on;
+    const mine=bt?'BT':'USB';
+    if(on){s.source=mine;s.playing=false;s.progress=0;s.mediaRemainder=0;s.pendingTrack=null;}
+    else if(s.source===mine){s.playing=false;s.pendingTrack=null;if(bt?s.usbReady:s.btConnected)s.source=bt?'USB':'BT';}
+    s.hasLyrics=s.metadataAvailable && available(s);
+    if(s.setupComplete && !booting(s))this.note((bt?'蓝牙':'USB 音频')+(on?'已连接':'已断开'),'link',{kind,on});
+  }
   setSource(key) {
     const s=this.state;
     if(s.source!==key) {s.source=key; s.playing=false; s.progress=0; s.mediaRemainder=0;s.pendingTrack=null;s.hasLyrics=s.metadataAvailable && available(s);}
@@ -717,8 +733,13 @@ export class DeviceModel {
       if(['lime','orange','night'].includes(value))s.lcdTheme=value;
     } else if(type==='pair'){
       // Test bench: the simulated phone pairs or disconnects from its own side.
-      s.btConnected=typeof value==='boolean'?value:!s.btConnected;
-      if(s.source==='BT'){s.hasLyrics=s.btConnected&&s.metadataAvailable;if(!s.btConnected){s.playing=false;s.pendingTrack=null;}}
+      this.link('bt',typeof value==='boolean'?value:undefined);
+    } else if(type==='link'){
+      // Test bench: Bluetooth or USB audio (UAC) connects or disconnects.
+      this.link(value?.kind,value?.on);
+    } else if(type==='newUser'){
+      // Test bench: a new user's first start, like a factory reset.
+      const region=s.region;this.reset(s.now);this.state.region=region;this.restoreProfile({});
     } else if(type==='externalPlayback'){
       if(typeof value==='boolean' && canControlPlayback(s))s.playing=value;
     } else if(type==='powerShort'||type==='powerHold')this.hardware(type,value);

@@ -5,7 +5,7 @@ import { useContext } from 'preact/hooks'
 import { html } from './html.js'
 import { textGeometry, textWidth } from '../lcd-text.js'
 import { tone, metrics } from '../lcd-theme.js'
-import { iconCells, iconLevel, iconPaths, iconPalette } from './icons.js'
+import { iconCells, iconLevel, iconPaths, iconPalette, iconInkRows } from './icons.js'
 
 export const Rect = ({x, y, w, h, fill, r = 0, ...rest}) =>
   html`<rect x=${x} y=${y} width=${w} height=${h} fill=${fill} rx=${r || undefined} ...${rest}/>`
@@ -19,6 +19,27 @@ export const Line = ({x1, y1, x2, y2, color, width = 1}) =>
 export function Text({x, y, value, fill = tone.text, scale = 1, anchor = 'start', maxWidth, size, ...rest}) {
   const g = textGeometry(x, y, value, {scale, anchor, maxWidth, size})
   return html`<g data-lcd-text=${size === 'small' ? 'small' : '1'} ...${rest} fill=${fill} transform=${'translate(' + g.left + ' ' + g.top + ') scale(' + g.scale + ')'}><desc>${g.original}</desc>${g.glyphs.map(glyph => html`<path transform=${'translate(' + glyph.x + ' ' + glyph.y + ')'} d=${glyph.d}/>`)}</g>`
+}
+
+/** Ink rows [top, bottom) of a label drawn with its baseline at `y`, for
+ * alignment: descenders (g, y, p) are clipped one row under the baseline, so
+ * the span is the body of the words that the eye centres on. */
+export function textInk(value, y, size) {
+  const g = textGeometry(0, y, value, {size})
+  let top = Infinity, bottom = -Infinity
+  for (const glyph of g.glyphs) for (const m of glyph.d.matchAll(/M-?[\d.]+ (-?[\d.]+)h-?[\d.]+v(-?[\d.]+)/g)) {
+    const at = g.top + (glyph.y + Number(m[1])) * g.scale
+    top = Math.min(top, at); bottom = Math.max(bottom, at + Number(m[2]) * g.scale)
+  }
+  bottom = Math.min(bottom, y + 1)
+  return top < bottom ? [top, bottom] : [y - 10, y]
+}
+/** The `y` that puts an icon's ink on the middle of a text ink span, so an
+ * icon and the words beside it share one centre in every script. A half-pixel
+ * tie goes up. */
+export function iconYFor(kind, [top, bottom]) {
+  const [r0, r1] = iconInkRows(kind)
+  return Math.ceil((top + bottom) / 2 - 2 - (r0 + r1 + 1) / 2 - 0.5)
 }
 
 // Pixel icons: one flat grey each, drawn in 2 × 2 px cells

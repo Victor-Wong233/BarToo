@@ -31,7 +31,7 @@ export const icons = {
   gear: ['............', '.....##.....', '..#.####.#..', '..########..', '..########..', '.####..####.', '.####..####.', '..########..', '..########..', '..#.####.#..', '.....##.....', '............'],
   volume: ['............', '.....#......', '....##..#...', '...#.#...#..', '###..#.#..#.', '#....#..#.#.', '#....#..#.#.', '###..#.#..#.', '...#.#...#..', '....##..#...', '.....#......', '............'],
   mute: ['............', '.....#......', '....##......', '...#.#......', '###..#..#..#', '#....#...##.', '#....#...##.', '###..#..#..#', '...#.#......', '....##......', '.....#......', '............'],
-  lamp: ['............', '....####....', '...#....#...', '..#......#..', '..#......#..', '..#......#..', '...#....#...', '....#..#....', '....####....', '....####....', '.....##.....', '............'],
+  lamp: ['.....##.....', '.#...##...#.', '..#......#..', '....####....', '...#....#...', '##.#....#.##', '##.#....#.##', '...#....#...', '....####....', '..#......#..', '.#...##...#.', '.....##.....'],
   usb: ['.....##.....', '....####....', '.....##.....', '..#..##..##.', '.###.##..##.', '..#..##...#.', '..#..##...#.', '...#.##..#..', '....####....', '.....##.....', '....####....', '....####....'],
   bluetooth: ['......#.....', '......##....', '......#.#...', '...#..#..#..', '....#.#.#...', '.....###....', '.....###....', '....#.#.#...', '...#..#..#..', '......#.#...', '......##....', '......#.....'],
   previous: ['............', '............', '..#......#..', '..#.....##..', '..#....###..', '..#...####..', '..#...####..', '..#....###..', '..#.....##..', '..#......#..', '............', '............'],
@@ -603,3 +603,25 @@ export const iconPaths = Object.fromEntries(Object.entries(icons).map(([kind, ro
 export const iconLayers = Object.fromEntries(Object.keys(icons).map(kind => [kind, [[iconLevel(kind), iconPaths[kind]]]]))
 /** Off / waiting variant: the bottom step of the ladder. */
 export const iconLayersDim = Object.fromEntries(Object.keys(icons).map(kind => [kind, [['d', iconPaths[kind]]]]))
+
+// Link icons (connection toasts and the source toast) are the one exception
+// to the grey ladder: Bluetooth shows in its own blue, USB audio in bright
+// purple. A lost link crosses the icon corner to corner with a red slash, and
+// the icon is cut back one pixel all round the slash (including diagonal
+// neighbours), so the slash never touches the icon.
+export const linkColors = { bluetooth: '#3d8eff', usb: '#b86bff', cut: '#ff453a' }
+export function slashedIcon(kind) {
+  const rows = icons[kind], n = rows.length
+  const onSlash = (x, y) => x === y
+  const near = (x, y) => [-1, 0, 1].some(p => [-1, 0, 1].some(q => onSlash(x + p, y + q) && x + p >= 0 && x + p < n && y + q >= 0 && y + q < n))
+  const icon = rows.map((row, y) => [...row].map((c, x) => c !== '.' && !near(x, y) ? '#' : '.').join(''))
+  const slash = rows.map((row, y) => [...row].map((c, x) => onSlash(x, y) ? '#' : '.').join(''))
+  return { icon: path(icon), slash: path(slash), rows: icon }
+}
+
+/** First and last lit row of an icon, in icon cells. */
+export function iconInkRows(kind) {
+  const rows = icons[kind] ?? []
+  const lit = rows.map((row, y) => /[^.]/.test(row) ? y : -1).filter(y => y >= 0)
+  return lit.length ? [lit[0], lit.at(-1)] : [0, rows.length - 1]
+}

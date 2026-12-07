@@ -145,6 +145,22 @@ try {
   assert.equal(await playing(),'true')
   await external.click()
   assert.equal(await playing(),'false')
+  // Test events in the page heading: Bluetooth and UAC connect / disconnect with centred toasts.
+  const events = page.locator('#bench-events')
+  const toast = () => main.locator('[data-touch=zoom] [data-feedback-kind]').getAttribute('data-feedback-kind')
+  // The phone is paired: the first press disconnects it and falls back to USB audio.
+  await events.locator('[data-bench=bt]').click()
+  assert.equal(await main.getAttribute('data-source'),'USB')
+  assert.equal(await toast(),'link')
+  assert.equal(await playing(),'false','断开蓝牙后暂停')
+  await events.locator('[data-bench=bt]').click()
+  assert.equal(await main.getAttribute('data-source'),'BT','新连接接管音箱')
+  await events.locator('[data-bench=uac]').click()
+  assert.equal(await events.locator('[data-bench=uac]').getAttribute('data-connected'),'false')
+  await events.locator('[data-bench=uac]').click()
+  assert.equal(await main.getAttribute('data-source'),'USB')
+  await events.locator('[data-bench=newUser]').click()
+  assert.equal(await main.getAttribute('data-setup-complete'),'false')
   assert.deepEqual(errors,[])
-  console.log('PASS D03 · 四键双旋钮、无机内播放入口；模拟电脑与已连接的手机可播停，静音保持播放')
+  console.log('PASS D03 · 四键双旋钮、无机内播放入口；模拟电脑与已连接的手机可播停，静音保持播放；测试按键连接、断开蓝牙与 UAC 及新用户初次使用')
 } finally { await browser.close() }
