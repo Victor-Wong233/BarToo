@@ -9,7 +9,8 @@ import { workPaths, workHue } from './lcd/pixel-works.js';
 import { BootAnimation } from './lcd/boot.js';
 import { tone, moduleHue, metrics, lcdThemes } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
-import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone } from './lcd/ui.js';
+import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor } from './lcd/ui.js';
+import { linkColors, slashedIcon, iconPaths } from './lcd/icons.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 import { photoSource, photoTones } from './photo-art.js';
 
@@ -644,7 +645,8 @@ function PresetChips({s,c,i,top}) {
 }
 
 // Settings title: a left-aligned path like a folder, "Settings › RGB light":
-// the parent in grey, a fine chevron, the group name in white. A path too
+// the parent in grey, a fine chevron, the group name in white. The chevron
+// sits on the middle of the group name's ink (iconYFor), in every script. A path too
 // long for the band tries the 10 px strike, then shows the parent as the
 // settings gear.
 function Breadcrumb({s,title}) {
@@ -653,11 +655,11 @@ function Breadcrumb({s,title}) {
     const pw=textWidth(parent,size), tw=textWidth(title,size);
     if(pw+13+tw<=room)return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
       <${Text} x=${x} y=${17} value=${parent} fill=${tone.muted} size=${size}/>
-      <${Icon} kind="chevron" x=${x+pw-1} y=${5}/>
+      <${Icon} kind="chevron" x=${x+pw-1} y=${iconYFor('chevron',textInk(title,17,size))}/>
       <${Text} x=${x+pw+13} y=${17} value=${title} fill=${tone.text} size=${size}/></g>`;
   }
   return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
-    <${Icon} kind="gear" x=${x-2} y=${4}/><${Icon} kind="chevron" x=${x+11} y=${5}/>
+    <${Icon} kind="gear" x=${x-2} y=${iconYFor('gear',textInk(title,17))}/><${Icon} kind="chevron" x=${x+11} y=${iconYFor('chevron',textInk(title,17))}/>
     <${Text} x=${x+24} y=${17} value=${title} fill=${tone.text} maxWidth=${room-24}/></g>`;
 }
 // Settings groups: a title band (the group path, left-aligned) so each screen says
@@ -731,16 +733,29 @@ function Toast({message}) {
 }
 // Connection toasts: the connection's icon and a short line in the middle
 // (a disconnected one dims its icon).
+// Link icon: Bluetooth in its blue, USB audio in white; a lost link adds the
+// red slash with the icon cut one pixel clear of it.
+function LinkIcon({kind,on,x,y,...rest}) {
+  const t='translate('+x+' '+y+')';
+  if(on)return html`<path data-icon=${kind} data-link-state="on" ...${rest} transform=${t} fill=${linkColors[kind]} d=${iconPaths[kind]}/>`;
+  const cut=slashedIcon(kind);
+  return html`<g data-link-state="off"><path data-icon=${kind} ...${rest} transform=${t} fill=${linkColors[kind]} d=${cut.icon}/><path data-link-slash="1" transform=${t} fill=${linkColors.cut} d=${cut.slash}/></g>`;
+}
+// Connection toast: the link icon and the words, centred on one line; the
+// icon sits on the middle of the words' ink, whatever the script.
 function LinkToast({s,o}) {
   const message=say(s,o.text), w=Math.min(148,Math.max(64,textWidth(message)+40)), x=Math.round((160-w)/2);
+  const kind=o.value?.kind==='bt'?'bluetooth':'usb', base=70;
   return html`<${Capsule} x=${x} y=${52} w=${w} h=${26}/>
-    <${Icon} kind=${o.value?.kind==='bt'?'bluetooth':'usb'} x=${x+10} y=${59} dim=${!o.value?.on} data-feedback-icon="link"/>
-    <${Text} x=${x+28} y=${70} value=${message} maxWidth=${w-36}/>`;
+    <${LinkIcon} kind=${kind} on=${Boolean(o.value?.on)} x=${x+10} y=${iconYFor(kind,textInk(message,base))} data-feedback-icon="link"/>
+    <${Text} x=${x+28} y=${base} value=${message} maxWidth=${w-36}/>`;
 }
 const toastIcons={mute:s=>s.muted?'mute':'volume',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
   track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
 function IconToast({s,o}) {
-  const kind=toastIcons[o.kind](s,o), dim=(o.kind==='source'&&!(s.source==='USB'?s.usbReady:s.btConnected))||(o.kind==='track'&&o.text==='无可用媒体会话');
+  const kind=toastIcons[o.kind](s,o);
+  if(o.kind==='source')return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${LinkIcon} kind=${kind} on=${s.source==='USB'?s.usbReady:s.btConnected} x=${72} y=${8} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
+  const dim=o.kind==='track'&&o.text==='无可用媒体会话';
   return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${Icon} kind=${kind} x=${72} y=${8} dim=${dim} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
 }
 // Horizontal slider at the top: the control's icon, a grey track and a white fill.

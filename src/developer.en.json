@@ -400,12 +400,12 @@
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "41b5019a",
-    "en": "A short press switches between USB audio and Bluetooth, shown by a USB or Bluetooth icon at the top of the screen with no text. When the chosen source is not connected (Bluetooth not paired, or USB audio (UAC) not plugged in) the icon is dimmed to show that it is waiting. Pairing a new phone happens on the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short toast with that connection's icon appears in the middle of the screen: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\" or \"USB audio disconnected\", with the icon dimmed on a disconnect. A new connection takes the speaker over: it switches to that source and pauses until playback starts. When the source in use disconnects, playback pauses, and if the other source is still connected the speaker switches back to it. The simulator page has test buttons beside the title: New user, first use (like a factory reset, choosing the language again), Connect / Disconnect Bluetooth and Connect / Disconnect UAC."
+    "sourceHash": "a4dbd021",
+    "en": "A short press switches between USB audio and Bluetooth, shown by a USB or Bluetooth icon at the top of the screen with no text. The Bluetooth icon is Bluetooth blue and the USB icon bright white; when the chosen source is not connected (Bluetooth not paired, or USB audio (UAC) not plugged in) the icon gets a red slash, with a one-pixel gap between the slash and the icon, to show that it is waiting. Pairing a new phone happens on the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short toast with that connection's icon appears in the middle of the screen: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\" or \"USB audio disconnected\", with the icon and the text centred on one line; on a disconnect the icon gets the red slash. A new connection takes the speaker over: it switches to that source and pauses until playback starts. When the source in use disconnects, playback pauses, and if the other source is still connected the speaker switches back to it. The simulator page has test buttons beside the title: New user, first use (like a factory reset, choosing the language again), Connect / Disconnect Bluetooth and Connect / Disconnect UAC."
   },
   "control.source.check.1": {
-    "sourceHash": "f118ab6b",
-    "en": "From USB, press SRC to switch to unconnected Bluetooth and check the dimmed Bluetooth icon (waiting). After pairing the icon returns to normal; press again to go back to USB."
+    "sourceHash": "09260ef8",
+    "en": "From USB, press SRC to switch to unconnected Bluetooth and check the blue Bluetooth icon with a red slash (waiting; the slash does not touch the icon). After pairing the slash goes away; press again to go back to USB."
   },
   "control.power.title": {
     "sourceHash": "51a243a5",
@@ -500,12 +500,12 @@
     "en": "Connection (App only)"
   },
   "settings.connection.description": {
-    "sourceHash": "b0d34fd6",
-    "en": "Device Settings no longer has a connection group. Source switching uses the SRC key; Bluetooth pairing happens on the phone, and the simulator's test bench has a \"Pair phone\" button in its place. When Bluetooth is selected but not connected, a grey Bluetooth icon shows that it is waiting."
+    "sourceHash": "0ec141da",
+    "en": "Device Settings no longer has a connection group. Source switching uses the SRC key; Bluetooth pairing happens on the phone, and the simulator's test bench has a \"Pair phone\" button in its place. When Bluetooth is selected but not connected, a Bluetooth icon with a red slash shows that it is waiting."
   },
   "settings.connection.check.1": {
-    "sourceHash": "a6faeba9",
-    "en": "Switch to unconnected Bluetooth with SRC and check the grey Bluetooth icon. Pair the phone on the test bench: the icon returns to normal. Disconnect, then switch back to USB with SRC."
+    "sourceHash": "52421e15",
+    "en": "Switch to unconnected Bluetooth with SRC and check the Bluetooth icon with a red slash. Pair the phone on the test bench: the icon returns to normal. Disconnect, then switch back to USB with SRC."
   },
   "settings.time.title": {
     "sourceHash": "4dcdb2c6",
@@ -1792,8 +1792,8 @@
     "en": "When connected, a Bluetooth icon shows"
   },
   "path.controls.source.press.bt.waiting": {
-    "sourceHash": "e646a7b6",
-    "en": "When not connected, a dimmed Bluetooth icon shows"
+    "sourceHash": "0e21e225",
+    "en": "When not connected, a Bluetooth icon with a red slash shows"
   },
   "path.controls.power": {
     "sourceHash": "b14762aa",

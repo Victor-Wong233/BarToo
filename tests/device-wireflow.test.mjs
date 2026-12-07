@@ -659,7 +659,9 @@ test('测试事件：蓝牙与 USB 音频（UAC）连接、断开和切换各有
   d.dispatch('link', { kind: 'bt', on: true })
   assert.deepEqual([s.source, s.btConnected, s.playing], ['BT', true, false])
   assert.deepEqual([s.overlay.kind, s.overlay.text], ['link', '蓝牙已连接'])
-  assert.match(screenMarkup(s), /data-icon="bluetooth"[^>]*data-feedback-icon="link"/)
+  // Connected: the Bluetooth icon in its blue, no slash.
+  assert.match(screenMarkup(s), /data-icon="bluetooth" data-link-state="on" data-feedback-icon="link"[^>]*fill="#3d8eff"/)
+  assert.doesNotMatch(screenMarkup(s), /data-link-slash/)
   // The source key toggles between connected sources with the icon toast.
   d.dispatch('source')
   assert.deepEqual([s.source, s.overlay.kind], ['USB', 'source'])
@@ -670,12 +672,13 @@ test('测试事件：蓝牙与 USB 音频（UAC）连接、断开和切换各有
   assert.equal(s.playing, true)
   d.dispatch('link', { kind: 'bt', on: false })
   assert.deepEqual([s.source, s.btConnected, s.playing, s.overlay.text], ['USB', false, false, '蓝牙已断开'])
-  assert.match(screenMarkup(s), /data-icon="bluetooth"[^>]*data-icon-tone="d"/)
+  // Lost: the same blue icon crossed by a red slash, cut one pixel clear of it.
+  assert.match(screenMarkup(s), /data-link-state="off"><path data-icon="bluetooth"[^>]*fill="#3d8eff"[^>]*><\/path><path data-link-slash="1"[^>]*fill="#ff453a"/)
   d.dispatch('link', { kind: 'uac', on: false })
   assert.deepEqual([s.usbReady, s.overlay.text], [false, 'USB 音频已断开'])
-  // Switching to a source that is not connected dims its icon.
+  // Switching to a source that is not connected shows its slashed icon.
   d.dispatch('source')
-  assert.match(screenMarkup(s), /data-icon="bluetooth"[^>]*data-icon-tone="d"/)
+  assert.match(screenMarkup(s), /data-link-state="off"><path data-icon="bluetooth" data-feedback-icon="source"/)
   d.dispatch('link', { kind: 'uac', on: true })
   assert.deepEqual([s.source, s.usbReady, s.overlay.text], ['USB', true, 'USB 音频已连接'])
   // A new user's first start goes back to choosing a language.
