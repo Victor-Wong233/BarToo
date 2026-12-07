@@ -77,15 +77,17 @@ export const lcdThemes = {
   lime: { accent: '#c6f432', selection: '#232c10' },    // 青柠绿
   orange: { accent: '#ff8a2a', selection: '#33200f' },  // 活力橙
   night: { accent: '#ffd66b', selection: '#2f2812' },   // 夜间暖黄
-  // Ultra glass: a rugged outdoor-watch look. True black base, a high-
-  // visibility international orange with black ink on it, white text, and
-  // every tile, capsule and focus pill drawn as SVG glass (see `glass`).
-  ultra: { accent: '#ff7424', selection: '#371a0b', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', glass: true } // Ultra 玻璃
+  // Ultra glass: the screen laid out like a watch. True black base, a high-
+  // visibility international orange, white text. Content sits on flat dark
+  // platters with clear space between them; glass (see `glass`) is kept for
+  // the few keys that need to stand out: the round back and header keys,
+  // the focus and selected keys, the manage keys, toasts and the main action.
+  ultra: { accent: '#ff7424', selection: '#371a0b', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', glass: true, watch: true } // Ultra 玻璃
 }
 export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄', ultra: 'Ultra 玻璃' }
 export const lcdThemeIds = Object.keys(lcdThemes)
 
-// Ultra glass, drawn entirely in SVG as the fill of each surface:
+// Ultra glass, drawn entirely in SVG as the fill of the highlighted keys:
 // - body: a vertical gradient, lit at the top, darkest a little above the
 //   middle and lifting again at the bottom (light passing through the pane);
 //   the stops are opaque so text contrast can be checked against each one;
@@ -95,6 +97,7 @@ export const lcdThemeIds = Object.keys(lcdThemes)
 export const glass = {
   bg: '#000000',
   line: '#2a2b30',
+  platter: '#1c1c1e', // flat content platters (lists, settings rows, chips)
   surface: ['#232428', '#141518', '#1a1b1f'],
   raised: ['#2f3035', '#1e1f23', '#26272b'],
   focus: ['#47220e', '#2b1407', '#371a0b'],

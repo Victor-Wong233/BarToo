@@ -334,6 +334,13 @@ function Lyrics({s}) {
 // The simulator theme switch: lime is the default and keeps the spec's
 // appearance (which may be edited in the spec workspace); the others override it.
 const themeOverride=s=>s.lcdTheme && s.lcdTheme!=='lime'?lcdThemes[s.lcdTheme] ?? {}:{};
+// Watch layout (Ultra glass). The touch geometry is unchanged; only the
+// drawing follows a watch: content on flat dark platters, rounded 10 px,
+// drawn 1 px inside each target so neighbours stand 4 px apart; glass only
+// on the keys that need to stand out.
+const watchUI=s=>Boolean(themeOverride(s).watch);
+const plateR=10;
+const Platter=({x,y,w,h,inset=1,fill=tone.surface,...rest})=>html`<${Rect} x=${x+inset} y=${y+1} w=${w-2*inset} h=${h-2} fill=${fill} r=${plateR} ...${rest}/>`;
 const lcdAccent=s=>themeOverride(s).accent ?? (/^#[0-9a-f]{6}$/i.test(s.rules?.appearance?.accent ?? '')?s.rules.appearance.accent:lcdThemes.lime.accent);
 
 // Same-level position for content pages: small carousel dots float in after
@@ -377,7 +384,24 @@ export function headerKey(s,m) {
   if(m.page==='photoGrid' && m.rows.length)return {command:'select',kind:s.stack.at(-1)?.selecting?'picked':'select',label:'多选'};
   return null;
 }
+// Watch header: a round glass back key at the top left, the title in the
+// accent colour beside it, left-aligned; the right key is a glass circle too.
+function WatchHeader({s,m,g}) {
+  const back=m.page!=='setupLanguage', key=headerKey(s,m), height=g.headerHeight, title=say(s,m.title);
+  const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
+  const left=back?30:8, right=key?(s.muted?54:30):(s.muted?24:8), room=160-left-right, base=17;
+  const label=textWidth(title)<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.accent}/>`:
+    textWidth(title,'small')<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.accent} size="small"/>`:
+    html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.accent} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
+  return html`<${Area} name="header">
+    <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.screen}/>
+    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}><${Rect} x=${4} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key="back"/><${Icon} kind="back" x=${5} y=${4} level="w"/></${Hit}>`:null}
+    ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
+    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Rect} x=${136} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key=${key.command}/><${Icon} kind=${key.kind} x=${138} y=${4} mono=${key.active} color=${key.active?tone.danger:undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
+  </${Area}>`;
+}
 function Header({s,m,g}) {
+  if(watchUI(s))return html`<${WatchHeader} s=${s} m=${m} g=${g}/>`;
   const back=m.page!=='setupLanguage', key=headerKey(s,m), gear=Boolean(key);
   const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
   // Centred when it fits between the back target and its mirror; a longer
@@ -412,11 +436,12 @@ function FloatingDelete({s,count,height}) {
 
 // One focus language for every row: an accent-tinted pill and accent text.
 // No bar at the left edge: the selected item is marked by the check alone.
-function FocusPill({x,y,w,h}) {
+function FocusPill({x,y,w,h,watch=false}) {
+  if(watch)return html`<${Platter} x=${x} y=${y} w=${w} h=${h} inset=${0} fill=${tone.focus} data-focus-glass="1"/>`;
   return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/>`;
 }
-// The selected mark: the check alone, with no disc behind it.
-const Check=({x,cy})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} data-checked="1"/>`;
+// The selected mark: the check alone, with no disc behind it (in the accent on a watch).
+const Check=({x,cy,watch=false})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} mono=${watch} color=${watch?tone.accent:undefined} data-checked="1"/>`;
 
 // Rows show no values: only a switch, or a chevron that opens the list where
 // the current value is marked.
@@ -433,7 +458,8 @@ function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
   if(c.kind==='info')return html`<g data-info-row=${String(i)}>
     <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${tone.text} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>${tail}</g>`;
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-    ${card?html`<${Rect} x=${x} y=${y} w=${visual} h=${h} fill=${focus?tone.focus:tone.surface} r=${metrics.radius}/>`:focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
+    ${watchUI(s)?(focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h} watch=${true}/>`:html`<${Platter} x=${x} y=${y} w=${visual} h=${h} inset=${0}/>`):
+      card?html`<${Rect} x=${x} y=${y} w=${visual} h=${h} fill=${focus?tone.focus:tone.surface} r=${metrics.radius}/>`:focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
     <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${color} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>
     ${tail}
   </${Hit}>`;
@@ -459,12 +485,16 @@ const sheetKinds={
 };
 function IconSheet({s,m}) {
   const kinds=sheetKinds[m.page](s);
-  const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-kinds.length*kw)/2);
+  const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-kinds.length*kw)/2), watch=watchUI(s);
+  // On a watch the keys float as separate glass circles (32 px, 4 px apart)
+  // with no panel behind them.
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
-    <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
+    ${watch?html`<rect x=${sx} y=${sy} width=${sw} height=${sh} fill="transparent" data-popup-sheet="1"/>`:
+      html`<${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>`}
     ${kinds.map((kind,i)=>{
       const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
+        ${watch?html`<${Rect} x=${x+2} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:null}
         <${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>
       </${Hit}>`;
     })}
@@ -491,7 +521,9 @@ function List({s,m}) {
     if(y+h<=geo.top || y>=bottom)continue;
     const live=y>=geo.top && y+h<=bottom;
     const w=grid?geo.cell.width:160-2*g.contentX;
-    const selected=i===m.checked,focus=i===m.cursor;
+    // A watch shows no resting focus: the glass focus key appears only while
+    // the list is driven by keys; the chosen item is the accent check.
+    const selected=i===m.checked,focus=i===m.cursor && (keyed || !watchUI(s));
     const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
@@ -509,10 +541,10 @@ function List({s,m}) {
       const width=x+visual-tx-(selected||trash?22:metrics.textInset);
       const color=focus?tone.accent:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-        ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
+        ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h} watch=${watchUI(s)}/>`:watchUI(s)?html`<${Platter} x=${x} y=${y} w=${visual} h=${h} inset=${0}/>`:null}
         ${thumb}
         <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
-        ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)}/>`:null}
+        ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)} watch=${watchUI(s)}/>`:null}
         ${trash?html`<${Icon} kind="trash" x=${x+visual-20} y=${y+Math.round(h/2)-6} mono=${true} color=${tone.danger} data-delete-face=${installedFaces(s)[i].id}/>`:null}
       </${Hit}>`;
     }
@@ -587,7 +619,7 @@ function PhotoView({s,m}) {
 // when it deletes). A tap outside the sheet cancels.
 export const confirmSheet={x:10,y:22,w:140,h:84,r:10};
 function ConfirmPopup({s,m}) {
-  const layer=s.stack.at(-1), kind=confirmKinds[layer.key];
+  const layer=s.stack.at(-1), kind=confirmKinds[layer.key], watch=watchUI(s);
   const {x,y,w,h,r}=confirmSheet, pad=6, bh=32, by=y+h-pad-bh, bw=Math.floor((w-3*pad)/2);
   const message=say(s,kind.text), room=w-16;
   const lines=textWidth(message)<=room?[message]:splitLabel(message,room).slice(0,2);
@@ -599,12 +631,17 @@ function ConfirmPopup({s,m}) {
     const ink=textWidth(label)<=bw-8?html`<${Text} x=${cx} y=${by+21} value=${label} fill=${color} anchor="middle"/>`:
       textWidth(label,'small')<=bw-8?html`<${Text} x=${cx} y=${by+20} value=${label} fill=${color} anchor="middle" size="small"/>`:
       html`<${LineFrames} x=${bx+4} y=${by+20} value=${label} color=${color} width=${bw-8} elapsed=${s.now-s.lastTouch} markY=${by+bh-4}/>`;
-    return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${bx} y=${by} w=${bw} h=${bh}>
-      <${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${tone.surface} r=${metrics.pill} data-confirm-button=${i?'action':'cancel'}/>${ink}</${Hit}>`;
+    // On a watch both keys are capsules: Cancel a flat platter, the action
+    // the one glass key, so the eye lands on it.
+    const face=watch?html`<${Rect} x=${bx+1} y=${by+1} w=${bw-2} h=${bh-2} fill=${i?tone.raised:tone.surface} r=${Math.round((bh-2)/2)} data-confirm-button=${i?'action':'cancel'}/>`:
+      html`<${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${tone.surface} r=${metrics.pill} data-confirm-button=${i?'action':'cancel'}/>`;
+    return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${bx} y=${by} w=${bw} h=${bh}>${face}${ink}</${Hit}>`;
   };
-  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#000" fill-opacity=".45" data-popup-scrim="1"/>
+  // A watch alert takes the whole screen: black, the message, the two keys.
+  return html`<${Rect} x=${0} y=${0} w=${160} h=${128} fill="#000" fill-opacity=${watch?'1':'.45'} data-popup-scrim="1"/>
     <${Area} name="popup"><g data-popup-layer=${[x,y,w,h].join(' ')} data-confirm=${layer.key}>
-      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} fill-opacity=".94" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
+      ${watch?html`<rect x=${x} y=${y} width=${w} height=${h} fill="transparent" data-popup-sheet="1"/>`:
+        html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} fill-opacity=".94" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>`}
       <g data-confirm-message=${kind.text}>${text}</g>
       ${button(0,x+pad)}${button(1,x+2*pad+bw)}
     </g></${Area}>`;
@@ -617,14 +654,16 @@ function ConfirmPopup({s,m}) {
 const Part=({i,j,x,y,w,h,label,children})=>html`<${Hit} attrs=${label?{'data-screen-command':'part:'+i+':'+j,'aria-label':label}:{'data-screen-command':'part:'+i+':'+j}} x=${x} y=${y} w=${w} h=${h}>${children}</${Hit}>`;
 // Segmented control: one track, the chosen option a solid accent pill.
 function Segments({s,i,x,y,w,h,options,active,labelOf}) {
-  const n=options.length, cw=Math.floor((w-(n-1)*2)/n);
-  return html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.radius}/>
+  const n=options.length, cw=Math.floor((w-(n-1)*2)/n), watch=watchUI(s);
+  // Watch: a flat platter track, the chosen option a glass pill in the accent.
+  const ink=on=>on?(watch?tone.accent:tone.ink):tone.text;
+  return html`${watch?html`<${Platter} x=${x} y=${y} w=${w} h=${h} inset=${0}/>`:html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${metrics.radius}/>`}
     ${options.map((option,j)=>{
       const on=j===active, cx=x+j*(cw+2), label=labelOf(option);
       return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${cw} h=${h}>
-        ${on?html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`:null}
-        ${textWidth(label)<=cw-10?html`<${Text} x=${cx+Math.round(cw/2)} y=${y+Math.round(h/2)+5} value=${label} fill=${on?tone.ink:tone.text} anchor="middle"/>`:
-          html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${on?tone.ink:tone.text} width=${cw-10} elapsed=${s.now-s.lastTouch} height=${h}/>`}
+        ${on?(watch?html`<${Rect} x=${cx+3} y=${y+4} w=${cw-6} h=${h-8} fill=${tone.focus} r=${Math.round((h-8)/2)}/>`:html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`):null}
+        ${textWidth(label)<=cw-10?html`<${Text} x=${cx+Math.round(cw/2)} y=${y+Math.round(h/2)+5} value=${label} fill=${ink(on)} anchor="middle"/>`:
+          html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${ink(on)} width=${cw-10} elapsed=${s.now-s.lastTouch} height=${h}/>`}
       </${Part}>`;
     })}`;
 }
@@ -635,11 +674,14 @@ function PresetChips({s,c,i,top}) {
   return c.options.map((option,j)=>{
     const row=Math.floor(j/2), last=j===c.options.length-1 && j%2===0;
     const cx=last?x:x+(j%2)*(cw+gap), w=last?W:cw, y=top+row*(h+gap), on=j===c.index;
-    const label=c.raw && !presets.includes(option)?option:say(s,option);
+    const label=c.raw && !presets.includes(option)?option:say(s,option), watch=watchUI(s);
+    // Watch: flat platters 4 px apart, the chosen preset the glass key.
+    const ink=on?(watch?tone.accent:tone.ink):tone.text;
     return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${w} h=${h} label=${label}>
-      <${Rect} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.accent:tone.surface} r=${metrics.radius} data-preset=${on?'on':'off'}/>
-      ${textWidth(label)<=w-12?html`<${Text} x=${cx+Math.round(w/2)} y=${y+21} value=${label} fill=${on?tone.ink:tone.text} anchor="middle"/>`:
-        html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${on?tone.ink:tone.text} width=${w-12} elapsed=${s.now-s.lastTouch} height=${h}/>`}
+      ${watch?html`<${Platter} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.focus:tone.surface} data-preset=${on?'on':'off'}/>`:
+        html`<${Rect} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.accent:tone.surface} r=${metrics.radius} data-preset=${on?'on':'off'}/>`}
+      ${textWidth(label)<=w-12?html`<${Text} x=${cx+Math.round(w/2)} y=${y+21} value=${label} fill=${ink} anchor="middle"/>`:
+        html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${ink} width=${w-12} elapsed=${s.now-s.lastTouch} height=${h}/>`}
     </${Part}>`;
   });
 }
@@ -656,7 +698,7 @@ function Breadcrumb({s,title}) {
     if(pw+13+tw<=room)return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
       <${Text} x=${x} y=${17} value=${parent} fill=${tone.muted} size=${size}/>
       <${Icon} kind="chevron" x=${x+pw-1} y=${iconYFor('chevron',textInk(title,17,size))}/>
-      <${Text} x=${x+pw+13} y=${17} value=${title} fill=${tone.text} size=${size}/></g>`;
+      <${Text} x=${x+pw+13} y=${17} value=${title} fill=${watchUI(s)?tone.accent:tone.text} size=${size}/></g>`;
   }
   return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
     <${Icon} kind="gear" x=${x-2} y=${iconYFor('gear',textInk(title,17))}/><${Icon} kind="chevron" x=${x+11} y=${iconYFor('chevron',textInk(title,17))}/>
@@ -671,7 +713,7 @@ function SettingsPanel({s,m}) {
   // Colour and effect keys share one 4 × 2 grid across the full width.
   const keyX=j=>x+Math.round((j%4)*W/4), keyW=j=>x+Math.round((j%4+1)*W/4)-keyX(j);
   const title=say(s,settingGroups[s.settingsGroup]);
-  const dynamic=m.controls.some(c=>c.kind==='effects' && c.on);
+  const dynamic=m.controls.some(c=>c.kind==='effects' && c.on), watch=watchUI(s);
   let y=top;
   const rows=m.controls.map((c,i)=>{
     switch(c.kind){
@@ -688,8 +730,10 @@ function SettingsPanel({s,m}) {
         return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.colors.map((color,j)=>{
           const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=j===c.index, cx=kx+Math.round(kw/2);
           return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,c.options[j])}>
-            <${Rect} x=${cx-8} y=${ky+7} w=${16} h=${14} fill=${color} r=${3} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
-            ${on?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
+            ${watch?html`<${Rect} x=${cx-7} y=${ky+9} w=${14} h=${14} fill=${color} r=${7} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
+              ${on?html`<rect x=${cx-9.5} y=${ky+6.5} width=${19} height=${19} rx="9.5" fill="none" stroke=${tone.text} data-swatch-ring="1"/>`:null}`:
+            html`<${Rect} x=${cx-8} y=${ky+7} w=${16} h=${14} fill=${color} r=${3} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
+            ${on?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}`}
           </${Part}>`;
         })}</g>`;
       }
@@ -701,8 +745,9 @@ function SettingsPanel({s,m}) {
         return html`<g data-row-kind="effects" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
           const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=c.on && j===c.index, cx=kx+Math.round(kw/2);
           return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
+            ${watch && on?html`<${Rect} x=${cx-12} y=${ky+1} w=${24} h=${24} fill=${tone.raised} r=${12} data-glass-key="effect"/>`:null}
             <${Icon} kind=${c.icons[j]} x=${cx-8} y=${ky+5} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
-            ${on?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
+            ${on && !watch?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
           </${Part}>`;
         })}</g>`;
       }
@@ -861,7 +906,7 @@ function GlassDefs() {
   return html`<defs data-glass-defs="1">${glassStops('bt-glass',glass.surface)}${glassStops('bt-glass-raised',glass.raised)}${glassStops('bt-glass-focus',glass.focus)}
     <linearGradient id="bt-glass-rim" x1="0" y1="0" x2="0" y2="1">${glass.rim.map(([at,a])=>html`<stop offset=${at} stop-color="#ffffff" stop-opacity=${a}/>`)}</linearGradient></defs>`;
 }
-const glassVars=theme=>['--lcd-bg:'+glass.bg,'--lcd-surface:url(#bt-glass)','--lcd-raised:url(#bt-glass-raised)','--lcd-selection:url(#bt-glass-focus)',
+const glassVars=theme=>['--lcd-bg:'+glass.bg,'--lcd-surface:'+(theme.watch?glass.platter:'url(#bt-glass)'),'--lcd-raised:url(#bt-glass-raised)','--lcd-selection:url(#bt-glass-focus)',
   '--lcd-rim:url(#bt-glass-rim)','--lcd-line:'+glass.line,'--lcd-ink:'+(theme.ink ?? '#000000')];
 function Screen({s,progress,sketch}) {
   const m=menu(s);
