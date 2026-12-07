@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Save draft",
   "savedDrafts": "Local drafts",
   "wheel": "You can also turn a knob with the mouse wheel.",
-  "shortPower": "Press briefly to wake.",
+  "shortPower": "A short press turns the screen off or on; hold in standby to start.",
   "portrait": "Hold the phone upright."
 }

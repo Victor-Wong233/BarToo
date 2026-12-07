@@ -218,7 +218,10 @@ async function gestures(page, cdp) {
   const box = await power.boundingBox()
   await press(page, cdp, [{x:box.x+box.width/2,y:box.y+box.height/2}], spec.behavior.powerHoldMs + 220)
   await state(page, {standby:true})
+  // In standby a tap does nothing; holding power again starts the device.
   await power.tap()
+  await state(page, {standby:true})
+  await press(page, cdp, [{x:box.x+box.width/2,y:box.y+box.height/2}], spec.behavior.powerHoldMs + 220)
   await state(page, {standby:false})
 }
 

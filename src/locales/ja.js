@@ -91,6 +91,6 @@ export default {
   "saveDraft": "下書きを保存",
   "savedDrafts": "ローカルの下書き",
   "wheel": "マウスホイールでも調整できます。",
-  "shortPower": "短押しで起動します。",
+  "shortPower": "短押しで画面を消灯・点灯。スタンバイ中は長押しで起動。",
   "portrait": "スマホは縦向きで操作します。"
 }

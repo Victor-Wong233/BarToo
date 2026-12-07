@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Spara utkast",
   "savedDrafts": "Lokala utkast",
   "wheel": "Du kan även vrida reglagen med mushjulet.",
-  "shortPower": "Tryck kort för att väcka.",
+  "shortPower": "Ett kort tryck släcker eller tänder skärmen; håll in i viloläge för att starta.",
   "portrait": "Håll mobilen stående."
 }

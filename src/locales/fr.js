@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Enregistrer le brouillon",
   "savedDrafts": "Brouillons locaux",
   "wheel": "La molette de la souris permet aussi de régler les boutons.",
-  "shortPower": "Appuyez brièvement pour réveiller l’appareil.",
+  "shortPower": "Un appui bref éteint ou rallume l'écran ; maintenez en veille pour démarrer.",
   "portrait": "Tenez le téléphone à la verticale."
 }

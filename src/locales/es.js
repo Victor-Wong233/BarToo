@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Guardar borrador",
   "savedDrafts": "Borradores locales",
   "wheel": "También puedes girar el mando con la rueda del ratón.",
-  "shortPower": "Pulsa brevemente para activar el equipo.",
+  "shortPower": "Una pulsación breve apaga o enciende la pantalla; mantén pulsado en reposo para arrancar.",
   "portrait": "Sujeta el teléfono en vertical."
 }

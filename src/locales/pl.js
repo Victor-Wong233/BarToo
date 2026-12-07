@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Zapisz szkic",
   "savedDrafts": "Szkice lokalne",
   "wheel": "Pokrętło można regulować także kółkiem myszy.",
-  "shortPower": "Naciśnij krótko, aby wybudzić.",
+  "shortPower": "Krótkie naciśnięcie wyłącza lub włącza ekran; w czuwaniu przytrzymaj, aby uruchomić.",
   "portrait": "Trzymaj telefon pionowo."
 }

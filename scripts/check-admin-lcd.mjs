@@ -128,7 +128,12 @@ export async function checkAdminLcd(page, base, spec) {
     await scenePanel.getByRole('button', {name:/电源长按/}).click()
     await admin.waitForFunction(()=>document.querySelector('.adm-preview output').textContent==='待机',
       null, {timeout:candidate.behavior.powerHoldMs + 2000})
+    // In standby a short press does nothing; a second hold starts the device.
     await scenePanel.getByRole('button', {name:'电源短按'}).click()
+    assert.equal(await admin.locator('.adm-preview output').textContent(), '待机')
+    await scenePanel.getByRole('button', {name:/电源长按/}).click()
+    await admin.waitForFunction(()=>document.querySelector('.adm-preview output').textContent!=='待机',
+      null, {timeout:candidate.behavior.powerHoldMs + 2000})
     assert(!await picker.isDisabled())
     assert(!((await caption.textContent()).includes('待机')))
     assert.equal(await studio.locator('select[data-region]').inputValue(), 'lyrics-enabled')

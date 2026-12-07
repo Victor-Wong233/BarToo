@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Simpan draf",
   "savedDrafts": "Draf lokal",
   "wheel": "Roda tetikus juga dapat memutar kenop.",
-  "shortPower": "Tekan sebentar untuk membangunkan.",
+  "shortPower": "Tekan singkat untuk mematikan atau menyalakan layar; tahan saat siaga untuk menyalakan.",
   "portrait": "Pegang ponsel secara tegak."
 }

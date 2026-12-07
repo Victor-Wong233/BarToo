@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Gem kladde",
   "savedDrafts": "Lokale kladder",
   "wheel": "Du kan også dreje knapperne med musehjulet.",
-  "shortPower": "Tryk kort for at vække.",
+  "shortPower": "Tryk kort for at slukke eller tænde skærmen; hold inde i standby for at starte.",
   "portrait": "Hold telefonen lodret."
 }

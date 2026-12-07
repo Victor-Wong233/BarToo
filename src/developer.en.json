@@ -308,16 +308,16 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "8a6eaf87",
-    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, wrapping round (an up swipe from System returns to Sound effects), with a column of small grey carousel dots on the right showing the group; content keeps the same 7 px margin on both sides and the dots sit in the right margin. Each group has a left-aligned folder-style path title at the top, such as \"Settings > RGB lighting\": the parent, Settings, in grey, a fine chevron, and the group name in white, so the place is clear at first glance. Where a language's path does not fit it first uses the 10 px strike, then shows the parent as the settings gear icon. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then a hue slider and a brightness slider when static, or eight effect icon keys (4 × 2 grid) when dynamic. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
+    "sourceHash": "e3de1d79",
+    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, wrapping round (an up swipe from System returns to Sound effects), with a column of small grey carousel dots on the right showing the group; content keeps the same 7 px margin on both sides and the dots sit in the right margin. Each group has a left-aligned folder-style path title at the top, such as \"Settings > RGB lighting\": the parent, Settings, in grey, a fine chevron, and the group name in white, so the place is clear at first glance. Where a language's path does not fit it first uses the 10 px strike, then shows the parent as the settings gear icon. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then eight colour chips when static or eight effect icon keys when dynamic, both in the same 4 × 2 grid. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
   },
   "module.settings.check.1": {
     "sourceHash": "29e59f4e",
     "en": "Browse the three groups up and down; moving the focus applies nothing. Confirm that Settings has no brightness, screen-off, time, timer, volume, mute, light on/off or source. After a sub page or the second confirmation, back returns to the same group."
   },
   "module.settings.check.2": {
-    "sourceHash": "057e18d8",
-    "en": "In the RGB group operate static / dynamic, the hue and brightness sliders and the effects directly; turning the physical LIGHT knob keeps the strip, the brightness slider and the feedback in step."
+    "sourceHash": "3c0d8d89",
+    "en": "In the RGB group operate static / dynamic, the eight colour chips and the effects directly; turning the physical LIGHT knob keeps the strip brightness and the feedback in step."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
@@ -412,16 +412,16 @@
     "en": "Power and standby"
   },
   "control.power.description": {
-    "sourceHash": "ecbc39f1",
-    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press only shows a power icon at the top. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power restores the last content, and the ordinary knobs cannot wake it. In standby, holding power for about 1 s starts the device: the boot animation plays full screen first (8 s, the hardware's cold-start time, 250 frames of 32 ms, not skippable). Touch and keys do nothing while it plays; turning VOL changes the animation's pulse and the boot sound's volume in real time and mute silences it; the clock follows. The animation is drawn in front-end code as a 40 × 32 LED dot matrix in magenta, violet and cyan, showing a smart speaker starting up: the centre dot powers on and a scan line lights the rows, the matrix draws the device outline and checks the knobs, buttons and screen one by one, the driver rings pulse during a low-to-high calibration sweep, outer nodes send data into a central core as the network wakes, an aurora gathers into a line that opens into the Divoom wordmark (without the ® mark), a glint and a dot equaliser follow, and the dots switch off from the edges in to one last pixel. A row of progress dots along the top runs through the whole animation."
+    "sourceHash": "1fc0af58",
+    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press turns the screen off, another turns it back on, with music and the light strip unchanged. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power does nothing in standby, and the ordinary knobs cannot wake it. In standby, holding power for about 1 s starts the device: the boot animation plays full screen first (8 s, the hardware's cold-start time, 250 frames of 32 ms, not skippable). Touch and keys do nothing while it plays; turning VOL changes the animation's pulse and the boot sound's volume in real time and mute silences it; the clock follows. The animation is drawn in front-end code as a 40 × 32 LED dot matrix in magenta, violet and cyan, showing a smart speaker starting up: the centre dot powers on and a scan line lights the rows, the matrix draws the device outline and checks the knobs, buttons and screen one by one, the driver rings pulse during a low-to-high calibration sweep, outer nodes send data into a central core as the network wakes, an aurora gathers into a line that opens into the Divoom wordmark (without the ® mark), a glint and a dot equaliser follow, and the dots switch off from the edges in to one last pixel. A row of progress dots along the top runs through the whole animation."
   },
   "control.power.check.1": {
     "sourceHash": "554ce371",
     "en": "On the photo page hold power and release early: the top slider goes away. Hold to the threshold and check that all three outputs turn off."
   },
   "control.power.check.2": {
-    "sourceHash": "ffa8f92c",
-    "en": "In standby turn VOL and LIGHT: it stays in standby. A short press on power returns to the previous content. In standby hold power for about 1 s: check that the boot animation plays in full for 8 s, that touch does nothing meanwhile, that turning VOL changes its pulse and volume, and that the clock follows."
+    "sourceHash": "e9c3d726",
+    "en": "While running, press power briefly: the screen goes off, and another short press lights it again with the music still playing. In standby turn VOL and LIGHT and press power briefly: it stays in standby. In standby hold power for about 1 s: check that the boot animation plays in full for 8 s, that touch does nothing meanwhile, that turning VOL changes its pulse and volume, and that the clock follows."
   },
   "overlay.feedback.title": {
     "sourceHash": "4691a287",
@@ -480,12 +480,12 @@
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "b3e10ee9",
-    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows two touch sliders, each with a full-row 146 × 32 px target: a hue slider on top (full-saturation colour wheel, default 345° esports red) and a brightness slider below (the chosen colour from dark to bright, sharing its value with the LIGHT knob). Pressing jumps to that position and the thumb follows the finger; the track is 10 px tall with rounded ends, the thumb is a thick white ring filled with the chosen colour, and no text or value is shown. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off uses a short press of the LIGHT knob; brightness can be set with the LIGHT knob or the brightness slider. Slider and effect changes apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
+    "sourceHash": "58d85c6e",
+    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows eight colour chips in two rows, in the same 4 × 2 grid as the dynamic effects: left to right, top to bottom, the seven standard rainbow colours as the strip really shows them, red, orange, yellow, green, cyan, blue and violet, and pure white last. Each chip is a small 16 × 14 px rounded block (the whole cell stays the target) with no text; the current colour has a short accent bar under it, marked the same way as the dynamic effects, and red is the default. There are no sliders, so nothing fights the left / right module swipe. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off uses a short press of the LIGHT knob; brightness is set with the LIGHT knob. Colour and effect choices apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "b9d35357",
-    "en": "In static mode tap and drag the hue and brightness sliders; confirm the thumb follows the finger, no text appears, and the strip colour and brightness update together."
+    "sourceHash": "dedb053e",
+    "en": "In static mode tap each of the eight colour chips: confirm the order red, orange, yellow, green, cyan, blue, violet, white, that the current chip has a short accent bar under it and no text, and that the strip colour updates; left and right swipes still only switch modules."
   },
   "settings.rgb.check.2": {
     "sourceHash": "7518edb9",
@@ -704,8 +704,8 @@
     "en": "Manual wake page depth, music and lighting are under review. Scheduled wake lights only the screen, with strip off and music paused. Its landing page remains open."
   },
   "review.wake-memory.check.1": {
-    "sourceHash": "5e5884e7",
-    "en": "Enter standby from a submenu with music and strip on. Wake manually and record page, strip and playback for review."
+    "sourceHash": "ca251abc",
+    "en": "Enter standby from a submenu with music and strip on. Hold power to start the device and record the page after the boot animation, the strip and playback for review."
   },
   "review.wake-memory.check.2": {
     "sourceHash": "31364996",
@@ -1176,12 +1176,12 @@
     "en": "RGB lighting"
   },
   "path.modules.settings.rgb.static": {
-    "sourceHash": "a7c0c54e",
-    "en": "Choose static → drag the hue and brightness sliders"
+    "sourceHash": "bf78804f",
+    "en": "Choose static → tap the eight colour chips"
   },
   "path.modules.settings.rgb.static.result": {
-    "sourceHash": "2c71cb70",
-    "en": "Thumb follows the finger; strip colour and brightness in step"
+    "sourceHash": "7adb372a",
+    "en": "The current chip shows an accent bar; strip colour in step"
   },
   "path.modules.settings.rgb.dynamic": {
     "sourceHash": "3965a280",
@@ -1568,12 +1568,12 @@
     "en": "Stay in standby with the screen dark"
   },
   "path.power.standby.manual": {
-    "sourceHash": "a017df08",
-    "en": "Briefly press Power"
+    "sourceHash": "d4856f2a",
+    "en": "Hold Power"
   },
   "path.power.standby.manual.result": {
-    "sourceHash": "ca0b3b65",
-    "en": "Wake manually and return to the previous content"
+    "sourceHash": "32eb678f",
+    "en": "8 s boot animation, then the clock"
   },
   "path.power.standby.manual.return-page": {
     "sourceHash": "f1018595",

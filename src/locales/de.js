@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Entwurf speichern",
   "savedDrafts": "Lokale Entwürfe",
   "wheel": "Die Regler lassen sich auch mit dem Mausrad verstellen.",
-  "shortPower": "Zum Aufwecken kurz drücken.",
+  "shortPower": "Kurz drücken schaltet den Bildschirm aus oder ein; im Standby gedrückt halten zum Starten.",
   "portrait": "Das Handy hochkant halten."
 }

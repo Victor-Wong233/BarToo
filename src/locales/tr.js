@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Taslağı kaydet",
   "savedDrafts": "Yerel taslaklar",
   "wheel": "Düğmeyi fare tekerleğiyle de çevirebilirsiniz.",
-  "shortPower": "Uyandırmak için kısa basın.",
+  "shortPower": "Kısa basış ekranı kapatır veya açar; bekleme modunda başlatmak için basılı tutun.",
   "portrait": "Telefonu dik tutun."
 }

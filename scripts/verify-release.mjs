@@ -44,7 +44,7 @@ const coverageByStep = {
     { ids: ['nav.modules'], check: '依据导图核对含歌词与基础配置一级菜单顺序和边界。' },
     { ids: ['nav.quick', 'module.photos'], check: '进入快捷层暂停轮播，验证暂停状态。选择相簿后手动翻页，验证自动翻页重新计时。' },
     { ids: ['control.volume', 'control.light', 'overlay.feedback'], check: '检查调节范围、解除静音、灯带切换、显示亮度独立、最后一次调节的反馈及其超时。' },
-    { ids: ['control.power', 'screen.sleep'], check: '运行短按、长按待机、待机旋钮无效、短按唤醒，以及夜间场景的首触行为。' },
+    { ids: ['control.power', 'screen.sleep'], check: '运行短按熄屏与亮屏、长按待机、待机旋钮无效、待机短按无效、长按开机播开机动画，以及夜间场景的首触行为。' },
     { ids: ['settings.sound', 'settings.rgb'], check: '预设列表与导图一致，滚动保持预设，点选应用。动态灯效可以调整速度。' },
     { ids: ['settings.connection', 'control.source', 'control.next', 'media.session'], check: '模拟蓝牙配对、切换音源、下一首、断开后的媒体指令。' },
     { ids: ['module.clock', 'module.pixel', 'module.lyrics'], check: '表盘切换后记忆、两种像素分类分别记忆作品、歌词主题切换保留曲目。' },
@@ -173,10 +173,13 @@ function checkModel() {
   assert.equal(act('volume', -1000).volume, model.rangeMin)
   assert.equal(act('light', 1000).light, model.rangeMax)
   assert.equal(act('light', -1000).light, model.rangeMin)
-  assert.equal(act('powerShort').standby, false)
+  assert.equal(act('powerShort').screenOff, true)
+  assert.equal(act('powerShort').screenOff, false)
   assert.equal(act('powerHold').standby, true)
   assert.equal(act('volume', 4).volume, model.rangeMin)
-  assert.equal(act('powerShort').standby, false)
+  assert.equal(act('powerShort').standby, true)
+  assert.equal(act('powerHold').standby, false)
+  act('tick', m.getState().bootAt + 8000)
   act('scenario', 'bluetooth')
   const missing = m.getState().trackIndex
   assert.equal(act('next').trackIndex, missing)
@@ -300,8 +303,8 @@ function checkScheduledPower(now) {
     const due = m.getState().now + minutes * 60000
     assert.equal(m.dispatch('tick', due - 1).standby, false)
     assert.equal(m.dispatch('tick', due).standby, true)
-    m.dispatch('powerShort')
-    assert.equal(m.dispatch('tick', due + 1000).standby, false, 'Single-use timer fired twice')
+    m.dispatch('powerHold')
+    assert.equal(m.dispatch('tick', due + 9000).standby, false, 'Single-use timer fired twice')
   }
 }
 
@@ -510,8 +513,15 @@ try {
     await new Promise(ok => setTimeout(ok, spec.behavior.powerHoldMs + 150))
     await page.mouse.up()
     await deviceIs('data-standby', true)
+    // In standby a short press does nothing; a hold starts the device again.
     await power.click()
+    await deviceIs('data-standby', true)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await new Promise(ok => setTimeout(ok, spec.behavior.powerHoldMs + 150))
+    await page.mouse.up()
     await deviceIs('data-standby', false)
+    await new Promise(ok => setTimeout(ok, 8200)) // the boot animation
   })
   await runStep(3, async () => {
     const mobileCheck = await promisify(execFile)(process.execPath,

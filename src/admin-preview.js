@@ -70,7 +70,7 @@ export function lcdPreview(spec, initial = 'clock') {
     transport.disabled = !canControlPlayback(state)
     const action = localizeDevice(externalPlaybackAction(state),adminLocale())
     if (transport.textContent !== action) transport.textContent = action
-    powerHold.disabled = state.standby || powerProgress !== null
+    powerHold.disabled = powerProgress !== null
     const playback = state.standby ? t('音频关闭') : state.muted ? t('已静音') : state.playing ? t('播放中') : t('已暂停')
     const song = !state.standby && available(state) && state.metadataAvailable ? ' · ' + trackName(state) : ''
     const mediaStatus = localizeDevice(sourceName(state),adminLocale()) + ' · ' + playback + song
