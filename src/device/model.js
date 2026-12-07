@@ -85,15 +85,17 @@ export const presets = ['Original', 'Hi-Fi', 'Outdoor', 'Retro', 'Gaming'];
 // physical controls, the watch face settings or the app.
 export const settingGroups = ['音效', 'RGB 灯光', '系统'];
 export const settingKeys = ['sound', 'rgb', 'system'];
-// Esports RGB recommendations: saturated neon hues that read on a desk strip.
-// Static light colour: any hue on the full-saturation wheel, picked on a hue
-// slider; the brightness slider under it sets the strip level (same value as
-// the LIGHT knob). Default 345°, a neon esports red.
+// Static light colour: eight keys in the same 4 × 2 grid as the dynamic
+// effects (no sliders, which fought the left / right module swipe): the seven
+// rainbow colours as the strip really shows them, then pure white. The LIGHT
+// knob sets the level. Default red.
+export const lightColors=['#ff0000','#ff8000','#ffff00','#00ff00','#00ffff','#0000ff','#8000ff','#ffffff'];
+export const lightColorNames=['红','橙','黄','绿','青','蓝','紫','白'];
 export const hueColor=h=>{
   const f=n=>{const k=(n+h/60)%6;return Math.round(255*(1-Math.max(0,Math.min(k,4-k,1))));};
   return '#'+[f(5),f(3),f(1)].map(v=>v.toString(16).padStart(2,'0')).join('');
 };
-export const lampColor=s=>hueColor(s.hue);
+export const lampColor=s=>lightColors[s.lightColor] ?? lightColors[0];
 const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
 const trackNames = ['夜航', '窗边', '归途'];
 const clamp = (n, min=0, max=100) => Math.min(max, Math.max(min, n));
@@ -112,7 +114,7 @@ const newTimer = (hour) => ({ enabled:false, hour, minute:0, days:[0,1,2,3,4,5,6
 function makeState(now) {
   return {
     now, bootAt:null, region:'lyrics-enabled', module:'clock', standby:false, screenOff:false, volume:32, muted:false,
-    light:50, lightOn:true, hue:345, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
+    light:50, lightOn:true, lightColor:0, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
     usbReady:true, playing:true, hasLyrics:true, metadataAvailable:true, pendingTrack:null, trackIndex:0, progress:0, mediaRemainder:0,
     setupComplete:true, locale:'zh-Hans',faceId:'digital',clockFace:0, temperatureUnit:'C',
     album:allAlbum, photoIndex:0, photoPaused:false, photoAt:now, browseAlbum:allAlbum, library:[...photoIds], albumSets:albumSets.map(a=>[...a]), removedFaces:[],
@@ -229,8 +231,7 @@ export function settingsPanel(s, group=s.settingsGroup) {
     }
     case 'rgb': return [
       {kind:'segment',label:'模式',options:['静态','动态'],index:s.lightMode?1:0},
-      {kind:'hue',label:'色相',value:s.hue},
-      {kind:'brightness',label:'亮度',value:s.light},
+      {kind:'swatches',label:'颜色',options:lightColorNames,colors:lightColors,index:s.lightColor},
       {kind:'effects',label:'灯效',options:effects,icons:effectIcons,index:Math.max(0,s.lightEffect-1),on:Boolean(s.lightMode)}];
     case 'system': return [
       {kind:'link',label:'语言'},
@@ -480,19 +481,6 @@ export class DeviceModel {
     if(key==='volume')s.muted=false;
     if(key==='light')s.lightOn=true;
   }
-  // Settings sliders follow the finger: `ratio` is the thumb position 0–1 on
-  // the track of row `row` (hue or brightness in the RGB group).
-  slide({row,ratio}={}) {
-    const s=this.state, c=s.module==='settings' && !s.stack.length?settingsPanel(s)[row]:null;
-    if(!c || !Number.isFinite(ratio))return;
-    const r=Math.min(1,Math.max(0,ratio));
-    s.settingsCursor=row;s.lightOn=true;
-    if(c.kind==='hue')s.hue=Math.round(r*359);
-    if(c.kind==='brightness'){
-      const low=this.rules.model?.rangeMin ?? 0, high=this.rules.model?.rangeMax ?? 100;
-      s.light=Math.round(low+r*(high-low));
-    }
-  }
   panelAction(i,part) {
     const s=this.state, controls=settingsPanel(s), c=controls[i];
     if(!c)return;
@@ -509,7 +497,10 @@ export class DeviceModel {
         s.lightMode=dynamic?(s.lightEffect||1):0;s.lightOn=true;return;
       }
       // Picking an effect turns dynamic mode on with that effect.
-      case 'rgb:3':
+      case 'rgb:1':
+        if(part!==undefined && part<lightColors.length){s.lightColor=part;s.lightMode=0;s.lightOn=true;}
+        return;
+      case 'rgb:2':
         if(part!==undefined && part<effects.length){s.lightMode=s.lightEffect=part+1;s.lightOn=true;}
         return;
       case 'system:0': return this.open('language');
@@ -642,9 +633,11 @@ export class DeviceModel {
         if(s.lyricMixed)s.lyricTheme=cycle(s.lyricTheme+1,themes.length);
         this.note(type==='next'?'下一首':'上一首','track',type);
         s.hasLyrics=false;s.pendingTrack=s.metadataAvailable?{at:s.now+440,action:s.overlay}:null;return;
-      case 'powerShort':if(booting(s))return;if(s.standby)return this.power(false);return this.note('按住约 '+holdSeconds(this.rules)+' 秒待机','power');
+      // A short press turns the screen off or back on; the device keeps
+      // playing. In standby it does nothing: only a hold starts the device.
+      case 'powerShort':if(booting(s)||s.standby)return;s.screenOff=!s.screenOff;s.overlay=null;s.lastTouch=s.now;return;
       // Holding power in standby starts the device: the boot animation plays
-      // first, then the clock. A short press still wakes it at once.
+      // first, then the clock. Holding it while on goes to standby.
       case 'powerHold':if(s.standby){this.power(false);s.bootAt=s.now;return;}if(booting(s))return;return this.power(true);
     }
   }
@@ -737,7 +730,6 @@ export class DeviceModel {
       else if(type==='select' && !s.screenOff)this.select(value);
       else if(type==='command' && !s.screenOff)this.command(value);
       else if(type==='scroll' && !s.screenOff)this.scrollList(Number(value));
-      else if(type==='slider' && !s.screenOff)this.slide(value);
       else this.hardware(type,value);
     }
     if(photoMenuWasOpen && this.state.module==='photo' && !this.state.stack.length)this.state.photoAt=this.state.now;

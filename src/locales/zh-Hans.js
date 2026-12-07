@@ -91,6 +91,6 @@ export default {
   "saveDraft": "保存草稿",
   "savedDrafts": "本地修改草稿",
   "wheel": "鼠标滚轮也可调节旋钮。",
-  "shortPower": "短按唤醒。",
+  "shortPower": "短按熄屏或亮屏；待机时长按开机。",
   "portrait": "请竖屏操作。"
 }

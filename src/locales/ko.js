@@ -91,6 +91,6 @@ export default {
   "saveDraft": "초안 저장",
   "savedDrafts": "로컬 초안",
   "wheel": "마우스 휠로도 다이얼을 조절할 수 있습니다.",
-  "shortPower": "짧게 누르면 깨어납니다.",
+  "shortPower": "짧게 누르면 화면 끄기/켜기, 대기 중에는 길게 눌러 켜기.",
   "portrait": "휴대폰을 세로로 잡으세요."
 }

@@ -642,32 +642,6 @@ function PresetChips({s,c,i,top}) {
     </${Part}>`;
   });
 }
-// Touch sliders for small screens: the whole 32 px row is the target and the
-// thumb follows the finger (lcd index.js reads `data-slider-track`, the
-// track's first x and its length, to turn a touch into a 0–1 ratio). A 10 px
-// track drawn in 2 px steps (whole pixels, no blur) with rounded ends: the hue
-// wheel, or the chosen hue from dim to full for brightness. The thumb is a
-// thick white ring filled with the colour under it, so the pick stays visible
-// on any part of the track. No labels or numbers.
-function Slider({s,c,i,x,y,w,h}) {
-  const R=8, x0=x+R+1, len=w-2*R-2, cy=y+Math.round(h/2), hue=c.kind==='hue', T=10;
-  const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
-  const ratio=hue?c.value/359:(c.value-low)/Math.max(1,high-low);
-  const colorAt=t=>hue?hueColor(Math.round(t*359)):mix(tone.bg,hueColor(s.hue),0.12+0.88*t);
-  const segments=[];
-  for(let k=0;k<len;k+=2){
-    // Round the ends: the outer two steps lose a pixel or two top and bottom.
-    const edge=Math.min(k,len-2-k), inset=edge<2?2:edge<4?1:0;
-    segments.push(html`<${Rect} x=${x0+k} y=${cy-T/2+inset} w=${2} h=${T-2*inset} fill=${colorAt(k/(len-2))}/>`);
-  }
-  const tx=x0+Math.round(ratio*(len-1)), pick=colorAt(Math.max(0,Math.min(1,ratio)));
-  return html`<${Hit} attrs=${{'data-screen-command':'slider:'+i,'data-slider':c.kind,'data-slider-track':x0+' '+len,'aria-label':say(s,c.label)}} x=${x} y=${y} w=${w} h=${h}>
-    <g data-slider-value=${String(c.value)}>${segments}</g>
-    <circle cx=${tx} cy=${cy} r=${R+1} fill=${tone.bg}/>
-    <circle cx=${tx} cy=${cy} r=${R} fill=${tone.text}/>
-    <circle cx=${tx} cy=${cy} r=${R-3} fill=${pick} data-slider-thumb=${hue?hueColor(c.value):pick}/>
-  </${Hit}>`;
-}
 
 // Settings title: a left-aligned path like a folder, "Settings › RGB light":
 // the parent in grey, a fine chevron, the group name in white. A path too
@@ -688,8 +662,8 @@ function Breadcrumb({s,title}) {
 }
 // Settings groups: a title band (the group path, left-aligned) so each screen says
 // what it is at a glance, then the controls from y 26. The RGB group shows the
-// controls that belong to its mode: a hue slider and a brightness slider when
-// static, a 4 × 2 grid of eight effect icons when dynamic.
+// controls that belong to its mode: a 4 × 2 grid of eight colour chips when
+// static, the same grid of eight effect icons when dynamic.
 function SettingsPanel({s,m}) {
   const R=metrics.panelRow, G=2, x=7, W=146, top=26;
   // Colour and effect keys share one 4 × 2 grid across the full width.
@@ -704,10 +678,18 @@ function SettingsPanel({s,m}) {
         const at=y;y+=R+6;
         return html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,c.label)}</desc><${Segments} s=${s} i=${i} x=${x} y=${at} w=${W} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/></g>`;
       }
-      case 'hue': case 'brightness': {
+      case 'swatches': {
         if(dynamic)return null;
-        const at=y;y+=R;
-        return html`<g data-row-kind=${c.kind} data-row=${i}><desc>${say(s,c.label)}</desc><${Slider} s=${s} c=${c} i=${i} x=${x} y=${at} w=${W} h=${R}/></g>`;
+        // Eight small colour chips in the effects grid. The chosen colour is
+        // marked like the active effect: a short accent bar under it.
+        const at=y;
+        return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.colors.map((color,j)=>{
+          const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=j===c.index, cx=kx+Math.round(kw/2);
+          return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,c.options[j])}>
+            <${Rect} x=${cx-8} y=${ky+7} w=${16} h=${14} fill=${color} r=${3} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
+            ${on?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
+          </${Part}>`;
+        })}</g>`;
       }
       case 'effects': {
         if(!dynamic)return null;

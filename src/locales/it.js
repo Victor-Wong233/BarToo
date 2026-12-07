@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Salva bozza",
   "savedDrafts": "Bozze locali",
   "wheel": "Puoi ruotare la manopola anche con la rotella del mouse.",
-  "shortPower": "Premi brevemente per riattivare.",
+  "shortPower": "Una pressione breve spegne o riaccende lo schermo; tieni premuto in standby per avviare.",
   "portrait": "Tieni il telefono in verticale."
 }

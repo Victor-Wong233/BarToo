@@ -76,10 +76,16 @@ try {
   assert.equal(await stripOpacity(), originalOpacity)
   assert.equal(await media.textContent(), '已暂停')
   await holdForStandby()
+  // A short press in standby does nothing; holding power starts the device.
   await power.click()
+  assert.equal(await root.getAttribute('data-standby'), 'true')
+  await power.hover()
+  await page.mouse.down()
+  try { await page.clock.runFor(1500); assert.equal(await root.getAttribute('data-standby'), 'false') }
+  finally { await page.mouse.up() }
   await checkDisplays(true)
   assert.equal(await stripOpacity(), originalOpacity, '手动唤醒应恢复之前开启的灯带')
   assert.equal(await media.textContent(), '已暂停')
   assert.deepEqual(errors, [])
-  console.log('PASS · 到点双屏亮、灯带熄灭、音乐暂停；短按 LIGHT 恢复原亮度，手动唤醒仍恢复灯带')
+  console.log('PASS · 到点双屏亮、灯带熄灭、音乐暂停；短按 LIGHT 恢复原亮度，长按开机仍恢复灯带')
 } finally { await browser.close() }

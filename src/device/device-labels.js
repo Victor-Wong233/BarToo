@@ -3,6 +3,15 @@
 export const languageColumns = ["en","zh-Hans","zh-Hant","ja","de","th","ru","ko","vi","fr","tr","es","pt","id","it","uk","sv","da","pl"];
 
 export const deviceLabels = {
+  "颜色": ["Colour", "颜色", "顏色", "色", "Farbe", "สี", "Цвет", "색상", "Màu", "Couleur", "Renk", "Color", "Cor", "Warna", "Colore", "Колір", "Färg", "Farve", "Kolor"],
+  "红": ["Red", "红", "紅", "赤", "Rot", "แดง", "Красный", "빨강", "Đỏ", "Rouge", "Kırmızı", "Rojo", "Vermelho", "Merah", "Rosso", "Червоний", "Röd", "Rød", "Czerwony"],
+  "橙": ["Orange", "橙", "橙", "オレンジ", "Orange", "ส้ม", "Оранжевый", "주황", "Cam", "Orange", "Turuncu", "Naranja", "Laranja", "Oranye", "Arancione", "Помаранчевий", "Orange", "Orange", "Pomarańczowy"],
+  "黄": ["Yellow", "黄", "黃", "黄", "Gelb", "เหลือง", "Жёлтый", "노랑", "Vàng", "Jaune", "Sarı", "Amarillo", "Amarelo", "Kuning", "Giallo", "Жовтий", "Gul", "Gul", "Żółty"],
+  "绿": ["Green", "绿", "綠", "緑", "Grün", "เขียว", "Зелёный", "초록", "Xanh lá", "Vert", "Yeşil", "Verde", "Verde", "Hijau", "Verde", "Зелений", "Grön", "Grøn", "Zielony"],
+  "青": ["Cyan", "青", "青", "シアン", "Cyan", "ฟ้า", "Голубой", "청록", "Lục lam", "Cyan", "Camgöbeği", "Cian", "Ciano", "Sian", "Ciano", "Блакитний", "Cyan", "Cyan", "Cyjan"],
+  "蓝": ["Blue", "蓝", "藍", "青", "Blau", "น้ำเงิน", "Синий", "파랑", "Xanh dương", "Bleu", "Mavi", "Azul", "Azul", "Biru", "Blu", "Синій", "Blå", "Blå", "Niebieski"],
+  "紫": ["Purple", "紫", "紫", "紫", "Violett", "ม่วง", "Фиолетовый", "보라", "Tím", "Violet", "Mor", "Morado", "Roxo", "Ungu", "Viola", "Фіолетовий", "Lila", "Lilla", "Fioletowy"],
+  "白": ["White", "白", "白", "白", "Weiß", "ขาว", "Белый", "흰색", "Trắng", "Blanc", "Beyaz", "Blanco", "Branco", "Putih", "Bianco", "Білий", "Vit", "Hvid", "Biały"],
   "混合效果": ["Mixed", "混合效果", "混合效果", "ミックス", "Gemischt", "ผสม", "Микс", "믹스", "Kết hợp", "Mixte", "Karışık", "Mixto", "Misto", "Campuran", "Misto", "Мікс", "Blandat", "Blandet", "Mieszany"],
   "溶解": ["Dissolve", "溶解", "溶解", "ディゾルブ", "Überblenden", "ละลาย", "Растворение", "디졸브", "Hòa tan", "Fondu", "Çözülme", "Disolver", "Dissolver", "Larut", "Dissolvenza", "Розчинення", "Upplösning", "Opløsning", "Przenikanie"],
   "推移": ["Push", "推移", "推移", "プッシュ", "Schieben", "ผลัก", "Сдвиг", "밀기", "Đẩy", "Pousser", "İtme", "Empujar", "Empurrar", "Dorong", "Spinta", "Зсув", "Skjut", "Skub", "Pchnięcie"],

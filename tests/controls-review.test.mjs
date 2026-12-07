@@ -42,7 +42,10 @@ test('从待机定时开机只亮屏，随后手动开灯按记忆亮度恢复',
 test('手动唤醒沿用灯带开关，运行中的设备到开机时刻保持原状', () => {
   const device = deviceWithMorningTimer()
   device.dispatch('powerHold')
-  const awake = device.dispatch('powerShort')
+  // In standby a short press does nothing; a hold boots the device.
+  assert.equal(device.dispatch('powerShort').standby, true)
+  device.dispatch('powerHold')
+  const awake = device.dispatch('tick', device.state.bootAt + 8000)
   assert.equal(awake.standby, false)
   assert.equal(awake.lightOn, true)
 

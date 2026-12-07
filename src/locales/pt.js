@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Guardar rascunho",
   "savedDrafts": "Rascunhos locais",
   "wheel": "Também pode ajustar o botão com a roda do rato.",
-  "shortPower": "Prima brevemente para ativar.",
+  "shortPower": "Um toque breve apaga ou acende o ecrã; mantenha premido em espera para arrancar.",
   "portrait": "Segure o telemóvel na vertical."
 }

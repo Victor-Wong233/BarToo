@@ -91,6 +91,6 @@ export default {
   "saveDraft": "Lưu bản nháp",
   "savedDrafts": "Bản nháp cục bộ",
   "wheel": "Bạn cũng có thể xoay núm bằng con lăn chuột.",
-  "shortPower": "Nhấn nhanh để đánh thức.",
+  "shortPower": "Nhấn nhanh để tắt hoặc bật màn hình; giữ khi chờ để khởi động.",
   "portrait": "Giữ điện thoại theo chiều dọc."
 }

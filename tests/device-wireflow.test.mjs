@@ -76,7 +76,8 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   const resumed = newDevice(d.getProfile())
   assert.equal(resumed.state.clockFace, 5)
   resumed.dispatch('powerHold')
-  resumed.dispatch('powerShort')
+  resumed.dispatch('powerHold')
+  resumed.dispatch('tick', resumed.state.bootAt + 8000)
   assert.equal(shown(resumed), 'clock')
   resumed.dispatch('module', 'settings')
   for (let i = 0; i < 2; i++) resumed.dispatch('gesture', 'up')
@@ -353,7 +354,7 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(shown(d), 'settings')
 })
 
-test('设置三组上下循环轮播、每组一屏操作；音效五项、RGB 静态色相/亮度滑条与动态灯效图标、系统列表', () => {
+test('设置三组上下循环轮播、每组一屏操作；音效五项、RGB 静态八色与动态灯效同一网格、系统列表', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'settings')
   const titles = []
@@ -371,21 +372,20 @@ test('设置三组上下循环轮播、每组一屏操作；音效五项、RGB �
   assert.equal(d.state.overlay.kind, 'module')
   d.dispatch('gesture', 'left')
   assert.equal(menu(d.state).title, 'RGB 灯光')
-  // Static: a hue slider and a brightness slider (the same level as the LIGHT knob).
-  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'hue', 'brightness', 'effects'])
-  assert.match(screenMarkup(d.state), /data-slider="hue"/)
-  assert.match(screenMarkup(d.state), /data-slider="brightness"/)
+  // Static: eight colour chips in the effects grid, the seven rainbow colours then white; no sliders.
+  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'swatches', 'effects'])
+  const chips = [...screenMarkup(d.state).matchAll(/data-swatch="([^"]+)"/g)].map(m => m[1])
+  assert.deepEqual(chips, ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#8000ff', '#ffffff'])
+  assert.doesNotMatch(screenMarkup(d.state), /data-slider=/)
+  assert.match(screenMarkup(d.state), /data-swatch="#ff0000"[^>]*data-swatch-state="on"/)
   d.dispatch('lamp')
-  d.dispatch('slider', { row: 1, ratio: 0.5 })
-  assert.deepEqual([d.state.hue, d.state.lightOn], [180, true])
-  d.dispatch('slider', { row: 2, ratio: 0.25 })
-  assert.equal(d.state.light, 25)
-  d.dispatch('slider', { row: 1, ratio: 7 })
-  assert.equal(d.state.hue, 359)
+  d.dispatch('command', 'part:1:7')
+  assert.deepEqual([d.state.lightColor, d.state.lightOn, d.state.lightMode], [7, true, 0])
+  assert.match(screenMarkup(d.state), /data-swatch="#ffffff"[^>]*data-swatch-state="on"/)
   assert.equal(shown(d), 'settings')
   d.dispatch('command', 'part:0:1')
   assert.equal(d.state.lightMode, 1)
-  d.dispatch('command', 'part:3:3')
+  d.dispatch('command', 'part:2:3')
   assert.equal(d.state.lightMode, 4)
   assert.doesNotMatch(screenMarkup(d.state), /data-slider=/)
   assert.match(screenMarkup(d.state), /data-icon="rainbow"[^>]*data-effect="on"/)
@@ -617,10 +617,16 @@ test('待机时长按电源开机：先播 8 秒开机动画（硬件冷启动�
   d.dispatch('tick', 8000)
   assert.doesNotMatch(screenMarkup(d.state), /data-boot-frame/)
   assert.equal(d.state.module, 'clock')
-  // A short press from standby still wakes at once, with no animation.
+  // A short press turns the screen off and on, playing on; in standby it does nothing.
+  d.dispatch('powerShort')
+  assert.deepEqual([d.state.screenOff, d.state.standby], [true, false])
+  d.dispatch('powerShort')
+  assert.equal(d.state.screenOff, false)
   d.dispatch('powerHold')
   d.dispatch('powerShort')
-  assert.doesNotMatch(screenMarkup(d.state), /data-boot-frame/)
+  assert.deepEqual([d.state.standby, d.state.screenOff], [true, false])
+  d.dispatch('powerHold')
+  assert.match(screenMarkup(d.state), /data-boot-frame="0"/)
 })
 
 test('slideshow themes are full-screen transitions between photos, never zooming', () => {
