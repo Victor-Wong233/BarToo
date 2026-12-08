@@ -491,8 +491,10 @@ function IconSheet({s,m}) {
   const kinds=sheetKinds[m.page](s);
   const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-kinds.length*kw)/2), watch=watchUI(s);
   // On a watch the keys float as separate glass circles (32 px, 4 px apart)
-  // with no panel behind them.
+  // with no panel behind them. Over a watch face the strip behind the keys is
+  // cleared to the screen colour, so the weekday never peeks between them.
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
+    ${watch && m.page==='clockMenu'?html`<rect x="0" y="0" width="160" height=${sy+38} fill=${tone.screen} data-sheet-mask="1"/>`:null}
     ${watch?html`<rect x=${sx} y=${sy} width=${sw} height=${sh} fill="transparent" data-popup-sheet="1"/>`:
       html`<${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>`}
     ${kinds.map((kind,i)=>{
