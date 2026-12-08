@@ -491,15 +491,17 @@ function IconSheet({s,m}) {
   const kinds=sheetKinds[m.page](s);
   const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-kinds.length*kw)/2), watch=watchUI(s);
   // On a watch the keys float as separate glass circles (32 px, 4 px apart)
-  // with no panel behind them.
+  // with no panel behind them. Over a watch face the strip behind the keys is
+  // cleared to the screen colour, so the weekday never peeks between them.
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
+    ${watch && m.page==='clockMenu'?html`<rect x="0" y="0" width="160" height=${sy+38} fill=${tone.screen} data-sheet-mask="1"/>`:null}
     ${watch?html`<rect x=${sx} y=${sy} width=${sw} height=${sh} fill="transparent" data-popup-sheet="1"/>`:
       html`<${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>`}
     ${kinds.map((kind,i)=>{
       const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
         ${watch?html`<${Rect} x=${x+2+space.x+(space.x?-1:0)} y=${sy+6+(space.x?2:0)} w=${space.x?28:32} h=${space.x?28:32} fill=${tone.raised} r=${space.x?14:16} data-glass-key=${kind}/>`:null}
-        <${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>
+        ${watch && space.x?html`<${Icon} kind=${kind+'_s'} x=${x+8} y=${sy+12} data-sheet-key=${kind}/>`:html`<${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>`}
       </${Hit}>`;
     })}
   </g></${Area}>`;
@@ -735,7 +737,7 @@ function SettingsPanel({s,m}) {
         return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.colors.map((color,j)=>{
           const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=j===c.index, cx=kx+Math.round(kw/2);
           return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,c.options[j])}>
-            ${watch?html`<${Rect} x=${cx-7} y=${ky+9} w=${14} h=${14} fill=${color} r=${7} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
+            ${watch && !space.x?html`<${Rect} x=${cx-7} y=${ky+9} w=${14} h=${14} fill=${color} r=${7} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
               ${on?html`<rect x=${cx-9.5} y=${ky+6.5} width=${19} height=${19} rx="9.5" fill="none" stroke=${tone.text} data-swatch-ring="1"/>`:null}`:
             html`<${Rect} x=${cx-8} y=${ky+7} w=${16} h=${14} fill=${color} r=${3} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
             ${on?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}`}
@@ -750,9 +752,9 @@ function SettingsPanel({s,m}) {
         return html`<g data-row-kind="effects" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
           const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=c.on && j===c.index, cx=kx+Math.round(kw/2);
           return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
-            ${watch && on?html`<${Rect} x=${cx-12} y=${ky+1} w=${24} h=${24} fill=${tone.raised} r=${12} data-glass-key="effect"/>`:null}
-            <${Icon} kind=${c.icons[j]} x=${cx-8} y=${ky+5} level=${on?'w':'l'} data-effect=${on?'on':'off'}/>
-            ${on && !watch?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}
+            ${watch && !space.x && on?html`<${Rect} x=${cx-12} y=${ky+1} w=${24} h=${24} fill=${tone.raised} r=${12} data-glass-key="effect"/>`:null}
+            <${Icon} kind=${c.icons[j]} x=${cx-8} y=${ky+5} level=${on||space.x&&watch?'w':'l'} data-effect=${on?'on':'off'}/>
+            ${on && (!watch || space.x)?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1} data-effect-mark="1"/>`:null}
           </${Part}>`;
         })}</g>`;
       }
