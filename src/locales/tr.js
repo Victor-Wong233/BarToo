@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Canlı turuncu",
   "theme-night": "Gece sarısı",
   "theme-ultra": "Ultra cam",
+  "theme-air": "Ferah",
   "pairPhone": "Telefonu eşle",
   "unpairPhone": "Telefon bağlantısını kes",
   "bench": "Test olayları",

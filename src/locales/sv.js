@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Livfull orange",
   "theme-night": "Nattgul",
   "theme-ultra": "Ultra-glas",
+  "theme-air": "Luft",
   "pairPhone": "Parkoppla telefon",
   "unpairPhone": "Koppla från telefon",
   "bench": "Testhändelser",

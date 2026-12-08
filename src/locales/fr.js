@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Orange vif",
   "theme-night": "Jaune nuit",
   "theme-ultra": "Verre Ultra",
+  "theme-air": "Aéré",
   "pairPhone": "Associer le téléphone",
   "unpairPhone": "Déconnecter le téléphone",
   "bench": "Événements de test",

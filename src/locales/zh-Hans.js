@@ -43,6 +43,7 @@ export default {
   "theme-orange": "活力橙",
   "theme-night": "夜间暖黄",
   "theme-ultra": "Ultra 玻璃",
+  "theme-air": "留白",
   "pairPhone": "配对手机",
   "unpairPhone": "断开手机",
   "bench": "测试事件",

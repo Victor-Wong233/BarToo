@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Vibrant orange",
   "theme-night": "Night yellow",
   "theme-ultra": "Ultra glass",
+  "theme-air": "Air",
   "pairPhone": "Pair phone",
   "unpairPhone": "Disconnect phone",
   "bench": "Test events",

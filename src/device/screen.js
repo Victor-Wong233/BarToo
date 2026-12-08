@@ -7,7 +7,7 @@ import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
 import { BootAnimation } from './lcd/boot.js';
-import { tone, moduleHue, metrics, lcdThemes, glass } from './lcd-theme.js';
+import { tone, moduleHue, metrics, lcdThemes, glass, air, watchSpace, airSpace } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor } from './lcd/ui.js';
 import { linkColors, slashedIcon, iconPaths } from './lcd/icons.js';
@@ -339,8 +339,12 @@ const themeOverride=s=>s.lcdTheme && s.lcdTheme!=='lime'?lcdThemes[s.lcdTheme] ?
 // drawn 1 px inside each target so neighbours stand 4 px apart; glass only
 // on the keys that need to stand out.
 const watchUI=s=>Boolean(themeOverride(s).watch);
-const plateR=10;
-const Platter=({x,y,w,h,inset=1,fill=tone.surface,...rest})=>html`<${Rect} x=${x+inset} y=${y+1} w=${w-2*inset} h=${h-2} fill=${fill} r=${plateR} ...${rest}/>`;
+// The spacing in force for this frame (set by Screen; rendering is synchronous).
+let space=watchSpace;
+const Platter=({x,y,w,h,inset=1,fill=tone.surface,...rest})=>{
+  const ix=inset+space.x, iy=space.y;
+  return html`<${Rect} x=${x+ix} y=${y+iy} w=${w-2*ix} h=${h-2*iy} fill=${fill} r=${space.r} ...${rest}/>`;
+};
 const lcdAccent=s=>themeOverride(s).accent ?? (/^#[0-9a-f]{6}$/i.test(s.rules?.appearance?.accent ?? '')?s.rules.appearance.accent:lcdThemes.lime.accent);
 
 // Same-level position for content pages: small carousel dots float in after
@@ -453,7 +457,7 @@ function Trailing({s,c,right,cy}) {
 }
 function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
   const color=c.danger?tone.danger:focus?tone.hilite:tone.text, right=x+visual-6;
-  const lx=x+metrics.textInset, cy=y+Math.round(h/2);
+  const lx=x+metrics.textInset+(watchUI(s)?space.x:0), cy=y+Math.round(h/2);
   const [tail,tw]=Trailing({s,c,right,cy});
   if(c.kind==='info')return html`<g data-info-row=${String(i)}>
     <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${tone.text} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>${tail}</g>`;
@@ -494,7 +498,7 @@ function IconSheet({s,m}) {
     ${kinds.map((kind,i)=>{
       const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
-        ${watch?html`<${Rect} x=${x+2} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:null}
+        ${watch?html`<${Rect} x=${x+2+space.x+(space.x?-1:0)} y=${sy+6+(space.x?2:0)} w=${space.x?28:32} h=${space.x?28:32} fill=${tone.raised} r=${space.x?14:16} data-glass-key=${kind}/>`:null}
         <${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>
       </${Hit}>`;
     })}
@@ -534,10 +538,10 @@ function List({s,m}) {
     else if(grid)item=html`<${PhotoTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
     else {
       const visual=w;
-      let tx=x+metrics.textInset;
+      let tx=x+metrics.textInset+(watchUI(s)?space.x:0);
       const faced=m.page==='faces', trash=faced && Boolean(s.stack.at(-1)?.deleting);
-      const thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5} y=${y+2}/>`:null;
-      if(thumb)tx=x+46;
+      const sx=watchUI(s)?space.x:0, thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5+sx} y=${y+2}/>`:null;
+      if(thumb)tx=x+46+sx;
       const width=x+visual-tx-(selected||trash?22:metrics.textInset);
       const color=focus?tone.hilite:tone.text;
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
@@ -662,7 +666,7 @@ function Segments({s,i,x,y,w,h,options,active,labelOf}) {
     ${options.map((option,j)=>{
       const on=j===active, cx=x+j*(cw+2), label=labelOf(option);
       return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${cw} h=${h}>
-        ${on?(watch?html`<${Rect} x=${cx+3} y=${y+4} w=${cw-6} h=${h-8} fill=${tone.focus} r=${plateR-3} data-segment-pill="1"/>`:html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`):null}
+        ${on?(watch?html`<${Rect} x=${cx+3+space.x} y=${y+3+space.y} w=${cw-6-2*space.x} h=${h-6-2*space.y} fill=${tone.focus} r=${space.r-3} data-segment-pill="1"/>`:html`<${Rect} x=${cx+2} y=${y+3} w=${cw-4} h=${h-6} fill=${tone.accent} r=${5}/>`):null}
         ${textWidth(label)<=cw-10?html`<${Text} x=${cx+Math.round(cw/2)} y=${y+Math.round(h/2)+5} value=${label} fill=${ink(on)} anchor="middle"/>`:
           html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${ink(on)} width=${cw-10} elapsed=${s.now-s.lastTouch} height=${h}/>`}
       </${Part}>`;
@@ -693,7 +697,7 @@ function PresetChips({s,c,i,top}) {
 // long for the band tries the 10 px strike, then shows the parent as the
 // settings gear.
 function Breadcrumb({s,title}) {
-  const parent=say(s,'设置'), x=7, room=146;
+  const parent=say(s,'设置'), x=7+(watchUI(s)?space.x:0), room=146-(watchUI(s)?space.x:0);
   for(const size of [undefined,'small']){
     const pw=textWidth(parent,size), tw=textWidth(title,size);
     if(pw+13+tw<=room)return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
@@ -909,13 +913,17 @@ function GlassDefs() {
 }
 const glassVars=theme=>[...(theme.hilite?['--lcd-hilite:'+theme.hilite]:[]),'--lcd-bg:'+glass.bg,'--lcd-surface:'+(theme.watch?glass.platter:'url(#bt-glass)'),'--lcd-raised:url(#bt-glass-raised)','--lcd-selection:url(#bt-glass-focus)',
   '--lcd-rim:url(#bt-glass-rim)','--lcd-line:'+glass.line,'--lcd-ink:'+(theme.ink ?? '#000000')];
+// Air: flat greys in place of the glass panes, no rim.
+const flatVars=theme=>['--lcd-hilite:'+theme.hilite,'--lcd-bg:'+air.bg,'--lcd-surface:'+air.surface,'--lcd-raised:'+air.raised,
+  '--lcd-line:'+air.line,'--lcd-ink:'+(theme.ink ?? '#000000')];
 function Screen({s,progress,sketch}) {
   const m=menu(s);
   const {width=160,height=128}=s.rules?.screen || {};
   const appearance={...s.rules?.appearance,...themeOverride(s)};
-  const glassy=Boolean(themeOverride(s).glass);
+  const glassy=Boolean(themeOverride(s).glass), flat=Boolean(themeOverride(s).flat);
+  space=flat?airSpace:watchSpace;
   const palette=['accent','text','muted','selection'].filter(key=>/^#[0-9a-f]{6}$/i.test(appearance[key])).map(key=>'--lcd-'+key+':'+appearance[key])
-    .concat(glassy?glassVars(themeOverride(s)):[]).join(';');
+    .concat(glassy?glassVars(themeOverride(s)):flat?flatVars(themeOverride(s)):[]).join(';');
   const on=!s.screenOff&&!s.standby;
   let inside=null;
   if(on && booting(s))inside=html`<${BootAnimation} t=${s.now-s.bootAt} level=${Math.max(0,Math.min(1,(s.volume ?? 50)/100))}/>`;
@@ -931,7 +939,7 @@ function Screen({s,progress,sketch}) {
   // The drawing uses the source board's 160 × 128 coordinate grid. Fit the
   // entire grid inside the configured viewport without cropping touch targets.
   return html`<svg width=${Number(width)} height=${Number(height)} viewBox="0 0 160 128" data-lcd-theme=${s.lcdTheme ?? 'lime'} data-device-page=${m?.page ?? s.module} data-device-module=${s.module} data-setup-complete=${String(Boolean(s.setupComplete))} data-popup=${m&&popupPages.has(m.page)?'1':undefined} style=${palette} preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    ${glassy?html`<${GlassDefs}/>`:null}<rect x="0" y="0" width="160" height="128" fill=${glassy?glass.bg:'#05070a'}/>${inside}</svg>`;
+    ${glassy?html`<${GlassDefs}/>`:null}<rect x="0" y="0" width="160" height="128" fill=${glassy?glass.bg:flat?air.bg:'#05070a'}/>${inside}</svg>`;
 }
 
 export function screenMarkup(s, progress=null, {sketch=false}={}) {

@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Oranye cerah",
   "theme-night": "Kuning malam",
   "theme-ultra": "Kaca Ultra",
+  "theme-air": "Lapang",
   "pairPhone": "Pasangkan ponsel",
   "unpairPhone": "Putuskan ponsel",
   "bench": "Peristiwa uji",

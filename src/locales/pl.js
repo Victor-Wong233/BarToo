@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Intensywny pomarańczowy",
   "theme-night": "Nocny żółty",
   "theme-ultra": "Szkło Ultra",
+  "theme-air": "Przestrzeń",
   "pairPhone": "Sparuj telefon",
   "unpairPhone": "Rozłącz telefon",
   "bench": "Zdarzenia testowe",

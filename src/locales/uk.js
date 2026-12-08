@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Яскравий помаранчевий",
   "theme-night": "Нічний жовтий",
   "theme-ultra": "Скло Ultra",
+  "theme-air": "Простір",
   "pairPhone": "Під’єднати телефон",
   "unpairPhone": "Від’єднати телефон",
   "bench": "Тестові події",
