@@ -120,7 +120,7 @@ export function environmentControls(){
   const scenarioOptions=Object.fromEntries(Object.entries(scenarios).filter(([id])=>id!=='first-boot'));
   const keys={'lyrics-enabled':'withLyrics',basic:'basic',desk:'desk',bluetooth:'pairing',empty:'empty',night:'night','no-metadata':'noMetadata'};
   const options=labels=>Object.keys(labels).map(value=>'<option value="'+value+'" data-ui="'+keys[value]+'">'+ui(keys[value])+'</option>').join('');
-  const themes=['lime','orange','night','ultra'].map(id=>'<option value="'+id+'" data-ui="theme-'+id+'">'+ui('theme-'+id)+'</option>').join('');
+  const themes=['lime','orange','night','ultra','air'].map(id=>'<option value="'+id+'" data-ui="theme-'+id+'">'+ui('theme-'+id)+'</option>').join('');
   return '<label><span data-ui="profile"></span> <select data-region>'+options(regions)+'</select></label><label><span data-ui="scenario"></span> <select data-scenario>'+options(scenarioOptions)+'</select></label><label><span data-ui="lcdTheme"></span> <select data-lcd-theme>'+themes+'</select></label><div class="bt-source-transport" role="group" data-ui-aria="external"><span data-ui="external"></span><button type="button" data-external-playback></button><button type="button" data-pair-phone></button><button type="button" data-app-wake></button></div>';
 }
 function template(rules){

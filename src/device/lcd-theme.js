@@ -87,9 +87,21 @@ export const lcdThemes = {
   // the focus and selected keys, the manage keys, toasts and the main action.
   // The orange stays on the watch faces only; chosen and focused controls
   // are neutral glass with white text, so the interface stays calm.
-  ultra: { accent: '#ff7424', selection: '#2b2c30', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', hilite: '#ffffff', glass: true, watch: true } // Ultra 玻璃
+  ultra: { accent: '#ff7424', selection: '#2b2c30', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', hilite: '#ffffff', glass: true, watch: true }, // Ultra 玻璃
+  // Air: the Ultra layout without glass, for a small, low-resolution panel.
+  // Wider margins and gaps (see `airSpace`), flat surfaces, the chosen item a
+  // brighter grey with white text; the one bright colour is kept for what
+  // needs attention (watch-face digits, warnings, switches that are on).
+  air: { accent: '#ff7424', selection: '#3a3a3f', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', hilite: '#ffffff', watch: true, flat: true } // 留白
 }
-export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄', ultra: 'Ultra 玻璃' }
+export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄', ultra: 'Ultra 玻璃', air: '留白' }
+// Air surfaces: three flat greys, one step apart, on true black.
+export const air = { bg: '#000000', surface: '#161618', raised: '#222225', line: '#2a2a2e' }
+// Spacing of the watch layouts: how far each platter is drawn inside its
+// touch target (x, y) and its corner radius. Touch targets never change.
+// Ultra: 4 px between rows. Air: 10 px side margins, 8 px between rows.
+export const watchSpace = { x: 0, y: 1, r: 10 }
+export const airSpace = { x: 3, y: 3, r: 9 }
 export const lcdThemeIds = Object.keys(lcdThemes)
 
 // Ultra glass, drawn entirely in SVG as the fill of the highlighted keys:

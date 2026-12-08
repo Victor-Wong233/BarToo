@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Cam rực rỡ",
   "theme-night": "Vàng ban đêm",
   "theme-ultra": "Kính Ultra",
+  "theme-air": "Thoáng",
   "pairPhone": "Ghép nối điện thoại",
   "unpairPhone": "Ngắt kết nối điện thoại",
   "bench": "Sự kiện thử",

@@ -43,6 +43,7 @@ export default {
   "theme-orange": "ビビッドオレンジ",
   "theme-night": "ナイトイエロー",
   "theme-ultra": "Ultra ガラス",
+  "theme-air": "余白",
   "pairPhone": "スマホとペアリング",
   "unpairPhone": "スマホを切断",
   "bench": "テストイベント",

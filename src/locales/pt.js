@@ -43,6 +43,7 @@ export default {
   "theme-orange": "Laranja vibrante",
   "theme-night": "Amarelo noturno",
   "theme-ultra": "Vidro Ultra",
+  "theme-air": "Arejado",
   "pairPhone": "Emparelhar telemóvel",
   "unpairPhone": "Desligar telemóvel",
   "bench": "Eventos de teste",
