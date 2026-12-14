@@ -98,7 +98,7 @@ function* screens(locale) {
 }
 
 function targets(svg) {
-  return [...svg.matchAll(/<g (data-action-row="\d+"|data-screen-command="[^"]+"[^>]*|data-screen-back="1")><rect x="(-?\d+)" y="(-?\d+)" width="(\d+)" height="(\d+)"/g)]
+  return [...svg.matchAll(/<g (data-action-row="\d+"[^>]*|data-screen-command="[^"]+"[^>]*|data-screen-back="1")><rect x="(-?\d+)" y="(-?\d+)" width="(\d+)" height="(\d+)"/g)]
     .map(m => ({ name: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] }))
 }
 

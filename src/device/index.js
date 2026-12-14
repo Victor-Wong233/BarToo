@@ -103,7 +103,9 @@ function hitRect(target){
   const el=target?.closest?.('[data-screen-command],[data-action-row],[data-screen-back]');
   const r=el?.querySelector(':scope > rect');
   if(!r)return null;
-  return {x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height')};
+  // A marked key (data-press="key") lights up as a whole while pressed.
+  const key=el.dataset.press==='key';
+  return {x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height'),key,r:Number(el.dataset.pressR ?? 8)};
 }
 function touchHit(target) {
   const command=target.closest('[data-screen-command]');

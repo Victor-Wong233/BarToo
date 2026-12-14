@@ -72,9 +72,12 @@ export function createLcdRaster(canvas, { width, height }) {
     if (popup) drawPopup(popup);
     if (moving || enter || popupSpring) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
     if (press && !moving) {
-      lcd.fillStyle = 'rgba(198,244,50,0.16)';
+      // A marked switch key lights up as a whole (its own shape, a clear
+      // white wash); other targets keep the faint row tint.
+      lcd.fillStyle = press.key ? 'rgba(255,255,255,0.28)' : 'rgba(198,244,50,0.16)';
       lcd.beginPath();
-      lcd.roundRect ? lcd.roundRect(press.x, press.y + 1, press.w, press.h - 2, 8) : lcd.rect(press.x, press.y + 1, press.w, press.h - 2);
+      if (press.key) lcd.roundRect ? lcd.roundRect(press.x, press.y, press.w, press.h, press.r) : lcd.rect(press.x, press.y, press.w, press.h);
+      else lcd.roundRect ? lcd.roundRect(press.x, press.y + 1, press.w, press.h - 2, 8) : lcd.rect(press.x, press.y + 1, press.w, press.h - 2);
       lcd.fill();
     }
     if (feedback) {

@@ -713,29 +713,32 @@ function SettingsPanel({s,m}) {
   const area=children=>html`<${Hit} attrs=${{'data-action-row':'0'}} x=${7} y=${26} w=${146} h=${94}>${children}</${Hit}>`;
   let body=null;
   switch(c?.kind){
-    case 'colour': {
-      const colour=c.colors[c.index], n=c.colors.length, cw=10, gap=4, x0=Math.round((160-(n*cw+(n-1)*gap))/2);
-      body=html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+say(s,c.options[c.index])}</desc>${area(html`
-        <${Rect} x=${36} y=${34} w=${88} h=${54} fill=${colour} r=${watch?12:6} data-swatch=${colour} data-swatch-state=${c.active===false?'off':'on'} data-colour-block="1" opacity=${c.active===false?'.4':undefined}/>
-        ${c.colors.map((col,j)=>html`<${Rect} x=${x0+j*(cw+gap)} y=${98} w=${cw} h=${6} fill=${col} r=${2} data-colour-mark=${j===c.index?'on':'off'} opacity=${j===c.index?undefined:'.45'}/>`)}
-        <${Rect} x=${x0+c.index*(cw+gap)+1} y=${108} w=${cw-2} h=${2} fill=${tone.accent} r=${1} data-colour-current="1"/>`)}</g>`;
-      break;
-    }
-    case 'effect': {
-      // A row of twelve light cells plays the effect in the current colour
-      // (rainbow uses all seven); under it the effect's icon and name, then
-      // eight marks with the accent bar under the current effect. Dimmed
-      // until the effect is on: the first tap turns it on.
-      const e=c.index+1, name=say(s,c.options[c.index]), kind=lookIcons[e] ?? 'lamp', n=12, cw=8, cg=2, x0=Math.round((160-(n*cw+(n-1)*cg))/2);
-      const cells=lightPreview(e,s.now,lampColor(s),n), live=c.active;
-      const nw=textWidth(name), rowW=12+4+nw, rx=Math.round(80-rowW/2), base=84;
-      const m8=c.options.length, mw=10, mg=4, mx=Math.round((160-(m8*mw+(m8-1)*mg))/2);
-      body=html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>${area(html`
-        <g data-effect-preview="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${x0+i*(cw+cg)} y=${36} w=${cw} h=${28} fill=${col} r=${2} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g>
-        <${Icon} kind=${kind} x=${rx-2} y=${iconYFor(kind,textInk(name,base))} level="w"/>
-        <${Text} x=${rx+16} y=${base} value=${name}/>
-        ${c.options.map((_,j)=>html`<${Rect} x=${mx+j*(mw+mg)} y=${98} w=${mw} h=${6} fill=${tone.text} r=${2} data-effect-mark=${j===c.index?'on':'off'} opacity=${j===c.index?undefined:'.3'}/>`)}
-        <${Rect} x=${mx+c.index*(mw+mg)+1} y=${108} w=${mw-2} h=${2} fill=${tone.accent} r=${1} data-effect-current="1"/>`)}</g>`;
+    // Static and dynamic light (1.5): the preview on top, eight position
+    // marks, and under them one clearly marked switch key, the only target on
+    // the screen. At rest the key is a flat platter; only while a finger is on
+    // it does it light up (the raster's key press), like a desk controller.
+    case 'colour': case 'effect': {
+      const effect=c.kind==='effect', live=c.active!==false, n=c.options.length, mw=10, mg=4, mx=Math.round((160-(n*mw+(n-1)*mg))/2);
+      const name=say(s,c.options[c.index]), e=c.index+1;
+      let preview;
+      if(effect){
+        const cells=lightPreview(e,s.now,lampColor(s),12), cw=8, cg=2, x0=Math.round((160-(12*cw+11*cg))/2);
+        preview=html`<g data-effect-preview="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${x0+i*(cw+cg)} y=${32} w=${cw} h=${30} fill=${col} r=${2} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g>`;
+      } else {
+        const colour=c.colors[c.index];
+        preview=html`<${Rect} x=${44} y=${32} w=${72} h=${30} fill=${colour} r=${watch?9:6} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/>`;
+      }
+      const marks=c.options.map((_,j)=>html`<${Rect} x=${mx+j*(mw+mg)} y=${70} w=${mw} h=${5} fill=${effect?tone.text:c.colors[j]} r=${2} data-colour-mark=${effect?undefined:j===c.index?'on':'off'} data-effect-mark=${effect?(j===c.index?'on':'off'):undefined} opacity=${j===c.index?undefined:effect?'.3':'.45'}/>`);
+      const bar=html`<${Rect} x=${mx+c.index*(mw+mg)+1} y=${78} w=${mw-2} h=${2} fill=${tone.accent} r=${1} data-colour-current=${effect?undefined:'1'} data-effect-current=${effect?'1':undefined}/>`;
+      // The key: the cycle glyph and the current name, centred on one line.
+      const kx=7, ky=86, kw=146, kh=32, kr=watch?space.r:metrics.radius, glyph=watch&&space.x?'repeat_s':'next';
+      const gw=glyph==='repeat_s'?16:12, tw=textWidth(name), gap=4, gx=Math.round(80-(gw+gap+tw)/2), base=ky+21;
+      const label=html`<${Icon} kind=${glyph} x=${gx-2} y=${iconYFor(glyph,textInk(name,base))} level="w"/><${Text} x=${gx+gw+gap} y=${base} value=${name}/>`;
+      body=html`<g data-row-kind=${c.kind} data-row="0" data-effect=${effect?e:undefined} data-effect-state=${effect?(live?'on':'off'):undefined}><desc>${say(s,c.label)+' · '+name}</desc>
+        ${preview}${marks}${bar}
+        <${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(kr)}} x=${kx} y=${ky} w=${kw} h=${kh}>
+          <${Rect} x=${kx} y=${ky} w=${kw} h=${kh} fill=${tone.surface} r=${kr} data-switch-key="1"/>${label}
+        </${Hit}></g>`;
       break;
     }
     case 'language': {
