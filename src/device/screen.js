@@ -9,7 +9,7 @@ import { workPaths, workHue } from './lcd/pixel-works.js';
 import { BootAnimation } from './lcd/boot.js';
 import { tone, moduleHue, metrics, lcdThemes, glass, air, watchSpace, airSpace } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
-import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor } from './lcd/ui.js';
+import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor, centreIcon } from './lcd/ui.js';
 import { linkColors, slashedIcon, iconPaths, icons } from './lcd/icons.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 import { photoSource, photoTones } from './photo-art.js';
@@ -403,9 +403,9 @@ function WatchHeader({s,m,g}) {
     html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.text} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.screen}/>
-    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}><${Rect} x=${4} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key="back"/><${Icon} kind="back" x=${5} y=${4} level="w"/></${Hit}>`:null}
+    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}><${Rect} x=${4} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key="back"/><${Icon} kind="back" x=${centreIcon('back',14,12).x} y=${centreIcon('back',14,12).y} level="w" data-glass-icon="back"/></${Hit}>`:null}
     ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
-    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Rect} x=${136} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key=${key.command}/><${Icon} kind=${key.kind} x=${138} y=${4} mono=${key.active} color=${key.active?tone.danger:undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
+    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Rect} x=${136} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key=${key.command}/><${Icon} kind=${key.kind} x=${centreIcon(key.kind,146,12).x} y=${centreIcon(key.kind,146,12).y} mono=${key.active} color=${key.active?tone.danger:undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
   </${Area}>`;
 }
 function Header({s,m,g}) {
@@ -506,7 +506,7 @@ function IconSheet({s,m}) {
       const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
         ${air?html`<${Rect} x=${x+3} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:watch?html`<${Rect} x=${x+2} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:null}
-        ${air?html`<${Icon} kind=${kind} x=${x+7} y=${sy+10} data-sheet-key=${kind}/>`:html`<${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>`}
+        ${(()=>{const at=centreIcon(kind,x+kw/2,sy+22);return html`<${Icon} kind=${kind} x=${at.x} y=${at.y} data-sheet-key=${kind}/>`;})()}
       </${Hit}>`;
     })}
   </g></${Area}>`;
@@ -716,8 +716,8 @@ const leftKey={x:7,y:31,w:36,h:56}, rightKey={x:117,y:31,w:36,h:56};
 function SettingKey({s,box,attrs,glyph,color,base,children}) {
   const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
   return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
-    ${base?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} fill-opacity=".4" r=${r} data-key-base="1"/>`:null}
-    ${glyph?html`<${Icon} kind=${glyph} x=${x+w/2-8} y=${y+h/2-8} mono=${Boolean(color)} color=${color} data-key-glyph=${glyph}/>`:null}${children}</${Hit}>`;
+    ${base?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r} data-key-base="1"/><rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${r-.5} fill="none" stroke=${tone.track} stroke-opacity=".6" data-key-edge="1"/>`:null}
+    ${glyph?(()=>{const at=centreIcon(glyph,x+w/2,y+h/2);return html`<${Icon} kind=${glyph} x=${at.x} y=${at.y} mono=${Boolean(color)} color=${color} data-key-glyph=${glyph}/>`;})():null}${children}</${Hit}>`;
 }
 const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left" base=${true}/>`;
 const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right" base=${true}/>`;
@@ -829,33 +829,23 @@ function LinkToast({s,o}) {
 }
 const toastIcons={mute:s=>s.muted?'mute':'volume',play:s=>s.playing?'play':'pause',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
   track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
-// Key answers (1.5, Victor): previous / next, the source key, VOL presses
-// and the strip lamp say what happened with an icon and words on a card in
-// the middle. A dim veil over the page and generous padding keep the card
-// apart from whatever is behind it.
-const Veil=()=>html`<rect x="0" y="0" width="160" height="128" fill="#000" fill-opacity=".55" data-feedback-veil="1"/>`;
-// Words that do not fit on one line go on two: at " · " (source and its
-// link state), else at the space nearest the middle, else mid-word.
-function splitWords(message) {
-  if(message.includes(' · '))return message.split(' · ');
-  const mid=message.length/2, spaces=[...message].map((c,i)=>c===' '?i:-1).filter(i=>i>0);
-  const at=spaces.length?spaces.reduce((a,b)=>Math.abs(b-mid)<Math.abs(a-mid)?b:a):-1;
-  if(at>0)return [message.slice(0,at),message.slice(at+1)];
-  const chars=[...message], half=Math.ceil(chars.length/2);
-  return [chars.slice(0,half).join(''),chars.slice(half).join('')];
-}
+// Key answers (1.5, Victor 2026-12-14): previous / next, the source key, VOL
+// presses and the strip lamp say what happened with an icon and words in a
+// capsule at the top edge. No veil: the page stays fully visible under it.
+// Words too long for 12 px use the 10 px strike; the source key drops its
+// link state ("· connected") when even that does not fit, because the
+// icon's slash already shows it.
 function IconToast({s,o}) {
-  const kind=toastIcons[o.kind](s,o), message=say(s,o.text), dim=o.kind==='track'&&o.text==='无可用媒体会话', room=108;
+  const kind=toastIcons[o.kind](s,o), dim=o.kind==='track'&&o.text==='无可用媒体会话', room=148-34;
+  let message=say(s,o.text);
   const fit=t=>textWidth(t)<=room?undefined:textWidth(t,'small')<=room?'small':null;
-  const one=fit(message)!==null && !(o.kind==='source' && fit(message)==='small' && message.includes(' · '));
-  const lines=one?[message]:splitWords(message), sizes=lines.map(t=>fit(t) ?? 'small');
-  const tw=Math.max(...lines.map((t,i)=>Math.min(room,textWidth(t,sizes[i])))), w=Math.max(84,tw+44), x=Math.round((160-w)/2);
-  const h=one?36:50, y=Math.round(64-h/2), base=one?y+23:y+21, iconBase=one?base:y+h/2+5;
-  const iy=iconYFor(kind,textInk(lines[0],iconBase,sizes[0]));
-  const icon=o.kind==='source'?html`<${LinkIcon} kind=${kind} on=${s.source==='USB'?s.usbReady:s.btConnected} x=${x+12} y=${iy} data-feedback-icon=${o.kind}/>`:
-    html`<${Icon} kind=${kind} x=${x+12} y=${iy} dim=${dim} level="w" data-feedback-icon=${o.kind}/>`;
-  return html`<g data-key-card=${o.kind}><${Veil}/><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/><desc>${message}</desc>
-    ${icon}${lines.map((t,i)=>html`<${Text} x=${x+32} y=${base+i*16} value=${t} size=${sizes[i]} fill=${i?tone.muted:tone.text} maxWidth=${room}/>`)}</g>`;
+  if(fit(message)===null && message.includes(' · '))message=message.split(' · ')[0];
+  const size=fit(message) ?? 'small', w=Math.min(148,Math.max(64,textWidth(message,size)+40)), x=Math.round((160-w)/2);
+  const iy=iconYFor(kind,textInk(message,21,size));
+  const icon=o.kind==='source'?html`<${LinkIcon} kind=${kind} on=${s.source==='USB'?s.usbReady:s.btConnected} x=${x+8} y=${iy} data-feedback-icon=${o.kind}/>`:
+    html`<${Icon} kind=${kind} x=${x+8} y=${iy} dim=${dim} level="w" data-feedback-icon=${o.kind}/>`;
+  return html`<g data-key-toast=${o.kind}><${Capsule} x=${x} y=${4} w=${w} h=${24}/><desc>${say(s,o.text)}</desc>
+    ${icon}<${Text} x=${x+26} y=${21} value=${message} size=${size} maxWidth=${w-32}/></g>`;
 }
 // Horizontal slider at the top: the control's icon, a grey track and a white fill.
 function TopSlider({kind,ratio,feedback,children}) {
@@ -891,18 +881,33 @@ function LookToast({s,o}) {
     <${Text} x=${x+26} y=${21} value=${name} maxWidth=${w-32}/><${KnobMarks} s=${s}/></g>`;
 }
 const lookIcons=['lamp','breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
-// EQ key: the preset's name and its three bands (low, mid, high) on a sheet
-// in the middle; it fades back to the page after the usual feedback time.
+// EQ key (1.5, Victor 2026-12-14): a panel at the top, no veil. Its first
+// row is the icon and the preset's name; under it a moving spectrum of 18
+// bars whose loudness follows the preset's curve (low, mid and high gains
+// blended across the bars). An accent tick over each bar marks the curve
+// itself, so the shape of the preset reads even while the bars move.
+export const spectrumBars=18;
+export function presetCurve(bands) {
+  return Array.from({length:spectrumBars},(_,i)=>{
+    const t=i/(spectrumBars-1)*2, k=Math.min(1,Math.floor(t)), f=t-k, e=f*f*(3-2*f);
+    const gain=bands[k]+(bands[k+1]-bands[k])*e;
+    return Math.max(.3,Math.min(1,.4+.6*(gain+1)/5));
+  });
+}
+function spectrumLevel(i,now) {
+  const a=Math.sin(now/170+i*1.9), b=Math.sin(now/97+i*0.7+Math.sin(now/530)), c=Math.sin(now/260-i*0.45);
+  return Math.max(.15,Math.min(1,.62+.2*a+.13*b+.1*c));
+}
 function EqSheet({s,o}) {
-  const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=30, y=30, w=100, h=68;
-  const base=y+56, full=26;
-  return html`<g data-eq-sheet=${o.value}><${Veil}/><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
-    <${Icon} kind="eq" x=${x+8} y=${iconYFor('eq',textInk(name,y+18))} data-feedback-icon="eq"/>
-    <${Text} x=${x+26} y=${y+18} value=${name} maxWidth=${w-34}/>
-    ${bands.map((gain,i)=>{
-      const bh=Math.max(2,Math.round(full*(gain+6)/12)), bx=x+20+i*24;
-      return html`<${Rect} x=${bx} y=${base-full} w=${12} h=${full} fill=${tone.track} r=${2}/><${Rect} x=${bx} y=${base-bh} w=${12} h=${bh} fill=${tone.accent} r=${2} data-eq-band=${['low','mid','high'][i]+':'+gain}/>`;
-    })}</g>`;
+  const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=16, y=4, w=128, h=50;
+  const size=textWidth(name)<=w-34?undefined:'small', curve=presetCurve(bands), floor=y+44, full=18, pitch=6, bx0=x+Math.round((w-(spectrumBars*pitch-2))/2);
+  return html`<g data-eq-sheet=${o.value} data-eq-bands=${bands.join(',')}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
+    <${Icon} kind="eq" x=${x+8} y=${iconYFor('eq',textInk(name,y+17,size))} data-feedback-icon="eq"/>
+    <${Text} x=${x+26} y=${y+17} value=${name} size=${size} maxWidth=${w-34}/>
+    <g data-eq-spectrum="1">${curve.map((level,i)=>{
+      const top=Math.round(full*level), bh=Math.max(2,Math.round(top*spectrumLevel(i,s.now))), bx=bx0+i*pitch;
+      return html`<${Rect} x=${bx} y=${floor-bh} w=${4} h=${bh} fill=${tone.text} fill-opacity=".85" data-eq-bar=${i}/><${Rect} x=${bx} y=${floor-top-2} w=${4} h=${1} fill=${tone.accent} data-eq-curve=${i}/>`;
+    })}</g></g>`;
 }
 // Module switch: only a row of small dots at the bottom edge; the current
 // module is a short white bar and the others one dark grey.

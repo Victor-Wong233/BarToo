@@ -308,8 +308,8 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "eb97133b",
-    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Three screens in a vertical carousel that wraps round: Static light, Light effects and System. Interaction has two layers: a press on the screen switches within the screen's function, a swipe switches outside it (left and right change module, up and down change settings screen). The two light screens have the title on top, so their switch keys sit at the left and right, centred vertically: left is previous, right is next. At rest they show a thin chevron on a barely visible base; a faint pressed area appears while a finger is on it, and releasing switches. Both light screens share one layout: the current item between the keys (a 60 × 44 colour block on Static light, a 44 px colour effect icon on Light effects, about 10 mm, readable at arm's length), a dim row of eight position dots under it (the current one longer) and the colour or effect name, dimmed, in the normal 12 px strike, under them; the keys wrap round both ways. System has no title and is a three-row full-width list: Language (a globe, the current language in its own name and a chevron), Device info (icon, name, chevron) and Factory reset (red delete glyph, name, chevron); a name that does not fit uses the 10 px strike, then a short name. Language opens the language list with a centred title and back (three rows per screen, scroll bar at the right), Device info opens the device info page, and Factory reset opens the shared confirmation. Each screen title shows only the screen's name, centred, with no \"Settings >\" path, in the smallest strike that covers it (10 px for Latin letters, 12 px once it has Han and similar scripts); grey carousel dots at the right mark the screen. Nothing the physical controls already do is in settings: presets are on the EQ key, strip and screen brightness on the LIGHT knob (which can also step through effects quickly), volume, playback and power on the VOL knob, and the source on the source key. Auto screen-off, time, timers and one-off standby are app settings only."
+    "sourceHash": "a28af022",
+    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Three screens in a vertical carousel that wraps round: Static light, Light effects and System. Interaction has two layers: a press on the screen switches within the screen's function, a swipe switches outside it (left and right change module, up and down change settings screen). The two light screens have the title on top, so their switch keys sit at the left and right, centred vertically: left is previous, right is next. At rest they show a thin chevron on a solid dark-grey base with a light 1 px outline; a faint pressed area appears while a finger is on it, and releasing switches. Both light screens share one layout: the current item between the keys (a 60 × 44 colour block on Static light, a 44 px colour effect icon on Light effects, about 10 mm, readable at arm's length), a dim row of eight position dots under it (the current one longer) and the colour or effect name, dimmed, in the normal 12 px strike, under them; the keys wrap round both ways. System has no title and is a three-row full-width list: Language (a globe, the current language in its own name and a chevron), Device info (icon, name, chevron) and Factory reset (red delete glyph, name, chevron); a name that does not fit uses the 10 px strike, then a short name. Language opens the language list with a centred title and back (three rows per screen, scroll bar at the right), Device info opens the device info page, and Factory reset opens the shared confirmation. Each screen title shows only the screen's name, centred, with no \"Settings >\" path, in the smallest strike that covers it (10 px for Latin letters, 12 px once it has Han and similar scripts); grey carousel dots at the right mark the screen. Nothing the physical controls already do is in settings: presets are on the EQ key, strip and screen brightness on the LIGHT knob (which can also step through effects quickly), volume, playback and power on the VOL knob, and the source on the source key. Auto screen-off, time, timers and one-off standby are app settings only."
   },
   "module.settings.check.1": {
     "sourceHash": "e9c7288c",
@@ -340,8 +340,8 @@
     "en": "VOL main knob"
   },
   "control.volume.description": {
-    "sourceHash": "b01513c6",
-    "en": "Turning VOL sets the volume; a horizontal slider at the top shows the speaker icon, a grey track and a white fill, with no text or numbers. A short VOL press plays or pauses when the source is Bluetooth with a media session to control, answered by a key card in the middle with the play or pause icon and words. On the USB source (plugged into a computer: games and any other system sound) or with no session to control, the press mutes or unmutes instead, answered by a key card with the mute or speaker icon and \"Muted\" or \"Sound on\" so it never looks like a pause. The mute icon stays on every lit page; turning VOL while muted unmutes at the new volume. Holding VOL for about 1 s starts the device or puts it in standby, see control.power."
+    "sourceHash": "3527ef06",
+    "en": "Turning VOL sets the volume; a horizontal slider at the top shows the speaker icon, a grey track and a white fill, with no text or numbers. A short VOL press plays or pauses when the source is Bluetooth with a media session to control, answered by a capsule at the top with the play or pause icon and words. On the USB source (plugged into a computer: games and any other system sound) or with no session to control, the press mutes or unmutes instead, answered by a capsule with the mute or speaker icon and \"Muted\" or \"Sound on\" so it never looks like a pause. The mute icon stays on every lit page; turning VOL while muted unmutes at the new volume. Holding VOL for about 1 s starts the device or puts it in standby, see control.power."
   },
   "control.volume.check.1": {
     "sourceHash": "425c48ef",
@@ -376,8 +376,8 @@
     "en": "Previous track"
   },
   "control.previous.description": {
-    "sourceHash": "ab044013",
-    "en": "A short press sends a previous-track command to the current source; a key card in the middle of the screen shows the previous-track icon and \"Previous\", see overlay.feedback. Photos and pixel works on the device stay where they are."
+    "sourceHash": "c5702f6e",
+    "en": "A short press sends a previous-track command to the current source; a capsule at the top of the screen shows the previous-track icon and \"Previous\", see overlay.feedback. Photos and pixel works on the device stay where they are."
   },
   "control.previous.check.1": {
     "sourceHash": "6501e07e",
@@ -388,8 +388,8 @@
     "en": "Next track"
   },
   "control.next.description": {
-    "sourceHash": "b14809c9",
-    "en": "A short press sends a next-track command to the current source, and a key card in the middle shows the next-track icon and \"Next\"; with no media session the icon is dimmed and the card says \"No media session\"."
+    "sourceHash": "ccdb540a",
+    "en": "A short press sends a next-track command to the current source, and a capsule at the top shows the next-track icon and \"Next\"; with no media session the icon is dimmed and the capsule says \"No media session\"."
   },
   "control.next.check.1": {
     "sourceHash": "79c3dcf5",
@@ -400,8 +400,8 @@
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "24cfe2bb",
-    "en": "A short press switches between USB audio and Bluetooth, answered by a key card in the middle with the USB or Bluetooth icon, the source name and its link state; Bluetooth shows in Bluetooth blue and USB in bright purple. When the chosen source is not connected (no paired phone, or USB audio UAC missing) the icon carries a red slash with a 1 px gap all round, meaning waiting. Holding the source key for about 1 s drops the Bluetooth link, with \"Bluetooth disconnected\" in the middle of the screen, or \"Bluetooth not connected\" when there is none. A new phone pairs from the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short notice with the link icon appears in the middle: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\", \"USB audio disconnected\", icon and words centred on each other; a disconnect adds the red slash. A new connection takes the speaker over, switches to it and waits paused; losing the source in use pauses and falls back to the other one if it is still connected. The source key is the round vermilion key with an pixel capital M (Mode, the source mode). Test keys next to the simulator title: New user first use (like a factory reset, choose the language again), connect / disconnect Bluetooth, connect / disconnect UAC."
+    "sourceHash": "0f7b2e93",
+    "en": "A short press switches between USB audio and Bluetooth, answered by a capsule at the top with the USB or Bluetooth icon, the source name and its link state (only the name when both do not fit; the slash on the icon shows the state); Bluetooth shows in Bluetooth blue and USB in bright purple. When the chosen source is not connected (no paired phone, or USB audio UAC missing) the icon carries a red slash with a 1 px gap all round, meaning waiting. Holding the source key for about 1 s drops the Bluetooth link, with \"Bluetooth disconnected\" in the middle of the screen, or \"Bluetooth not connected\" when there is none. A new phone pairs from the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short notice with the link icon appears in the middle: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\", \"USB audio disconnected\", icon and words centred on each other; a disconnect adds the red slash. A new connection takes the speaker over, switches to it and waits paused; losing the source in use pauses and falls back to the other one if it is still connected. The source key is the round vermilion key with an pixel capital M (Mode, the source mode). Test keys next to the simulator title: New user first use (like a factory reset, choose the language again), connect / disconnect Bluetooth, connect / disconnect UAC."
   },
   "control.source.check.1": {
     "sourceHash": "873ffa27",
@@ -428,8 +428,8 @@
     "en": "Overlay lifetime and priority"
   },
   "overlay.feedback.description": {
-    "sourceHash": "af431a69",
-    "en": "The knobs answer with a horizontal slider at the top, with no text. The keys (1.5) answer with a card in the middle of the screen: previous / next, source, the VOL press (play, pause, mute) and light off show an icon and words, with generous padding and a translucent dark veil over the page that sets the card apart from what is behind it; the EQ key shows its preset card (name and three bands) the same way. Continuous turning updates the same overlay live, and each turn restarts its timer. Counting from the last turn, the overlay fades out gradually over the end of an exit of about 1 s. Different actions keep only the latest notice, and standby progress takes priority. Ordinary notices let taps through and keep the module and list position."
+    "sourceHash": "4d46cb0e",
+    "en": "The knobs answer with a horizontal slider at the top, with no text. The keys (1.5) answer with a capsule at the top of the screen: previous / next, source, the VOL press (play, pause, mute) and light off show an icon and words, with no veil, so the rest of the page stays as it is and the screen is disturbed as little as possible; words that do not fit use the 10 px strike. The EQ key shows a panel at the top: the EQ icon and preset name on the first row, under them a moving music spectrum of 18 bars whose heights follow the preset's low / mid / high gain curve, with an accent tick over each bar marking the curve itself. Continuous turning updates the same overlay live, and each turn restarts its timer. Counting from the last turn, the overlay fades out gradually over the end of an exit of about 1 s. Different actions keep only the latest notice, and standby progress takes priority. Ordinary notices let taps through and keep the module and list position."
   },
   "overlay.feedback.check.1": {
     "sourceHash": "6da93da0",
@@ -448,8 +448,8 @@
     "en": "EQ sound key"
   },
   "settings.sound.description": {
-    "sourceHash": "51e8a069",
-    "en": "Sound presets are switched by EQ, the third front-panel key, and are no longer in settings. Each press moves to the next preset and wraps round: Original (default), Hi-Fi, Outdoor, Retro, Gaming. A sheet in the middle of the screen shows the preset name and its low / mid / high band shape (three accent bars), then fades back to the page after about 1 s. Volume and mute stay on the VOL knob."
+    "sourceHash": "7f589d28",
+    "en": "Sound presets are switched by EQ, the third front-panel key, and are no longer in settings. Each press moves to the next preset and wraps round: Original (default), Hi-Fi, Outdoor, Retro, Gaming. A panel at the top of the screen, with no veil, shows the EQ icon and preset name over a moving music spectrum whose bars follow the preset's low / mid / high gain curve (accent ticks mark the curve), then fades after about 1 s. Volume and mute stay on the VOL knob."
   },
   "settings.sound.check.1": {
     "sourceHash": "5da987ff",
@@ -480,8 +480,8 @@
     "en": "RGB light (static and dynamic screens)"
   },
   "settings.rgb.description": {
-    "sourceHash": "6ab034ce",
-    "en": "RGB light has two screens, Static light and Light effects. Each has a switch key at the left and right, centred vertically (left is previous, right is next; at rest a thin chevron on a barely visible base, a faint pressed area while held, releasing switches). Both share one layout: the current item between the keys, eight dim position dots and the dimmed name under it. On Static light the item is a 60 × 44 colour block; colours wrap round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. On Light effects the item is a 44 px colour effect icon (3 px strokes, coloured by stroke to set it apart from single-colour light, centred on its ink). The item, dots and name are centred as a group in the area under the title; effects wrap round: breathe, flow, flash, rainbow, wave, sparkle, chase, beat. Whichever kind of light is not in use shows a dimmed block or icon, and the first press turns on the colour or effect shown. Up and down still change settings screen, left and right still change module. Strip and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing."
+    "sourceHash": "f6c9380d",
+    "en": "RGB light has two screens, Static light and Light effects. Each has a switch key at the left and right, centred vertically (left is previous, right is next; at rest a thin chevron on a solid dark-grey base with a light 1 px outline, a faint pressed area while held, releasing switches). Both share one layout: the current item between the keys, eight dim position dots and the dimmed name under it. On Static light the item is a 60 × 44 colour block; colours wrap round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. On Light effects the item is a 44 px colour effect icon (3 px strokes, coloured by stroke to set it apart from single-colour light, centred on its ink). The item, dots and name are centred as a group in the area under the title; effects wrap round: breathe, flow, flash, rainbow, wave, sparkle, chase, beat. Whichever kind of light is not in use shows a dimmed block or icon, and the first press turns on the colour or effect shown. Up and down still change settings screen, left and right still change module. Strip and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing."
   },
   "settings.rgb.check.1": {
     "sourceHash": "ea1809b4",

@@ -605,7 +605,7 @@ export function mountDevice(root,options={}){
   }
   const timer=setInterval(()=>{
     if(booting(model.state) || photoMoving(model.state,Date.now())){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
-    const s=model.state, top=s.stack.at(-1)?.page, live=((!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics'));
+    const s=model.state, top=s.stack.at(-1)?.page, live=((!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics')) || (s.overlay?.kind==='eq' && s.now<s.overlay.until);
     const now=Date.now();if(!live && now-lastTick<220)return;
     lastTick=now;model.tick(now);render();
   },100);
