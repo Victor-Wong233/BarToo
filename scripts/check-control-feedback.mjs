@@ -303,11 +303,12 @@ try {
     assert.equal(await device.getAttribute('data-page'),'themes')
     await swipe('right')
   })
-  await check('06 · RGB 大色块：轻点切到下一种静态颜色并同步机身灯带', async () => {
+  await check('06 · 静态灯光：轻点切换键切到下一种颜色并同步机身灯带', async () => {
     await device.locator('[data-module-key=settings]').click()
     assert((await caption()).includes('静态灯光'))
     assert.equal(await lcd.locator('[data-slider]').count(), 0, 'no sliders left to fight the module swipe')
-    assert.equal(await lcd.locator('[data-colour-mark]').count(), 8)
+    assert.equal(await lcd.locator('[data-colour-mark]').count(), 0, 'no position marks: the preview and the key say it')
+    assert.equal(await lcd.locator('[data-switch-key]').count(), 1)
     const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')'
     const colors = []
     for (const taps of [2, 3, 2]) {

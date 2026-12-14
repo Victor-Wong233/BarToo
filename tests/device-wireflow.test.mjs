@@ -377,7 +377,9 @@ test('设置五屏上下循环、一屏一件事：静态灯光大色块与动�
   assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['colour'])
   let svg = screenMarkup(d.state)
   assert.match(svg, /data-colour-block="1"/)
-  assert.deepEqual([...svg.matchAll(/data-colour-mark="(on|off)"/g)].length, 8)
+  // A small preview and one switch key with a glyph; no position marks, no words.
+  assert.doesNotMatch(svg, /data-colour-mark=/)
+  assert.match(svg, /data-switch-key="1"/)
   assert.doesNotMatch(svg, /data-slider=|data-preset=/)
   // A tap on the block shows the next static colour, red to white then round.
   for (let i = 1; i < 8; i++) enter(d, 0)
@@ -396,7 +398,7 @@ test('设置五屏上下循环、一屏一件事：静态灯光大色块与动�
   assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['effect'])
   svg = screenMarkup(d.state)
   assert.match(svg, /data-effect-state="off"/)
-  assert.equal([...svg.matchAll(/data-effect-mark="(on|off)"/g)].length, 8)
+  assert.doesNotMatch(svg, /data-effect-mark=/)
   const effect = d.state.lightEffect
   enter(d, 0)
   assert.deepEqual([d.state.lightMode, d.state.lightEffect], [effect, effect])
