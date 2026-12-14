@@ -694,15 +694,14 @@ function Segments({s,i,x,y,w,h,options,active,labelOf}) {
 // long for the band tries the 10 px strike, then shows the parent as the
 // settings gear.
 // Settings title (1.5): the screen's own name only, no "Settings >" path,
-// in the smallest strike that covers it (10 px Latin; Han stays at 12 px).
+// centred, in the smallest strike that covers it (10 px Latin; Han 12 px).
 function Breadcrumb({s,title}) {
-  const x=7+(watchUI(s)?space.x:0), room=146-(watchUI(s)?space.x:0);
-  const size=textWidth(title,'small')<=room?'small':undefined;
+  const size=textWidth(title,'small')<=146?'small':undefined;
   return html`<g data-settings-title="1" data-settings-path=${title}>
-    <${Text} x=${x} y=${17} value=${title} fill=${tone.text} size=${size} maxWidth=${room}/></g>`;
+    <${Text} x=${80} y=${17} value=${title} anchor="middle" fill=${tone.text} size=${size} maxWidth=${146}/></g>`;
 }
 // Settings, 1.5: one thing per screen, in big blocks, like a small desk
-// controller. The title band keeps the left-aligned name; under it one
+// controller. The title band keeps the centred name; under it one
 // control fills the screen and a tap anywhere on it acts:
 //   RGB light    a big block in the static colour; a tap shows the next one,
 //                a row of eight small marks says which of the eight it is
@@ -723,11 +722,16 @@ function SettingsPanel({s,m}) {
       break;
     }
     case 'language': {
-      const label=c.value, w=146;
+      // The one screen that opens another page, so it gets an icon as well as
+      // the key: a globe on a grey disc, then the current language on a wide
+      // key with the chevron that says a list follows (Victor, 2026-12-14).
+      const label=c.value, w=146, dx=66, dy=38, ky=76, kh=32;
       body=html`<g data-row-kind="language" data-row="0"><desc>${say(s,c.label)+' · '+label}</desc>${area(html`
-        ${watch?html`<${Platter} x=${7} y=${50} w=${w} h=${40}/>`:html`<${Rect} x=${7} y=${50} w=${w} h=${40} fill=${tone.surface} r=${metrics.radius}/>`}
-        <${Text} x=${72} y=${75} value=${label} anchor="middle" maxWidth=${112} data-language-current="1"/>
-        <${Icon} kind="chevron" x=${134} y=${iconYFor('chevron',textInk(label,75))}/>`)}</g>`;
+        <${Rect} x=${dx} y=${dy} w=${28} h=${28} fill=${tone.raised} r=${14} data-language-disc="1"/>
+        <${Icon} kind="globe_s" x=${dx+4} y=${dy+4}/>
+        ${watch?html`<${Platter} x=${7} y=${ky} w=${w} h=${kh}/>`:html`<${Rect} x=${7} y=${ky} w=${w} h=${kh} fill=${tone.surface} r=${metrics.radius}/>`}
+        <${Text} x=${72} y=${ky+21} value=${label} anchor="middle" maxWidth=${112} data-language-current="1"/>
+        <${Icon} kind="chevron" x=${134} y=${iconYFor('chevron',textInk(label,ky+21))}/>`)}</g>`;
       break;
     }
     case 'about': {
