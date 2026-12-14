@@ -493,8 +493,9 @@ const sheetKinds={
 };
 function IconSheet({s,m}) {
   const kinds=sheetKinds[m.page](s);
-  const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-kinds.length*kw)/2), watch=watchUI(s);
-  // On a watch the keys float as separate glass circles (32 px, 4 px apart)
+  const watch=watchUI(s), air=watch && space.x>0, {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=air?38:36, left=sx+Math.round((sw-kinds.length*kw)/2);
+  // On a watch the keys float as separate glass circles (32 px, 4 px apart;
+  // in Air 38 px apart with the 24 px glyphs, so they read at arm's length)
   // with no panel behind them. Over a watch face the strip behind the keys is
   // cleared to the screen colour, so the weekday never peeks between them.
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
@@ -504,8 +505,8 @@ function IconSheet({s,m}) {
     ${kinds.map((kind,i)=>{
       const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
-        ${watch?html`<${Rect} x=${x+2+space.x+(space.x?-1:0)} y=${sy+6+(space.x?2:0)} w=${space.x?28:32} h=${space.x?28:32} fill=${tone.raised} r=${space.x?14:16} data-glass-key=${kind}/>`:null}
-        ${watch && space.x?html`<${Icon} kind=${kind+'_s'} x=${x+8} y=${sy+12} data-sheet-key=${kind}/>`:html`<${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>`}
+        ${air?html`<${Rect} x=${x+3} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:watch?html`<${Rect} x=${x+2} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:null}
+        ${air?html`<${Icon} kind=${kind} x=${x+7} y=${sy+10} data-sheet-key=${kind}/>`:html`<${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>`}
       </${Hit}>`;
     })}
   </g></${Area}>`;
@@ -712,13 +713,14 @@ function Breadcrumb({s,title}) {
 // the pressed area appears only while a finger is on it (raster key press).
 // The system screen has no title: three tiles that each open their page.
 const leftKey={x:7,y:31,w:36,h:56}, rightKey={x:117,y:31,w:36,h:56};
-function SettingKey({s,box,attrs,glyph,color,children}) {
+function SettingKey({s,box,attrs,glyph,color,base,children}) {
   const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
   return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
+    ${base?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} fill-opacity=".4" r=${r} data-key-base="1"/>`:null}
     ${glyph?html`<${Icon} kind=${glyph} x=${x+w/2-8} y=${y+h/2-8} mono=${Boolean(color)} color=${color} data-key-glyph=${glyph}/>`:null}${children}</${Hit}>`;
 }
-const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left"/>`;
-const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right"/>`;
+const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left" base=${true}/>`;
+const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right" base=${true}/>`;
 // Both light screens share one layout: the keys at the sides, the current
 // colour (a block) or effect (its 24 px icon) between them, and under them a
 // dim row of position dots and the dim name. The keys wrap round both ways.
@@ -827,11 +829,33 @@ function LinkToast({s,o}) {
 }
 const toastIcons={mute:s=>s.muted?'mute':'volume',play:s=>s.playing?'play':'pause',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
   track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
+// Key answers (1.5, Victor): previous / next, the source key, VOL presses
+// and the strip lamp say what happened with an icon and words on a card in
+// the middle. A dim veil over the page and generous padding keep the card
+// apart from whatever is behind it.
+const Veil=()=>html`<rect x="0" y="0" width="160" height="128" fill="#000" fill-opacity=".55" data-feedback-veil="1"/>`;
+// Words that do not fit on one line go on two: at " · " (source and its
+// link state), else at the space nearest the middle, else mid-word.
+function splitWords(message) {
+  if(message.includes(' · '))return message.split(' · ');
+  const mid=message.length/2, spaces=[...message].map((c,i)=>c===' '?i:-1).filter(i=>i>0);
+  const at=spaces.length?spaces.reduce((a,b)=>Math.abs(b-mid)<Math.abs(a-mid)?b:a):-1;
+  if(at>0)return [message.slice(0,at),message.slice(at+1)];
+  const chars=[...message], half=Math.ceil(chars.length/2);
+  return [chars.slice(0,half).join(''),chars.slice(half).join('')];
+}
 function IconToast({s,o}) {
-  const kind=toastIcons[o.kind](s,o);
-  if(o.kind==='source')return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${LinkIcon} kind=${kind} on=${s.source==='USB'?s.usbReady:s.btConnected} x=${72} y=${8} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
-  const dim=o.kind==='track'&&o.text==='无可用媒体会话';
-  return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${Icon} kind=${kind} x=${72} y=${8} dim=${dim} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
+  const kind=toastIcons[o.kind](s,o), message=say(s,o.text), dim=o.kind==='track'&&o.text==='无可用媒体会话', room=108;
+  const fit=t=>textWidth(t)<=room?undefined:textWidth(t,'small')<=room?'small':null;
+  const one=fit(message)!==null && !(o.kind==='source' && fit(message)==='small' && message.includes(' · '));
+  const lines=one?[message]:splitWords(message), sizes=lines.map(t=>fit(t) ?? 'small');
+  const tw=Math.max(...lines.map((t,i)=>Math.min(room,textWidth(t,sizes[i])))), w=Math.max(84,tw+44), x=Math.round((160-w)/2);
+  const h=one?36:50, y=Math.round(64-h/2), base=one?y+23:y+21, iconBase=one?base:y+h/2+5;
+  const iy=iconYFor(kind,textInk(lines[0],iconBase,sizes[0]));
+  const icon=o.kind==='source'?html`<${LinkIcon} kind=${kind} on=${s.source==='USB'?s.usbReady:s.btConnected} x=${x+12} y=${iy} data-feedback-icon=${o.kind}/>`:
+    html`<${Icon} kind=${kind} x=${x+12} y=${iy} dim=${dim} level="w" data-feedback-icon=${o.kind}/>`;
+  return html`<g data-key-card=${o.kind}><${Veil}/><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/><desc>${message}</desc>
+    ${icon}${lines.map((t,i)=>html`<${Text} x=${x+32} y=${base+i*16} value=${t} size=${sizes[i]} fill=${i?tone.muted:tone.text} maxWidth=${room}/>`)}</g>`;
 }
 // Horizontal slider at the top: the control's icon, a grey track and a white fill.
 function TopSlider({kind,ratio,feedback,children}) {
@@ -872,7 +896,7 @@ const lookIcons=['lamp','breathe','flow','flash','rainbow','wave','sparkle','cha
 function EqSheet({s,o}) {
   const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=30, y=30, w=100, h=68;
   const base=y+56, full=26;
-  return html`<g data-eq-sheet=${o.value}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
+  return html`<g data-eq-sheet=${o.value}><${Veil}/><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
     <${Icon} kind="eq" x=${x+8} y=${iconYFor('eq',textInk(name,y+18))} data-feedback-icon="eq"/>
     <${Text} x=${x+26} y=${y+18} value=${name} maxWidth=${w-34}/>
     ${bands.map((gain,i)=>{

@@ -122,8 +122,9 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
   for (const sketch of [true, false]) {
     const bar = screenMarkup(d.state, null, { sketch })
     assert.match(bar, /data-popup="1"/)
-    for (const [i, x] of [[0, 8], [1, 44], [2, 80], [3, 116]]) {
-      assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="6" width="36" height="44"'))
+    // Air (the default): 38 px keys with 34 px discs and 24 px glyphs.
+    for (const [i, x] of [[0, 4], [1, 42], [2, 80], [3, 118]]) {
+      assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="6" width="38" height="44"'))
     }
     for (const kind of ['album', 'nowPlaying', 'repeat', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '(_s)?"'))
     assert.equal(bar.includes('data-sketch-guides'), sketch)
