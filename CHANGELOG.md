@@ -4,6 +4,14 @@ BarToo Studio uses `MAJOR.MINOR.PATCH` version numbers. The minor number follows
 
 BarToo Studio 采用 `主版本.次版本.修订号`。次版本号跟随评审轮次（“第 1.x 轮”）：每轮改动逻辑、界面或按键定义时加一（1.4 → 1.5）；同一轮内的修正只加修订号（1.5.0 → 1.5.1）。`package.json` 与 `public/spec/features.json` 使用同一版本号，每次发布在 `main` 上打 `vX.Y.Z` 标签。
 
+## 1.5.0 (in progress / 开发中)
+
+Every change requested after the 1.4.0 baseline belongs here: logic, screen content, button definitions and display effects. Each merged pull request adds a line below.
+
+1.4.0 基线之后提出的修改都归入此版本，包括逻辑、显示内容、按键定义和显示效果。每合并一个 PR 在下面加一行。
+
+- (none yet / 暂无)
+
 ## 1.4.0 (2026-12-14): baseline / 基线
 
 The first tagged release. It records every change merged so far as the baseline for the next round (1.5). Pull request numbers are in brackets.
