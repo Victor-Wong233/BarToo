@@ -10,7 +10,7 @@ import { BootAnimation } from './lcd/boot.js';
 import { tone, moduleHue, metrics, lcdThemes, glass, air, watchSpace, airSpace } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor } from './lcd/ui.js';
-import { linkColors, slashedIcon, iconPaths } from './lcd/icons.js';
+import { linkColors, slashedIcon, iconPaths, icons } from './lcd/icons.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 import { photoSource, photoTones } from './photo-art.js';
 
@@ -711,7 +711,7 @@ function Breadcrumb({s,title}) {
 // back, right forward. At rest a key shows only its chevron, no key shape;
 // the pressed area appears only while a finger is on it (raster key press).
 // The system screen has no title: three tiles that each open their page.
-const leftKey={x:7,y:26,w:36,h:60}, rightKey={x:117,y:26,w:36,h:60};
+const leftKey={x:7,y:31,w:36,h:56}, rightKey={x:117,y:31,w:36,h:56};
 function SettingKey({s,box,attrs,glyph,color,children}) {
   const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
   return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
@@ -728,18 +728,43 @@ function PositionDots({index,count,y}) {
   return html`<g data-position-dots=${index+1+'/'+count}>${Array.from({length:count},(_,i)=>{const on=i===index, at=x;x+=on?6+pitch-2:pitch;
     return html`<${Rect} x=${at} y=${y} w=${on?6:2} h=${2} fill=${on?tone.muted:tone.line} data-dot=${on?'on':'off'}/>`;})}</g>`;
 }
-const DimName=({s,name,...rest})=>html`<${Text} x=${80} y=${100} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name,'small')<=146?'small':undefined} maxWidth=${146} ...${rest}/>`;
+const DimName=({s,name,...rest})=>html`<${Text} x=${80} y=${115} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name)<=146?undefined:'small'} maxWidth=${146} ...${rest}/>`;
 function StaticLight({s,c,watch}) {
   const live=c.active!==false, colour=c.colors[c.index], name=say(s,c.options[c.index]);
   return html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+name}</desc>
-    <${PrevKey} s=${s}/><${Rect} x=${60} y=${34} w=${40} h=${28} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
-    <${PositionDots} index=${c.index} count=${c.colors.length} y=${72}/><${DimName} s=${s} name=${name} data-colour-name="1"/></g>`;
+    <${PrevKey} s=${s}/><${Rect} x=${50} y=${37} w=${60} h=${44} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
+    <${PositionDots} index=${c.index} count=${c.colors.length} y=${91}/><${DimName} s=${s} name=${name} data-colour-name="1"/></g>`;
+}
+// Light effect icons in colour (Victor, 1.5): unlike every other UI icon,
+// the effect drawings are coloured so they read as moving, many-coloured
+// light next to the single static colour, and centred on their ink. Each cell takes the colour of the
+// part of the drawing it belongs to; runs of one colour become one path.
+const fxColours={
+  breathe:(x,y)=>Math.hypot(x-21.5,y-21.5)<10?'#ffd27a':'#ff8a3d',
+  flow:x=>x<16?'#36d6ff':x<28?'#3d8eff':'#8a6bff',
+  flash:(x,y)=>y<22?'#ffe066':'#ffc21a',
+  rainbow:(x,y)=>{const d=Math.hypot(x+.5-22,y+.5-32);return d>=17?'#ff5a5a':d>=11?'#ffd23f':'#4d9bff';},
+  wave:(x,y)=>y<22?'#36d6ff':'#3d8eff',
+  sparkle:(x,y)=>Math.hypot(x-17,y-22)<15?'#ffd23f':y<20?'#ffffff':'#ff9be0',
+  chase:x=>x<12?'#1f9e5a':x<26?'#2fc46f':'#4dff9a',
+  beat:x=>['#ff4dd2','#c56bff','#8a6bff','#5b8cff','#36d6ff'][Math.min(4,Math.floor((x-4)/8))],
+};
+function FxIcon({kind,x,y}) {
+  const rows=icons['fx_'+kind] ?? [], colour=fxColours[kind] ?? (()=>tone.text), paths={};
+  rows.forEach((row,j)=>{let i=0;while(i<row.length){if(row[i]!=='#'){i++;continue;}
+    const c=colour(i,j);let k=i;while(k<row.length&&row[k]==='#'&&colour(k,j)===c)k++;
+    (paths[c] ??= []).push('M'+i+' '+j+'h'+(k-i)+'v1h-'+(k-i)+'z');i=k;}});
+  // Centre the ink, not the box, so low drawings (rainbow, chase) sit in the middle.
+  let x0=99,x1=-1,y0=99,y1=-1;
+  rows.forEach((row,j)=>{const a=row.indexOf('#'),b=row.lastIndexOf('#');if(a>=0){x0=Math.min(x0,a);x1=Math.max(x1,b);y0=Math.min(y0,j);y1=j;}});
+  const dx=x1<0?0:Math.round((rows.length-(x0+x1+1))/2), dy=y1<0?0:Math.round((rows.length-(y0+y1+1))/2);
+  return html`<g data-effect-icon=${kind} transform=${'translate('+(x+dx)+' '+(y+dy)+')'}>${Object.entries(paths).map(([c,d])=>html`<path fill=${c} d=${d.join('')}/>`)}</g>`;
 }
 function DynamicLight({s,c}) {
   const live=c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length;
   return html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>
-    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${Icon} kind=${'fx_'+(lookIcons[e] ?? 'breathe')} x=${68} y=${36} data-effect-icon=${lookIcons[e]}/></g><${NextKey} s=${s}/>
-    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${72}/></g><${DimName} s=${s} name=${name} data-effect-name="1"/></g>`;
+    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${FxIcon} kind=${lookIcons[e] ?? 'breathe'} x=${58} y=${37}/></g><${NextKey} s=${s}/>
+    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${91}/></g><${DimName} s=${s} name=${name} data-effect-name="1"/></g>`;
 }
 // System: no title. Three full-width rows, like a list: language (globe,
 // the current language, chevron), device info (chevron) and factory reset
