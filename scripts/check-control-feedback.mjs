@@ -308,7 +308,7 @@ try {
     assert((await caption()).includes('静态灯光'))
     assert.equal(await lcd.locator('[data-slider]').count(), 0, 'no sliders left to fight the module swipe')
     assert.equal(await lcd.locator('[data-colour-mark]').count(), 0, 'no position marks: the preview and the key say it')
-    assert.equal(await lcd.locator('[data-switch-key]').count(), 1)
+    assert.equal(await lcd.locator('[data-key-glyph]').count(), 2, 'a left and a right key, glyph only at rest')
     const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')'
     const colors = []
     for (const taps of [2, 3, 2]) {

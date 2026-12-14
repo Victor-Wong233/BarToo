@@ -308,16 +308,16 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "7f9ec531",
-    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Five screens in a vertical carousel that wraps round: Static light, Light effects, Language, Device info and Factory reset. Every screen follows one rule: left and right change module, up and down change settings screen, and a tap on one local area switches or opens what the screen is about. Under the title a small preview, just big enough to read, and below it, clearly apart, one large key that is the only target and carries a glyph, not words; flat at rest with no pressed look, lit as a whole only while pressed; no position marks. Static light previews a small colour block and Light effects a row of live cells, both with a cycle glyph on the key; Language previews the current language, with a globe and chevron on the key that open the list; Device info only shows a ring, a large number and the firmware, with no key; Factory reset has a red-outlined key with a red delete glyph. Each screen shows only its own name at the top, centred, with no \"Settings >\" path, in the smallest strike that covers it (10 px for Latin letters, 12 px once it has Han and similar scripts); grey carousel dots at the right mark the screen. Nothing the physical controls already do is in settings: presets are on the EQ key, strip and screen brightness on the LIGHT knob (which can also step through effects quickly), volume, playback and power on the VOL knob, and the source on the source key. A screen that must open separate pages holds at most two items, or its single item gets an icon as a visual cue. Auto screen-off, time, timers and one-off standby are app settings only."
+    "sourceHash": "1866bfe9",
+    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Five screens in a vertical carousel that wraps round: Static light, Light effects, Language, Device info and Factory reset. Interaction has two layers: a press on the screen switches within the screen's function, a swipe switches outside it (left and right change module, up and down change settings screen). The title sits on top, so the two switch keys sit at the left and right, centred vertically: left is previous, right is next. At rest they show only a thin chevron and no key shape; the pressed area appears only while a finger is on it, and releasing switches. The preview sits between them, just big enough to read, with no position marks or names. Static light previews a colour block and Light effects a live 4 x 3 grid of cells; under both a line sketch of the speaker shows the strip along its foot in the current colour or effect, as graphic feedback. Language shows a globe and the current language in its own name in the middle; the left and right keys change the language in place, with no list page. Device info only shows a ring, a large number and the firmware, with no key. Factory reset has one centred key with a red delete glyph that shows its pressed area and opens the confirmation. Each screen shows only its own name at the top, centred, with no \"Settings >\" path, in the smallest strike that covers it (10 px for Latin letters, 12 px once it has Han and similar scripts); grey carousel dots at the right mark the screen. Nothing the physical controls already do is in settings: presets are on the EQ key, strip and screen brightness on the LIGHT knob (which can also step through effects quickly), volume, playback and power on the VOL knob, and the source on the source key. A screen that must open separate pages holds at most two items, or its single item gets an icon as a visual cue. Auto screen-off, time, timers and one-off standby are app settings only."
   },
   "module.settings.check.1": {
     "sourceHash": "319bb899",
     "en": "Step through the five screens up and down, wrapping round; moving the focus applies nothing. Check settings hold no presets, brightness, screen-off, time, timers, volume or source."
   },
   "module.settings.check.2": {
-    "sourceHash": "a2116e9d",
-    "en": "Tap for the next colour on Static light and the next effect on Light effects; open the language list or the reset confirmation, then back returns to the same screen."
+    "sourceHash": "7a355072",
+    "en": "On Static light press the right key for the next colour and the left key for the previous one, do the same for effects on Light effects, and change the language in place with the keys on Language; the pressed area shows only while held. After the Factory reset confirmation, back returns to the same screen."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
@@ -480,20 +480,20 @@
     "en": "RGB light (static and dynamic screens)"
   },
   "settings.rgb.description": {
-    "sourceHash": "0bdd0b7f",
-    "en": "RGB light has two screens with one layout: a small preview, just big enough to read, and below it, clearly apart, one large switch key (a cycle glyph, no words); no position marks or names. Static light previews a small block in the current static colour; the key moves to the next colour and wraps round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. Light effects previews a row of twelve cells playing the chosen effect live in the current colour (rainbow uses all seven); the key moves to the next effect and wraps round: breathe, flow, flash, rainbow, wave, sparkle, chase, beat. Whichever kind of light is not in use shows a dimmed preview, and the first press turns on the colour or effect shown. At rest the key is a flat platter with no pressed look; it lights up as a whole only while a finger is on it, and releasing switches. The preview is not a target; up and down still change settings screen, left and right still change module. Strip and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing."
+    "sourceHash": "87195541",
+    "en": "RGB light has two screens with one layout: a switch key at the left and right, centred vertically (left is previous, right is next; at rest only a thin chevron, the pressed area shows only while held, releasing switches), a preview between them just big enough to read, and under them a line sketch of the speaker whose strip follows the preview; no position marks or names. Static light previews a block in the current static colour; colours wrap round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. Light effects previews a 4 x 3 grid of cells playing the chosen effect live in the current colour (rainbow uses all seven); effects wrap round: breathe, flow, flash, rainbow, wave, sparkle, chase, beat. Whichever kind of light is not in use shows a dimmed preview and sketch strip, and the first press turns on the colour or effect shown. The preview and sketch are not targets; up and down still change settings screen, left and right still change module. Strip and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "4eb8de9a",
-    "en": "Press the switch key on Static light eight times: the colours run red, orange, yellow, green, cyan, blue, violet, white and back to red, with the preview and the strip in step; left and right still only change module."
+    "sourceHash": "1941c88e",
+    "en": "Press the right key on Static light eight times: the colours run red, orange, yellow, green, cyan, blue, violet, white and back to red; the left key steps back. The preview, the sketch strip and the body strip stay in step; left and right swipes still only change module."
   },
   "settings.rgb.check.2": {
-    "sourceHash": "d93d58ac",
-    "en": "Tap on Light effects: the first tap turns on the effect shown (the preview brightens), each later tap moves to the next effect, and eight taps come back to the start; the preview keeps moving."
+    "sourceHash": "d41626c6",
+    "en": "Press the right key on Light effects: the first press turns on the effect shown (the preview brightens), each later press moves to the next effect and eight presses come back round; the left key moves to the previous one; the preview and sketch strip keep moving."
   },
   "settings.rgb.check.3": {
-    "sourceHash": "2245d759",
-    "en": "With an effect on, tap once on Static light and check it returns to the current static colour."
+    "sourceHash": "49542f96",
+    "en": "With an effect running, go back to Static light and press either key once: the static colour shown comes back."
   },
   "settings.connection.title": {
     "sourceHash": "52b37afb",
@@ -528,8 +528,8 @@
     "en": "System"
   },
   "settings.system.description": {
-    "sourceHash": "950da8a2",
-    "en": "Language, device info and factory reset each take one settings screen. The language screen shows the current language on a wide key that opens the language list; names and order are in settings.language. Device info needs no tap: a ring and a large number show the free space (MB, at most 128 MB), with the six-digit firmware version below. The reset screen is one large red key that uses the shared local confirmation popup: first the scope (Cancel | Continue), then the second confirmation (Cancel | Factory reset), buttons side by side; a tap outside cancels and blank space inside does nothing. The path back into new-device setup is in nav.onboarding."
+    "sourceHash": "0d5148f3",
+    "en": "Language, Device info and Factory reset each take one settings screen. Language shows a globe and the current language in its own name in the middle; the switch keys at the left and right change to the previous or next language in place, with no list page; the order is in settings.language. Device info needs no tap: a ring and a large number show free space (in MB, at most 128 MB), with the 6-digit firmware version below. Factory reset has one centred key with a red delete glyph, no key shape at rest and its pressed area only while held, and uses the shared local confirmation: first what will be cleared (Cancel | Continue), then a second confirmation (Cancel | Factory reset), buttons side by side; a tap outside cancels and a tap on the popup's blank space does nothing. The way back into new-device setup is in nav.onboarding."
   },
   "settings.system.check.1": {
     "sourceHash": "d3f3f2b9",

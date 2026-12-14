@@ -377,15 +377,28 @@ test('设置五屏上下循环、一屏一件事：静态灯光大色块与动�
   assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['colour'])
   let svg = screenMarkup(d.state)
   assert.match(svg, /data-colour-block="1"/)
-  // A small preview and one switch key with a glyph; no position marks, no words.
+  // The preview between a left (previous) and a right (next) key, a speaker
+  // sketch with the lit strip below;
+  // the keys show only a chevron at rest, no marks and no words.
+  assert.match(svg, /data-strip-sketch="1"/)
   assert.doesNotMatch(svg, /data-colour-mark=/)
-  assert.match(svg, /data-switch-key="1"/)
+  assert.match(svg, /data-screen-command="part:0:0"[^>]*data-press="key"/)
+  assert.match(svg, /data-action-row="0"[^>]*data-press="key"/)
+  assert.match(svg, /data-key-glyph="left"/)
+  assert.match(svg, /data-key-glyph="right"/)
   assert.doesNotMatch(svg, /data-slider=|data-preset=/)
   // A tap on the block shows the next static colour, red to white then round.
   for (let i = 1; i < 8; i++) enter(d, 0)
   assert.deepEqual([d.state.lightColor, d.state.lightOn, d.state.lightMode], [7, true, 0])
   assert.match(screenMarkup(d.state), /data-swatch="#ffffff"/)
   enter(d, 0)
+  assert.equal(d.state.lightColor, 0)
+  // The left key goes back one colour, wrapping to white.
+  d.dispatch('command', 'part:0:0')
+  assert.equal(d.state.lightColor, 7)
+  d.dispatch('command', 'part:0:0')
+  assert.equal(d.state.lightColor, 6)
+  enter(d, 0); enter(d, 0)
   assert.equal(d.state.lightColor, 0)
   // From a dynamic effect the first tap goes back to the static colour shown.
   d.state.lightMode = 4
@@ -407,16 +420,24 @@ test('设置五屏上下循环、一屏一件事：静态灯光大色块与动�
   assert.equal(d.state.lightMode, effect % 8 + 1)
   for (let i = 0; i < 7; i++) enter(d, 0)
   assert.equal(d.state.lightMode, effect)
+  d.dispatch('command', 'part:0:0')
+  assert.equal(d.state.lightMode, (effect + 6) % 8 + 1)
+  enter(d, 0)
+  assert.equal(d.state.lightMode, effect)
   // The preview moves: two moments of the same effect draw differently.
   const at = t => { d.state.now = t; return screenMarkup(d.state).match(/<g data-effect-preview[\s\S]*?<\/g>/)[0] }
   d.state.lightMode = d.state.lightEffect = 2
   assert.notEqual(at(1000), at(1300))
-  // Language: the current language on a wide key that opens the list.
+  // Language: the current language between the two keys; each key steps
+  // the language in place, no list page.
   d.dispatch('gesture', 'up')
   assert.match(screenMarkup(d.state), /data-language-current="1"/)
+  const lang = d.state.locale
   enter(d, 0)
-  assert.equal(shown(d), 'language')
-  d.dispatch('gesture', 'back')
+  assert.equal(shown(d), 'settings')
+  assert.notEqual(d.state.locale, lang)
+  d.dispatch('command', 'part:0:0')
+  assert.equal(d.state.locale, lang)
   // Device info is shown on the screen itself: free space and firmware.
   d.dispatch('gesture', 'up')
   svg = screenMarkup(d.state)

@@ -521,20 +521,29 @@ export class DeviceModel {
     const group=settingKeys[s.settingsGroup];
     if(c.kind==='stepper' && part!==undefined)return this.step(c.key,part===0?-1:1);
     if(c.choice)return this.open('choice',c.choice);
+    // Two keys per screen (Victor, 2026-12-14): part 0 = the upper key
+    // (previous), part 1 = the lower key (next); a keyed Enter is "next".
+    const step=part===0?-1:1;
+    const lit=()=>{s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;};
     switch(group) {
-      // The colour block: a tap shows the next static colour on the strip.
+      // Static colour: from an effect, the first press shows the colour as it
+      // was; then each press steps one colour, wrapping round.
       case 'static': {
-        const next=part!==undefined && part<lightColors.length?part:cycle(s.lightColor+(s.lightMode?0:1),lightColors.length);
-        s.lightColor=next;s.lightMode=0;s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;return;
+        s.lightColor=s.lightMode?s.lightColor:cycle(s.lightColor+step,lightColors.length);
+        s.lightMode=0;lit();return;
       }
-      // The effect preview: the first tap turns the shown effect on (when
-      // static light was on), later taps step to the next effect.
+      // Dynamic effect: from static light, the first press turns the shown
+      // effect on; then each press steps one effect, wrapping round.
       case 'dynamic': {
         const count=lightLooks.length-1, now=Math.max(1,s.lightEffect||1);
-        const next=part!==undefined && part<count?part+1:(s.lightMode?cycle(now,count)+1:now);
-        s.lightEffect=next;s.lightMode=next;s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;return;
+        const next=s.lightMode?cycle(now-1+step,count)+1:now;
+        s.lightEffect=next;s.lightMode=next;lit();return;
       }
-      case 'language': return this.open('language');
+      // Language: the keys step through the 19 languages in place.
+      case 'language': {
+        const list=localeList(s), at=Math.max(0,list.findIndex(l=>l.id===s.locale)), next=list[cycle(at+step,list.length)];
+        s.locale=next.id;s.language=next.label;return;
+      }
       case 'about': return;
       case 'reset': return this.open('confirm','reset');
     }

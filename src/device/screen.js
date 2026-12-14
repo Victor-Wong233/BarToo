@@ -700,57 +700,59 @@ function Breadcrumb({s,title}) {
   return html`<g data-settings-title="1" data-settings-path=${title}>
     <${Text} x=${80} y=${17} value=${title} anchor="middle" fill=${tone.text} size=${size} maxWidth=${146}/></g>`;
 }
-// Settings, 1.5: one thing per screen, in big blocks, like a small desk
-// controller. The title band keeps the centred name; under it one
-// control fills the screen and a tap anywhere on it acts:
-//   RGB light    a big block in the static colour; a tap shows the next one,
-//                a row of eight small marks says which of the eight it is
-//   Language     the current language on a wide key; a tap opens the list
-//   Device info  free space as a ring and a number, the firmware below
-//   Reset        one wide red key that asks for confirmation
-// Settings screens (1.5) split into two zones: a small preview on top, just
-// big enough to read (y 32–60), and below it, clearly apart, one large key
-// (146 × 46 at y 72) that is the screen's only target and carries a picture,
-// not words. At rest the key is a flat platter; only while a finger is on it
-// does it light up as a whole (the raster's key press).
-const keyBox={x:7,y:72,w:146,h:46};
-function SettingKey({s,children,danger=false}) {
-  const watch=watchUI(s), r=watch?space.r:metrics.radius, {x,y,w,h}=keyBox;
-  return html`<${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
-    <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r} stroke=${danger?tone.danger:undefined} data-switch-key="1"/>${children}</${Hit}>`;
+// Settings screens (1.5, Victor 2026-12-14): a tap switches inside the
+// screen, a swipe switches outside it (left / right = module, up / down =
+// settings screen). The title stays on top, so the two switch keys sit on
+// the left and right at mid height: left steps back, right forward. The
+// preview sits between them and a sketch of the speaker under them shows
+// what the strip does. At rest a key shows only its chevron, no key shape;
+// the pressed area appears only while a finger is on it (raster key press).
+const leftKey={x:7,y:30,w:36,h:60}, rightKey={x:117,y:30,w:36,h:60}, middleKey={x:47,y:30,w:66,h:60};
+function SettingKey({s,box,attrs,glyph,color,children}) {
+  const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
+  return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
+    ${glyph?html`<${Icon} kind=${glyph} x=${x+w/2-8} y=${y+h/2-8} mono=${Boolean(color)} color=${color} data-key-glyph=${glyph}/>`:null}${children}</${Hit}>`;
 }
-// A glyph centred on the key (24 px icons draw 2 px into their box).
-const keyGlyph=(kind,size,extra={})=>html`<${Icon} kind=${kind} x=${80-size/2-2} y=${keyBox.y+keyBox.h/2-size/2-2} ...${extra}/>`;
+const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left"/>`;
+const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right"/>`;
+// A line sketch of the speaker: the body outline, the two knobs, and the
+// strip along its foot lit with the colour or the running effect.
+function SpeakerSketch({s,cells,live}) {
+  const x=30, y=98, w=100, h=22, n=cells.length, sw=Math.floor((w-12-(n-1))/n), sx=x+Math.round((w-(n*sw+(n-1)))/2);
+  return html`<g data-speaker-sketch="1"><${Rect} x=${x} y=${y} w=${w} h=${h} fill="none" stroke=${tone.line} r=${6}/>
+    <circle cx=${x+12} cy=${y+9} r="4" fill="none" stroke=${tone.line}/><circle cx=${x+24} cy=${y+9} r="3" fill="none" stroke=${tone.line}/>
+    <${Rect} x=${x+36} y=${y+6} w=${w-48} h=${6} fill="none" stroke=${tone.line} r=${2}/>
+    <g data-strip-sketch="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${sx+i*(sw+1)} y=${y+h-5} w=${sw} h=${2} fill=${col} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g></g>`;
+}
 function SettingsPanel({s,m}) {
   const title=say(s,settingGroups[s.settingsGroup]), c=m.controls[0], watch=watchUI(s);
   let body=null;
   switch(c?.kind){
-    // Static and dynamic light (1.5): the preview on top, eight position
-    // marks, and under them one clearly marked switch key, the only target on
-    // the screen. At rest the key is a flat platter; only while a finger is on
-    // it does it light up (the raster's key press), like a desk controller.
+    // Static and dynamic light: the colour block or a live 4 x 3 grid of the
+    // effect between the keys, the strip on the sketch below. No position
+    // marks and no names.
     case 'colour': case 'effect': {
       const effect=c.kind==='effect', live=c.active!==false, name=say(s,c.options[c.index]), e=c.index+1;
-      let preview;
+      let preview, strip;
       if(effect){
-        const cells=lightPreview(e,s.now,lampColor(s),12), cw=6, cg=2, x0=Math.round((160-(12*cw+11*cg))/2);
-        preview=html`<g data-effect-preview="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${x0+i*(cw+cg)} y=${34} w=${cw} h=${22} fill=${col} r=${2} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g>`;
+        const cells=lightPreview(e,s.now,lampColor(s),12), cw=12, ch=8, g=2, x0=80-(4*cw+3*g)/2, y0=60-(3*ch+2*g)/2;
+        preview=html`<g data-effect-preview="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${x0+(i%4)*(cw+g)} y=${y0+Math.floor(i/4)*(ch+g)} w=${cw} h=${ch} fill=${col} r=${2} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g>`;
+        strip=lightPreview(e,s.now,lampColor(s),16);
       } else {
         const colour=c.colors[c.index];
-        preview=html`<${Rect} x=${54} y=${34} w=${52} h=${22} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/>`;
+        preview=html`<${Rect} x=${58} y=${44} w=${44} h=${32} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/>`;
+        strip=Array.from({length:16},()=>[colour,1]);
       }
-      // The key: one switch glyph, no words.
       body=html`<g data-row-kind=${c.kind} data-row="0" data-effect=${effect?e:undefined} data-effect-state=${effect?(live?'on':'off'):undefined}><desc>${say(s,c.label)+' · '+name}</desc>
-        ${preview}<${SettingKey} s=${s}>${keyGlyph('repeat',24,{level:'w','data-switch-glyph':'1'})}</${SettingKey}></g>`;
+        <${PrevKey} s=${s}/>${preview}<${NextKey} s=${s}/><${SpeakerSketch} s=${s} cells=${strip} live=${live}/></g>`;
       break;
     }
     case 'language': {
-      // Opens the language list: the current language above, the globe and
-      // a chevron on the key (Victor, 2026-12-14).
+      // The keys step through the languages in place; no list page. The
+      // globe over the name says what the screen sets.
       const label=c.value;
       body=html`<g data-row-kind="language" data-row="0"><desc>${say(s,c.label)+' · '+label}</desc>
-        <${Text} x=${80} y=${50} value=${label} anchor="middle" maxWidth=${146} data-language-current="1"/>
-        <${SettingKey} s=${s}>${keyGlyph('globe_s',16,{'data-language-disc':'1'})}<${Icon} kind="chevron" x=${132} y=${keyBox.y+keyBox.h/2-8}/></${SettingKey}></g>`;
+        <${PrevKey} s=${s}/><${Icon} kind="globe_s" x=${72} y=${40}/><${Text} x=${80} y=${76} value=${label} anchor="middle" maxWidth=${72} data-language-current="1"/><${NextKey} s=${s}/></g>`;
       break;
     }
     case 'about': {
@@ -767,11 +769,11 @@ function SettingsPanel({s,m}) {
       break;
     }
     case 'reset': {
-      // The title names it; the red-outlined key carries the delete glyph and
+      // One action, so one key: in the middle, with the red delete glyph; it
       // opens the shared confirmation.
       const label=say(s,c.label);
       body=html`<g data-row-kind="reset" data-row="0"><desc>${label}</desc>
-        <${SettingKey} s=${s} danger=${true}>${keyGlyph('delete',24,{mono:true,color:tone.danger,'data-reset-key':'1'})}</${SettingKey}></g>`;
+        <${SettingKey} s=${s} box=${middleKey} attrs=${{'data-action-row':'0'}} glyph="trash" color=${tone.danger}><g data-reset-key="1"/></${SettingKey}></g>`;
       break;
     }
   }
