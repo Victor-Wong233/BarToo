@@ -57,8 +57,8 @@ test('连接提示和设置标题的图标与文字上下居中对齐（墨迹�
     for (const [kind, on] of [['bt', true], ['bt', false], ['uac', false], ['uac', true]]) {
       d.dispatch('link', { kind, on }); states.push(screenMarkup(d.state))
     }
-    // Settings titles "Settings > group": the chevron between the words
-    // (a title too long for the path shows the screen's name alone).
+    // Settings screens (1.5: the title is the screen's name alone; the
+    // language key keeps its chevron beside the text).
     d.dispatch('module', 'settings')
     for (let i = 0; i < 4; i++) {
       d.dispatch('tick', d.state.now + 5000); states.push(screenMarkup(d.state)); d.dispatch('gesture', 'down')
@@ -68,7 +68,7 @@ test('连接提示和设置标题的图标与文字上下居中对齐（墨迹�
       assert.ok(Math.abs(pair.offset) <= 0.5, `${locale} ${pair.icon} / ${pair.text}: centre offset ${pair.offset}px`)
     }
   }
-  assert.ok(checked >= 19 * 6, `checked ${checked} icon-text pairs`)
+  assert.ok(checked >= 19 * 4, `checked ${checked} icon-text pairs`)
 })
 
 test('断开的蓝牙与 USB 图标：红色斜杠四周留出 1 像素间隙，不与图标粘连', async () => {

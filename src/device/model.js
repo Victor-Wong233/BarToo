@@ -36,8 +36,8 @@ export const layoutOf=s=>({...defaultLayout,...s.rules?.wireframeLayout});
 export const headlessTop=0;
 export function listGeometry(s,page,count) {
   const g=layoutOf(s), grid=gridPages.has(page), spec=gridSpecs[page], columns=grid?spec.columns:1;
-  // First-run language list (1.5): no title; four 32 px rows fill the screen
-  // edge to edge, each row's pill drawn 1 px inside its target.
+  // First-run language list (1.5): no title; four 32 px targets fill the
+  // screen edge to edge (the pills are drawn on an even 7 / 6 px rhythm).
   const headless=page==='setupLanguage';
   const row=grid?spec.height:headless?32:g.rowHeight, pitch=row+(grid?spec.gapY:headless?0:g.rowGap);
   const top=headless?headlessTop:g.contentY+(spec?.top ?? 0), viewport=(s.rules?.screen?.height ?? 128)-top;

@@ -212,8 +212,8 @@
     "en": "First boot and clock"
   },
   "nav.onboarding.description": {
-    "sourceHash": "669b4d45",
-    "en": "A new device starts with language selection in the project language order; after a choice all six faces are available. The first-run language page has no title, only the list: four 32 px rows fill the screen, with English focused first. A tap goes straight to Large horizontal. Revisiting the browser restores the chosen language and face. D01 places direct module entry, skipping the real first run, in the separate wireframe Walkthrough start; using it changes only the wireframe state."
+    "sourceHash": "6a78b12e",
+    "en": "A new device starts with language selection in the project language order; after a choice all six faces are available. The first-run language page has no title, only the list: four rows per screen on 32 px targets, drawn as 24 px pills with 7 px margins all round and 6 px between rows so the spacing matches the screen edge, with English focused first. A tap goes straight to Large horizontal. Revisiting the browser restores the chosen language and face. D01 places direct module entry, skipping the real first run, in the separate wireframe Walkthrough start; using it changes only the wireframe state."
   },
   "nav.onboarding.check.1": {
     "sourceHash": "332071d5",
@@ -308,8 +308,8 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "2544770e",
-    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Four screens in a vertical carousel that wraps round: RGB light (a large colour block, tap for the next colour), Language (the current language on a wide key), Device info (a ring and a large number, shown directly) and Factory reset (one large red key). Each screen holds one large control and a tap anywhere on the content acts; grey carousel dots at the right mark the screen, with 7 px margins on both sides. Each screen has a left-aligned folder-style path title such as \"Settings > RGB light\"; if the path does not fit it tries the 10 px strike, then shows the screen name alone. Nothing the physical controls already do is in settings: presets are on the EQ key, effects and strip and screen brightness on the LIGHT knob, volume, playback and power on the VOL knob, and the source on the source key. Auto screen-off, time, timers and one-off standby are app settings only."
+    "sourceHash": "49cde666",
+    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Four screens in a vertical carousel that wraps round: RGB light (a large colour block, tap for the next colour), Language (the current language on a wide key), Device info (a ring and a large number, shown directly) and Factory reset (one large red key). Each screen holds one large control and a tap anywhere on the content acts; grey carousel dots at the right mark the screen, with 7 px margins on both sides. Each screen shows only its own name at the top, left-aligned with no \"Settings >\" path, in the smallest strike that covers it (10 px for Latin letters, 12 px once it has Han and similar scripts). Nothing the physical controls already do is in settings: presets are on the EQ key, effects and strip and screen brightness on the LIGHT knob, volume, playback and power on the VOL knob, and the source on the source key. Auto screen-off, time, timers and one-off standby are app settings only."
   },
   "module.settings.check.1": {
     "sourceHash": "0e2ee650",
@@ -480,8 +480,8 @@
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "780ebd36",
-    "en": "RGB light is the first settings screen: under the title \"Settings > RGB light\" is one large block in the current static colour. A tap anywhere on the content moves to the next colour and wraps round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. A row of eight small colour bars under the block shows the position, the current one marked by a short accent line, with no text. If a dynamic effect is on, the first tap returns to static light in the current colour. Effects, strip brightness and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing."
+    "sourceHash": "0d91c7a8",
+    "en": "RGB light is the first settings screen: under the title \"RGB light\" is one large block in the current static colour. A tap anywhere on the content moves to the next colour and wraps round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. A row of eight small colour bars under the block shows the position, the current one marked by a short accent line, with no text. If a dynamic effect is on, the first tap returns to static light in the current colour. Effects, strip brightness and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing."
   },
   "settings.rgb.check.1": {
     "sourceHash": "7ccec6ae",

@@ -545,10 +545,23 @@ function List({s,m}) {
       const sx=watchUI(s)?space.x:0, thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5+sx} y=${y+2}/>`:null;
       if(thumb)tx=x+46+sx;
       const width=x+visual-tx-(selected||trash?22:metrics.textInset);
-      const inset=m.page==='setupLanguage'?1:0;
       const color=focus?tone.hilite:tone.text;
+      // First-run language list (1.5): no title, so the pills keep one rhythm
+      // with the screen edge: 7 px margins all round and 6 px between rows
+      // (24 px pills on a 30 px visual pitch). The touch targets stay on the
+      // 32 px pitch; each pill sits wholly inside its own target.
+      if(m.page==='setupLanguage'){
+        const py=Math.round(7+(y-geo.top)*30/32), ph=24, px=7, pw=146;
+        const pill=focus?html`<${Rect} x=${px} y=${py} w=${pw} h=${ph} fill=${tone.focus} r=${watchUI(s)?space.r:metrics.pill}/>`
+          :watchUI(s)?html`<${Rect} x=${px} y=${py} w=${pw} h=${ph} fill=${tone.surface} r=${space.r}/>`:null;
+        item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
+          ${pill}<${LabelBlock} x=${px+metrics.textInset+2} top=${py} value=${label} color=${color} width=${pw-2*metrics.textInset-4} elapsed=${s.now-s.lastTouch} height=${ph}/>
+        </${Hit}>`;
+        items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
+        continue;
+      }
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-        ${focus?html`<${FocusPill} x=${x} y=${y+inset} w=${visual} h=${h-2*inset} watch=${watchUI(s)}/>`:watchUI(s)?html`<${Platter} x=${x} y=${y+inset} w=${visual} h=${h-2*inset} inset=${0}/>`:null}
+        ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h} watch=${watchUI(s)}/>`:watchUI(s)?html`<${Platter} x=${x} y=${y} w=${visual} h=${h} inset=${0}/>`:null}
         ${thumb}
         <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
         ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)} watch=${watchUI(s)}/>`:null}
@@ -680,24 +693,16 @@ function Segments({s,i,x,y,w,h,options,active,labelOf}) {
 // sits on the middle of the group name's ink (iconYFor), in every script. A path too
 // long for the band tries the 10 px strike, then shows the parent as the
 // settings gear.
+// Settings title (1.5): the screen's own name only, no "Settings >" path,
+// in the smallest strike that covers it (10 px Latin; Han stays at 12 px).
 function Breadcrumb({s,title}) {
-  const parent=say(s,'设置'), x=7+(watchUI(s)?space.x:0), room=146-(watchUI(s)?space.x:0);
-  for(const size of [undefined,'small']){
-    const pw=textWidth(parent,size), tw=textWidth(title,size);
-    if(pw+13+tw<=room)return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
-      <${Text} x=${x} y=${17} value=${parent} fill=${tone.muted} size=${size}/>
-      <${Icon} kind="chevron" x=${x+pw-1} y=${iconYFor('chevron',textInk(title,17,size))}/>
-      <${Text} x=${x+pw+13} y=${17} value=${title} fill=${tone.text} size=${size}/></g>`;
-  }
-  // Too long with the parent: the screen's own name alone, as it reads first.
-  for(const size of [undefined,'small'])if(textWidth(title,size)<=room)return html`<g data-settings-title="1" data-settings-path=${title}>
-    <${Text} x=${x} y=${17} value=${title} fill=${tone.text} size=${size}/></g>`;
-  return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
-    <${Icon} kind="gear" x=${x-2} y=${iconYFor('gear',textInk(title,17))}/><${Icon} kind="chevron" x=${x+11} y=${iconYFor('chevron',textInk(title,17))}/>
-    <${Text} x=${x+24} y=${17} value=${title} fill=${tone.text} maxWidth=${room-24}/></g>`;
+  const x=7+(watchUI(s)?space.x:0), room=146-(watchUI(s)?space.x:0);
+  const size=textWidth(title,'small')<=room?'small':undefined;
+  return html`<g data-settings-title="1" data-settings-path=${title}>
+    <${Text} x=${x} y=${17} value=${title} fill=${tone.text} size=${size} maxWidth=${room}/></g>`;
 }
 // Settings, 1.5: one thing per screen, in big blocks, like a small desk
-// controller. The title band keeps the left-aligned path; under it one
+// controller. The title band keeps the left-aligned name; under it one
 // control fills the screen and a tap anywhere on it acts:
 //   RGB light    a big block in the static colour; a tap shows the next one,
 //                a row of eight small marks says which of the eight it is
