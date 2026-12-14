@@ -339,7 +339,7 @@ export function mountDevice(root,options={}){
     if(type!=='tick'){
       const settingsId=settingsFeature(s);
       let id=hwId[type]?'control.'+hwId[type]:settingsId || idForModule(s.module);
-      if(!hwId[type] && (!s.setupComplete || was?.page==='setupLanguage'))id='nav.onboarding';
+      if(!hwId[type] && (!s.setupComplete || was?.page==='setupLanguage' || was?.page==='appPrompt'))id='nav.onboarding';
       if(was?.page==='language' || menu(s)?.page==='language')id='settings.language';
       if(type==='region')id='nav.modules';if(type==='scenario')id='prototype.fixtures';
       if(wasDark && type==='gesture')id='screen.sleep';

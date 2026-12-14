@@ -25,7 +25,10 @@ export const pagedGrids=new Set(['browseAlbums','pixelBorder']);
 export const albumPage=(s,layer=s.stack.at(-1))=>Math.floor((layer?.cursor ?? 0)/(gridSpecs[layer?.page]?.perPage ?? gridSpecs.browseAlbums.perPage));
 // Pages that never scroll under the finger: overlays, popups and pages that
 // switch whole screens.
-export const fixedPages=new Set(['photoMenu','clockMenu','pixelMenu','photoView','confirm','browseAlbums','pixelBorder']);
+export const appPromptTitle='请使用「点音」APP连接', appPromptBody='在软件商城搜索「点音」，或扫描右侧二维码下载';
+// The app download link behind the QR code on the first-run app page.
+export const appDownloadUrl='http://www.divoom.com/AppDownLoad';
+export const fixedPages=new Set(['appPrompt','photoMenu','clockMenu','pixelMenu','photoView','confirm','browseAlbums','pixelBorder']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
 // The header is a 24 px band; rows start 2 px under it with a 2 px gap between
 // them, so three rows fill the 102 px below with the same space top and bottom.
@@ -297,6 +300,9 @@ export function menu(s) {
     case 'albums': rows=albums; checked=s.album; break;
     case 'works': rows=workCount(s)?works[s.category]:[]; checked=workCount(s)?s.work[s.category]:-1; break;
     case 'themes': rows=[...themes,mixedTheme]; checked=s.lyricMixed?themes.length:s.lyricTheme; break;
+    // After the first-run language (1.5, Victor): get the app, with its
+    // download QR code; the one key skips to the clock.
+    case 'appPrompt': rows=['跳过']; title=appPromptTitle; break;
     case 'setupLanguage':case 'language': rows=localeList(s).map(l=>l.label);checked=page==='setupLanguage'?-1:localeList(s).findIndex(l=>l.id===s.locale);break;
     case 'about': {
       const total=s.rules?.model?.storageMb ?? 128;
@@ -605,9 +611,10 @@ export class DeviceModel {
       case 'pixelDuration':case 'pixelBorder':s[page]=i;s.pixelAt=s.now;return pop();
       case 'works':if(workCount(s)){s.work[s.category]=i;s.pixelAt=s.now;s.singleWork=true;}return done();
       case 'themes':if(i<themes.length){s.lyricTheme=i;s.lyricMixed=false;}else s.lyricMixed=true;return done();
+      case 'appPrompt':return done();
       case 'setupLanguage':case 'language':
         s.locale=localeList(s)[i].id;s.language=m.rows[i];
-        if(page==='setupLanguage'){s.setupComplete=true;s.module='clock';this.setFace(0);return done();}
+        if(page==='setupLanguage'){s.setupComplete=true;s.module='clock';this.setFace(0);s.stack=[{page:'appPrompt',cursor:0}];return;}
         return pop('语言偏好 · '+s.language);
     }
   }

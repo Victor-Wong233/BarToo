@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DeviceModel, clockPeriod, clockText, dateText, faceList, menu, photoOrderFor, temperatureText, workFrame } from '../src/device/model.js'
-import { screenLabel, screenMarkup } from '../src/device/screen.js'
+import { screenLabel, screenMarkup, appPromptLayout, appPromptBox } from '../src/device/screen.js'
+import { appQr } from '../src/device/lcd/qr.js'
 import { localizeDevice } from '../src/device/device-words.js'
-import { textWidth } from '../src/device/lcd-text.js'
+import { textWidth, setTextLocale } from '../src/device/lcd-text.js'
 
 const spec = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
 const newDevice = profile => new DeviceModel(0, spec, { profile })
@@ -55,8 +56,29 @@ test('首次开机必须选语言，十九种自称连续滚动，越界选择�
   assert.equal(d.state.stack.at(-1).scroll, 320)
   assert.deepEqual(rows(d), [10, 11, 12, 13])
   enter(d, 18)
-  assert.equal(shown(d), 'clock')
+  // 1.5: the app page with its download QR code comes next; skip goes on.
+  assert.equal(shown(d), 'appPrompt')
   assert.deepEqual(d.getProfile(), { setupComplete: true, locale: 'pl', faceId: 'digital' })
+  assert.match(screenMarkup(d.state), /data-app-qr="http:\/\/www\.divoom\.com\/AppDownLoad"/)
+  assert.match(screenMarkup(d.state), /data-app-skip="1"/)
+  enter(d, 0)
+  assert.equal(shown(d), 'clock')
+})
+
+test('首启 App 页：十九种语言的标题与说明都放得下，二维码为 29 × 29 且三个定位角完整', () => {
+  for (const { id } of spec.behavior.locales) {
+    const d = newDevice({ setupComplete: true, locale: id, faceId: 'digital' })
+    setTextLocale(id)
+    const o = appPromptLayout(d.state)
+    assert.ok(textWidth(o.title, o.titleSize) <= 146, id + ' title')
+    assert.ok(o.lines.length <= 5, id + ' lines ' + o.lines.length)
+    for (const line of o.lines) assert.ok(textWidth(line, o.size) <= appPromptBox.textW + 6, id + ' ' + line)
+  }
+  setTextLocale('zh-Hans')
+  assert.equal(appQr.length, 29)
+  assert.ok(appQr.every(row => row.length === 29))
+  const finder = ['#######', '#.....#', '#.###.#', '#.###.#', '#.###.#', '#.....#', '#######']
+  for (const [x, y] of [[0, 0], [22, 0], [0, 22]]) finder.forEach((row, k) => assert.equal(appQr[y + k].slice(x, x + 7), row))
 })
 
 test('六款表盘可见、可单独选中、刷新恢复；复位双确认后重走首次开机', () => {

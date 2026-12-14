@@ -80,6 +80,8 @@ async function gestures(w, dpr) {
   const h = await setup(w,dpr)
   try {
     await finger(h,'zoom').tap(60,56)
+    await expected(h.host,{page:'appPrompt',setup:true},'首启 App 页')
+    await finger(h,'zoom').tap(80,110)
     await expected(h.host,{page:'clock',setup:true},'首启')
     const {contentX,contentY,rowHeight,rowGap} = overlays
     const boundary=contentY+rowHeight,second=boundary+rowGap
@@ -162,6 +164,9 @@ async function languages() {
       const y=overlays.contentY+i*(overlays.rowHeight+overlays.rowGap)-scroll+overlays.rowHeight/2
       assert.ok(y>=overlays.contentY+overlays.rowHeight/2 && y<=128-overlays.rowHeight/2,'目标行完整可见 '+locale.id+' '+y)
       await f.tap(65,y)
+      // 1.5: the app page (QR code) comes first; its skip key is at the bottom centre.
+      await expected(h.host,{page:'appPrompt',setup:true,locale:locale.id},'App 页 '+locale.id)
+      await f.tap(80,110)
       await expected(h.host,{page:'clock',setup:true,face:spec.behavior.watchfaces[0].id,locale:locale.id},'首次选择 '+locale.id)
       await h.page.reload()
       await h.host.waitFor()
@@ -179,6 +184,7 @@ async function faces() {
     await h.page.clock.setFixedTime(new Date('2026-11-30T10:22:04Z'))
     const f=finger(h,'zoom')
     await f.tap(60,56)
+    await f.tap(80,110) // 1.5: skip the app page
     const hashes=new Set()
     const pictures=[]
     const output=new URL('../.bartoo/qa/wireframe-faces/',import.meta.url)

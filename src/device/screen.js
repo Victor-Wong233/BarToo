@@ -2,14 +2,15 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor, appPromptTitle, appPromptBody, appDownloadUrl } from './model.js';
+import { appQr } from './lcd/qr.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
 import { BootAnimation } from './lcd/boot.js';
 import { tone, moduleHue, metrics, lcdThemes, glass, air, watchSpace, airSpace } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
-import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor, centreIcon } from './lcd/ui.js';
+import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor, centreIcon, iconInk } from './lcd/ui.js';
 import { linkColors, slashedIcon, iconPaths, icons } from './lcd/icons.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 import { photoSource, photoTones } from './photo-art.js';
@@ -891,22 +892,30 @@ export function presetCurve(bands) {
   return Array.from({length:spectrumBars},(_,i)=>{
     const t=i/(spectrumBars-1)*2, k=Math.min(1,Math.floor(t)), f=t-k, e=f*f*(3-2*f);
     const gain=bands[k]+(bands[k+1]-bands[k])*e;
-    return Math.max(.3,Math.min(1,.4+.6*(gain+1)/5));
+    return Math.max(.5,Math.min(1,.55+.45*(gain+1)/5));
   });
 }
 function spectrumLevel(i,now) {
   const a=Math.sin(now/170+i*1.9), b=Math.sin(now/97+i*0.7+Math.sin(now/530)), c=Math.sin(now/260-i*0.45);
-  return Math.max(.15,Math.min(1,.62+.2*a+.13*b+.1*c));
+  return Math.max(.3,Math.min(1,.72+.16*a+.12*b+.08*c));
 }
+// Each preset has its own colours, a gradient from the bottom segment to
+// the top one, chosen for its sound: Original neutral white, Hi-Fi clear
+// blue to cyan, Outdoor green to lime, Retro amber to warm yellow, Gaming
+// neon violet to pink. The bars are LED segments (2 px, 1 px apart) so the
+// gradient steps like a level meter.
+export const eqColours=[['#8e939c','#ffffff'],['#2f6bff','#7ee8ff'],['#1fae5b','#d4f75a'],['#e8662a','#ffd66b'],['#7b3cff','#ff4fd8']];
 function EqSheet({s,o}) {
-  const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=16, y=4, w=128, h=50;
-  const size=textWidth(name)<=w-34?undefined:'small', curve=presetCurve(bands), floor=y+44, full=18, pitch=6, bx0=x+Math.round((w-(spectrumBars*pitch-2))/2);
+  const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=16, y=4, w=128, h=52, [low,high]=eqColours[o.value] ?? eqColours[0];
+  const size=textWidth(name)<=w-34?undefined:'small', curve=presetCurve(bands), floor=y+47, full=21, seg=3, pitch=6, bx0=x+Math.round((w-(spectrumBars*pitch-2))/2);
+  const ink=iconInk('eq'), iw=ink.x1-ink.x0, tw=Math.min(w-34,textWidth(name,size)), left=Math.round(x+w/2-(iw+6+tw)/2);
+  const steps=full/seg, colour=k=>mix(low,high,k/(steps-1));
   return html`<g data-eq-sheet=${o.value} data-eq-bands=${bands.join(',')}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
-    <${Icon} kind="eq" x=${x+8} y=${iconYFor('eq',textInk(name,y+17,size))} data-feedback-icon="eq"/>
-    <${Text} x=${x+26} y=${y+17} value=${name} size=${size} maxWidth=${w-34}/>
+    <${Icon} kind="eq" x=${left-ink.x0} y=${iconYFor('eq',textInk(name,y+17,size))} data-feedback-icon="eq"/>
+    <${Text} x=${left+iw+6} y=${y+17} value=${name} size=${size} maxWidth=${w-34} data-eq-name="1"/>
     <g data-eq-spectrum="1">${curve.map((level,i)=>{
-      const top=Math.round(full*level), bh=Math.max(2,Math.round(top*spectrumLevel(i,s.now))), bx=bx0+i*pitch;
-      return html`<${Rect} x=${bx} y=${floor-bh} w=${4} h=${bh} fill=${tone.text} fill-opacity=".85" data-eq-bar=${i}/><${Rect} x=${bx} y=${floor-top-2} w=${4} h=${1} fill=${tone.accent} data-eq-curve=${i}/>`;
+      const top=Math.max(1,Math.round(steps*level)), lit=Math.max(1,Math.round(top*spectrumLevel(i,s.now))), bx=bx0+i*pitch;
+      return html`<g data-eq-bar=${i}>${Array.from({length:lit},(_,k)=>html`<${Rect} x=${bx} y=${floor-(k+1)*seg+1} w=${4} h=${2} fill=${colour(k)}/>`)}</g><${Rect} x=${bx} y=${floor-top*seg-1} w=${4} h=${1} fill=${colour(top-1)} fill-opacity=".9" data-eq-curve=${i}/>`;
     })}</g></g>`;
 }
 // Module switch: only a row of small dots at the bottom edge; the current
@@ -955,7 +964,52 @@ function Page({s,m}) {
   }
   if(pagedGrids.has(m.page))return html`<${GridPages} s=${s} m=${m}/>`;
   if(m.page==='about')return html`<${AboutPage} s=${s} m=${m}/>`;
+  if(m.page==='appPrompt')return html`<${AppPrompt} s=${s} m=${m}/>`;
   return html`<${List} s=${s} m=${m}/>`;
+}
+// First-run app page (1.5, Victor 2026-12-14): after the language, the app
+// to connect with. Title across the top, the instruction on the left, the
+// download QR code on the right (2 px modules on a white quiet zone, about
+// 14 mm, so a phone reads it at arm's length) and one skip key at the bottom.
+const closing=new Set([...'，。、」』）)!?！？：:;；,.']);
+export function wrapWords(text,width,size,locale) {
+  // Break at word boundaries (Intl.Segmenter finds Thai words); Han, kana
+  // may break between any two characters; a closing mark never starts a
+  // line (the character before it moves down with it).
+  const parts=[...new Intl.Segmenter(locale,{granularity:'word'}).segment(text)].flatMap(p=>/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]/u.test(p.segment)&&!/\s/.test(p.segment)?[...p.segment]:[p.segment]), lines=[];
+  let line='';
+  for(const part of parts){
+    if(!line && /^\s+$/.test(part))continue;
+    const next=line+part;
+    if(!line || textWidth(next.trimEnd(),size)<=width || /^\s+$/.test(part))line=next;
+    else if([...part].every(c=>closing.has(c))){const chars=[...line], keep=chars.slice(0,-1).join('');
+      if(keep.trim()){lines.push(keep.trimEnd());line=chars.at(-1)+part;}else line=next;}
+    else{lines.push(line.trimEnd());line=part;}
+  }
+  if(line.trim())lines.push(line.trimEnd());
+  return lines;
+}
+export const appPromptBox={textX:7,textW:80,qrX:93,qrY:28,module:2,skip:{x:52,y:96,w:56,h:28}};
+export function appPromptLayout(s) {
+  const title=say(s,appPromptTitle), body=say(s,appPromptBody), {textW}=appPromptBox;
+  const titleSize=textWidth(title)<=146?undefined:'small';
+  let size, lines=wrapWords(body,textW,undefined,s.locale);
+  if(lines.length>5 || lines.some(l=>textWidth(l)>textW+6)){size='small';lines=wrapWords(body,textW,'small',s.locale);}
+  return {title,titleSize,size,lines,pitch:size?12:14};
+}
+function AppPrompt({s,m}) {
+  const {title,titleSize,size,lines,pitch}=appPromptLayout(s), {textX,qrX,qrY,module:k,skip}=appPromptBox;
+  const n=appQr.length, side=n*k, mid=qrY+side/2, first=Math.round(mid-((lines.length-1)*pitch)/2+4);
+  const runs=[];
+  appQr.forEach((row,y)=>{for(const r of row.matchAll(/#+/g))runs.push(html`<rect x=${qrX+r.index*k} y=${qrY+y*k} width=${r[0].length*k} height=${k} fill="#000"/>`);});
+  const at=centreIcon('next',skip.x+skip.w/2,skip.y+skip.h/2), r=watchUI(s)?14:metrics.radius;
+  return html`<${Backdrop}/><g data-app-prompt="1"><desc>${title+' · '+say(s,appPromptBody)}</desc>
+    <${Text} x=${80} y=${17} value=${title} anchor="middle" size=${titleSize} maxWidth=${146} data-app-title="1"/>
+    ${lines.map((t,i)=>html`<${Text} x=${textX} y=${first+i*pitch} value=${t} size=${size} fill=${tone.muted} data-app-line=${i}/>`)}
+    <g data-app-qr=${appDownloadUrl}><rect x=${qrX-4} y=${qrY-4} width=${side+8} height=${side+8} rx="2" fill="#fff"/>${runs}</g>
+    <${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(r),'data-app-skip':'1'}} x=${skip.x} y=${skip.y-2} w=${skip.w} h=${skip.h+4}>
+      <${Rect} x=${skip.x} y=${skip.y} w=${skip.w} h=${skip.h} fill=${tone.raised} r=${r}/><desc>${say(s,'跳过')}</desc>
+      <${Icon} kind="next" x=${at.x} y=${at.y} level="w" data-key-glyph="next"/></${Hit}></g>`;
 }
 // Device info: nothing to tap, so a picture instead of rows. Free space as a
 // ring with the number in it, the firmware version under it (on two lines

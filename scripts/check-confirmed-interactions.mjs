@@ -49,6 +49,8 @@ try {
   await navigate('device')
   await at(main,'setupLanguage')
   await row(1).click() // 简体中文
+  await at(main,'appPrompt')
+  await row(0).click() // 跳过
   await at(main,'clock')
   await gesture('up')
   const configured = await profile()

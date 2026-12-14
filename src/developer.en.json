@@ -212,12 +212,12 @@
     "en": "First boot and clock"
   },
   "nav.onboarding.description": {
-    "sourceHash": "6a78b12e",
-    "en": "A new device starts with language selection in the project language order; after a choice all six faces are available. The first-run language page has no title, only the list: four rows per screen on 32 px targets, drawn as 24 px pills with 7 px margins all round and 6 px between rows so the spacing matches the screen edge, with English focused first. A tap goes straight to Large horizontal. Revisiting the browser restores the chosen language and face. D01 places direct module entry, skipping the real first run, in the separate wireframe Walkthrough start; using it changes only the wireframe state."
+    "sourceHash": "c26c89de",
+    "en": "A new device starts with language selection in the project language order; after a choice all six faces are available. The first-run language page has no title, only the list: four rows per screen on 32 px targets, drawn as 24 px pills with 7 px margins all round and 6 px between rows so the spacing matches the screen edge, with English focused first. A tap opens the app page (1.5): the title \"Connect with the Dianyin app\" at the top, the instruction \"Search Dianyin in your app store, or scan the code on the right\" on the left (wrapped at words, at most five lines), the app download QR code on the right (29 × 29 modules of 2 px on a white quiet zone, about 14 mm) and one key at the bottom with only a skip icon, which goes on to Large horizontal; the back gesture skips too. Revisiting the browser restores the chosen language and face. D01 places direct module entry, skipping the real first run, in the separate wireframe Walkthrough start; using it changes only the wireframe state."
   },
   "nav.onboarding.check.1": {
-    "sourceHash": "332071d5",
-    "en": "Start with a fresh device. Browse without selecting. Tap within one row with slight jitter to enter the first face once. Blank taps, cross-row releases and cancelled touches must stay on setup."
+    "sourceHash": "7b47c9d0",
+    "en": "Start with a fresh device. Browse without selecting. Tap within one row with slight jitter to confirm once and reach the app page; the skip key then enters the first face. Blank taps, cross-row releases and cancelled touches must stay on setup."
   },
   "nav.onboarding.check.2": {
     "sourceHash": "99656c34",
@@ -428,8 +428,8 @@
     "en": "Overlay lifetime and priority"
   },
   "overlay.feedback.description": {
-    "sourceHash": "4d46cb0e",
-    "en": "The knobs answer with a horizontal slider at the top, with no text. The keys (1.5) answer with a capsule at the top of the screen: previous / next, source, the VOL press (play, pause, mute) and light off show an icon and words, with no veil, so the rest of the page stays as it is and the screen is disturbed as little as possible; words that do not fit use the 10 px strike. The EQ key shows a panel at the top: the EQ icon and preset name on the first row, under them a moving music spectrum of 18 bars whose heights follow the preset's low / mid / high gain curve, with an accent tick over each bar marking the curve itself. Continuous turning updates the same overlay live, and each turn restarts its timer. Counting from the last turn, the overlay fades out gradually over the end of an exit of about 1 s. Different actions keep only the latest notice, and standby progress takes priority. Ordinary notices let taps through and keep the module and list position."
+    "sourceHash": "f9e8af78",
+    "en": "The knobs answer with a horizontal slider at the top, with no text. The keys (1.5) answer with a capsule at the top of the screen: previous / next, source, the VOL press (play, pause, mute) and light off show an icon and words, with no veil, so the rest of the page stays as it is and the screen is disturbed as little as possible; words that do not fit use the 10 px strike. The EQ key shows a panel at the top: the EQ icon and preset name centred on the first row, under them a moving music spectrum of 18 LED-segment bars whose heights follow the preset's low / mid / high gain curve, with a tick over each bar marking the curve itself, in the preset's own gradient (see settings.sound). Continuous turning updates the same overlay live, and each turn restarts its timer. Counting from the last turn, the overlay fades out gradually over the end of an exit of about 1 s. Different actions keep only the latest notice, and standby progress takes priority. Ordinary notices let taps through and keep the module and list position."
   },
   "overlay.feedback.check.1": {
     "sourceHash": "6da93da0",
@@ -448,8 +448,8 @@
     "en": "EQ sound key"
   },
   "settings.sound.description": {
-    "sourceHash": "7f589d28",
-    "en": "Sound presets are switched by EQ, the third front-panel key, and are no longer in settings. Each press moves to the next preset and wraps round: Original (default), Hi-Fi, Outdoor, Retro, Gaming. A panel at the top of the screen, with no veil, shows the EQ icon and preset name over a moving music spectrum whose bars follow the preset's low / mid / high gain curve (accent ticks mark the curve), then fades after about 1 s. Volume and mute stay on the VOL knob."
+    "sourceHash": "d9fd6c63",
+    "en": "Sound presets are switched by EQ, the third front-panel key, and are no longer in settings. Each press moves to the next preset and wraps round: Original (default), Hi-Fi, Outdoor, Retro, Gaming. A panel at the top of the screen, with no veil, shows the EQ icon and preset name, centred as a group, over a moving music spectrum of LED-segment bars that follow the preset's low / mid / high gain curve (ticks mark the curve). Each preset has its own gradient from the bottom segment to the top: Original neutral white, Hi-Fi blue to cyan, Outdoor green to lime, Retro amber to warm yellow, Gaming neon violet to pink. It fades after about 1 s. Volume and mute stay on the VOL knob."
   },
   "settings.sound.check.1": {
     "sourceHash": "5da987ff",
