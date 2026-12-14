@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lightColors, lampColor } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -842,25 +842,6 @@ function LookToast({s,o}) {
     <${Text} x=${x+26} y=${21} value=${name} maxWidth=${w-32}/><${KnobMarks} s=${s}/></g>`;
 }
 const lookIcons=['lamp','breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
-// Preview cells for a dynamic effect at time t: [colour, level 0..1] each,
-// levels in 0.05 steps so the raster sees few distinct tints.
-function lightPreview(e,t,colour,n) {
-  const q=v=>Math.max(.1,Math.round(Math.min(1,v)*20)/20), wave=p=>.5-.5*Math.cos(2*Math.PI*p);
-  const hash=(i,k)=>{let h=(i*374761393+k*668265263)>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return (h>>>8)/16777216;};
-  return Array.from({length:n},(_,i)=>{
-    switch(e){
-      case 1:return [colour,q(.15+.85*wave(t/2400))];                          // breathe
-      case 2:{const head=Math.floor(t/90)%n, d=(head-i+n)%n;return [colour,q(1-d/5)];} // flow
-      case 3:return [colour,Math.floor(t/260)%2?1:.1];                          // flash
-      case 4:return [lightColors[(i+Math.floor(t/160))%7],1];                   // rainbow
-      case 5:return [colour,q(.15+.85*wave(i/n-t/1600))];                       // wave
-      case 6:return [colour,hash(i,Math.floor(t/180))<.3?1:.12];               // sparkle
-      case 7:return [colour,((i-Math.floor(t/120))%3+3)%3===0?1:.12];                 // chase
-      case 8:{const amp=Math.abs(Math.sin(Math.PI*t/460)), d=Math.abs(i-(n-1)/2)/(n/2);return [colour,d<=amp?1:.12];} // beat
-      default:return [colour,1];
-    }
-  });
-}
 // EQ key: the preset's name and its three bands (low, mid, high) on a sheet
 // in the middle; it fades back to the page after the usual feedback time.
 function EqSheet({s,o}) {
@@ -919,7 +900,23 @@ function Page({s,m}) {
     return html`<g data-under="1" pointer-events="none"><${HitsOff}><${Page} s=${under} m=${menu(under)}/></${HitsOff}></g><g data-popup="confirm"><${ConfirmPopup} s=${s} m=${m}/></g>`;
   }
   if(pagedGrids.has(m.page))return html`<${GridPages} s=${s} m=${m}/>`;
+  if(m.page==='about')return html`<${AboutPage} s=${s} m=${m}/>`;
   return html`<${List} s=${s} m=${m}/>`;
+}
+// Device info: nothing to tap, so a picture instead of rows. Free space as a
+// ring with the number in it, the firmware version under it (on two lines
+// when it does not fit on one).
+function AboutPage({s,m}) {
+  const g=layoutOf(s), total=s.rules?.model?.storageMb ?? 128, free=Math.min(total,s.storageFreeMb), cx=80, cy=64, r=22;
+  const len=2*Math.PI*r, ratio=Math.max(0,Math.min(1,free/Math.max(1,total)));
+  const firmware=say(s,'固件版本')+' '+s.firmware, fwSize=textWidth(firmware)<=146?'':textWidth(firmware,'small')<=146?'small':null;
+  return html`<${Backdrop}/><${Area} name="content"><g data-about="1" data-free=${free} data-total=${total}><desc>${say(s,'可用空间')+' · '+free+' / '+total+' MB · '+firmware}</desc>
+    <circle cx=${cx} cy=${cy} r=${r} fill="none" stroke=${tone.track} stroke-width="4"/>
+    <circle cx=${cx} cy=${cy} r=${r} fill="none" stroke=${tone.accent} stroke-width="4" stroke-dasharray=${(len*ratio).toFixed(1)+' '+len.toFixed(1)} transform=${'rotate(-90 '+cx+' '+cy+')'} data-free-ring="1"/>
+    <${Text} x=${cx} y=${cy+3} value=${String(free)} anchor="middle" data-free-value="1"/>
+    <${Text} x=${cx} y=${cy+14} value="MB" anchor="middle" fill=${tone.muted} size="small"/>
+    ${fwSize===null?html`<${Text} x=${80} y=${104} value=${say(s,'固件版本')} anchor="middle" fill=${tone.muted} size="small" data-firmware="1"/><${Text} x=${80} y=${118} value=${s.firmware} anchor="middle" fill=${tone.muted} size="small"/>`:
+      html`<${Text} x=${80} y=${112} value=${firmware} anchor="middle" fill=${tone.muted} size=${fwSize||undefined} data-firmware="1"/>`}</g></${Area}><${Header} s=${s} m=${m} g=${g}/>`;
 }
 // Choose album and the play borders: one screen holds four whole previews
 // (2 × 2); up and down switch screens, and grey carousel dots at the right

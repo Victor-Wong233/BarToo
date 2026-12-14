@@ -197,7 +197,6 @@ function advancePhoto(s,step) {
 // How long a slideshow theme takes to move to the next photo.
 export const photoShiftMs=700;
 // The dynamic light screen animates its preview while it is on screen.
-export const lightPreviewing=s=>s.module==='settings' && settingKeys[s.settingsGroup]==='dynamic' && !s.stack.length && s.setupComplete && !s.standby && !s.screenOff;
 export const photoMoving=(s,now=s.now)=>s.module==='photo' && !!s.photoShift && now-s.photoShift.at<photoShiftMs;
 export function workCount(s) { return s.empty && s.category === 0 ? 0 : works[s.category].length; }
 const optionsLabel = {clockMenu:'表盘',pixelMenu:'像素播放',faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认' };
