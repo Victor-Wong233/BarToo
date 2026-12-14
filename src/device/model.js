@@ -519,16 +519,14 @@ export class DeviceModel {
     if(c.kind==='stepper' && part!==undefined)return this.step(c.key,part===0?-1:1);
     if(c.choice)return this.open('choice',c.choice);
     // Light screens (Victor, 2026-12-14): part 0 = the left key (previous),
-    // part 1 = the right key (next), part 2 + n = the n-th colour chip; a
-    // keyed Enter is "next".
-    const step=part===0?-1:1, pick=part>=2?part-2:null;
+    // part 1 = the right key (next); a keyed Enter is "next". Both wrap round.
+    const step=part===0?-1:1;
     const lit=()=>{s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;};
     switch(group) {
-      // Static colour: a chip picks its colour; from an effect, the first key
+      // Static colour: from an effect, the first key
       // press shows the colour as it was; then each press steps one colour.
       case 'static': {
-        if(pick!==null)s.lightColor=cycle(pick,lightColors.length);
-        else s.lightColor=s.lightMode?s.lightColor:cycle(s.lightColor+step,lightColors.length);
+        s.lightColor=s.lightMode?s.lightColor:cycle(s.lightColor+step,lightColors.length);
         s.lightMode=0;lit();return;
       }
       // Dynamic effect: from static light, the first press turns the shown

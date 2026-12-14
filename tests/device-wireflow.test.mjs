@@ -355,7 +355,7 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(shown(d), 'settings')
 })
 
-test('设置三屏上下循环：静态灯光左右键与八色色块、动态灯效图标与轮播点、无标题系统页三块入口', () => {
+test('设置三屏上下循环：静态灯光左右键与色块、轮播点和颜色名、动态灯效图标与轮播点、无标题系统页三块入口', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'settings')
   const titles = []
@@ -379,8 +379,10 @@ test('设置三屏上下循环：静态灯光左右键与八色色块、动态�
   assert.match(svg, /data-action-row="0"[^>]*data-press="key"/)
   assert.match(svg, /data-key-glyph="left"/)
   assert.match(svg, /data-key-glyph="right"/)
-  assert.equal([...svg.matchAll(/data-chip="/g)].length, 8)
-  assert.doesNotMatch(svg, /data-colour-mark=|data-speaker-sketch=/)
+  // Under them the same dim dots and name as Light effects.
+  assert.match(svg, /data-position-dots="1\/8"/)
+  assert.match(svg, /data-colour-name="1"/)
+  assert.doesNotMatch(svg, /data-chip=|data-colour-mark=|data-speaker-sketch=/)
   // The right key steps forward, red to white then round; the left key back.
   for (let i = 1; i < 8; i++) enter(d, 0)
   assert.deepEqual([d.state.lightColor, d.state.lightOn, d.state.lightMode], [7, true, 0])
@@ -389,8 +391,7 @@ test('设置三屏上下循环：静态灯光左右键与八色色块、动态�
   assert.equal(d.state.lightColor, 0)
   d.dispatch('command', 'part:0:0')
   assert.equal(d.state.lightColor, 7)
-  // A chip picks its colour directly.
-  d.dispatch('command', 'part:0:4')
+  d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0')
   assert.equal(d.state.lightColor, 2)
   // From a dynamic effect the first key press goes back to the colour shown.
   d.state.lightMode = 4

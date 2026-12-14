@@ -388,13 +388,17 @@ export function headerKey(s,m) {
   if(m.page==='photoGrid' && m.rows.length)return {command:'select',kind:s.stack.at(-1)?.selecting?'picked':'select',label:'多选'};
   return null;
 }
-// Watch header: a round glass back key at the top left, the title in the
-// accent colour beside it, left-aligned; the right key is a glass circle too.
+// Watch header: a round glass back key at the top left, the title centred
+// between it and its mirror; the right key is a glass circle too.
 function WatchHeader({s,m,g}) {
   const back=m.page!=='setupLanguage', key=headerKey(s,m), height=g.headerHeight, title=say(s,m.title);
   const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
-  const left=back?30:8, right=key?(s.muted?54:30):(s.muted?24:8), room=160-left-right, base=17;
-  const label=textWidth(title)<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text}/>`:
+  // Centred (Victor, 1.5) when it fits between the back key and its mirror,
+  // in the 10 px strike if needed; a longer title starts after the back key.
+  const left=back?30:8, right=key?(s.muted?54:30):(s.muted?24:8), room=160-left-right, centred=160-2*Math.max(left,right), base=17;
+  const label=textWidth(title)<=centred?html`<${Text} x=${80} y=${base} value=${title} fill=${tone.text} anchor="middle"/>`:
+    textWidth(title,'small')<=centred?html`<${Text} x=${80} y=${base} value=${title} fill=${tone.text} anchor="middle" size="small"/>`:
+    textWidth(title)<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text}/>`:
     textWidth(title,'small')<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text} size="small"/>`:
     html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.text} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
   return html`<${Area} name="header">
@@ -715,42 +719,44 @@ function SettingKey({s,box,attrs,glyph,color,children}) {
 }
 const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left"/>`;
 const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right"/>`;
-// Static light: the colour block between the keys, and under them the eight
-// colours as chips, each a tap to that colour; no selected mark.
+// Both light screens share one layout: the keys at the sides, the current
+// colour (a block) or effect (its 24 px icon) between them, and under them a
+// dim row of position dots and the dim name. The keys wrap round both ways.
+function PositionDots({index,count,y}) {
+  const pitch=6, w=(count-1)*pitch+6;
+  let x=Math.round(80-w/2);
+  return html`<g data-position-dots=${index+1+'/'+count}>${Array.from({length:count},(_,i)=>{const on=i===index, at=x;x+=on?6+pitch-2:pitch;
+    return html`<${Rect} x=${at} y=${y} w=${on?6:2} h=${2} fill=${on?tone.muted:tone.line} data-dot=${on?'on':'off'}/>`;})}</g>`;
+}
+const DimName=({s,name,...rest})=>html`<${Text} x=${80} y=${100} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name,'small')<=146?'small':undefined} maxWidth=${146} ...${rest}/>`;
 function StaticLight({s,c,watch}) {
-  const live=c.active!==false, colour=c.colors[c.index], cell=18, x0=80-4*cell;
-  return html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+say(s,c.options[c.index])}</desc>
-    <${PrevKey} s=${s}/><${Rect} x=${56} y=${36} w=${48} h=${40} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
-    <g data-colour-chips="1">${c.colors.map((col,i)=>html`<${Hit} attrs=${{'data-screen-command':'part:0:'+(i+2),'data-press':'key','data-press-r':'4','data-chip':col}} x=${x0+i*cell} y=${92} w=${cell} h=${32}>
-      <${Rect} x=${x0+i*cell+3} y=${102} w=${12} h=${12} fill=${col} r=${3}/></${Hit}>`)}</g></g>`;
+  const live=c.active!==false, colour=c.colors[c.index], name=say(s,c.options[c.index]);
+  return html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+name}</desc>
+    <${PrevKey} s=${s}/><${Rect} x=${60} y=${34} w=${40} h=${28} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
+    <${PositionDots} index=${c.index} count=${c.colors.length} y=${72}/><${DimName} s=${s} name=${name} data-colour-name="1"/></g>`;
 }
-// Light effects: the effect's large icon between the keys, a dim row of
-// position dots under it and the effect's name, dimmed, under them.
 function DynamicLight({s,c}) {
-  const live=c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length, pitch=6, w=(n-1)*pitch+6, x0=Math.round(80-w/2);
-  let x=x0;
-  const dots=c.options.map((_,i)=>{const on=i===c.index, at=x;x+=on?6+pitch-2:pitch;return html`<${Rect} x=${at} y=${72} w=${on?6:2} h=${2} fill=${on?tone.muted:tone.line} data-dot=${on?'on':'off'}/>`;});
+  const live=c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length;
   return html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>
-    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${Icon} kind=${'fx_'+(lookIcons[e] ?? 'breathe')} x=${68} y=${38} data-effect-icon=${lookIcons[e]}/></g><${NextKey} s=${s}/>
-    <g data-effect-dots=${e+'/'+n}>${dots}</g>
-    <${Text} x=${80} y=${100} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name,'small')<=146?'small':undefined} maxWidth=${146} data-effect-name="1"/></g>`;
+    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${Icon} kind=${'fx_'+(lookIcons[e] ?? 'breathe')} x=${68} y=${36} data-effect-icon=${lookIcons[e]}/></g><${NextKey} s=${s}/>
+    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${72}/></g><${DimName} s=${s} name=${name} data-effect-name="1"/></g>`;
 }
-// System: no title. Language across the top (globe, the current language,
-// a chevron), device info and factory reset side by side under it.
-const systemTiles=[{x:7,y:8,w:146,h:52},{x:7,y:68,w:70,h:52},{x:83,y:68,w:70,h:52}];
+// System: no title. Three full-width rows, like a list: language (globe,
+// the current language, chevron), device info (chevron) and factory reset
+// (red bin). A name that does not fit even in the 10 px strike falls back
+// to its short form ("Info", "Reset").
+const systemRows=[0,1,2].map(i=>({x:7,y:6+i*40,w:146,h:36}));
 function SystemScreen({s,m,watch}) {
   const r=watch?space.r:metrics.radius;
   return html`<g data-row-kind="system">${m.controls.map((c,i)=>{
-    const {x,y,w,h}=systemTiles[i], label=say(s,c.label), attrs={'data-action-row':String(i),'data-press':'key','data-press-r':String(r),'data-system-tile':c.icon.replace('_s','')};
-    const tile=html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/>`;
-    if(i===0) return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}>${tile}<desc>${label+' · '+c.value}</desc>
-      <${Icon} kind="globe_s" x=${x+12} y=${iconYFor('globe_s',textInk(c.value,y+h/2+5))}/><${Text} x=${x+36} y=${y+h/2+5} value=${c.value} maxWidth=${w-60} data-language-current="1"/>
-      <${Icon} kind="chevron" x=${x+w-22} y=${iconYFor('chevron',textInk(c.value,y+h/2+5))}/></${Hit}>`;
-    // The tiles use a short name of their own ("Reset", "Info") so it fits.
-    const name=say(s,c.short), size=textWidth(name,'small')<=w-8?'small':undefined;
-    return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}>${tile}<desc>${label}</desc>
-      <${Icon} kind=${c.icon} x=${x+w/2-8} y=${y+10} mono=${Boolean(c.danger)} color=${c.danger?tone.danger:undefined}/>
-      <${Text} x=${x+w/2} y=${y+h-10} value=${name} anchor="middle" fill=${tone.muted} size=${size} maxWidth=${w-8}/></${Hit}>`;
+    const {x,y,w,h}=systemRows[i], base=y+h/2+5, chevron=!c.danger, room=w-36-(chevron?24:8);
+    const full=i===0?c.value:say(s,c.label), name=[full,c.short&&say(s,c.short)].find(t=>t&&textWidth(t,'small')<=room) ?? full;
+    const size=textWidth(name)<=room?undefined:'small';
+    const attrs={'data-action-row':String(i),'data-press':'key','data-press-r':String(r),'data-system-tile':c.icon.replace('_s','')};
+    return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/><desc>${i===0?say(s,c.label)+' · '+c.value:say(s,c.label)}</desc>
+      <${Icon} kind=${c.icon} x=${x+12} y=${iconYFor(c.icon,textInk(name,base,size))} mono=${Boolean(c.danger)} color=${c.danger?tone.danger:undefined}/>
+      <${Text} x=${x+36} y=${base} value=${name} size=${size} maxWidth=${room} data-language-current=${i===0?'1':undefined}/>
+      ${chevron?html`<${Icon} kind="chevron" x=${x+w-22} y=${iconYFor('chevron',textInk(name,base,size))}/>`:null}</${Hit}>`;
   })}</g>`;
 }
 function SettingsPanel({s,m}) {
