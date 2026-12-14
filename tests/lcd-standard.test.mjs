@@ -88,7 +88,7 @@ function* screens(locale) {
   }
   for (const muted of [false, true]) {
     for (let group = 0; group < settingGroups.length; group++) {
-      for (const lightMode of group === 2 ? [0, 1] : [0]) {
+      for (const lightMode of group === 0 ? [0, 1] : [0]) {
         const d = fresh()
         Object.assign(d.state, { module: 'settings', settingsGroup: group, lightMode, muted, displayTimeout: 60, sleepAt: d.state.now + 3600000, btConnected: true })
         yield ['settings/' + group + '/' + lightMode + (muted ? '/muted' : ''), d]
@@ -105,7 +105,8 @@ function targets(svg) {
 test('热区：所有可点目标不小于 32 × 32 px（约 7 mm；贴顶边的顶栏键 36 × 24），同屏目标互不重叠', () => {
   for (const [name, d] of screens('zh-Hans')) {
     const list = targets(screenMarkup(d.state))
-    assert.ok(list.length, name)
+    // Device info (settings screen 3) only shows values: nothing to tap.
+    assert.ok(list.length || name.startsWith('settings/2/'), name)
     for (const t of list) {
       // Header keys sit against the top edge, where the bezel adds depth: 32 wide, 24 tall.
       const minHeight = t.y === 0 && t.name === 'data-screen-back="1"' || t.y === 0 && /^data-screen-command="(?:settings|select|delete)"/.test(t.name) ? metrics.edgeTarget : metrics.minTarget

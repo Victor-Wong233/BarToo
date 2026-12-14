@@ -29,24 +29,23 @@ test('rotary input and its feedback share the configured range; knob functions a
   for (const gone of ['volume', 'light', '静音', '音源', '灯光', '立即息屏']) assert.ok(!keys.includes(gone), gone)
 })
 
-test('edited sound preset labels render as text on the sound preset chips', () => {
+test('edited sound preset labels render as text on the EQ key feedback', () => {
   const spec = structuredClone(source)
   spec.behavior.soundPresets = ['Original', '<g onclick="x">&\'studio\'</g>']
   const device = new DeviceModel(0, spec)
-  device.dispatch('module', 'settings')
-  // Sound presets are chips on the first settings screen.
-  for (const selected of [false, true]) {
-    if (selected) device.dispatch('command', 'part:0:1')
-    const rendered = screenMarkup(device.state)
-    const decode = value => value.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')
-    const labels = [...rendered.matchAll(/<desc>(.*?)<\/desc>|aria-label="([^"]*)"/g)].map(match => match[1] ?? match[2])
-    // Markup characters are escaped inside the label text and decode back to the edited label.
-    assert.ok(labels.every(label => !label.includes('<')))
-    const joined = labels.map(decode).join('').replaceAll(' ', '')
-    assert.ok(joined.includes('<gonclick="x">&\'studio\'</g>'))
-    assert.ok(!rendered.includes('<g onclick='))
-  }
+  // 1.5: presets live on the EQ key; its feedback shows the preset name.
+  device.dispatch('eq')
+  const rendered = screenMarkup(device.state)
+  const decode = value => value.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')
+  const labels = [...rendered.matchAll(/<desc>(.*?)<\/desc>|aria-label="([^"]*)"/g)].map(match => match[1] ?? match[2])
+  // Markup characters are escaped inside the label text and decode back to the edited label.
+  assert.ok(labels.every(label => !label.includes('<')))
+  const joined = labels.map(decode).join('').replaceAll(' ', '')
+  assert.ok(joined.includes('<gonclick="x">&\'studio\'</g>'))
+  assert.ok(!rendered.includes('<g onclick='))
   assert.equal(device.state.preset, 1)
+  device.dispatch('eq')
+  assert.equal(device.state.preset, 0)
 })
 
 test('region, swipe boundaries, timers and viewport read the supplied feature map', () => {
@@ -65,10 +64,8 @@ test('region, swipe boundaries, timers and viewport read the supplied feature ma
   assert.equal(device.state.photoIndex, 0)
   device.dispatch('tick', 1750)
   assert.equal(device.state.photoIndex, 1)
-  device.dispatch('powerShort')
-  assert.equal(device.state.screenOff, true)
-  device.dispatch('powerShort')
-  assert.equal(device.state.screenOff, false)
+  device.dispatch('eq')
+  assert.equal(device.state.overlay?.kind, 'eq')
   device.dispatch('tick', 2475)
   assert.equal(device.state.overlay, null)
   assert.match(screenMarkup(device.state), /width="240" height="180" viewBox="0 0 160 128"/)

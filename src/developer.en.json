@@ -8,12 +8,12 @@
     "en": "Front panel"
   },
   "hardware.face.description": {
-    "sourceHash": "f9a6dd54",
-    "en": "On the long enclosure, the speaker grille occupies about 78% of the front width on the left. At right, a landscape LCD sits beside two vertically stacked knobs: a larger VOL above a smaller LIGHT. Under the screen, three rectangular keys (Previous, Next and SRC) precede a round Power key. The light strip follows the lower edge and the nameplate carries no brand lettering."
+    "sourceHash": "c6700295",
+    "en": "On the long enclosure, a silver grille in a warm porcelain-white case takes about 78% of the front at left. At right, the landscape LCD and two stacked knobs share a graphite plate: a larger aluminium VOL knob above (vermilion line) and a smaller dark-grey LIGHT knob below, with a power icon between them and a sun icon under the small knob. Under the screen, three flat keys in one tray (Previous, Next and a reversed-print EQ) precede a round vermilion source key with an input-arrow icon. The nameplate is graphite ribbing with no brand lettering. The light strip shines through the window along the lower edge. Colours follow the 2026-12-13 industrial design review: porcelain #E9E7E1, silver mesh #C4C5C1, aluminium #C6C7C5, graphite #2B2D30, vermilion #F96A35, warm white light #FFE2BD."
   },
   "hardware.face.check.1": {
-    "sourceHash": "f3e9483d",
-    "en": "Compare the front diagram with the simulator: check the roughly 78% grille, landscape LCD, larger upper and smaller lower knobs, and the order and shapes of the three rectangular keys and round Power. Inspect the lower strip, blank nameplate and hit targets."
+    "sourceHash": "21418142",
+    "en": "Compare the front diagram with the simulator: the porcelain case and roughly 78% silver grille, the graphite plate with the landscape LCD and the larger upper and smaller lower knobs, the power icon between them and the sun icon below, the three flat keys (Previous, Next, EQ) followed by the round vermilion source key, the lower strip, the blank nameplate and every hit target."
   },
   "hardware.screen.title": {
     "sourceHash": "5bdecd12",
@@ -212,8 +212,8 @@
     "en": "First boot and clock"
   },
   "nav.onboarding.description": {
-    "sourceHash": "48805642",
-    "en": "First boot offers the 19 device languages in project order. The sketch shows two per page, starts on English and opens the first of six faces after confirmation. Later visits retain language and face. D01 allows independent sketch entry."
+    "sourceHash": "669b4d45",
+    "en": "A new device starts with language selection in the project language order; after a choice all six faces are available. The first-run language page has no title, only the list: four 32 px rows fill the screen, with English focused first. A tap goes straight to Large horizontal. Revisiting the browser restores the chosen language and face. D01 places direct module entry, skipping the real first run, in the separate wireframe Walkthrough start; using it changes only the wireframe state."
   },
   "nav.onboarding.check.1": {
     "sourceHash": "332071d5",
@@ -308,16 +308,16 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "e3de1d79",
-    "en": "Settings is a vertical carousel of three groups: Sound effects, RGB lighting and System, wrapping round (an up swipe from System returns to Sound effects), with a column of small grey carousel dots on the right showing the group; content keeps the same 7 px margin on both sides and the dots sit in the right margin. Each group has a left-aligned folder-style path title at the top, such as \"Settings > RGB lighting\": the parent, Settings, in grey, a fine chevron, and the group name in white, so the place is clear at first glance. Where a language's path does not fit it first uses the 10 px strike, then shows the parent as the settings gear icon. Sound effects is five preset tiles (Original, Hi-Fi, Outdoor, Retro, Gaming, in two columns); the selected one is a solid theme-colour fill with inverted text. RGB lighting fits one page: a static / dynamic segment, then eight colour chips when static or eight effect icon keys when dynamic, both in the same 4 × 2 grid. System is a three-row list: Language, Device info and Factory reset, with no icons on the left. Screen brightness, auto screen-off, time settings, scheduled power on/off and one-off standby are not on the screen; they are App settings only. Volume, mute, light on/off and brightness, and source switching use the physical buttons and knobs, which only show feedback."
+    "sourceHash": "2544770e",
+    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Four screens in a vertical carousel that wraps round: RGB light (a large colour block, tap for the next colour), Language (the current language on a wide key), Device info (a ring and a large number, shown directly) and Factory reset (one large red key). Each screen holds one large control and a tap anywhere on the content acts; grey carousel dots at the right mark the screen, with 7 px margins on both sides. Each screen has a left-aligned folder-style path title such as \"Settings > RGB light\"; if the path does not fit it tries the 10 px strike, then shows the screen name alone. Nothing the physical controls already do is in settings: presets are on the EQ key, effects and strip and screen brightness on the LIGHT knob, volume, playback and power on the VOL knob, and the source on the source key. Auto screen-off, time, timers and one-off standby are app settings only."
   },
   "module.settings.check.1": {
-    "sourceHash": "29e59f4e",
-    "en": "Browse the three groups up and down; moving the focus applies nothing. Confirm that Settings has no brightness, screen-off, time, timer, volume, mute, light on/off or source. After a sub page or the second confirmation, back returns to the same group."
+    "sourceHash": "0e2ee650",
+    "en": "Browse the four screens up and down and round again; moving does not apply anything. Check settings hold no presets, brightness, effects, screen-off, time, timers, volume or source."
   },
   "module.settings.check.2": {
-    "sourceHash": "3c0d8d89",
-    "en": "In the RGB group operate static / dynamic, the eight colour chips and the effects directly; turning the physical LIGHT knob keeps the strip brightness and the feedback in step."
+    "sourceHash": "05f6b2e5",
+    "en": "Tap for colours on the RGB screen; open the language list or the reset confirmation and go back to the same screen."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
@@ -336,40 +336,40 @@
     "en": "Keys, knobs and overlays"
   },
   "control.volume.title": {
-    "sourceHash": "97ba1565",
-    "en": "VOL volume knob"
+    "sourceHash": "28f896c6",
+    "en": "VOL main knob"
   },
   "control.volume.description": {
-    "sourceHash": "a9a9f484",
-    "en": "Turning VOL changes the volume, and a horizontal slider shows at the top of the screen: a speaker icon on the left, a grey track and a white fill, with no text or number. A short press mutes or restores, shown by a mute or speaker icon at the top. The mute status icon stays on every lit page, including overlays, lists and settings; on pages with a key at the right of the header it moves left to clear the key, and while a manage overlay is open it moves below the overlay's right end. A second short press restores sound and removes the icon; turning VOL while muted restores sound at the new volume and removes the icon."
+    "sourceHash": "33b2d0ad",
+    "en": "Turning VOL sets the volume; a horizontal slider at the top shows the speaker icon, a grey track and a white fill, with no text or numbers. A short press plays or pauses the current source, answered by a play or pause icon at the top. In a game (the simulator uses the Gaming preset for this) or with no media session to control, the press mutes or unmutes instead, answered by the mute or speaker icon so it never looks like a pause. The mute icon stays on every lit page; turning VOL while muted unmutes at the new volume. Holding VOL for about 1 s starts the device or puts it in standby, see control.power."
   },
   "control.volume.check.1": {
     "sourceHash": "425c48ef",
     "en": "Turn VOL and check that the top slider shows a recognisable speaker icon and a fill that moves in step, with no number on screen."
   },
   "control.volume.check.2": {
-    "sourceHash": "df925b93",
-    "en": "Mute on the clock, wait for the notice to leave, then open the overlay, a list and Settings; the mute icon stays visible on each page."
+    "sourceHash": "1e779fb3",
+    "en": "With a media session, press VOL: check the pause icon and that the music pauses; press again for the play icon and playback."
   },
   "control.volume.check.3": {
-    "sourceHash": "d387f5f0",
-    "en": "Restore with a short press on VOL in Settings and check that the mute mark goes. Mute again and turn one step: sound returns at the new volume and the icon goes."
+    "sourceHash": "420de16e",
+    "en": "With the Gaming preset, or with the current source disconnected, press VOL: check the mute icon and the mute mark on every page; turn one step while muted and check sound returns at the new volume and the mark clears."
   },
   "control.light.title": {
-    "sourceHash": "97ec5ad4",
-    "en": "LIGHT strip knob"
+    "sourceHash": "20080f73",
+    "en": "LIGHT knob"
   },
   "control.light.description": {
-    "sourceHash": "c1f24497",
-    "en": "Turning LIGHT changes the strip brightness, and a horizontal slider shows at the top of the screen: a light icon on the left, a grey track and a white fill, with no text or number. A short press turns the light off and a second press restores the last light, each shown by a light icon at the top (dimmed when off). Screen brightness is set only in the App."
+    "sourceHash": "c4c15873",
+    "en": "A LIGHT press steps through what the knob sets: strip brightness, screen brightness, light effect, then strip brightness again; turning it adjusts the current target. Strip and screen brightness show a horizontal slider at the top (light or screen icon). Turning the strip down to 0 switches it off (the app can also switch it off quickly); screen brightness stops at 10% so the screen never goes black. The effect target shows the current effect icon and name at the top, in the order static, breathe, flow, flash, rainbow, wave, sparkle, chase, beat, wrapping round. Under every answer three small marks show the current target (the white bar). After 3 s untouched the knob returns to strip brightness."
   },
   "control.light.check.1": {
-    "sourceHash": "76fb548f",
-    "en": "Note the screen brightness, turn LIGHT, and check the light icon, slider fill and strip in step; screen brightness keeps its value."
+    "sourceHash": "d3ae4a60",
+    "en": "Turn LIGHT and check the strip brightness follows the slider; at 0 the strip goes off with a dim light icon, and turning back lights it."
   },
   "control.light.check.2": {
-    "sourceHash": "d1743c76",
-    "en": "Turn the light off with a short press on LIGHT and check the dimmed light icon; press again and check that the strip returns to its previous state."
+    "sourceHash": "219f937d",
+    "en": "Press once for screen brightness and check the screen changes and never goes black; press again for the effect and check icon, name and strip cycle together."
   },
   "control.previous.title": {
     "sourceHash": "314837e3",
@@ -400,28 +400,28 @@
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "354c376b",
-    "en": "A short press switches between USB audio and Bluetooth, shown by a USB or Bluetooth icon at the top of the screen with no text. The Bluetooth icon is Bluetooth blue and the USB icon bright purple; when the chosen source is not connected (Bluetooth not paired, or USB audio (UAC) not plugged in) the icon gets a red slash, with a one-pixel gap between the slash and the icon, to show that it is waiting. Pairing a new phone happens on the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short toast with that connection's icon appears in the middle of the screen: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\" or \"USB audio disconnected\", with the icon and the text centred on one line; on a disconnect the icon gets the red slash. A new connection takes the speaker over: it switches to that source and pauses until playback starts. When the source in use disconnects, playback pauses, and if the other source is still connected the speaker switches back to it. The simulator page has test buttons beside the title: New user, first use (like a factory reset, choosing the language again), Connect / Disconnect Bluetooth and Connect / Disconnect UAC."
+    "sourceHash": "09ccab9f",
+    "en": "A short press switches between USB audio and Bluetooth, answered by a USB or Bluetooth icon at the top with no text; Bluetooth shows in Bluetooth blue and USB in bright purple. When the chosen source is not connected (no paired phone, or USB audio UAC missing) the icon carries a red slash with a 1 px gap all round, meaning waiting. Holding the source key for about 1 s drops the Bluetooth link, with \"Bluetooth disconnected\" in the middle of the screen, or \"Bluetooth not connected\" when there is none. A new phone pairs from the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short notice with the link icon appears in the middle: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\", \"USB audio disconnected\", icon and words centred on each other; a disconnect adds the red slash. A new connection takes the speaker over, switches to it and waits paused; losing the source in use pauses and falls back to the other one if it is still connected. The source key is the round vermilion key with an input-arrow icon. Test keys next to the simulator title: New user first use (like a factory reset, choose the language again), connect / disconnect Bluetooth, connect / disconnect UAC."
   },
   "control.source.check.1": {
-    "sourceHash": "09260ef8",
-    "en": "From USB, press SRC to switch to unconnected Bluetooth and check the blue Bluetooth icon with a red slash (waiting; the slash does not touch the icon). After pairing the slash goes away; press again to go back to USB."
+    "sourceHash": "873ffa27",
+    "en": "From USB, press the source key to switch to unconnected Bluetooth: check the blue Bluetooth icon with the red slash (waiting, the slash never touching the icon); after pairing the slash goes, and another press returns to USB."
   },
   "control.power.title": {
-    "sourceHash": "51a243a5",
-    "en": "Power and standby"
+    "sourceHash": "11268caf",
+    "en": "Power and standby (hold VOL)"
   },
   "control.power.description": {
-    "sourceHash": "741b3f76",
-    "en": "While running, holding the power button for about 1 s enters standby; releasing early cancels, and a short press turns the screen off, another turns it back on, with music and the light strip unchanged. While the screen is lit, holding shows a horizontal slider at the top: a power icon and a white fill that grows, with no text. Whether a hold that starts with the screen off lights the screen to show progress is in review.sleep-power. Standby turns off audio, screen and light strip; a short press on power does nothing in standby, and the ordinary knobs cannot wake it. In standby, holding power for about 1 s starts the device: the boot animation plays full screen first (8 s, the hardware's cold-start time, 250 frames of 32 ms, not skippable). Touch and keys do nothing while it plays; turning VOL changes the animation's pulse and the boot sound's volume in real time and mute silences it; the clock follows. The animation is drawn in front-end code as a 40 × 32 LED dot matrix in magenta, violet and cyan, showing a smart speaker starting up: the centre dot powers on and a scan line lights the rows, the matrix draws the device outline and checks the knobs, buttons and screen one by one, the driver rings pulse during a low-to-high calibration sweep, outer nodes send data into a central core as the network wakes, an aurora gathers into a line that opens into the Divoom wordmark (without the ® mark), a glint and a dot equaliser follow, and the dots switch off from the edges in to one last pixel. A row of progress dots along the top runs through the whole animation. The boot sound is an audio file shipped with the simulator (boot-sound.wav, 8 s, rendered from the front-end synthesised sound on the same timeline); it loads when the power button is pressed and starts together with the boot animation, its volume following VOL and mute. If the file cannot load, the same sound is synthesised live."
+    "sourceHash": "279781a2",
+    "en": "From 1.5 there is no separate power key: the VOL main knob powers the device with a hold. While running, holding VOL for about 1 s goes to standby; releasing early or turning the knob cancels. While held, a horizontal slider at the top shows the power icon and a white fill that grows, with no text. There is no short-press screen off: the screen only turns off through auto screen-off set in the app. Standby turns off audio, screen and the light strip; in standby a VOL press or turning a knob does nothing. In standby, holding VOL for about 1 s starts the device: a full-screen boot animation plays first (8 s, the hardware cold-start time, 250 frames of 32 ms, not skippable). Touch and other keys do nothing while it plays; turning VOL changes the animation pulse and boot sound volume live, a VOL press mutes, and it ends on the clock face. The animation is drawn in code as a 40 × 32 LED dot matrix (magenta, violet and cyan) showing a smart speaker starting: the centre pixel powers on and rows scan in; a wireframe self-checks the knobs, keys and screen one by one; the drivers pulse through a low-to-high acoustic sweep; outer nodes converge on the core to wake the network; an aurora gathers into a beam and opens into the Divoom mark (without ®); a highlight sweeps across and a dot-matrix equaliser pulses; finally it fades from the edges into one pixel. A row of progress dots runs along the top throughout. The boot sound is an audio file shipped with the simulator (boot-sound.wav, 8 s, rendered from the same timeline as the synthesised sound), loaded when VOL is held and started with the animation; its volume follows VOL and mute. If the file cannot load, the same sound is synthesised live."
   },
   "control.power.check.1": {
-    "sourceHash": "554ce371",
-    "en": "On the photo page hold power and release early: the top slider goes away. Hold to the threshold and check that all three outputs turn off."
+    "sourceHash": "fed85487",
+    "en": "While running, hold VOL and release early: the top slider withdraws and nothing plays or pauses. Hold to the end and check all three outputs go off."
   },
   "control.power.check.2": {
-    "sourceHash": "e9c3d726",
-    "en": "While running, press power briefly: the screen goes off, and another short press lights it again with the music still playing. In standby turn VOL and LIGHT and press power briefly: it stays in standby. In standby hold power for about 1 s: check that the boot animation plays in full for 8 s, that touch does nothing meanwhile, that turning VOL changes its pulse and volume, and that the clock follows."
+    "sourceHash": "f9792b70",
+    "en": "In standby, turning either knob or pressing VOL keeps it in standby. Hold VOL for about 1 s: check the 8 s boot animation plays in full, touch does nothing, turning VOL changes the pulse and volume, and it ends on the clock face."
   },
   "overlay.feedback.title": {
     "sourceHash": "4691a287",
@@ -444,20 +444,20 @@
     "en": "Device settings and App-only settings"
   },
   "settings.sound.title": {
-    "sourceHash": "b266367e",
-    "en": "Sound effects"
+    "sourceHash": "04e02b64",
+    "en": "EQ sound key"
   },
   "settings.sound.description": {
-    "sourceHash": "4b1e176a",
-    "en": "The sound effects group is five preset tiles in two columns, the last spanning a full row: Original (default), Hi-Fi, Outdoor, Retro and Gaming. A tap applies and previews a preset at once; the selected tile is a solid theme-colour fill with inverted text. Volume and mute use the VOL knob and are not repeated in Settings. D03 leaves music play and pause to the phone or computer; sound settings do not offer that action."
+    "sourceHash": "51e8a069",
+    "en": "Sound presets are switched by EQ, the third front-panel key, and are no longer in settings. Each press moves to the next preset and wraps round: Original (default), Hi-Fi, Outdoor, Retro, Gaming. A sheet in the middle of the screen shows the preset name and its low / mid / high band shape (three accent bars), then fades back to the page after about 1 s. Volume and mute stay on the VOL knob."
   },
   "settings.sound.check.1": {
-    "sourceHash": "e9b4a153",
-    "en": "Tap each of the five tiles and check that only the chosen one is inverted. Confirm that the group has only presets. A short press on VOL mutes or restores, and source playback progress continues."
+    "sourceHash": "5da987ff",
+    "en": "Press EQ five times: check the names Original, Hi-Fi, Outdoor, Retro and Gaming in turn, a different three-band shape for each, and the page returning after about 1 s."
   },
   "settings.sound.check.2": {
-    "sourceHash": "3ae2fedf",
-    "en": "On a prototype that can play audio, choose each of the five presets and record how they sound."
+    "sourceHash": "77ac2c43",
+    "en": "On a listening sample, switch through the five presets and note how each sounds."
   },
   "settings.display.title": {
     "sourceHash": "a1301534",
@@ -480,20 +480,20 @@
     "en": "RGB lighting"
   },
   "settings.rgb.description": {
-    "sourceHash": "58d85c6e",
-    "en": "RGB lighting fits one page: the title \"RGB lighting\" at the top, then a static / dynamic segment. Static shows eight colour chips in two rows, in the same 4 × 2 grid as the dynamic effects: left to right, top to bottom, the seven standard rainbow colours as the strip really shows them, red, orange, yellow, green, cyan, blue and violet, and pure white last. Each chip is a small 16 × 14 px rounded block (the whole cell stays the target) with no text; the current colour has a short accent bar under it, marked the same way as the dynamic effects, and red is the default. There are no sliders, so nothing fights the left / right module swipe. Dynamic shows eight effect icon keys in two rows: breathe, flow, flash, rainbow, wave, sparkle, chase and beat, with no backing tiles; the current effect is a white icon with a short accent bar. The static colour carries into dynamic effects. Light on/off uses a short press of the LIGHT knob; brightness is set with the LIGHT knob. Colour and effect choices apply at once and light the strip; dynamic mode remembers the last effect. Fine colour control in the App and real strip output need integration testing."
+    "sourceHash": "780ebd36",
+    "en": "RGB light is the first settings screen: under the title \"Settings > RGB light\" is one large block in the current static colour. A tap anywhere on the content moves to the next colour and wraps round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. A row of eight small colour bars under the block shows the position, the current one marked by a short accent line, with no text. If a dynamic effect is on, the first tap returns to static light in the current colour. Effects, strip brightness and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "dedb053e",
-    "en": "In static mode tap each of the eight colour chips: confirm the order red, orange, yellow, green, cyan, blue, violet, white, that the current chip has a short accent bar under it and no text, and that the strip colour updates; left and right swipes still only switch modules."
+    "sourceHash": "7ccec6ae",
+    "en": "Tap the block eight times: check red, orange, yellow, green, cyan, blue, violet, white and back to red, with the position mark and the strip colour following; left and right still only switch modules."
   },
   "settings.rgb.check.2": {
-    "sourceHash": "7518edb9",
-    "en": "Switch to dynamic and tap each of the eight effect icons; confirm the current-effect mark and the strip effect change. Turn LIGHT: strip brightness and the feedback stay in step."
+    "sourceHash": "7fb4cbeb",
+    "en": "Switch to a dynamic effect with LIGHT, open this screen and tap once: check it returns to static light in the current colour."
   },
   "settings.rgb.check.3": {
     "sourceHash": "161511db",
-    "en": "During App integration, adjust a custom colour and check the prototype's strip output."
+    "en": "During app testing, adjust a custom colour and check the sample strip output."
   },
   "settings.connection.title": {
     "sourceHash": "52b37afb",
@@ -528,20 +528,20 @@
     "en": "System"
   },
   "settings.system.description": {
-    "sourceHash": "ed79825f",
-    "en": "The System group is a three-row list: Language, Device info and Factory reset, with no icons on the left. Device info shows only two items: free space (in MB, at most 128 MB) and the six-digit firmware version; no other simulated information is shown. Language names and order are in settings.language. Factory reset uses the shared local confirmation popup: first it explains what will be cleared (Cancel | Continue), then asks again (Cancel | Factory reset), with the buttons side by side; a tap outside the popup cancels and a tap on blank space inside it does nothing. The way back into new-device setup is in nav.onboarding."
+    "sourceHash": "950da8a2",
+    "en": "Language, device info and factory reset each take one settings screen. The language screen shows the current language on a wide key that opens the language list; names and order are in settings.language. Device info needs no tap: a ring and a large number show the free space (MB, at most 128 MB), with the six-digit firmware version below. The reset screen is one large red key that uses the shared local confirmation popup: first the scope (Cancel | Continue), then the second confirmation (Cancel | Factory reset), buttons side by side; a tap outside cancels and blank space inside does nothing. The path back into new-device setup is in nav.onboarding."
   },
   "settings.system.check.1": {
-    "sourceHash": "4e5643b6",
-    "en": "Switch the basic configuration to Chinese and check that it still has four pages. Open Device info and check that it shows only free space (≤ 128 MB) and the six-digit firmware version."
+    "sourceHash": "d3f3f2b9",
+    "en": "Browse the language, device info and reset screens; on device info check the free space (≤ 128 MB) and the six-digit firmware version directly."
   },
   "settings.system.check.2": {
     "sourceHash": "00754238",
-    "en": "Start a reset on a test configuration: the scope and the second confirmation show; cancelling keeps the data."
+    "en": "Start a reset in a test setup: check the scope and the second confirmation; cancelling keeps the data."
   },
   "settings.system.check.3": {
     "sourceHash": "5401e48f",
-    "en": "In the second confirmation popup, slide from the Factory reset button onto blank space in the popup before releasing, or tap blank space in it. The popup and settings stay; only a tap on the button clears them."
+    "en": "In the second confirmation, slide from the Factory reset button to blank space on the popup and release, or tap blank space. The popup and settings stay; only a direct tap on the button clears."
   },
   "settings.language.title": {
     "sourceHash": "c247840c",
@@ -1152,96 +1152,8 @@
     "en": "Show that this source has no lyrics when unavailable"
   },
   "path.modules.settings": {
-    "sourceHash": "357837f6",
-    "en": "Settings · three groups in a wrapping vertical carousel, one screen each"
-  },
-  "path.modules.settings.sound": {
-    "sourceHash": "b266367e",
-    "en": "Sound effects"
-  },
-  "path.modules.settings.sound.preset": {
-    "sourceHash": "deee2b6d",
-    "en": "Tap one of the five preset tiles"
-  },
-  "path.modules.settings.sound.preset.names": {
-    "sourceHash": "761e4b5e",
-    "en": "Original (default), Hi-Fi, Outdoor, Retro, Gaming"
-  },
-  "path.modules.settings.sound.preset.result": {
-    "sourceHash": "2b81c96a",
-    "en": "The chosen tile turns solid theme colour with inverted text and plays a preview"
-  },
-  "path.modules.settings.rgb": {
-    "sourceHash": "aaa21298",
-    "en": "RGB lighting"
-  },
-  "path.modules.settings.rgb.static": {
-    "sourceHash": "bf78804f",
-    "en": "Choose static → tap the eight colour chips"
-  },
-  "path.modules.settings.rgb.static.result": {
-    "sourceHash": "7adb372a",
-    "en": "The current chip shows an accent bar; strip colour in step"
-  },
-  "path.modules.settings.rgb.dynamic": {
-    "sourceHash": "3965a280",
-    "en": "Tap an effect icon: breathe, flow, flash, rainbow"
-  },
-  "path.modules.settings.rgb.dynamic.result": {
-    "sourceHash": "19c96203",
-    "en": "Switches to dynamic; the strip follows the chosen effect"
-  },
-  "path.modules.settings.rgb.app": {
-    "sourceHash": "5fe478e9",
-    "en": "Fine-tune a color in the companion app"
-  },
-  "path.modules.settings.rgb.app.result": {
-    "sourceHash": "91989e11",
-    "en": "Verify strip output with the app and physical device"
-  },
-  "path.modules.settings.system": {
-    "sourceHash": "5a32ca9f",
-    "en": "System"
-  },
-  "path.modules.settings.system.language": {
-    "sourceHash": "155982fa",
-    "en": "Choose a language"
-  },
-  "path.modules.settings.system.language.result": {
-    "sourceHash": "be27b0d9",
-    "en": "Apply language and keep the profile; first run and settings share 19 languages"
-  },
-  "path.modules.settings.system.about": {
-    "sourceHash": "25f32536",
-    "en": "Open device info"
-  },
-  "path.modules.settings.system.about.result": {
-    "sourceHash": "4137bcc7",
-    "en": "Shows only free space (MB, at most 128 MB) and the six-digit firmware version"
-  },
-  "path.modules.settings.system.reset": {
-    "sourceHash": "fe10c7d4",
-    "en": "Tap Factory reset"
-  },
-  "path.modules.settings.system.reset.notice": {
-    "sourceHash": "fddf4c05",
-    "en": "Show what will be cleared"
-  },
-  "path.modules.settings.system.reset.continue": {
-    "sourceHash": "aa702d99",
-    "en": "Tap Continue to reach final confirmation"
-  },
-  "path.modules.settings.system.reset.continue.cancel": {
-    "sourceHash": "db9bfee8",
-    "en": "Cancel to retain settings"
-  },
-  "path.modules.settings.system.reset.continue.confirm": {
-    "sourceHash": "e721c378",
-    "en": "Tap the confirmation row to reset"
-  },
-  "path.modules.settings.system.reset.continue.blank": {
-    "sourceHash": "46a262a3",
-    "en": "Tap a blank area to stay on confirmation and retain settings"
+    "sourceHash": "560ffef7",
+    "en": "Settings · four screens in a vertical carousel, one thing each"
   },
   "path.navigation": {
     "sourceHash": "a61333fc",
@@ -1372,8 +1284,8 @@
     "en": "The panel responds without changing module or list position"
   },
   "path.navigation.overlay.priority": {
-    "sourceHash": "b356908e",
-    "en": "Hold Power during an ordinary overlay"
+    "sourceHash": "79c60ac6",
+    "en": "Hold VOL while a notice shows"
   },
   "path.navigation.overlay.priority.result": {
     "sourceHash": "58dcd372",
@@ -1520,8 +1432,8 @@
     "en": "Turn off only the LCD and keep music and strip state"
   },
   "path.power.active.standby": {
-    "sourceHash": "fb2cea12",
-    "en": "Hold Power until the progress completes"
+    "sourceHash": "f4b98bb2",
+    "en": "Hold VOL until the progress ends"
   },
   "path.power.active.standby.result": {
     "sourceHash": "f59782d5",
@@ -1548,8 +1460,8 @@
     "en": "Change volume immediately; keep the LCD off in the sketch"
   },
   "path.power.sleep.hold": {
-    "sourceHash": "1716f2d2",
-    "en": "Hold Power with screen off"
+    "sourceHash": "88e90ce6",
+    "en": "Hold VOL while the screen is off"
   },
   "path.power.sleep.hold.result": {
     "sourceHash": "792f1d29",
@@ -1568,8 +1480,8 @@
     "en": "Stay in standby with the screen dark"
   },
   "path.power.standby.manual": {
-    "sourceHash": "d4856f2a",
-    "en": "Hold Power"
+    "sourceHash": "8ef95a37",
+    "en": "Hold VOL about 1 s"
   },
   "path.power.standby.manual.result": {
     "sourceHash": "32eb678f",
@@ -1600,8 +1512,8 @@
     "en": "Scheduled wake destination: clock, recent content or previous page is open"
   },
   "path.power.standby.timer.light": {
-    "sourceHash": "2a491b36",
-    "en": "Briefly press LIGHT after wake"
+    "sourceHash": "72320568",
+    "en": "After waking, turn LIGHT strip brightness up"
   },
   "path.power.standby.timer.light.result": {
     "sourceHash": "ce517f50",
@@ -1618,90 +1530,6 @@
   "path.controls": {
     "sourceHash": "9e2ca71c",
     "en": "Physical keys and knobs"
-  },
-  "path.controls.volume": {
-    "sourceHash": "97ba1565",
-    "en": "VOL volume knob"
-  },
-  "path.controls.volume.rotate": {
-    "sourceHash": "4e12210c",
-    "en": "Turn VOL"
-  },
-  "path.controls.volume.rotate.meter": {
-    "sourceHash": "b442c160",
-    "en": "Top horizontal slider: speaker icon and fill in step, no text"
-  },
-  "path.controls.volume.rotate.fade": {
-    "sourceHash": "a60a4489",
-    "en": "Fade about one second after the last step and keep the page"
-  },
-  "path.controls.volume.press": {
-    "sourceHash": "4990a40e",
-    "en": "Briefly press VOL"
-  },
-  "path.controls.volume.press.sound": {
-    "sourceHash": "273e98fa",
-    "en": "Press while audible"
-  },
-  "path.controls.volume.press.sound.mute": {
-    "sourceHash": "0d4eeb02",
-    "en": "Mute and keep the marker on all lit pages"
-  },
-  "path.controls.volume.press.muted": {
-    "sourceHash": "1178af83",
-    "en": "Press again while muted"
-  },
-  "path.controls.volume.press.muted.restore": {
-    "sourceHash": "81196a37",
-    "en": "Restore sound and clear the mute marker"
-  },
-  "path.controls.volume.turn-muted": {
-    "sourceHash": "bcb61e70",
-    "en": "Turn VOL while muted"
-  },
-  "path.controls.volume.turn-muted.result": {
-    "sourceHash": "c486eb97",
-    "en": "Restore sound at the new volume and clear mute"
-  },
-  "path.controls.light": {
-    "sourceHash": "97ec5ad4",
-    "en": "LIGHT strip knob"
-  },
-  "path.controls.light.rotate": {
-    "sourceHash": "81f93825",
-    "en": "Turn LIGHT"
-  },
-  "path.controls.light.rotate.meter": {
-    "sourceHash": "d48d8a34",
-    "en": "Top horizontal slider: light icon and fill in step, no text"
-  },
-  "path.controls.light.rotate.output": {
-    "sourceHash": "70c0a7aa",
-    "en": "Change strip brightness independently of the LCD"
-  },
-  "path.controls.light.rotate.fade": {
-    "sourceHash": "a60a4489",
-    "en": "Fade about one second after the last step and keep the page"
-  },
-  "path.controls.light.press": {
-    "sourceHash": "292c3ec3",
-    "en": "Briefly press LIGHT"
-  },
-  "path.controls.light.press.on": {
-    "sourceHash": "4ab7a67c",
-    "en": "Press while the strip is on"
-  },
-  "path.controls.light.press.on.off": {
-    "sourceHash": "ad0dd84d",
-    "en": "The strip turns off; a dimmed light icon shows at the top"
-  },
-  "path.controls.light.press.off": {
-    "sourceHash": "f87fc931",
-    "en": "Press again with the strip off"
-  },
-  "path.controls.light.press.off.restore": {
-    "sourceHash": "8059496e",
-    "en": "The last light returns; a light icon shows at the top"
   },
   "path.controls.previous": {
     "sourceHash": "314837e3",
@@ -1766,78 +1594,6 @@
   "path.controls.next.press.no-session.notice": {
     "sourceHash": "50a8f496",
     "en": "A dimmed next-track icon shows at the top"
-  },
-  "path.controls.source": {
-    "sourceHash": "b38b54d2",
-    "en": "SRC source key"
-  },
-  "path.controls.source.press": {
-    "sourceHash": "053afda5",
-    "en": "Briefly press SRC"
-  },
-  "path.controls.source.press.usb": {
-    "sourceHash": "185ab444",
-    "en": "Switch to USB"
-  },
-  "path.controls.source.press.usb.usb": {
-    "sourceHash": "1c83c7e0",
-    "en": "A USB icon shows at the top"
-  },
-  "path.controls.source.press.bt": {
-    "sourceHash": "b8b9911c",
-    "en": "Switch to Bluetooth"
-  },
-  "path.controls.source.press.bt.connected": {
-    "sourceHash": "b65ffff7",
-    "en": "When connected, a Bluetooth icon shows"
-  },
-  "path.controls.source.press.bt.waiting": {
-    "sourceHash": "0e21e225",
-    "en": "When not connected, a Bluetooth icon with a red slash shows"
-  },
-  "path.controls.power": {
-    "sourceHash": "b14762aa",
-    "en": "Power key"
-  },
-  "path.controls.power.short": {
-    "sourceHash": "679bb57a",
-    "en": "Short press while running with screen on"
-  },
-  "path.controls.power.short.result": {
-    "sourceHash": "0fc730b0",
-    "en": "A power icon shows at the top; the device keeps running"
-  },
-  "path.controls.power.hold": {
-    "sourceHash": "6119b6ac",
-    "en": "Hold while running with screen on"
-  },
-  "path.controls.power.hold.progress": {
-    "sourceHash": "0b274c4d",
-    "en": "The top slider shows standby progress, ahead of ordinary overlays"
-  },
-  "path.controls.power.hold.cancel": {
-    "sourceHash": "9898810d",
-    "en": "Release early to cancel standby progress"
-  },
-  "path.controls.power.hold.complete": {
-    "sourceHash": "602bda2e",
-    "en": "Hold about one second to turn off audio, LCD and strip"
-  },
-  "path.controls.power.wake": {
-    "sourceHash": "53f508e2",
-    "en": "Short press in standby"
-  },
-  "path.controls.power.wake.result": {
-    "sourceHash": "75fa36e6",
-    "en": "Wake and return to the previous content"
-  },
-  "path.controls.power.sleep-hold": {
-    "sourceHash": "e7869eae",
-    "en": "Hold Power while the screen sleeps"
-  },
-  "path.controls.power.sleep-hold.result": {
-    "sourceHash": "fff16e73",
-    "en": "Whether to light the LCD for progress is open"
   },
   "standard.typography": {
     "sourceHash": "43401c45",
@@ -1988,7 +1744,211 @@
     "en": "App-only settings"
   },
   "control.source.check.2": {
+    "sourceHash": "c4d7e30d",
+    "en": "With Bluetooth connected, hold the source key for about 1 s: check the \"Bluetooth disconnected\" notice and the fallback source; without a link the hold shows \"Bluetooth not connected\"."
+  },
+  "control.light.check.3": {
+    "sourceHash": "3d808f33",
+    "en": "Leave the knob on the effect for 3 s, then turn it: check it is back on strip brightness."
+  },
+  "control.source.check.3": {
     "sourceHash": "ef0923bf",
-    "en": "With the simulator's test buttons connect Bluetooth, disconnect Bluetooth, disconnect UAC and connect UAC in turn; check each toast's icon and text in the middle, that the source switches or falls back, and that a disconnect pauses playback. Press New user, first use and check that it returns to choosing a language."
+    "en": "Use the simulator test keys to connect Bluetooth, disconnect it, disconnect UAC and connect UAC: check each centred notice icon and text, the source switching or falling back, and pausing on disconnect; press New user first use and check it returns to choosing a language."
+  },
+  "path.controls.volume.rotate.meter": {
+    "sourceHash": "b442c160",
+    "en": "Top slider: speaker icon and fill in step, no text"
+  },
+  "path.controls.volume.rotate.fade": {
+    "sourceHash": "a60a4489",
+    "en": "Fades about 1 s after the last step, page kept"
+  },
+  "path.controls.volume.rotate": {
+    "sourceHash": "4e12210c",
+    "en": "Turn VOL"
+  },
+  "path.controls.volume.press.session.toggle": {
+    "sourceHash": "2e64c18a",
+    "en": "Play or pause, with the play or pause icon at the top"
+  },
+  "path.controls.volume.press.session": {
+    "sourceHash": "a9cb7c8e",
+    "en": "A media session to control"
+  },
+  "path.controls.volume.press.game.mute": {
+    "sourceHash": "a4f958dc",
+    "en": "Mute or unmute, with the mute or speaker icon; the mute mark stays"
+  },
+  "path.controls.volume.press.game": {
+    "sourceHash": "222cec53",
+    "en": "In a game or with no media session"
+  },
+  "path.controls.volume.press": {
+    "sourceHash": "4990a40e",
+    "en": "Press VOL"
+  },
+  "path.controls.volume.hold.progress": {
+    "sourceHash": "9941a6e6",
+    "en": "Top slider shows the power progress; releasing or turning cancels"
+  },
+  "path.controls.volume.hold.standby": {
+    "sourceHash": "e34c27d3",
+    "en": "Running, held to the end: standby"
+  },
+  "path.controls.volume.hold.boot": {
+    "sourceHash": "faa825b1",
+    "en": "In standby, held to the end: 8 s boot animation, then the clock"
+  },
+  "path.controls.volume.hold": {
+    "sourceHash": "e25bab03",
+    "en": "Hold VOL about 1 s"
+  },
+  "path.controls.volume": {
+    "sourceHash": "28f896c6",
+    "en": "VOL main knob"
+  },
+  "path.controls.light.press.cycle": {
+    "sourceHash": "756a5aff",
+    "en": "Target steps through strip, screen, effect; three small marks show it"
+  },
+  "path.controls.light.press.timeout": {
+    "sourceHash": "5e0fa0ed",
+    "en": "Back to strip brightness after 3 s untouched"
+  },
+  "path.controls.light.press": {
+    "sourceHash": "292c3ec3",
+    "en": "Press LIGHT"
+  },
+  "path.controls.light.rotate.strip": {
+    "sourceHash": "b9fb9888",
+    "en": "Strip: slider in step; 0 turns the strip off"
+  },
+  "path.controls.light.rotate.screen": {
+    "sourceHash": "86caa2ba",
+    "en": "Screen: slider with the screen icon, 10% minimum"
+  },
+  "path.controls.light.rotate.effect": {
+    "sourceHash": "92766663",
+    "en": "Effect: icon and name at the top, wrapping round"
+  },
+  "path.controls.light.rotate": {
+    "sourceHash": "81f93825",
+    "en": "Turn LIGHT"
+  },
+  "path.controls.light": {
+    "sourceHash": "20080f73",
+    "en": "LIGHT knob"
+  },
+  "path.controls.eq.press.next": {
+    "sourceHash": "56b31fbf",
+    "en": "Next preset, wrapping round"
+  },
+  "path.controls.eq.press.sheet": {
+    "sourceHash": "ff01c500",
+    "en": "Name and three-band shape in the middle, then back after about 1 s"
+  },
+  "path.controls.eq.press": {
+    "sourceHash": "becf3d3f",
+    "en": "Press EQ"
+  },
+  "path.controls.eq": {
+    "sourceHash": "04e02b64",
+    "en": "EQ key"
+  },
+  "path.controls.source.press.usb": {
+    "sourceHash": "20e708d9",
+    "en": "To USB: USB icon at the top"
+  },
+  "path.controls.source.press.bt": {
+    "sourceHash": "4bfe7a79",
+    "en": "To Bluetooth: Bluetooth icon, with a red slash when not connected"
+  },
+  "path.controls.source.press": {
+    "sourceHash": "82250aca",
+    "en": "Press the source key"
+  },
+  "path.controls.source.hold.result": {
+    "sourceHash": "f5ee0409",
+    "en": "Drops Bluetooth: \"Bluetooth disconnected\" in the middle"
+  },
+  "path.controls.source.hold": {
+    "sourceHash": "955b3daf",
+    "en": "Hold the source key about 1 s"
+  },
+  "path.controls.source": {
+    "sourceHash": "71f3fbb1",
+    "en": "Source key (round, vermilion)"
+  },
+  "path.modules.settings.rgb.tap.result": {
+    "sourceHash": "bf0f2ad0",
+    "en": "Next static colour; the position mark and strip follow"
+  },
+  "path.modules.settings.rgb.tap": {
+    "sourceHash": "c50ae13d",
+    "en": "Tap the colour block"
+  },
+  "path.modules.settings.rgb.app.result": {
+    "sourceHash": "91989e11",
+    "en": "Strip output needs app and sample testing"
+  },
+  "path.modules.settings.rgb.app": {
+    "sourceHash": "5fe478e9",
+    "en": "Fine-tune colour in the app"
+  },
+  "path.modules.settings.rgb": {
+    "sourceHash": "aaa21298",
+    "en": "RGB light"
+  },
+  "path.modules.settings.language.result": {
+    "sourceHash": "6783a082",
+    "en": "Opens the 19-language list; a choice applies and returns"
+  },
+  "path.modules.settings.language.open": {
+    "sourceHash": "275b63d6",
+    "en": "Tap the current language"
+  },
+  "path.modules.settings.language": {
+    "sourceHash": "72aa6468",
+    "en": "Language"
+  },
+  "path.modules.settings.about.result": {
+    "sourceHash": "6fbd28c0",
+    "en": "Ring and number for free space (≤ 128 MB), six-digit firmware below"
+  },
+  "path.modules.settings.about.view": {
+    "sourceHash": "912eac9a",
+    "en": "Read it directly"
+  },
+  "path.modules.settings.about": {
+    "sourceHash": "cd2a3c52",
+    "en": "Device info"
+  },
+  "path.modules.settings.reset.notice": {
+    "sourceHash": "fddf4c05",
+    "en": "Shows the scope first"
+  },
+  "path.modules.settings.reset.continue.cancel": {
+    "sourceHash": "db9bfee8",
+    "en": "Cancel keeps the settings"
+  },
+  "path.modules.settings.reset.continue.confirm": {
+    "sourceHash": "c040c359",
+    "en": "Factory reset clears the device"
+  },
+  "path.modules.settings.reset.continue.blank": {
+    "sourceHash": "27356a3f",
+    "en": "Blank space on the popup stays; settings kept"
+  },
+  "path.modules.settings.reset.continue": {
+    "sourceHash": "aa702d99",
+    "en": "Continue opens the second confirmation"
+  },
+  "path.modules.settings.reset.tap": {
+    "sourceHash": "6d5f1bee",
+    "en": "Tap the red key"
+  },
+  "path.modules.settings.reset": {
+    "sourceHash": "5e41a4ec",
+    "en": "Factory reset"
   }
 }

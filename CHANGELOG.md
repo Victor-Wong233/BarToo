@@ -10,7 +10,10 @@ Every change requested after the 1.4.0 baseline belongs here: logic, screen cont
 
 1.4.0 基线之后提出的修改都归入此版本，包括逻辑、显示内容、按键定义和显示效果。每合并一个 PR 在下面加一行。
 
-- (none yet / 暂无)
+- Controls from the 2026-12-13 design review: VOL press = play / pause (mute in games or with no session), VOL hold = power; LIGHT press steps strip brightness / screen brightness / effect (back to strip after 3 s, strip off at 0); keys = previous, next, EQ, round vermilion source key (hold drops Bluetooth); no power key and no short-press screen off. EQ shows the preset name and three bands. / 按设计评审调整按键：VOL 短按播放/暂停（游戏或无会话时静音）、长按开关机；LIGHT 短按轮换灯带亮度/屏幕亮度/灯效（3 秒回到灯带，旋到 0 熄灯）；四键为上一首、下一首、EQ、朱橙音源键（长按断蓝牙）；取消电源键与短按熄屏；EQ 显示音效名与三段频带。
+- Settings become four one-thing screens: RGB colour block, language, device info (shown directly), factory reset key. / 设置改为一屏一件事的四屏：RGB 大色块、语言、设备信息直接显示、恢复出厂大按键。
+- First-run language list without a title, four rows. / 首次选择语言去掉标题，改为四行列表。
+- Simulator: porcelain-white front panel per the review, source key with an input icon, no brand on the nameplate; the touch pad beside the LCD is removed. / 模拟器面板按评审改为暖瓷白，音源键为输入图标，铭牌无标识；去掉 LCD 旁的方向键区。
 
 ## 1.4.0 (2026-12-14): baseline / 基线
 

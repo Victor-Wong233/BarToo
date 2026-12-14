@@ -42,8 +42,8 @@ test('从待机定时开机只亮屏，随后手动开灯按记忆亮度恢复',
 test('手动唤醒沿用灯带开关，运行中的设备到开机时刻保持原状', () => {
   const device = deviceWithMorningTimer()
   device.dispatch('powerHold')
-  // In standby a short press does nothing; a hold boots the device.
-  assert.equal(device.dispatch('powerShort').standby, true)
+  // In standby a VOL press does nothing; a hold boots the device.
+  assert.equal(device.dispatch('volumePress').standby, true)
   device.dispatch('powerHold')
   const awake = device.dispatch('tick', device.state.bootAt + 8000)
   assert.equal(awake.standby, false)
@@ -121,4 +121,68 @@ test('重复旋转及切换旋钮会重新计时，后来的反馈独占显示',
   assert.equal(device.state.overlay.value, device.state.light)
   device.dispatch('tick', 2 * duration)
   assert.equal(device.state.overlay, null)
+})
+
+test('1.5 按键：VOL 短按播放/暂停（游戏或无会话时静音），LIGHT 短按轮换灯带/屏幕/灯效、3 秒回到灯带，EQ 键轮换音效，SRC 长按断蓝牙', () => {
+  const device = new DeviceModel(1000, spec)
+  device.dispatch('externalPlayback', true)
+  assert.equal(device.state.playing, true)
+  device.dispatch('volumePress')
+  assert.deepEqual([device.state.playing, device.state.muted, device.state.overlay.kind], [false, false, 'play'])
+  device.dispatch('volumePress')
+  assert.equal(device.state.playing, true)
+  // The Gaming preset stands in for a game: the press mutes instead.
+  device.state.preset = 4
+  device.dispatch('volumePress')
+  assert.deepEqual([device.state.playing, device.state.muted], [true, true])
+  device.dispatch('volumePress')
+  assert.equal(device.state.muted, false)
+  device.state.preset = 0
+  // Nothing to control (USB audio missing): mute.
+  device.dispatch('link', { kind: 'uac', on: false })
+  device.dispatch('volumePress')
+  assert.equal(device.state.muted, true)
+  device.dispatch('volumePress')
+
+  // LIGHT: strip brightness first; 0 turns the strip off.
+  assert.equal(device.state.knobTarget, 'strip')
+  device.dispatch('light', -100)
+  assert.deepEqual([device.state.light, device.state.lightOn], [0, false])
+  device.dispatch('light', 20)
+  assert.deepEqual([device.state.light, device.state.lightOn], [20, true])
+  // A press picks the screen brightness, then the effect.
+  device.dispatch('lightPress')
+  assert.equal(device.state.knobTarget, 'screen')
+  const screen = device.state.displayBrightness
+  device.dispatch('light', -5)
+  assert.equal(device.state.displayBrightness, screen - 5)
+  assert.equal(device.state.light, 20)
+  device.dispatch('light', -500)
+  assert.equal(device.state.displayBrightness, 10, 'the screen never goes black')
+  device.dispatch('lightPress')
+  assert.equal(device.state.knobTarget, 'effect')
+  device.dispatch('light', 5)
+  assert.deepEqual([device.state.lightMode, device.state.overlay.kind], [1, 'lightLook'])
+  device.dispatch('light', -5); device.dispatch('light', -5)
+  assert.equal(device.state.lightMode, 8, 'effects wrap round')
+  // 3 s without touching the knob: back to the strip.
+  device.dispatch('tick', device.state.now + 2999)
+  assert.equal(device.state.knobTarget, 'effect')
+  device.dispatch('tick', device.state.now + 1)
+  assert.equal(device.state.knobTarget, 'strip')
+  device.dispatch('lightPress'); device.dispatch('lightPress'); device.dispatch('lightPress')
+  assert.equal(device.state.knobTarget, 'strip')
+
+  // EQ key: next preset, its name and three bands on screen.
+  device.dispatch('eq')
+  assert.deepEqual([device.state.preset, device.state.overlay.kind], [1, 'eq'])
+  for (let i = 0; i < 4; i++) device.dispatch('eq')
+  assert.equal(device.state.preset, 0)
+
+  // SRC: short press switches, hold drops Bluetooth.
+  device.dispatch('pair')
+  assert.deepEqual([device.state.btConnected, device.state.source], [true, 'BT'])
+  device.dispatch('sourceHold')
+  assert.equal(device.state.btConnected, false)
+  assert.equal(device.state.overlay.kind, 'link')
 })

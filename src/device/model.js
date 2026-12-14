@@ -33,10 +33,14 @@ export const fixedPages=new Set(['photoMenu','clockMenu','pixelMenu','photoView'
 export const defaultLayout={headerHeight:24,backWidth:36,actionWidth:36,contentX:7,contentY:26,rowHeight:32,rowGap:2,gridRowHeight:44,gridCellWidth:72,gridColumnGap:2};
 export const layoutOf=s=>({...defaultLayout,...s.rules?.wireframeLayout});
 /** Scroll geometry of one list page, in native LCD pixels. */
+export const headlessTop=0;
 export function listGeometry(s,page,count) {
   const g=layoutOf(s), grid=gridPages.has(page), spec=gridSpecs[page], columns=grid?spec.columns:1;
-  const row=grid?spec.height:g.rowHeight, pitch=row+(grid?spec.gapY:g.rowGap);
-  const top=g.contentY+(spec?.top ?? 0), viewport=(s.rules?.screen?.height ?? 128)-top;
+  // First-run language list (1.5): no title; four 32 px rows fill the screen
+  // edge to edge, each row's pill drawn 1 px inside its target.
+  const headless=page==='setupLanguage';
+  const row=grid?spec.height:headless?32:g.rowHeight, pitch=row+(grid?spec.gapY:headless?0:g.rowGap);
+  const top=headless?headlessTop:g.contentY+(spec?.top ?? 0), viewport=(s.rules?.screen?.height ?? 128)-top;
   const lines=fixedPages.has(page)?0:Math.ceil(count/columns), content=Math.max(0,lines*pitch-(lines?pitch-row:0));
   return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport),cell:spec};
 }
@@ -80,11 +84,21 @@ export const workFrame=(s)=>Math.floor(Math.max(0,s.now-s.pixelAt)/125)%16;
 export const themes = ['卡拉OK填充', '逐字弹跳', '渐隐上滚', '打字机', '霓虹呼吸'];
 export const mixedTheme = '混合效果';
 export const presets = ['Original', 'Hi-Fi', 'Outdoor', 'Retro', 'Gaming'];
-// Settings keep only what the screen is for: sound presets, RGB light and
-// system. Brightness, source, time, timers and one-off standby are set by the
-// physical controls, the watch face settings or the app.
-export const settingGroups = ['音效', 'RGB 灯光', '系统'];
-export const settingKeys = ['sound', 'rgb', 'system'];
+// Sound presets on the EQ key: each has a three-band shape (low, mid, high,
+// in dB) that the screen draws when the key changes it.
+export const presetBands = [[0,0,0],[2,0,3],[4,1,2],[1,3,-2],[3,-1,4]];
+// Settings, 1.5: one thing per screen, more screens instead of levels. What
+// the physical controls already do (EQ, brightness, light effect, volume,
+// source) is not repeated here; time, timers and one-off standby stay in the app.
+export const settingGroups = ['RGB 灯光', '语言', '设备信息', '恢复出厂'];
+export const settingKeys = ['rgb', 'language', 'about', 'reset'];
+// The LIGHT knob's press cycles what turning it sets; after 3 s without
+// touching it the knob goes back to the strip brightness.
+export const knobTargets = ['strip', 'screen', 'effect'];
+export const knobTargetMs = 3000;
+// Turning the knob on the effect target steps through static light, then the
+// eight dynamic effects.
+export const lightLooks = ['静态', ...['呼吸','流光','闪烁','彩虹','波浪','星光','跑马','律动']];
 // Static light colour: eight keys in the same 4 × 2 grid as the dynamic
 // effects (no sliders, which fought the left / right module swipe): the seven
 // rainbow colours as the strip really shows them, then pure white. The LIGHT
@@ -121,7 +135,7 @@ function makeState(now) {
     photoSpeedMs:null, photoTheme:0, photoShift:null, photoOrder:0, photoReverse:false, photoClock:false, photoWeather:false,weatherC:22,
     category:0, work:[0,0], singleWork:false,pixelDuration:0,pixelBorder:0,pixelAt:now,
     lyricMixed:false,
-    lyricTheme:0, empty:false, preset:0, storageFreeMb:86, firmware:'102601', displayBrightness:80, displayTimeout:0, lastTouch:now,
+    lyricTheme:0, empty:false, preset:0, knobTarget:'strip', knobAt:0, storageFreeMb:86, firmware:'102601', displayBrightness:80, displayTimeout:0, lastTouch:now,
     use24:true, dateFormat:0, offsetMs:0, powerOnTimer:newTimer(8), powerOffTimer:newTimer(22),
     sleepAt:0, language:'简体中文', stack:[], settingsGroup:0, settingsCursor:0, overlay:null, powerStarted:null,
     scenario:'desk', event:'模拟器已启动', lcdTheme:'lime'
@@ -225,29 +239,26 @@ const photoSpeed=s=>s.photoSpeedMs ?? s.rules?.model?.photoIntervalMs ?? 5000;
 // renderer can draw the right touch targets; `label`/`value` stay device copy.
 export function settingsPanel(s, group=s.settingsGroup) {
   switch (settingKeys[group]) {
-    case 'sound': {
-      const options=s.rules?.soundPresets || presets;
-      return [{kind:'presets',label:'音效',options,index:s.preset,raw:options.some(o=>!presets.includes(o))}];
+    // A tap on the big colour block moves to the next static colour.
+    case 'rgb': return [{kind:'colour',label:'颜色',options:lightColorNames,colors:lightColors,index:s.lightColor}];
+    case 'language': return [{kind:'language',label:'语言',value:s.language}];
+    case 'about': {
+      const total=s.rules?.model?.storageMb ?? 128;
+      return [{kind:'about',label:'可用空间',free:Math.min(total,s.storageFreeMb),total,firmware:s.firmware}];
     }
-    case 'rgb': return [
-      {kind:'segment',label:'模式',options:['静态','动态'],index:s.lightMode?1:0},
-      {kind:'swatches',label:'颜色',options:lightColorNames,colors:lightColors,index:s.lightColor},
-      {kind:'effects',label:'灯效',options:effects,icons:effectIcons,index:Math.max(0,s.lightEffect-1),on:Boolean(s.lightMode)}];
-    case 'system': return [
-      {kind:'link',label:'语言'},
-      {kind:'link',label:'设备信息'},
-      {kind:'link',label:'恢复出厂',danger:true}];
+    case 'reset': return [{kind:'reset',label:'恢复出厂',danger:true}];
     default: return [];
   }
 }
 export function settingsFeature(s) {
   if (s.stack.some(layer=>layer.page==='language')) return 'settings.language';
   if (s.module!=='settings') return null;
-  return 'settings.'+settingKeys[s.settingsGroup];
+  return {rgb:'settings.rgb',language:'settings.language'}[settingKeys[s.settingsGroup]] ?? 'settings.system';
 }
 const rowLabel=c=>{
   if(c.kind==='switch'||c.kind==='lamp')return c.label+' · '+enabled(c.on);
-  if(c.kind==='segment'||c.kind==='effects'||c.kind==='swatches'||c.kind==='presets')return c.label+' · '+c.options[c.index];
+  if(c.kind==='segment'||c.kind==='effects'||c.kind==='swatches'||c.kind==='presets'||c.kind==='colour')return c.label+' · '+c.options[c.index];
+  if(c.kind==='about')return c.label+' · '+c.free+' / '+c.total+' MB';
   if(c.kind==='tile'&&c.on!==undefined)return c.label+' · '+c.value;
   return c.value!==undefined?c.label+' · '+c.value:c.label;
 };
@@ -504,24 +515,15 @@ export class DeviceModel {
     const group=settingKeys[s.settingsGroup];
     if(c.kind==='stepper' && part!==undefined)return this.step(c.key,part===0?-1:1);
     if(c.choice)return this.open('choice',c.choice);
-    switch(group+':'+i) {
-      case 'sound:0':
-        if(part===undefined || part>=c.options.length)return;
-        s.preset=part;return;
-      case 'rgb:0': {
-        const dynamic=part===undefined?!s.lightMode:part===1;
-        s.lightMode=dynamic?(s.lightEffect||1):0;s.lightOn=true;return;
+    switch(group) {
+      // The colour block: a tap shows the next static colour on the strip.
+      case 'rgb': {
+        const next=part!==undefined && part<lightColors.length?part:cycle(s.lightColor+(s.lightMode?0:1),lightColors.length);
+        s.lightColor=next;s.lightMode=0;s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;return;
       }
-      // Picking an effect turns dynamic mode on with that effect.
-      case 'rgb:1':
-        if(part!==undefined && part<lightColors.length){s.lightColor=part;s.lightMode=0;s.lightOn=true;}
-        return;
-      case 'rgb:2':
-        if(part!==undefined && part<effects.length){s.lightMode=s.lightEffect=part+1;s.lightOn=true;}
-        return;
-      case 'system:0': return this.open('language');
-      case 'system:1': return this.open('about');
-      case 'system:2': return this.open('confirm','reset');
+      case 'language': return this.open('language');
+      case 'about': return;
+      case 'reset': return this.open('confirm','reset');
     }
   }
   select(i) {
@@ -635,31 +637,69 @@ export class DeviceModel {
   hardware(type,value) {
     const s=this.state;
     switch(type){
-      case 'volume':case 'light':
+      case 'volume':case 'light': {
         if(!Number.isFinite(value) || !value) return;
-        s[type]=clamp(s[type]+Math.trunc(value),this.rules.model?.rangeMin ?? 0,this.rules.model?.rangeMax ?? 100); if(type==='volume')s.muted=false;else s.lightOn=true;
-        if (s.stack.at(-1)?.page===type) s.stack.at(-1).cursor=s[type]-(this.rules.model?.rangeMin ?? 0);
-        return this.note(type==='volume'?'音量':'灯带',type,s[type]);
+        const low=this.rules.model?.rangeMin ?? 0, high=this.rules.model?.rangeMax ?? 100;
+        if(type==='light'){
+          s.knobAt=s.now;
+          // Screen brightness keeps a floor so the screen never goes black.
+          if(s.knobTarget==='screen'){s.displayBrightness=clamp(s.displayBrightness+Math.trunc(value),10,100);return this.knobNote();}
+          if(s.knobTarget==='effect'){
+            s.lightMode=cycle(s.lightMode+Math.sign(value),lightLooks.length);if(s.lightMode)s.lightEffect=s.lightMode;
+            s.lightOn=s.light>0;return this.knobNote();
+          }
+          // Strip brightness: 0 is off.
+          s.light=clamp(s.light+Math.trunc(value),low,high);s.lightOn=s.light>low;
+          return this.knobNote();
+        }
+        s.volume=clamp(s.volume+Math.trunc(value),low,high);s.muted=false;
+        return this.note('音量','volume',s.volume);
+      }
       case 'mute':s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音','mute');
-      case 'lamp':s.lightOn=!s.lightOn;return this.note(s.lightOn?'已恢复灯光':'灯带已熄灭','lamp');
+      // The strip on / off now lives in the app; the knob turns it off at 0.
+      case 'lamp':s.lightOn=!s.lightOn;if(s.lightOn&&!s.light)s.light=this.rules.model?.lightStep ?? 5;return this.note(s.lightOn?'已恢复灯光':'灯带已熄灭','lamp');
+      // VOL press: play / pause the media session; in a game (the Gaming
+      // preset) or with nothing to control it mutes and unmutes instead.
+      case 'volumePress':
+        if(presets[s.preset]==='Gaming' || !canControlPlayback(s) || s.muted){s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音','mute');}
+        s.playing=!s.playing;return this.note(s.playing?'播放':'暂停','play');
+      // LIGHT press: the next target for the knob (strip, screen, effect).
+      case 'lightPress':
+        s.knobTarget=knobTargets[cycle(knobTargets.indexOf(s.knobTarget)+1,knobTargets.length)];s.knobAt=s.now;
+        return this.knobNote();
+      // EQ key: the next sound preset; the screen shows its name and bands.
+      case 'eq': {
+        const count=(s.rules?.soundPresets || presets).length;
+        s.preset=cycle(s.preset+1,count);return this.note(presetName(s),'eq',s.preset);
+      }
       case 'source':return this.setSource(s.source==='USB'?'BT':'USB');
+      // Holding SRC drops the Bluetooth link (pair again from the phone).
+      case 'sourceHold':
+        if(!s.btConnected)return this.note('蓝牙未连接','link',{kind:'bt',on:false});
+        return this.link('bt',false);
       case 'previous':case 'next':
         if(!available(s))return this.note('无可用媒体会话','track',type);
         s.trackIndex=cycle(s.trackIndex+(type==='next'?1:-1),trackNames.length);s.progress=0;s.mediaRemainder=0;
         if(s.lyricMixed)s.lyricTheme=cycle(s.lyricTheme+1,themes.length);
         this.note(type==='next'?'下一首':'上一首','track',type);
         s.hasLyrics=false;s.pendingTrack=s.metadataAvailable?{at:s.now+440,action:s.overlay}:null;return;
-      // A short press turns the screen off or back on; the device keeps
-      // playing. In standby it does nothing: only a hold starts the device.
-      case 'powerShort':if(booting(s)||s.standby)return;s.screenOff=!s.screenOff;s.overlay=null;s.lastTouch=s.now;return;
-      // Holding power in standby starts the device: the boot animation plays
-      // first, then the clock. Holding it while on goes to standby.
+      // Holding the VOL knob in standby starts the device: the boot animation
+      // plays first, then the clock. Holding it while on goes to standby.
+      // There is no separate power key and no short-press screen off (1.5).
       case 'powerHold':if(s.standby){this.power(false);s.bootAt=s.now;return;}if(booting(s))return;return this.power(true);
     }
+  }
+  // LIGHT knob feedback for its current target.
+  knobNote() {
+    const s=this.state;
+    if(s.knobTarget==='screen')return this.note('屏幕亮度','screenLight',s.displayBrightness);
+    if(s.knobTarget==='effect')return this.note(lightLooks[s.lightMode] ?? lightLooks[0],'lightLook',s.lightMode);
+    return this.note('灯带','light',s.light);
   }
   tick(now) {
     if(!Number.isFinite(now)) return;
     const s=this.state, dt=Math.max(0,now-s.now);s.now=now;
+    if(s.knobTarget!=='strip' && now-s.knobAt>=knobTargetMs)s.knobTarget='strip';
     if(s.overlay && now>=s.overlay.until)s.overlay=null;
     if(s.photoShift && now-s.photoShift.at>=photoShiftMs)s.photoShift=null;
     if(s.bootAt!=null && now-s.bootAt>=bootMs){s.bootAt=null;s.lastTouch=now;s.photoAt=now;s.pixelAt=now;}
@@ -742,9 +782,9 @@ export class DeviceModel {
       const region=s.region;this.reset(s.now);this.state.region=region;this.restoreProfile({});
     } else if(type==='externalPlayback'){
       if(typeof value==='boolean' && canControlPlayback(s))s.playing=value;
-    } else if(type==='powerShort'||type==='powerHold')this.hardware(type,value);
+    } else if(type==='powerHold')this.hardware(type,value);
     // During the boot animation only VOL reacts: it scales the animation and its sound.
-    else if(booting(s)){if(type==='volume'||type==='mute')this.hardware(type,value);}
+    else if(booting(s)){if(type==='volume'||type==='mute')this.hardware(type,value);if(type==='volumePress')this.hardware('mute');}
     else if(!s.standby) {
       if(type==='module')this.changeModule(value);
       else if(type==='gesture')this.gesture(value);

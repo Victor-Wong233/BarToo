@@ -28,7 +28,7 @@ test('map search resolves a branch in its context and preserves direct rule look
   const root = operationRoot(spec)
   const rotation = findMapResults(root, features, 'vol 转动')
   assert(rotation.some(match => match.nodeId === 'controls.volume.rotate' && match.context.includes('实体按键与旋钮')))
-  assert(rotation.some(match => match.nodeId === 'controls.volume.turn-muted'))
+  assert(rotation.some(match => match.nodeId === 'controls.volume.hold.progress'))
   const exact = findMapResults(root, features, 'CONTROL.VOLUME')
   assert.equal(exact.length, 1)
   assert.equal(exact[0].featureId, 'control.volume')

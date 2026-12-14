@@ -173,11 +173,10 @@ function checkModel() {
   assert.equal(act('volume', -1000).volume, model.rangeMin)
   assert.equal(act('light', 1000).light, model.rangeMax)
   assert.equal(act('light', -1000).light, model.rangeMin)
-  assert.equal(act('powerShort').screenOff, true)
-  assert.equal(act('powerShort').screenOff, false)
+  // 1.5: no short-press screen off; holding VOL is power.
   assert.equal(act('powerHold').standby, true)
   assert.equal(act('volume', 4).volume, model.rangeMin)
-  assert.equal(act('powerShort').standby, true)
+  assert.equal(act('volumePress').standby, true)
   assert.equal(act('powerHold').standby, false)
   act('tick', m.getState().bootAt + 8000)
   act('scenario', 'bluetooth')
@@ -194,30 +193,26 @@ function checkModel() {
   const lit = act('light', 1)
   assert.equal(lit.overlay.kind, 'light', 'Newest knob feedback takes priority')
   assert.equal(act('tick', lit.now + spec.behavior.overlayMs).overlay, null)
+  // LIGHT press picks the target; strip brightness 0 turns the strip off.
   const brightness = m.getState().displayBrightness
-  act('lamp')
-  assert.equal(m.getState().displayBrightness, brightness)
-  assert.equal(act('lamp').light, lit.light)
-  act('module', 'settings')
-  act('select', 0)
-  act('select', 0)
-  assert.deepEqual(menu(m.getState()).rows, spec.behavior.soundPresets)
-  const previousPreset = m.getState().preset
-  act('gesture', 'up')
-  assert.equal(m.getState().preset, previousPreset, 'Scrolling must preserve the selected preset')
-  act('select', spec.behavior.soundPresets.length - 1)
-  assert.equal(m.getState().preset, spec.behavior.soundPresets.length - 1)
-  act('module', 'settings')
-  for (let i = 0; i < 3; i++) act('gesture', 'up') // Connection group
-  act('select', 1)
+  assert.equal(act('lightPress').knobTarget, 'screen')
+  assert.equal(act('light', 5).displayBrightness, Math.min(100, brightness + 5))
+  assert.equal(act('tick', m.getState().now + 3100).knobTarget, 'strip')
+  assert.equal(act('light', -1000).lightOn, false)
+  assert.equal(act('light', 5).lightOn, true)
+  // EQ key cycles the sound presets and wraps.
+  const first = m.getState().preset
+  for (let i = 0; i < spec.behavior.soundPresets.length; i++) act('eq')
+  assert.equal(m.getState().preset, first)
+  assert.equal(act('eq').overlay.kind, 'eq')
+  // Holding the source key drops Bluetooth.
+  act('scenario', 'desk')
+  m.link('bt', true)
   assert.equal(m.getState().btConnected, true)
   act('source')
   act('next')
   assert.notEqual(m.getState().trackIndex, 0)
-  act('select', 1)
-  assert.equal(m.getState().btConnected, false)
-  const lastTrack = m.getState().trackIndex
-  assert.equal(act('next').trackIndex, lastTrack)
+  assert.equal(act('sourceHold').btConnected, false)
   checkContentChoices(now)
   checkScheduledPower(now)
 }
@@ -430,7 +425,7 @@ async function deviceCycle(iteration) {
   await navigate('device')
   await chooseScenario('desk')
   await ui('[data-module-key=clock]').click()
-  await ui('[data-gesture=left]').click()
+  await ui('[data-touch=zoom]').press('ArrowLeft')
   await deviceIs('data-module', 'photo')
   const initial = Number(await device().getAttribute('data-volume'))
   const limits = spec.behavior.model
@@ -450,7 +445,7 @@ async function deviceCycle(iteration) {
     await ui('[data-region]').selectOption('lyrics-enabled')
     await ui('[data-module-key=lyrics]').click()
     await deviceIs('data-module', 'lyrics')
-    await ui('[data-gesture=tap]').click()
+    await ui('[data-touch=zoom]').press('Enter')
     const rows = device().locator('[data-testid=device-screen] [data-action-row]')
     await rows.first().waitFor()
     await rows.first().click()
@@ -504,7 +499,7 @@ try {
       assert.deepEqual(await zoom.locator('canvas').evaluate(el => [el.width, el.height]), [width * scale, height * scale])
     }
     for (let i = 0; i < 5; i++) await scenarioCycle(i)
-    const power = ui('.bt-buttons [data-act=power]')
+    const power = ui('.bt-dial-line [data-act=volumePress]') // 1.5: hold VOL for power
     await power.scrollIntoViewIfNeeded()
     const box = await power.boundingBox()
     assert(box)
@@ -513,7 +508,7 @@ try {
     await new Promise(ok => setTimeout(ok, spec.behavior.powerHoldMs + 150))
     await page.mouse.up()
     await deviceIs('data-standby', true)
-    // In standby a short press does nothing; a hold starts the device again.
+    // In standby a short VOL press does nothing; a hold starts the device again.
     await power.click()
     await deviceIs('data-standby', true)
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

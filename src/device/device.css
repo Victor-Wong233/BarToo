@@ -27,13 +27,15 @@
 .bt-knob-row{left:92.38%;width:7.02%}
 .bt-knob-row[data-knob=volume]{top:5.13%;height:36.75%;--knob-center-x:54.92%;--knob-center-y:49.53%;--marker-radius:1.62cqw}
 .bt-knob-row[data-knob=light]{top:41.88%;height:26.50%;--knob-center-x:63.56%;--knob-center-y:45.16%;--marker-radius:1.10cqw}
-.bt-knob-row i{position:absolute;left:var(--knob-center-x);top:var(--knob-center-y);height:var(--marker-radius);width:max(.8px,.15cqw);background:linear-gradient(to bottom,#3d4536 0 46%,transparent 47%);transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--bt-angle));pointer-events:none}
+.bt-knob-row i{position:absolute;left:var(--knob-center-x);top:var(--knob-center-y);height:var(--marker-radius);width:max(.8px,.15cqw);background:linear-gradient(to bottom,#f96a35 0 46%,transparent 47%);transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--bt-angle));pointer-events:none}
+/* LIGHT: a dark knob whose thin wing turns with it. */
+.bt-knob-row[data-knob=light] i{height:calc(var(--marker-radius)*1.7);width:max(1.4px,.32cqw);border-radius:1px;background:linear-gradient(90deg,#55585c,#8b8e92 50%,#45474b);box-shadow:0 0 .1cqw #000;transform-origin:50% 50%;transform:translate(-50%,-50%) rotate(var(--bt-angle))}
 .bt-device .bt-keys button{top:71.8%;height:15.5%;color:transparent;font-size:0}
 .bt-keys button svg{visibility:hidden}
 .bt-keys [data-act=previous]{left:79.52%;width:3.12%}
 .bt-keys [data-act=next]{left:82.93%;width:3.10%}
-.bt-keys [data-act=source]{left:86.31%;width:3.01%}
-.bt-device .bt-keys [data-act=power]{left:89.61%;top:70.94%;width:2.35%;height:16.75%;border-radius:50%}
+.bt-keys [data-act=eq]{left:86.31%;width:3.01%}
+.bt-device .bt-keys [data-act=source]{left:89.53%;top:70.4%;width:2.5%;height:17.8%;border-radius:50%}
 .bt-device .bt-keys button:hover,.bt-device .bt-knob-row:hover{background:rgb(245 241 215 / .08)}
 .bt-device .bt-keys button:active,.bt-device .bt-knob-row:active{background:rgb(27 33 22 / .14)}
 .bt-strip{position:absolute;left:1.43%;top:92.31%;width:97.14%;height:3.16%;pointer-events:none}
@@ -91,13 +93,7 @@
 .mobile-device .bt-lcd canvas{position:absolute;left:0;top:0}
 .bt-lcd-hit{position:absolute;inset:0;opacity:0}
 .bt-lcd-caption{font:14px/1.4 var(--bt-ui-font);text-align:center;color:#aeb1a8;margin-top:4px}
-.bt-gesture-set{display:flex;flex-direction:column;align-items:center;gap:8px}
-.bt-pad{display:grid;grid-template-columns:repeat(3,35px);grid-template-rows:repeat(3,29px);gap:3px}
-.bt-device .bt-pad button,.bt-device .bt-minor button,.bt-device .bt-buttons button,.bt-device .bt-dial-line>button,.bt-device .bt-stepper{background:#272b2c;border:1px solid #414645;border-radius:5px}
-.bt-device .bt-pad button{font-size:17px;color:#e3e6d9;line-height:1}
-.bt-pad [data-gesture=up]{grid-column:2}.bt-pad [data-gesture=left]{grid-column:1}.bt-pad [data-gesture=down]{grid-column:2;grid-row:3}
-.bt-device .bt-pad [data-gesture=tap]{color:#e7c181;font-size:10px}
-.bt-minor{display:flex;gap:5px}.bt-device .bt-minor button{padding:5px 9px;font-size:14px;color:#d0d3c8}
+.bt-device .bt-buttons button,.bt-device .bt-dial-line>button,.bt-device .bt-stepper{background:#272b2c;border:1px solid #414645;border-radius:5px}
 .bt-device .bt-hint{line-height:1.6;font-size:14px;margin:8px 0 0;color:#a8ada5}
 .bt-dial-line{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #353939}
 .bt-control-icon{border:1px solid #3d423e;background:#242926;color:#c8cdbf;border-radius:7px;display:grid;place-items:center;width:30px;height:30px}
@@ -116,6 +112,6 @@
 @media(min-width:1450px){.bt-product{height:274px}}
 @media(max-width:930px){.bt-card{padding:16px}.bt-labs{gap:10px}.bt-control-icon{display:none}.bt-dial-line{gap:7px}.bt-device .bt-stage-foot{padding:10px 15px}}
 @media(max-width:720px){.bt-labs{grid-template-columns:1fr}.bt-device .bt-stage-head{padding:12px 13px}.bt-product{height:clamp(115px,23vw,164px);padding:0 5vw 11px}.bt-stage-foot>span{display:none}.bt-stage-foot>div{width:100%;justify-content:space-between;gap:6px}.bt-stage-foot select{padding:4px;font-size:13px}.bt-stage-foot label{gap:4px}.bt-plate-label b{display:none}.bt-control-icon{display:grid}.bt-keys,.bt-knob-row{touch-action:none}.bt-labs{margin-bottom:10px}.bt-stage{border-radius:9px}.bt-plate-label{font-size:11px}}
-@media(max-width:350px){.bt-card{padding:12px}.bt-device .bt-stage-foot{padding:8px}.bt-control-icon{display:none}.bt-pad{grid-template-columns:repeat(3,29px)}.bt-stage-foot label{font-size:12px}.bt-touch-lab{gap:9px}}
+@media(max-width:350px){.bt-card{padding:12px}.bt-device .bt-stage-foot{padding:8px}.bt-control-icon{display:none}.bt-stage-foot label{font-size:12px}.bt-touch-lab{gap:9px}}
 @media(prefers-reduced-motion:reduce){.bt-device *, .bt-device *:before,.bt-device *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 

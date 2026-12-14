@@ -86,7 +86,7 @@ try {
     await touch.press('ArrowUp')
     await touch.press('Enter')
     assert.equal(await root.getAttribute('data-page'), 'clock')
-    await root.locator('[data-gesture=tap]').click()
+    await root.locator('[data-touch=zoom]').press('Enter')
     await row(0).click()
     assert.equal(await row(1).locator('[data-checked]').count(), 1)
     await tap(80, 8)
@@ -98,18 +98,20 @@ try {
     await root.locator('[data-module-key=settings]').click()
     // Settings rows reach the bottom edge; only the title band is blank.
     await tap(80, 14)
-    assert.equal(await pageTitle(), '音效')
-    await root.locator('.bt-labs [data-act=mute]').click()
-    // Groups wrap round: one step down from the first group is the last.
+    assert.equal(await pageTitle(), 'RGB 灯光')
+    // Mute: a VOL press with the Gaming preset (four EQ presses).
+    for (let i = 0; i < 4; i++) await root.locator('.bt-labs [data-act=eq]').click()
+    await root.locator('.bt-labs [data-act=volumePress]').click()
+    // Screens wrap round: one step down from the first screen is the last.
     await touch.press('ArrowDown')
-    assert.equal(await pageTitle(), '系统')
+    assert.equal(await pageTitle(), '恢复出厂')
     // Factory reset asks twice, in the shared popup: message on top, Cancel
     // left, the action right. A tap outside the sheet cancels.
-    await row(2).click()
+    await row(0).click()
     assert.equal(await pageTitle(), '将清除本机模拟设置')
     await tap(80, 8)
-    assert.equal(await pageTitle(), '系统')
-    await row(2).click()
+    assert.equal(await pageTitle(), '恢复出厂')
+    await row(0).click()
     await row(1).click()
     assert.equal(await pageTitle(), '再次确认恢复出厂？')
     // A tap on the sheet between its buttons does nothing.
@@ -125,9 +127,9 @@ try {
     assert.equal(await pageTitle(), '再次确认恢复出厂？')
     assert.equal(await root.getAttribute('data-muted'), 'true')
     await row(0).click()
-    assert.equal(await pageTitle(), '系统')
+    assert.equal(await pageTitle(), '恢复出厂')
     assert.equal(await root.getAttribute('data-muted'), 'true')
-    await row(2).click()
+    await row(0).click()
     await row(1).click()
     await row(1).click()
     assert.equal(await root.getAttribute('data-page'), 'setupLanguage')

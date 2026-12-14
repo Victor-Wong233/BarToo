@@ -4,7 +4,7 @@ import { animate } from 'motion';
 import { playBootSound } from './boot-sound.js';
 // The boot sound as a file (rendered from boot-sound.js by scripts/render-boot-sound.mjs).
 const bootSoundUrl=new URL('./audio/boot-sound.wav', import.meta.url).href;
-import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, holdSeconds, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving } from './model.js';
+import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving, lightLooks } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
@@ -15,13 +15,22 @@ const icons={
   power:'<path d="M12 2v10m-5-7a8 8 0 1 0 10 0"/>',
   mute:'<path d="M3 9h4l5-4v14l-5-4H3zm13 0q3 3 0 6m3-9q6 6 0 12"/>',
   lamp:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>',
-  source:'<path d="M5 6h12l-3-3m3 15H5l3 3m11-8v5M5 11V6"/>'
+  source:'<path d="M5 6h12l-3-3m3 15H5l3 3m11-8v5M5 11V6"/>',
+  // The round vermilion key: an arrow going into a bracket (input source).
+  sourceIn:'<path d="M3 12h11m-4-4 4 4-4 4"/><path d="M14 4h6v16h-6"/>',
+  eq:'<path d="M6 4v16M12 4v16M18 4v16"/><path d="M4 9h4m2 6h4m2-8h4"/>',
+  volumePress:'<path d="M5 5v14l8-7zM15 5v14m4-14v14"/>',
+  lightPress:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>'
 };
 export const hardwareIcon=id=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[id]+'</svg>';
 const icon=hardwareIcon;
-const hwTitles={previous:'@上一首',next:'@下一首',source:'sourceToggle',power:'power',mute:'muteToggle',lamp:'lampToggle'};
+const hwTitles={previous:'@上一首',next:'@下一首',source:'sourceToggle',eq:'eqKey',volumePress:'muteToggle',lightPress:'lampToggle'};
+// 1.5 controls: the VOL knob plays / pauses on a press and powers on or to
+// standby on a hold; the LIGHT knob's press picks what it sets; the four keys
+// are previous, next, EQ and source (hold: drop Bluetooth). No power key.
+const holds={volumePress:'powerHold',source:'sourceHold'};
 const idForModule=k=>'module.'+(k==='photo'?'photos':k);
-const hwId={previous:'previous',next:'next',source:'source',powerShort:'power',powerHold:'power',volume:'volume',mute:'volume',light:'light',lamp:'light'};
+const hwId={previous:'previous',next:'next',source:'source',sourceHold:'source',eq:'eq',powerHold:'power',volume:'volume',volumePress:'volume',mute:'volume',light:'light',lightPress:'light',lamp:'light'};
 const moduleActions={
   clock:['快捷操作'], photo:['照片','切换相簿'], pixel:['快捷操作'],
   lyrics:['歌词效果'], settings:[]
@@ -36,12 +45,14 @@ function touchHint(s) {
 
 export function hardwareButton(action, live=false){
   const key=hwTitles[action];
-  const label=live ? (action==='source'?'SRC':icon(action)) : icon(action)+'<span data-ui="'+key+'">'+ui(key)+'</span>';
-  const prefix = live && action === 'source' ? ' data-ui-aria-prefix="SRC"' : '';
-  return '<button type="button"'+prefix+' data-act="'+action+'" data-ui-title="'+key+'" data-ui-aria="'+key+'" aria-label="'+ui(key)+'">'+label+'</button>';
+  const code={source:'SRC',eq:'EQ'}[action];
+  const label=live ? (action==='source'?icon('sourceIn'):code ?? icon(action)) : icon(action)+'<span data-ui="'+key+'">'+ui(key)+'</span>';
+  const prefix = live && code ? ' data-ui-aria-prefix="'+code+'"' : '';
+  const hold = holds[action] ? ' data-hold="'+holds[action]+'"' : '';
+  return '<button type="button"'+prefix+hold+' data-act="'+action+'" data-ui-title="'+key+'" data-ui-aria="'+key+'" aria-label="'+ui(key)+'">'+label+'</button>';
 }
 function knob(type, action) {
-  return '<button type="button" class="bt-knob-row" data-ui-aria-prefix="'+(type==='volume'?'VOL':'LIGHT')+'" data-knob="'+type+'" data-act="'+action+'" data-ui-title="dialHint" data-ui-aria="'+hwTitles[action]+'"><i aria-hidden="true"></i></button>'
+  return '<button type="button" class="bt-knob-row" data-ui-aria-prefix="'+(type==='volume'?'VOL':'LIGHT')+'" data-knob="'+type+'" data-act="'+action+'"'+(holds[action]?' data-hold="'+holds[action]+'"':'')+' data-ui-title="dialHint" data-ui-aria="'+hwTitles[action]+'"><i aria-hidden="true"></i></button>'
 }
 function slider(type,title,code,action){
   return '<div class="bt-dial-line"><span class="bt-control-icon">'+icon(action)+'</span><div class="bt-control-name"><b data-ui="@'+title+'"></b><small>'+code+'</small></div><div class="bt-stepper"><button data-dial="'+type+'" data-step="-1" title="−" aria-label="− '+word(title)+'">−</button><output data-val="'+type+'"></output><button data-dial="'+type+'" data-step="1" title="+" aria-label="+ '+word(title)+'">＋</button></div>'+hardwareButton(action)+'</div>';
@@ -104,6 +115,7 @@ function touchHit(target) {
   // Blank space on a popup sheet is part of the popup: it does nothing.
   return target.closest('[data-popup-layer]')?'sheet':'background';
 }
+export const frontKeys=['previous','next','eq','source'];
 let panelInstance = 0
 function enclosure() {
   // Each embedded SVG owns its gradients and patterns, even when two simulators share a page.
@@ -111,8 +123,8 @@ function enclosure() {
   const artwork = frontPanelSvg.replaceAll('id="fp-', 'id="' + prefix).replaceAll('#fp-', '#' + prefix)
   return '<div class="bt-chassis"><div class="bt-panel-art" aria-hidden="true">'+artwork+'</div>'+
     '<div class="bt-mini-screen" data-touch="mini" role="application" tabindex="0" data-ui-aria="screen"></div>'+
-    '<div class="bt-knobs">'+knob('volume','mute')+knob('light','lamp')+'</div>'+
-    '<div class="bt-keys">'+['previous','next','source','power'].map(action=>hardwareButton(action,true)).join('')+'</div>'+
+    '<div class="bt-knobs">'+knob('volume','volumePress')+knob('light','lightPress')+'</div>'+
+    '<div class="bt-keys">'+frontKeys.map(action=>hardwareButton(action,true)).join('')+'</div>'+
     '<div class="bt-strip" aria-hidden="true"></div></div>'
 }
 export function environmentControls(){
@@ -125,8 +137,8 @@ export function environmentControls(){
 }
 function template(rules){
   return '<section class="bt-device" data-testid="device" tabindex="0" data-ui-aria="studio">'+
-    '<div class="bt-labs"><section class="bt-card"><header><h2 data-ui="screen"></h2><span data-screen-geometry></span></header><p class="bt-module-notice" role="status" hidden></p><div class="bt-modules" role="group" data-ui-aria="map"></div>'+lcdToolsMarkup+'<div class="bt-touch-lab">'+lcdViewportMarkup+'<div class="bt-gesture-set"><div class="bt-pad"><button data-gesture="up" data-ui-title="up" data-ui-aria="up">↑</button><button data-gesture="left" data-ui-title="left" data-ui-aria="left">←</button><button data-gesture="tap" data-ui-title="tap" data-ui-aria="tap">●</button><button data-gesture="right" data-ui-title="right" data-ui-aria="right">→</button><button data-gesture="down" data-ui-title="down" data-ui-aria="down">↓</button></div><div class="bt-minor"><button data-gesture="hold" data-ui="hold"></button><button data-gesture="back" data-ui="back"></button></div></div></div><p class="bt-hint" data-touch-hint></p></section>'+
-    '<section class="bt-card"><header><h2 data-ui="hardware"></h2></header>'+slider('volume','音量','VOL','mute')+slider('light','灯带亮度','LIGHT','lamp')+'<div class="bt-buttons">'+['previous','next','source','power'].map(x=>hardwareButton(x)).join('')+'</div><div class="bt-telemetry"><span data-status-source></span><span data-status-media></span><span data-status-lamp></span></div><p class="bt-hint"><span data-ui="dialHint"></span> <span data-ui="wheel"></span> <span data-power-hint></span></p></section></div>'+
+    '<div class="bt-labs"><section class="bt-card"><header><h2 data-ui="screen"></h2><span data-screen-geometry></span></header><p class="bt-module-notice" role="status" hidden></p><div class="bt-modules" role="group" data-ui-aria="map"></div>'+lcdToolsMarkup+'<div class="bt-touch-lab">'+lcdViewportMarkup+'</div><p class="bt-hint" data-touch-hint></p></section>'+
+    '<section class="bt-card"><header><h2 data-ui="hardware"></h2></header>'+slider('volume','音量','VOL','volumePress')+slider('light','灯带亮度','LIGHT','lightPress')+'<div class="bt-buttons">'+frontKeys.map(x=>hardwareButton(x)).join('')+'</div><div class="bt-telemetry"><span data-status-source></span><span data-status-media></span><span data-status-lamp></span></div><p class="bt-hint"><span data-ui="dialHint"></span> <span data-ui="wheel"></span> <span data-power-hint></span></p></section></div>'+
     '<section class="bt-stage"><header class="bt-stage-head"><span class="bt-plate-label"><i></i> <b data-ui="front"></b></span><span class="bt-device-state"></span></header><div class="bt-product">'+enclosure()+'</div><footer class="bt-stage-foot"><span>BarToo</span><div>'+environmentControls()+'</div></footer></section></section>';
 }
 
@@ -161,7 +173,7 @@ export function mountDevice(root,options={}){
   function localizeControls(){
     translateShell(host);
     const powerHint=$('[data-power-hint]');
-    if(powerHint)powerHint.textContent=ui('power')+' · '+word('按住约 '+holdSeconds(rules)+' 秒待机')+' · '+ui('shortPower');
+    if(powerHint)powerHint.textContent=ui('power')+' · '+ui('shortPower');
     for(const b of all('[data-dial]'))b.setAttribute('aria-label',(b.dataset.step==='-1'?'−':'+')+' '+word(b.dataset.dial==='volume'?'音量':'灯带亮度'));
   }
   localizeControls();
@@ -253,15 +265,17 @@ export function mountDevice(root,options={}){
     const wake=$('[data-app-wake]');
     if(wake){const label=ui(s.powerOnTimer.enabled?'appWakeOff':'appWake');if(wake.textContent!==label)wake.textContent=label;wake.disabled=!s.setupComplete;}
     for(const type of ['volume','light']){
-      const out=$('[data-val="'+type+'"]');out.textContent=String(s[type]).padStart(2,'0');
+      // LIGHT shows what the knob sets now: strip, screen brightness or effect.
+      const value=type==='light'&&s.knobTarget==='screen'?s.displayBrightness:type==='light'&&s.knobTarget==='effect'?word(lightLooks[s.lightMode] ?? lightLooks[0]):s[type];
+      const out=$('[data-val="'+type+'"]');out.textContent=typeof value==='number'?String(value).padStart(2,'0'):value;
       const k=$('[data-knob="'+type+'"]');k.style.setProperty('--bt-angle',(-132+264*dialRatio(s,s[type]))+'deg');
     }
-    for(const [act,b] of [['mute',s.muted],['lamp',s.lightOn]])all('[data-act="'+act+'"]').forEach(el=>el.setAttribute('aria-pressed',String(b)));
+    host.dataset.knobTarget=s.knobTarget;host.dataset.preset=s.preset;
     const color=lampColor(s), lvl=s.lightOn&&!s.standby?dialRatio(s,s.light):0;
     host.style.setProperty('--bt-lamp-color',color);host.style.setProperty('--bt-lamp-power',lvl);
     host.style.setProperty('--bt-lamp-speed',(4.4-s.lightSpeed*.8)+'s');host.dataset.lightMode=s.lightMode;
     host.style.setProperty('--bt-lcd-intensity',String(s.screenOff||s.standby?1:Math.max(.08,s.displayBrightness/100)));
-    const progress=pointer?.kind==='power' && !pointer.completed && !s.standby ? Math.min(1,(performance.now()-pointer.at)/(rules.powerHoldMs ?? 1000)):null;
+    const progress=pointer?.hold==='powerHold' && !pointer.completed && !pointer.moved && !s.standby ? Math.min(1,(performance.now()-pointer.at)/(rules.powerHoldMs ?? 1000)):null;
     const svg=screenMarkup(s,progress,{sketch:options.wireframe===true});
     const svgChanged=svg!==lastSvg;
     if(svgChanged){
@@ -399,30 +413,36 @@ export function mountDevice(root,options={}){
     const x=e.clientX-p.x,y=e.clientY-p.y,m=p.inverse;
     return m?[m.a*x+m.c*y,m.b*x+m.d*y]:[x,y];
   }
-  function startPower(e,el){
-    pointer={kind:'power',id:e.pointerId,el,at:performance.now(),completed:false};
-    unlockAudio();
-    // Running: the top slider fills while held. Standby: the screen stays dark
-    // and a full hold starts the device with the boot animation.
+  // Press-and-hold controls: the VOL knob (hold = power) and SRC (hold =
+  // drop Bluetooth). A release before the hold time is an ordinary press.
+  function holdMs(hold){return hold==='powerHold'?(rules.powerHoldMs ?? 1000):(rules.sourceHoldMs ?? 1000);}
+  function watchHold(){
     const draw=()=>{
-      if(pointer?.kind!=='power')return;
-      if(performance.now()-pointer.at>=(rules.powerHoldMs ?? 1000)){
-        pointer.completed=true;dispatch('powerHold');
-      }else{if(!model.state.standby)render();powerFrame=requestAnimationFrame(draw);}
+      const p=pointer;
+      if(!p?.hold || p.completed || p.moved)return;
+      if(performance.now()-p.at>=holdMs(p.hold)){p.completed=true;dispatch(p.hold);render();}
+      else{if(p.hold==='powerHold' && !model.state.standby && performance.now()-p.at>120)render();powerFrame=requestAnimationFrame(draw);}
     };powerFrame=requestAnimationFrame(draw);
+  }
+  function startHold(e,el,act,hold){
+    pointer={kind:'press',id:e.pointerId,el,act,hold,at:performance.now(),completed:false,moved:false,x:e.clientX ?? 0,y:e.clientY ?? 0};
+    if(hold==='powerHold')unlockAudio();
+    watchHold();
   }
   listen(host,'pointerdown',e=>{
     if(e.button!==0 || pointer)return;
-    const el=e.target.closest('[data-touch],[data-knob],[data-act=power]');if(!el)return;
+    const el=e.target.closest('[data-touch],[data-knob],[data-hold]');if(!el)return;
     el.focus({preventScroll:true});el.setPointerCapture(e.pointerId);
-    if(el.dataset.act==='power')return startPower(e,el);
+    if(el.dataset.hold && !el.dataset.knob)return startHold(e,el,el.dataset.act,el.dataset.hold);
     if(el.dataset.knob){
       // The icon shares the dial's axes. Ignore its SVG scale so each tick
       // still spans nine CSS pixels even when the whole panel is turned.
       const matrix=el.querySelector('svg')?.getScreenCTM()?.inverse();
       const scale=matrix && Math.hypot(matrix.a,matrix.b);
       const inverse=scale?{a:matrix.a/scale,b:matrix.b/scale,c:matrix.c/scale,d:matrix.d/scale}:null;
-      pointer={kind:'knob',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,ticks:0,moved:false};return;
+      pointer={kind:'knob',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,ticks:0,moved:false,hold:el.dataset.hold,at:performance.now(),completed:false};
+      if(el.dataset.hold){unlockAudio();watchHold();}
+      return;
     }
     // Measure swipes in the LCD drawing's coordinates at every preview size.
     const inverse=el.querySelector('svg')?.getScreenCTM()?.inverse();
@@ -458,7 +478,7 @@ export function mountDevice(root,options={}){
     dispatch('slider',{row:pointer.row,ratio:(x-pointer.x0)/Math.max(1,pointer.len-1)});
   }
   listen(host,'pointermove',e=>{
-    if(!pointer || pointer.id!==e.pointerId || pointer.kind==='power')return;
+    if(!pointer || pointer.id!==e.pointerId || pointer.kind==='press')return;
     if(pointer.kind==='slider')return slide(e);
     const [dx,dy]=delta(pointer,e);
     if(Math.max(Math.abs(dx),Math.abs(dy))>(pointer.slop ?? 7)){pointer.moved=true;clearTimeout(holdTimer);raster.setPress?.(null);}
@@ -484,8 +504,8 @@ export function mountDevice(root,options={}){
     if(!pointer || pointer.id!==e.pointerId)return;
     if(pointer.kind==='slider')return stopPointer();
     const p=pointer,[dx,dy]=delta(p,e);
-    if(p.kind==='power' && !p.completed)dispatch('powerShort');
-    if(p.kind==='knob' && !p.moved)dispatch(p.el.dataset.act);
+    if(p.kind==='press' && !p.completed)dispatch(p.act);
+    if(p.kind==='knob' && !p.moved && !p.completed)dispatch(p.el.dataset.act);
     if(p.kind==='touch' && p.dragging){stopPointer();fling(p);return;}
     if(p.kind==='touch' && p.slider && !p.moved && !p.held){pointer={...p.slider,kind:'slider',el:p.el,id:p.id};slide(e);return stopPointer();}
     if(p.kind==='touch' && !p.held && !p.caught){
@@ -525,7 +545,6 @@ export function mountDevice(root,options={}){
   listen(host,'click',e=>{
     const btn=e.target.closest('button');if(!btn)return;
     if(btn.dataset.moduleKey)return dispatch('module',btn.dataset.moduleKey);
-    if(btn.dataset.gesture)return dispatch('gesture',btn.dataset.gesture);
     if(btn.dataset.dial)return dispatch(btn.dataset.dial,Number(btn.dataset.step)*step[btn.dataset.dial]);
     if(btn.hasAttribute('data-external-playback'))return dispatch('externalPlayback',!model.state.playing);
     if(btn.hasAttribute('data-pair-phone'))return dispatch('pair');
@@ -535,7 +554,7 @@ export function mountDevice(root,options={}){
       return dispatch('app',{powerOnTimer:{enabled:true,hour:next.getHours(),minute:next.getMinutes(),days:[0,1,2,3,4,5,6]}});
     }
     if(!btn.dataset.act)return;
-    if(btn.dataset.knob || btn.dataset.act==='power'){if(e.detail===0)dispatch(btn.dataset.act==='power'?'powerShort':btn.dataset.act);return;}
+    if(btn.dataset.knob || btn.dataset.hold){if(e.detail===0)dispatch(btn.dataset.act);return;}
     dispatch(btn.dataset.act);
   });
   listen(host,'change',e=>{
@@ -546,8 +565,9 @@ export function mountDevice(root,options={}){
   });
   listen(host,'keydown',e=>{
     if(e.target.matches('select,input,textarea,[data-lcd-scroll]') || e.target.closest('.bt-preview-tools,.bt-calibration') || e.ctrlKey||e.metaKey||e.altKey)return;
-    if((e.code==='Space'||e.code==='Enter') && e.target.closest('[data-act=power]')){
-      e.preventDefault();if(!e.repeat && !pointer)startPower({},e.target.closest('button'));return;
+    const holdKey=e.target.closest('[data-hold]');
+    if((e.code==='Space'||e.code==='Enter') && holdKey){
+      e.preventDefault();if(!e.repeat && !pointer)startHold({},holdKey,holdKey.dataset.act,holdKey.dataset.hold);return;
     }
     if(e.target.closest('button') && ['Space','Enter'].includes(e.code))return;
     const knob=e.target.closest('[data-knob]')?.dataset.knob;
@@ -559,12 +579,12 @@ export function mountDevice(root,options={}){
     const key=e.key.toLowerCase();
     if(key==='+'||key==='='||key==='-'){e.preventDefault();dispatch('volume',(key==='-'?-1:1)*step.volume);}
     if(key==='['||key===']'){e.preventDefault();dispatch('light',(key==='['?-1:1)*step.light);}
-    if(!e.repeat && ['m','l','s'].includes(key)){e.preventDefault();dispatch({m:'mute',l:'lamp',s:'source'}[key]);}
-    if(key==='p'){e.preventDefault();if(!e.repeat && !pointer)startPower({},host);}
+    if(!e.repeat && ['m','l','e','s'].includes(key)){e.preventDefault();dispatch({m:'volumePress',l:'lightPress',e:'eq',s:'source'}[key]);}
+    if(key==='p'){e.preventDefault();if(!e.repeat && !pointer)startHold({},host,null,'powerHold');}
   });
   listen(host,'keyup',e=>{
-    if(pointer?.kind==='power' && pointer.id===undefined && ['KeyP','Space','Enter'].includes(e.code)){
-      e.preventDefault();if(!pointer.completed)dispatch('powerShort');stopPointer();
+    if(pointer?.kind==='press' && pointer.id===undefined && ['KeyP','Space','Enter'].includes(e.code)){
+      e.preventDefault();if(!pointer.completed && pointer.act)dispatch(pointer.act);stopPointer();
     }
   });
   listen(window,'bartoo:ui-language',()=>{localizeControls();lastSvg='';render();});
@@ -595,7 +615,7 @@ export function mountDevice(root,options={}){
   function jumpTo(key){
     if(!options.wireframe || !moduleKeys(model.state).includes(key))return;
     if(!model.state.setupComplete)model.dispatch('select',0);
-    if(model.state.standby)model.dispatch('powerShort');
+    if(model.state.standby){model.dispatch('powerHold');model.state.bootAt=null;}
     if(model.state.screenOff)model.dispatch('gesture','tap');
     dispatch('module',key);
   }
