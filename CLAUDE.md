@@ -52,4 +52,5 @@ In the cloud container, Playwright's Chromium is preinstalled; do not run `playw
 - LCD screens follow `docs/lcd-standard.md`: left/right only between modules, up/down within a level, targets of at least 32 px, 1× pixel text. New device copy needs all 19 locales in `src/device/device-labels.js`.
 - Distinguish simulated behavior from observations on a physical device in notes and acceptance records.
 - Only add assets that can be redistributed under the stated licenses. No PNG metadata, no embedded images/scripts in SVGs, no local paths or credentials (enforced by `audit:public`).
+- Versions follow `CHANGELOG.md`: one minor version per review round (1.4 → 1.5), patch for fixes inside a round; keep `package.json` and `features.json` on the same number and tag `vX.Y.Z` on `main`.
 - Docs are bilingual (English + Simplified Chinese); keep both in step when editing them.
