@@ -66,7 +66,8 @@ function loadProgress(storage, spec) {
   const state = saved?.state
   // Only these reviewed revisions can share stored device state. 0.4.0 rebuilt
   // the menus (settings carousel, inline values), so 0.3.x progress starts fresh.
-  const compatibleMenuVersions = ['0.4.0']
+  // 1.4.0 only renumbered the same state format to the release line.
+  const compatibleMenuVersions = ['0.4.0', '1.4.0']
   const currentRevision = compatibleMenuVersions.indexOf(spec.version)
   const savedRevision = compatibleMenuVersions.indexOf(saved?.version)
   const sameStateFormat = saved?.version === spec.version || (savedRevision >= 0 && savedRevision <= currentRevision)
