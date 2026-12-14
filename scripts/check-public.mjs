@@ -79,6 +79,7 @@ async function localeMatrix(page, target) {
   const touch = host.locator('[data-touch=zoom]')
   await touch.locator('[data-action-row="1"]').click()
   await page.waitForFunction(()=>document.querySelector('[data-testid=device]')?.dataset.locale==='zh-Hans')
+  await touch.locator('[data-app-skip]').click() // 1.5: skip the app page
   assert.equal(await select.inputValue(),'en')
   if (target === 'desktop') {
     const profile = host.locator('[data-region]')

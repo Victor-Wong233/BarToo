@@ -30,6 +30,9 @@ try {
   assert.equal(await root.locator('[data-module-key]:visible').count(),0)
   assert(await notice.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().height<=40),'窄屏首启提示应完整显示在一行')
   await root.locator('[data-touch=zoom] [data-action-row="1"]').click()
+  // 1.5: the app page (QR code) comes after the language; skip goes on.
+  assert.equal(await root.getAttribute('data-page'),'appPrompt')
+  await root.locator('[data-touch=zoom] [data-app-skip]').click()
   assert.equal(await root.getAttribute('data-page'),'clock')
   assert.equal(await shortcuts.count(),5)
   await page.reload()
@@ -135,6 +138,8 @@ try {
     assert.equal(await shortcuts.count(),0)
     assert.equal(await notice.isVisible(),true)
     await row(1).click()
+    assert.equal(await root.getAttribute('data-page'), 'appPrompt')
+    await row(0).click()
     assert.equal(await pageTitle(), '表盘')
     assert.equal(await root.getAttribute('data-muted'), 'false')
     assert.equal(await root.getAttribute('data-locale'),'zh-Hans')

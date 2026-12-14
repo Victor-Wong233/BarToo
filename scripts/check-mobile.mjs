@@ -494,6 +494,10 @@ async function runEngine(kind, phone, full) {
     const secondRow=32+16 // 1.5 first-run list: no title, four 32 px rows from the top
     const [zh]=await pointsOnLcd(page,[[65,secondRow]])
     await page.touchscreen.tap(zh.x,zh.y)
+    // 1.5: the app page (QR code) follows; the skip key sits at the bottom centre.
+    await state(page,{locale:'zh-Hans',setupComplete:true,page:'appPrompt'})
+    const [skip]=await pointsOnLcd(page,[[80,110]])
+    await page.touchscreen.tap(skip.x,skip.y)
     await state(page,{locale:'zh-Hans',setupComplete:true,page:'clock'})
     if (cdp) {
       assert.equal(await page.locator(lcd).evaluate(el=>getComputedStyle(el).webkitTapHighlightColor),

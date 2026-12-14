@@ -57,6 +57,20 @@ export function iconYFor(kind, [top, bottom]) {
 // target of at least 32 px.
 export const iconBitmaps = iconCells
 export { iconPaths }
+/** The ink box of an icon as drawn at (0, 0), paths' 2 px inset included. */
+export function iconInk(kind) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+  for (const m of (iconPaths[kind] ?? '').matchAll(/M(-?\d+) (-?\d+)h(\d+)/g)) {
+    const x = +m[1], y = +m[2], w = +m[3]
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x + w); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1)
+  }
+  return {x0, x1, y0, y1}
+}
+/** Where to draw an icon so the middle of its ink sits on (cx, cy). */
+export function centreIcon(kind, cx, cy) {
+  const b = iconInk(kind)
+  return {x: Math.round(cx - (b.x0 + b.x1) / 2), y: Math.round(cy - (b.y0 + b.y1) / 2)}
+}
 
 export function Icon({kind, x, y, color = tone.text, mono = false, dim = false, level, width: _stroke, ...rest}) {
   const transform = 'translate(' + x + ' ' + y + ')'

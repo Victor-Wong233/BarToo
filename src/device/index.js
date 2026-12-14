@@ -339,7 +339,7 @@ export function mountDevice(root,options={}){
     if(type!=='tick'){
       const settingsId=settingsFeature(s);
       let id=hwId[type]?'control.'+hwId[type]:settingsId || idForModule(s.module);
-      if(!hwId[type] && (!s.setupComplete || was?.page==='setupLanguage'))id='nav.onboarding';
+      if(!hwId[type] && (!s.setupComplete || was?.page==='setupLanguage' || was?.page==='appPrompt'))id='nav.onboarding';
       if(was?.page==='language' || menu(s)?.page==='language')id='settings.language';
       if(type==='region')id='nav.modules';if(type==='scenario')id='prototype.fixtures';
       if(wasDark && type==='gesture')id='screen.sleep';
@@ -605,7 +605,7 @@ export function mountDevice(root,options={}){
   }
   const timer=setInterval(()=>{
     if(booting(model.state) || photoMoving(model.state,Date.now())){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
-    const s=model.state, top=s.stack.at(-1)?.page, live=((!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics'));
+    const s=model.state, top=s.stack.at(-1)?.page, live=((!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics')) || (s.overlay?.kind==='eq' && s.now<s.overlay.until);
     const now=Date.now();if(!live && now-lastTick<220)return;
     lastTick=now;model.tick(now);render();
   },100);

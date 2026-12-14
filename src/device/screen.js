@@ -2,14 +2,15 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor, appPromptTitle, appPromptBody, appDownloadUrl } from './model.js';
+import { appQr } from './lcd/qr.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
 import { BootAnimation } from './lcd/boot.js';
 import { tone, moduleHue, metrics, lcdThemes, glass, air, watchSpace, airSpace } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
-import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor } from './lcd/ui.js';
+import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor, centreIcon, iconInk } from './lcd/ui.js';
 import { linkColors, slashedIcon, iconPaths, icons } from './lcd/icons.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 import { photoSource, photoTones } from './photo-art.js';
@@ -403,9 +404,9 @@ function WatchHeader({s,m,g}) {
     html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.text} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.screen}/>
-    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}><${Rect} x=${4} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key="back"/><${Icon} kind="back" x=${5} y=${4} level="w"/></${Hit}>`:null}
+    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}><${Rect} x=${4} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key="back"/><${Icon} kind="back" x=${centreIcon('back',14,12).x} y=${centreIcon('back',14,12).y} level="w" data-glass-icon="back"/></${Hit}>`:null}
     ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
-    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Rect} x=${136} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key=${key.command}/><${Icon} kind=${key.kind} x=${138} y=${4} mono=${key.active} color=${key.active?tone.danger:undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
+    ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Rect} x=${136} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key=${key.command}/><${Icon} kind=${key.kind} x=${centreIcon(key.kind,146,12).x} y=${centreIcon(key.kind,146,12).y} mono=${key.active} color=${key.active?tone.danger:undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
   </${Area}>`;
 }
 function Header({s,m,g}) {
@@ -493,8 +494,9 @@ const sheetKinds={
 };
 function IconSheet({s,m}) {
   const kinds=sheetKinds[m.page](s);
-  const {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=36, left=sx+Math.round((sw-kinds.length*kw)/2), watch=watchUI(s);
-  // On a watch the keys float as separate glass circles (32 px, 4 px apart)
+  const watch=watchUI(s), air=watch && space.x>0, {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=air?38:36, left=sx+Math.round((sw-kinds.length*kw)/2);
+  // On a watch the keys float as separate glass circles (32 px, 4 px apart;
+  // in Air 38 px apart with the 24 px glyphs, so they read at arm's length)
   // with no panel behind them. Over a watch face the strip behind the keys is
   // cleared to the screen colour, so the weekday never peeks between them.
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
@@ -504,8 +506,8 @@ function IconSheet({s,m}) {
     ${kinds.map((kind,i)=>{
       const x=left+i*kw;
       return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
-        ${watch?html`<${Rect} x=${x+2+space.x+(space.x?-1:0)} y=${sy+6+(space.x?2:0)} w=${space.x?28:32} h=${space.x?28:32} fill=${tone.raised} r=${space.x?14:16} data-glass-key=${kind}/>`:null}
-        ${watch && space.x?html`<${Icon} kind=${kind+'_s'} x=${x+8} y=${sy+12} data-sheet-key=${kind}/>`:html`<${Icon} kind=${kind} x=${x+4} y=${sy+8} data-sheet-key=${kind}/>`}
+        ${air?html`<${Rect} x=${x+3} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:watch?html`<${Rect} x=${x+2} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:null}
+        ${(()=>{const at=centreIcon(kind,x+kw/2,sy+22);return html`<${Icon} kind=${kind} x=${at.x} y=${at.y} data-sheet-key=${kind}/>`;})()}
       </${Hit}>`;
     })}
   </g></${Area}>`;
@@ -712,13 +714,14 @@ function Breadcrumb({s,title}) {
 // the pressed area appears only while a finger is on it (raster key press).
 // The system screen has no title: three tiles that each open their page.
 const leftKey={x:7,y:31,w:36,h:56}, rightKey={x:117,y:31,w:36,h:56};
-function SettingKey({s,box,attrs,glyph,color,children}) {
+function SettingKey({s,box,attrs,glyph,color,base,children}) {
   const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
   return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
-    ${glyph?html`<${Icon} kind=${glyph} x=${x+w/2-8} y=${y+h/2-8} mono=${Boolean(color)} color=${color} data-key-glyph=${glyph}/>`:null}${children}</${Hit}>`;
+    ${base?html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r} data-key-base="1"/><rect x=${x+.5} y=${y+.5} width=${w-1} height=${h-1} rx=${r-.5} fill="none" stroke=${tone.track} stroke-opacity=".6" data-key-edge="1"/>`:null}
+    ${glyph?(()=>{const at=centreIcon(glyph,x+w/2,y+h/2);return html`<${Icon} kind=${glyph} x=${at.x} y=${at.y} mono=${Boolean(color)} color=${color} data-key-glyph=${glyph}/>`;})():null}${children}</${Hit}>`;
 }
-const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left"/>`;
-const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right"/>`;
+const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left" base=${true}/>`;
+const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right" base=${true}/>`;
 // Both light screens share one layout: the keys at the sides, the current
 // colour (a block) or effect (its 24 px icon) between them, and under them a
 // dim row of position dots and the dim name. The keys wrap round both ways.
@@ -827,11 +830,23 @@ function LinkToast({s,o}) {
 }
 const toastIcons={mute:s=>s.muted?'mute':'volume',play:s=>s.playing?'play':'pause',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
   track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
+// Key answers (1.5, Victor 2026-12-14): previous / next, the source key, VOL
+// presses and the strip lamp say what happened with an icon and words in a
+// capsule at the top edge. No veil: the page stays fully visible under it.
+// Words too long for 12 px use the 10 px strike; the source key drops its
+// link state ("· connected") when even that does not fit, because the
+// icon's slash already shows it.
 function IconToast({s,o}) {
-  const kind=toastIcons[o.kind](s,o);
-  if(o.kind==='source')return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${LinkIcon} kind=${kind} on=${s.source==='USB'?s.usbReady:s.btConnected} x=${72} y=${8} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
-  const dim=o.kind==='track'&&o.text==='无可用媒体会话';
-  return html`<${Capsule} x=${62} y=${4} w=${36} h=${24}/><${Icon} kind=${kind} x=${72} y=${8} dim=${dim} data-feedback-icon=${o.kind}/><desc>${say(s,o.text)}</desc>`;
+  const kind=toastIcons[o.kind](s,o), dim=o.kind==='track'&&o.text==='无可用媒体会话', room=148-34;
+  let message=say(s,o.text);
+  const fit=t=>textWidth(t)<=room?undefined:textWidth(t,'small')<=room?'small':null;
+  if(fit(message)===null && message.includes(' · '))message=message.split(' · ')[0];
+  const size=fit(message) ?? 'small', w=Math.min(148,Math.max(64,textWidth(message,size)+40)), x=Math.round((160-w)/2);
+  const iy=iconYFor(kind,textInk(message,21,size));
+  const icon=o.kind==='source'?html`<${LinkIcon} kind=${kind} on=${s.source==='USB'?s.usbReady:s.btConnected} x=${x+8} y=${iy} data-feedback-icon=${o.kind}/>`:
+    html`<${Icon} kind=${kind} x=${x+8} y=${iy} dim=${dim} level="w" data-feedback-icon=${o.kind}/>`;
+  return html`<g data-key-toast=${o.kind}><${Capsule} x=${x} y=${4} w=${w} h=${24}/><desc>${say(s,o.text)}</desc>
+    ${icon}<${Text} x=${x+26} y=${21} value=${message} size=${size} maxWidth=${w-32}/></g>`;
 }
 // Horizontal slider at the top: the control's icon, a grey track and a white fill.
 function TopSlider({kind,ratio,feedback,children}) {
@@ -867,18 +882,41 @@ function LookToast({s,o}) {
     <${Text} x=${x+26} y=${21} value=${name} maxWidth=${w-32}/><${KnobMarks} s=${s}/></g>`;
 }
 const lookIcons=['lamp','breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
-// EQ key: the preset's name and its three bands (low, mid, high) on a sheet
-// in the middle; it fades back to the page after the usual feedback time.
+// EQ key (1.5, Victor 2026-12-14): a panel at the top, no veil. Its first
+// row is the icon and the preset's name; under it a moving spectrum of 18
+// bars whose loudness follows the preset's curve (low, mid and high gains
+// blended across the bars). An accent tick over each bar marks the curve
+// itself, so the shape of the preset reads even while the bars move.
+export const spectrumBars=18;
+export function presetCurve(bands) {
+  return Array.from({length:spectrumBars},(_,i)=>{
+    const t=i/(spectrumBars-1)*2, k=Math.min(1,Math.floor(t)), f=t-k, e=f*f*(3-2*f);
+    const gain=bands[k]+(bands[k+1]-bands[k])*e;
+    return Math.max(.5,Math.min(1,.55+.45*(gain+1)/5));
+  });
+}
+function spectrumLevel(i,now) {
+  const a=Math.sin(now/170+i*1.9), b=Math.sin(now/97+i*0.7+Math.sin(now/530)), c=Math.sin(now/260-i*0.45);
+  return Math.max(.3,Math.min(1,.72+.16*a+.12*b+.08*c));
+}
+// Each preset has its own colours, a gradient from the bottom segment to
+// the top one, chosen for its sound: Original neutral white, Hi-Fi clear
+// blue to cyan, Outdoor green to lime, Retro amber to warm yellow, Gaming
+// neon violet to pink. The bars are LED segments (2 px, 1 px apart) so the
+// gradient steps like a level meter.
+export const eqColours=[['#8e939c','#ffffff'],['#2f6bff','#7ee8ff'],['#1fae5b','#d4f75a'],['#e8662a','#ffd66b'],['#7b3cff','#ff4fd8']];
 function EqSheet({s,o}) {
-  const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=30, y=30, w=100, h=68;
-  const base=y+56, full=26;
-  return html`<g data-eq-sheet=${o.value}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
-    <${Icon} kind="eq" x=${x+8} y=${iconYFor('eq',textInk(name,y+18))} data-feedback-icon="eq"/>
-    <${Text} x=${x+26} y=${y+18} value=${name} maxWidth=${w-34}/>
-    ${bands.map((gain,i)=>{
-      const bh=Math.max(2,Math.round(full*(gain+6)/12)), bx=x+20+i*24;
-      return html`<${Rect} x=${bx} y=${base-full} w=${12} h=${full} fill=${tone.track} r=${2}/><${Rect} x=${bx} y=${base-bh} w=${12} h=${bh} fill=${tone.accent} r=${2} data-eq-band=${['low','mid','high'][i]+':'+gain}/>`;
-    })}</g>`;
+  const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=16, y=4, w=128, h=52, [low,high]=eqColours[o.value] ?? eqColours[0];
+  const size=textWidth(name)<=w-34?undefined:'small', curve=presetCurve(bands), floor=y+47, full=21, seg=3, pitch=6, bx0=x+Math.round((w-(spectrumBars*pitch-2))/2);
+  const ink=iconInk('eq'), iw=ink.x1-ink.x0, tw=Math.min(w-34,textWidth(name,size)), left=Math.round(x+w/2-(iw+6+tw)/2);
+  const steps=full/seg, colour=k=>mix(low,high,k/(steps-1));
+  return html`<g data-eq-sheet=${o.value} data-eq-bands=${bands.join(',')}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
+    <${Icon} kind="eq" x=${left-ink.x0} y=${iconYFor('eq',textInk(name,y+17,size))} data-feedback-icon="eq"/>
+    <${Text} x=${left+iw+6} y=${y+17} value=${name} size=${size} maxWidth=${w-34} data-eq-name="1"/>
+    <g data-eq-spectrum="1">${curve.map((level,i)=>{
+      const top=Math.max(1,Math.round(steps*level)), lit=Math.max(1,Math.round(top*spectrumLevel(i,s.now))), bx=bx0+i*pitch;
+      return html`<g data-eq-bar=${i}>${Array.from({length:lit},(_,k)=>html`<${Rect} x=${bx} y=${floor-(k+1)*seg+1} w=${4} h=${2} fill=${colour(k)}/>`)}</g><${Rect} x=${bx} y=${floor-top*seg-1} w=${4} h=${1} fill=${colour(top-1)} fill-opacity=".9" data-eq-curve=${i}/>`;
+    })}</g></g>`;
 }
 // Module switch: only a row of small dots at the bottom edge; the current
 // module is a short white bar and the others one dark grey.
@@ -926,7 +964,52 @@ function Page({s,m}) {
   }
   if(pagedGrids.has(m.page))return html`<${GridPages} s=${s} m=${m}/>`;
   if(m.page==='about')return html`<${AboutPage} s=${s} m=${m}/>`;
+  if(m.page==='appPrompt')return html`<${AppPrompt} s=${s} m=${m}/>`;
   return html`<${List} s=${s} m=${m}/>`;
+}
+// First-run app page (1.5, Victor 2026-12-14): after the language, the app
+// to connect with. Title across the top, the instruction on the left, the
+// download QR code on the right (2 px modules on a white quiet zone, about
+// 14 mm, so a phone reads it at arm's length) and one skip key at the bottom.
+const closing=new Set([...'，。、」』）)!?！？：:;；,.']);
+export function wrapWords(text,width,size,locale) {
+  // Break at word boundaries (Intl.Segmenter finds Thai words); Han, kana
+  // may break between any two characters; a closing mark never starts a
+  // line (the character before it moves down with it).
+  const parts=[...new Intl.Segmenter(locale,{granularity:'word'}).segment(text)].flatMap(p=>/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]/u.test(p.segment)&&!/\s/.test(p.segment)?[...p.segment]:[p.segment]), lines=[];
+  let line='';
+  for(const part of parts){
+    if(!line && /^\s+$/.test(part))continue;
+    const next=line+part;
+    if(!line || textWidth(next.trimEnd(),size)<=width || /^\s+$/.test(part))line=next;
+    else if([...part].every(c=>closing.has(c))){const chars=[...line], keep=chars.slice(0,-1).join('');
+      if(keep.trim()){lines.push(keep.trimEnd());line=chars.at(-1)+part;}else line=next;}
+    else{lines.push(line.trimEnd());line=part;}
+  }
+  if(line.trim())lines.push(line.trimEnd());
+  return lines;
+}
+export const appPromptBox={textX:7,textW:80,qrX:93,qrY:28,module:2,skip:{x:52,y:96,w:56,h:28}};
+export function appPromptLayout(s) {
+  const title=say(s,appPromptTitle), body=say(s,appPromptBody), {textW}=appPromptBox;
+  const titleSize=textWidth(title)<=146?undefined:'small';
+  let size, lines=wrapWords(body,textW,undefined,s.locale);
+  if(lines.length>5 || lines.some(l=>textWidth(l)>textW+6)){size='small';lines=wrapWords(body,textW,'small',s.locale);}
+  return {title,titleSize,size,lines,pitch:size?12:14};
+}
+function AppPrompt({s,m}) {
+  const {title,titleSize,size,lines,pitch}=appPromptLayout(s), {textX,qrX,qrY,module:k,skip}=appPromptBox;
+  const n=appQr.length, side=n*k, mid=qrY+side/2, first=Math.round(mid-((lines.length-1)*pitch)/2+4);
+  const runs=[];
+  appQr.forEach((row,y)=>{for(const r of row.matchAll(/#+/g))runs.push(html`<rect x=${qrX+r.index*k} y=${qrY+y*k} width=${r[0].length*k} height=${k} fill="#000"/>`);});
+  const at=centreIcon('next',skip.x+skip.w/2,skip.y+skip.h/2), r=watchUI(s)?14:metrics.radius;
+  return html`<${Backdrop}/><g data-app-prompt="1"><desc>${title+' · '+say(s,appPromptBody)}</desc>
+    <${Text} x=${80} y=${17} value=${title} anchor="middle" size=${titleSize} maxWidth=${146} data-app-title="1"/>
+    ${lines.map((t,i)=>html`<${Text} x=${textX} y=${first+i*pitch} value=${t} size=${size} fill=${tone.muted} data-app-line=${i}/>`)}
+    <g data-app-qr=${appDownloadUrl}><rect x=${qrX-4} y=${qrY-4} width=${side+8} height=${side+8} rx="2" fill="#fff"/>${runs}</g>
+    <${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(r),'data-app-skip':'1'}} x=${skip.x} y=${skip.y-2} w=${skip.w} h=${skip.h+4}>
+      <${Rect} x=${skip.x} y=${skip.y} w=${skip.w} h=${skip.h} fill=${tone.raised} r=${r}/><desc>${say(s,'跳过')}</desc>
+      <${Icon} kind="next" x=${at.x} y=${at.y} level="w" data-key-glyph="next"/></${Hit}></g>`;
 }
 // Device info: nothing to tap, so a picture instead of rows. Free space as a
 // ring with the number in it, the firmware version under it (on two lines

@@ -54,6 +54,8 @@ try {
   assert.match(await page.locator('#change-input').inputValue(),/nav\.onboarding/)
 
   await screen.locator('[data-action-row="0"]').click()
+  await waitPage('appPrompt')
+  await screen.locator('[data-action-row="0"]').click()
   await waitPage('clock')
   assert.equal(await shortcutHelp.isHidden(), true)
   assert.equal(await host.locator('.bt-module-notice').isHidden(),true)
@@ -124,6 +126,7 @@ try {
   const main = page.locator('#device-host .bt-device')
   const mainScreen = main.locator('[data-testid=device-screen]')
   await mainScreen.locator('[data-action-row="1"]').click()
+  await mainScreen.locator('[data-app-skip]').click()
   await main.locator('[data-touch=zoom]').press('Enter')
   // The watch face sheet's first key opens the face list.
   await mainScreen.locator('[data-action-row="0"]').click()
@@ -143,6 +146,7 @@ try {
   await go('wireframe')
   await wf.locator('[data-wf-restart]').click()
   await screen.locator('[data-action-row="1"]').click()
+  await screen.locator('[data-app-skip]').click()
   await host.locator('[data-touch=zoom]').press('Enter')
   await screen.locator('[data-action-row="0"]').click()
   await screen.locator('[data-action-row="1"]').click()
