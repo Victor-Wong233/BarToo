@@ -125,7 +125,7 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
     for (const [i, x] of [[0, 8], [1, 44], [2, 80], [3, 116]]) {
       assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="6" width="36" height="44"'))
     }
-    for (const kind of ['album', 'nowPlaying', 'repeat', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '"'))
+    for (const kind of ['album', 'nowPlaying', 'repeat', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '(_s)?"'))
     assert.equal(bar.includes('data-sketch-guides'), sketch)
   }
   d.dispatch('gesture', 'back')

@@ -15,9 +15,8 @@ const icons={
   power:'<path d="M12 2v10m-5-7a8 8 0 1 0 10 0"/>',
   mute:'<path d="M3 9h4l5-4v14l-5-4H3zm13 0q3 3 0 6m3-9q6 6 0 12"/>',
   lamp:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>',
-  source:'<path d="M5 6h12l-3-3m3 15H5l3 3m11-8v5M5 11V6"/>',
-  // The round vermilion key: an arrow going into a bracket (input source).
-  sourceIn:'<path d="M3 12h11m-4-4 4 4-4 4"/><path d="M14 4h6v16h-6"/>',
+  // The round vermilion key: a pixel capital M, for Mode (Victor, 2026-12-14).
+  source:'<path fill="currentColor" stroke="none" d="M4.5 4.5h3v3h-3zM16.5 4.5h3v3h-3zM4.5 7.5h6v3h-6zM13.5 7.5h6v3h-6zM4.5 10.5h3v3h-3zM10.5 10.5h3v3h-3zM16.5 10.5h3v3h-3zM4.5 13.5h3v3h-3zM16.5 13.5h3v3h-3zM4.5 16.5h3v3h-3zM16.5 16.5h3v3h-3z"/>',
   eq:'<path d="M6 4v16M12 4v16M18 4v16"/><path d="M4 9h4m2 6h4m2-8h4"/>',
   volumePress:'<path d="M5 5v14l8-7zM15 5v14m4-14v14"/>',
   lightPress:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>'
@@ -46,7 +45,7 @@ function touchHint(s) {
 export function hardwareButton(action, live=false){
   const key=hwTitles[action];
   const code={source:'SRC',eq:'EQ'}[action];
-  const label=live ? (action==='source'?icon('sourceIn'):code ?? icon(action)) : icon(action)+'<span data-ui="'+key+'">'+ui(key)+'</span>';
+  const label=live ? (action==='source'?icon('source'):code ?? icon(action)) : icon(action)+'<span data-ui="'+key+'">'+ui(key)+'</span>';
   const prefix = live && code ? ' data-ui-aria-prefix="'+code+'"' : '';
   const hold = holds[action] ? ' data-hold="'+holds[action]+'"' : '';
   return '<button type="button"'+prefix+hold+' data-act="'+action+'" data-ui-title="'+key+'" data-ui-aria="'+key+'" aria-label="'+ui(key)+'">'+label+'</button>';

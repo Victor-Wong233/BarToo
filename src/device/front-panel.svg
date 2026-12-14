@@ -46,7 +46,7 @@
   <g data-part="encoder-plate"><rect x="776.1" y="6" width="58.8" height="74.1" rx="1.6" fill="#2b2d30" stroke="#1b1c1e"/>
     <rect x="779" y="9" width="53" height="37" rx="1" fill="url(#fp-lines)"/>
     <g fill="#8e9093"><circle cx="779.1" cy="9" r=".9"/><circle cx="831.9" cy="9" r=".9"/><circle cx="779.1" cy="77" r=".9"/><circle cx="831.9" cy="77" r=".9"/></g>
-    <g fill="none" stroke="#c9cacb" stroke-width=".6" stroke-linecap="round"><path d="M813.5 46.4v2m-1.7-1.3a2.4 2.4 0 1 0 3.4 0"/><circle cx="813.5" cy="77.2" r="1.1"/><path d="M813.5 75v.4m0 3.6v.4m-2.2-2.2h.4m3.6 0h.4m-3.9-1.6.3.3m2.6 2.6.3.3m-.3-3.2.3-.3m-2.9 2.9-.3.3"/></g>
+    <g fill="none" stroke="#c9cacb" stroke-width=".6" stroke-linecap="round"><path d="M784.6 25.2v2m-1.7-1.3a2.4 2.4 0 1 0 3.4 0"/><circle cx="813.5" cy="77.2" r="1.1"/><path d="M813.5 75v.4m0 3.6v.4m-2.2-2.2h.4m3.6 0h.4m-3.9-1.6.3.3m2.6 2.6.3.3m-.3-3.2.3-.3m-2.9 2.9-.3.3"/></g>
     <use href="#fp-encoder" transform="translate(808.4 27.3)"/><use href="#fp-encoder-dark" transform="translate(813.5 63) scale(.704)"/>
     <g class="fp-sample" fill="none" stroke="#f96a35" stroke-width="1.3" stroke-linecap="round"><path d="M808.4 13.5v6"/></g>
   </g>
@@ -57,7 +57,7 @@
     <circle cx="762.5" cy="92.8" r="10.4" fill="#3a3c40" stroke="#c8c9c6" stroke-width=".8"/><circle cx="762.5" cy="92.8" r="8.4" fill="url(#fp-orange)"/>
     <g fill="#3a3c40"><path d="M677.4 89.8h1.1v6.1h-1.1zM684.7 90.2v5.6l-5.3-2.8zM706.5 90.2v5.6l5.4-2.8zM712.8 89.8h1.1v6.1h-1.1z"/></g>
     <text x="737.7" y="94.8" font-family="sans-serif" font-size="5" font-weight="bold" fill="#f1f0ec" text-anchor="middle">EQ</text>
-    <g fill="none" stroke="#2b2d30" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"><path d="M757.6 92.8h5.6m-2-2 2 2-2 2"/><path d="M763.6 88.6h3.6v8.4h-3.6"/></g>
+    <path fill="#2b2d30" d="M759.25 89.55h1.3v1.3h-1.3zM764.45 89.55h1.3v1.3h-1.3zM759.25 90.85h2.6v1.3h-2.6zM763.15 90.85h2.6v1.3h-2.6zM759.25 92.15h1.3v1.3h-1.3zM761.85 92.15h1.3v1.3h-1.3zM764.45 92.15h1.3v1.3h-1.3zM759.25 93.45h1.3v1.3h-1.3zM764.45 93.45h1.3v1.3h-1.3zM759.25 94.75h1.3v1.3h-1.3zM764.45 94.75h1.3v1.3h-1.3z"/>
   </g>
   <rect data-part="nameplate" x="777.2" y="82.7" width="57.2" height="19.7" rx="1.6" fill="url(#fp-lines)" stroke="#1b1c1e" stroke-width=".8"/>
 </svg>

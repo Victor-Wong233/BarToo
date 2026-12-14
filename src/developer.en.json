@@ -8,12 +8,12 @@
     "en": "Front panel"
   },
   "hardware.face.description": {
-    "sourceHash": "c6700295",
-    "en": "On the long enclosure, a silver grille in a warm porcelain-white case takes about 78% of the front at left. At right, the landscape LCD and two stacked knobs share a graphite plate: a larger aluminium VOL knob above (vermilion line) and a smaller dark-grey LIGHT knob below, with a power icon between them and a sun icon under the small knob. Under the screen, three flat keys in one tray (Previous, Next and a reversed-print EQ) precede a round vermilion source key with an input-arrow icon. The nameplate is graphite ribbing with no brand lettering. The light strip shines through the window along the lower edge. Colours follow the 2026-12-13 industrial design review: porcelain #E9E7E1, silver mesh #C4C5C1, aluminium #C6C7C5, graphite #2B2D30, vermilion #F96A35, warm white light #FFE2BD."
+    "sourceHash": "6e607caf",
+    "en": "On the long enclosure, a silver grille in a warm porcelain-white case takes about 78% of the front at left. At right, the landscape LCD and two stacked knobs share a graphite plate: a larger aluminium VOL knob above (vermilion line) and a smaller dark-grey LIGHT knob below, with a power icon left of VOL (hold VOL for power) and a sun icon under the small knob. Under the screen, three flat keys in one tray (Previous, Next and a reversed-print EQ) precede a round vermilion source key with a pixel capital M (Mode). The nameplate is graphite ribbing with no brand lettering. The light strip shines through the window along the lower edge. Colours follow the 2026-12-13 industrial design review: porcelain #E9E7E1, silver mesh #C4C5C1, aluminium #C6C7C5, graphite #2B2D30, vermilion #F96A35, warm white light #FFE2BD."
   },
   "hardware.face.check.1": {
-    "sourceHash": "21418142",
-    "en": "Compare the front diagram with the simulator: the porcelain case and roughly 78% silver grille, the graphite plate with the landscape LCD and the larger upper and smaller lower knobs, the power icon between them and the sun icon below, the three flat keys (Previous, Next, EQ) followed by the round vermilion source key, the lower strip, the blank nameplate and every hit target."
+    "sourceHash": "cb0ff1fc",
+    "en": "Compare the front diagram with the simulator: the porcelain case and roughly 78% silver grille, the graphite plate with the landscape LCD and the larger upper and smaller lower knobs, the power icon left of VOL and the sun icon below, the three flat keys (Previous, Next, EQ) followed by the round vermilion source key, the lower strip, the blank nameplate and every hit target."
   },
   "hardware.screen.title": {
     "sourceHash": "5bdecd12",
@@ -340,20 +340,20 @@
     "en": "VOL main knob"
   },
   "control.volume.description": {
-    "sourceHash": "33b2d0ad",
-    "en": "Turning VOL sets the volume; a horizontal slider at the top shows the speaker icon, a grey track and a white fill, with no text or numbers. A short press plays or pauses the current source, answered by a play or pause icon at the top. In a game (the simulator uses the Gaming preset for this) or with no media session to control, the press mutes or unmutes instead, answered by the mute or speaker icon so it never looks like a pause. The mute icon stays on every lit page; turning VOL while muted unmutes at the new volume. Holding VOL for about 1 s starts the device or puts it in standby, see control.power."
+    "sourceHash": "1152b342",
+    "en": "Turning VOL sets the volume; a horizontal slider at the top shows the speaker icon, a grey track and a white fill, with no text or numbers. A short VOL press plays or pauses when the source is Bluetooth with a media session to control, answered by a play or pause icon at the top. On the USB source (plugged into a computer: games and any other system sound) or with no session to control, the press mutes or unmutes instead, answered by the mute or speaker icon so it never looks like a pause. The mute icon stays on every lit page; turning VOL while muted unmutes at the new volume. Holding VOL for about 1 s starts the device or puts it in standby, see control.power."
   },
   "control.volume.check.1": {
     "sourceHash": "425c48ef",
     "en": "Turn VOL and check that the top slider shows a recognisable speaker icon and a fill that moves in step, with no number on screen."
   },
   "control.volume.check.2": {
-    "sourceHash": "1e779fb3",
-    "en": "With a media session, press VOL: check the pause icon and that the music pauses; press again for the play icon and playback."
+    "sourceHash": "455472ca",
+    "en": "With Bluetooth playing, press VOL: check the pause icon and that the music pauses; press again for the play icon and playback."
   },
   "control.volume.check.3": {
-    "sourceHash": "420de16e",
-    "en": "With the Gaming preset, or with the current source disconnected, press VOL: check the mute icon and the mute mark on every page; turn one step while muted and check sound returns at the new volume and the mark clears."
+    "sourceHash": "71a7893b",
+    "en": "On the USB source (or with the current source disconnected), press VOL: check the mute icon and the mute mark on every page; turn one step while muted and check sound returns at the new volume and the mark clears."
   },
   "control.light.title": {
     "sourceHash": "20080f73",
@@ -400,8 +400,8 @@
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "09ccab9f",
-    "en": "A short press switches between USB audio and Bluetooth, answered by a USB or Bluetooth icon at the top with no text; Bluetooth shows in Bluetooth blue and USB in bright purple. When the chosen source is not connected (no paired phone, or USB audio UAC missing) the icon carries a red slash with a 1 px gap all round, meaning waiting. Holding the source key for about 1 s drops the Bluetooth link, with \"Bluetooth disconnected\" in the middle of the screen, or \"Bluetooth not connected\" when there is none. A new phone pairs from the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short notice with the link icon appears in the middle: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\", \"USB audio disconnected\", icon and words centred on each other; a disconnect adds the red slash. A new connection takes the speaker over, switches to it and waits paused; losing the source in use pauses and falls back to the other one if it is still connected. The source key is the round vermilion key with an input-arrow icon. Test keys next to the simulator title: New user first use (like a factory reset, choose the language again), connect / disconnect Bluetooth, connect / disconnect UAC."
+    "sourceHash": "0826eede",
+    "en": "A short press switches between USB audio and Bluetooth, answered by a USB or Bluetooth icon at the top with no text; Bluetooth shows in Bluetooth blue and USB in bright purple. When the chosen source is not connected (no paired phone, or USB audio UAC missing) the icon carries a red slash with a 1 px gap all round, meaning waiting. Holding the source key for about 1 s drops the Bluetooth link, with \"Bluetooth disconnected\" in the middle of the screen, or \"Bluetooth not connected\" when there is none. A new phone pairs from the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short notice with the link icon appears in the middle: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\", \"USB audio disconnected\", icon and words centred on each other; a disconnect adds the red slash. A new connection takes the speaker over, switches to it and waits paused; losing the source in use pauses and falls back to the other one if it is still connected. The source key is the round vermilion key with an pixel capital M (Mode, the source mode). Test keys next to the simulator title: New user first use (like a factory reset, choose the language again), connect / disconnect Bluetooth, connect / disconnect UAC."
   },
   "control.source.check.1": {
     "sourceHash": "873ffa27",
@@ -1772,16 +1772,16 @@
     "en": "Play or pause, with the play or pause icon at the top"
   },
   "path.controls.volume.press.session": {
-    "sourceHash": "a9cb7c8e",
-    "en": "A media session to control"
+    "sourceHash": "c0bbdf85",
+    "en": "Bluetooth source with a media session to control"
   },
   "path.controls.volume.press.game.mute": {
     "sourceHash": "a4f958dc",
     "en": "Mute or unmute, with the mute or speaker icon; the mute mark stays"
   },
   "path.controls.volume.press.game": {
-    "sourceHash": "222cec53",
-    "en": "In a game or with no media session"
+    "sourceHash": "9fcb4d80",
+    "en": "USB source (computer sound, games) or no media session"
   },
   "path.controls.volume.press": {
     "sourceHash": "4990a40e",

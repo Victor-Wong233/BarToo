@@ -120,12 +120,11 @@ try {
   await page.setViewportSize({width:1280,height:980})
   const artwork = panel.locator('.bt-panel-art > svg')
   assert.equal(await artwork.locator('[data-part=nameplate] text').count(),0)
-  // 1.5: a VOL press plays or pauses; a LIGHT press picks what the knob sets.
-  const playing = await device.getAttribute('data-playing')
+  // 1.5: on USB a VOL press mutes; a LIGHT press picks what the knob sets.
   await panel.locator('[data-knob=volume]').click()
-  assert.notEqual(await device.getAttribute('data-playing'),playing)
+  assert.equal(await device.getAttribute('data-muted'),'true')
   await panel.locator('[data-knob=volume]').click()
-  assert.equal(await device.getAttribute('data-playing'),playing)
+  assert.equal(await device.getAttribute('data-muted'),'false')
   await panel.locator('[data-knob=volume]').hover()
   await page.mouse.wheel(0,-90)
   const lamp = panel.locator('[data-knob=light]')

@@ -24,6 +24,9 @@ try { browser = await chromium.launch({ headless: true }) }
 catch { browser = await chromium.launch({ channel: 'chrome', headless: true }) }
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' })
 await useInitializedDevice(page)
+// The pixel probes below are calibrated to the lime layout (Air, the default
+// from 1.5, draws the same feedback in its watch layout), so pin lime here.
+await page.addInitScript(() => { if (!localStorage.getItem('bartoo.lcd-theme.v1')) localStorage.setItem('bartoo.lcd-theme.v1', 'lime') })
 page.setDefaultTimeout(4000)
 page.on('pageerror', e => report.runtimeErrors.push(e.message))
 let app, lcd, bothScreens, device, overlay, canvas
@@ -233,8 +236,7 @@ try {
   await check('01 · VOL 顶部横向滑条：喇叭图标与填充，无文字', () => verifyMeter('volume'))
   await check('02 · LIGHT 顶部横向滑条：灯光图标与填充，无文字', () => verifyMeter('light'))
   await check('03 · 静音标志跨页面，转动实体旋钮解除静音', async () => {
-    // 1.5: a VOL press mutes in a game (the Gaming preset, four EQ presses).
-    for (let i = 0; i < 4; i++) await device.locator('.bt-keys [data-act=eq]').click()
+    // 1.5: on USB computer audio a VOL press mutes.
     await dial('volume').click()
     await muteIcon()
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })

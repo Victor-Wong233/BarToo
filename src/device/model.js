@@ -138,7 +138,7 @@ function makeState(now) {
     lyricTheme:0, empty:false, preset:0, knobTarget:'strip', knobAt:0, storageFreeMb:86, firmware:'102601', displayBrightness:80, displayTimeout:0, lastTouch:now,
     use24:true, dateFormat:0, offsetMs:0, powerOnTimer:newTimer(8), powerOffTimer:newTimer(22),
     sleepAt:0, language:'简体中文', stack:[], settingsGroup:0, settingsCursor:0, overlay:null, powerStarted:null,
-    scenario:'desk', event:'模拟器已启动', lcdTheme:'lime'
+    scenario:'desk', event:'模拟器已启动', lcdTheme:'air'
   };
 }
 export function moduleKeys(s) { 
@@ -658,10 +658,11 @@ export class DeviceModel {
       case 'mute':s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音','mute');
       // The strip on / off now lives in the app; the knob turns it off at 0.
       case 'lamp':s.lightOn=!s.lightOn;if(s.lightOn&&!s.light)s.light=this.rules.model?.lightStep ?? 5;return this.note(s.lightOn?'已恢复灯光':'灯带已熄灭','lamp');
-      // VOL press: play / pause the media session; in a game (the Gaming
-      // preset) or with nothing to control it mutes and unmutes instead.
+      // VOL press: play / pause a Bluetooth media session. USB audio from a
+      // computer (games and any system sound) mutes and unmutes instead, and
+      // so does a press with nothing to control (Victor, 2026-12-14).
       case 'volumePress':
-        if(presets[s.preset]==='Gaming' || !canControlPlayback(s) || s.muted){s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音','mute');}
+        if(s.source==='USB' || !canControlPlayback(s) || s.muted){s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音','mute');}
         s.playing=!s.playing;return this.note(s.playing?'播放':'暂停','play');
       // LIGHT press: the next target for the knob (strip, screen, effect).
       case 'lightPress':

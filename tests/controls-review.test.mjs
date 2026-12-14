@@ -123,26 +123,31 @@ test('重复旋转及切换旋钮会重新计时，后来的反馈独占显示',
   assert.equal(device.state.overlay, null)
 })
 
-test('1.5 按键：VOL 短按播放/暂停（游戏或无会话时静音），LIGHT 短按轮换灯带/屏幕/灯效、3 秒回到灯带，EQ 键轮换音效，SRC 长按断蓝牙', () => {
+test('1.5 按键：VOL 短按：蓝牙播放/暂停，USB 或无会话时静音，LIGHT 短按轮换灯带/屏幕/灯效、3 秒回到灯带，EQ 键轮换音效，SRC 长按断蓝牙', () => {
   const device = new DeviceModel(1000, spec)
   device.dispatch('externalPlayback', true)
-  assert.equal(device.state.playing, true)
+  assert.equal(device.state.source, 'USB')
+  // USB audio from a computer (games, any system sound): the press mutes.
+  device.dispatch('volumePress')
+  assert.deepEqual([device.state.playing, device.state.muted, device.state.overlay.kind], [true, true, 'mute'])
+  device.dispatch('volumePress')
+  assert.equal(device.state.muted, false)
+  // A Bluetooth media session: play / pause.
+  device.dispatch('link', { kind: 'bt', on: true })
+  device.dispatch('externalPlayback', true)
+  assert.deepEqual([device.state.source, device.state.playing], ['BT', true])
   device.dispatch('volumePress')
   assert.deepEqual([device.state.playing, device.state.muted, device.state.overlay.kind], [false, false, 'play'])
   device.dispatch('volumePress')
   assert.equal(device.state.playing, true)
-  // The Gaming preset stands in for a game: the press mutes instead.
-  device.state.preset = 4
-  device.dispatch('volumePress')
-  assert.deepEqual([device.state.playing, device.state.muted], [true, true])
-  device.dispatch('volumePress')
-  assert.equal(device.state.muted, false)
-  device.state.preset = 0
-  // Nothing to control (USB audio missing): mute.
-  device.dispatch('link', { kind: 'uac', on: false })
+  // Bluetooth with nothing to control (phone gone): mute.
+  device.dispatch('sourceHold')
+  device.dispatch('source')
+  assert.equal(device.state.source, 'BT')
   device.dispatch('volumePress')
   assert.equal(device.state.muted, true)
   device.dispatch('volumePress')
+  device.dispatch('source')
 
   // LIGHT: strip brightness first; 0 turns the strip off.
   assert.equal(device.state.knobTarget, 'strip')

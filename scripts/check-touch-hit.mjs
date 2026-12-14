@@ -99,8 +99,7 @@ try {
     // Settings rows reach the bottom edge; only the title band is blank.
     await tap(80, 14)
     assert.equal(await pageTitle(), 'RGB 灯光')
-    // Mute: a VOL press with the Gaming preset (four EQ presses).
-    for (let i = 0; i < 4; i++) await root.locator('.bt-labs [data-act=eq]').click()
+    // Mute: a VOL press on USB computer audio.
     await root.locator('.bt-labs [data-act=volumePress]').click()
     // Screens wrap round: one step down from the first screen is the last.
     await touch.press('ArrowDown')
