@@ -711,7 +711,7 @@ function Breadcrumb({s,title}) {
 // back, right forward. At rest a key shows only its chevron, no key shape;
 // the pressed area appears only while a finger is on it (raster key press).
 // The system screen has no title: three tiles that each open their page.
-const leftKey={x:7,y:26,w:36,h:60}, rightKey={x:117,y:26,w:36,h:60};
+const leftKey={x:7,y:24,w:36,h:56}, rightKey={x:117,y:24,w:36,h:56};
 function SettingKey({s,box,attrs,glyph,color,children}) {
   const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
   return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
@@ -728,18 +728,18 @@ function PositionDots({index,count,y}) {
   return html`<g data-position-dots=${index+1+'/'+count}>${Array.from({length:count},(_,i)=>{const on=i===index, at=x;x+=on?6+pitch-2:pitch;
     return html`<${Rect} x=${at} y=${y} w=${on?6:2} h=${2} fill=${on?tone.muted:tone.line} data-dot=${on?'on':'off'}/>`;})}</g>`;
 }
-const DimName=({s,name,...rest})=>html`<${Text} x=${80} y=${100} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name,'small')<=146?'small':undefined} maxWidth=${146} ...${rest}/>`;
+const DimName=({s,name,...rest})=>html`<${Text} x=${80} y=${108} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name)<=146?undefined:'small'} maxWidth=${146} ...${rest}/>`;
 function StaticLight({s,c,watch}) {
   const live=c.active!==false, colour=c.colors[c.index], name=say(s,c.options[c.index]);
   return html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+name}</desc>
-    <${PrevKey} s=${s}/><${Rect} x=${60} y=${34} w=${40} h=${28} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
-    <${PositionDots} index=${c.index} count=${c.colors.length} y=${72}/><${DimName} s=${s} name=${name} data-colour-name="1"/></g>`;
+    <${PrevKey} s=${s}/><${Rect} x=${50} y=${30} w=${60} h=${44} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
+    <${PositionDots} index=${c.index} count=${c.colors.length} y=${84}/><${DimName} s=${s} name=${name} data-colour-name="1"/></g>`;
 }
 function DynamicLight({s,c}) {
   const live=c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length;
   return html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>
-    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${Icon} kind=${'fx_'+(lookIcons[e] ?? 'breathe')} x=${68} y=${36} data-effect-icon=${lookIcons[e]}/></g><${NextKey} s=${s}/>
-    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${72}/></g><${DimName} s=${s} name=${name} data-effect-name="1"/></g>`;
+    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${Icon} kind=${'fx_'+(lookIcons[e] ?? 'breathe')} x=${58} y=${30} data-effect-icon=${lookIcons[e]}/></g><${NextKey} s=${s}/>
+    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${84}/></g><${DimName} s=${s} name=${name} data-effect-name="1"/></g>`;
 }
 // System: no title. Three full-width rows, like a list: language (globe,
 // the current language, chevron), device info (chevron) and factory reset
