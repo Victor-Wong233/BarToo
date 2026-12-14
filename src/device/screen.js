@@ -708,9 +708,21 @@ function Breadcrumb({s,title}) {
 //   Language     the current language on a wide key; a tap opens the list
 //   Device info  free space as a ring and a number, the firmware below
 //   Reset        one wide red key that asks for confirmation
+// The one local key of a settings screen (1.5): 146 × 32 at the bottom of
+// the content, the screen's only target. At rest it is a flat platter with no
+// pressed look; only while a finger is on it does it light up as a whole (the
+// raster's key press). Previews and marks above it are not targets.
+const keyBox={x:7,y:86,w:146,h:32};
+function SettingKey({s,children,danger=false}) {
+  const watch=watchUI(s), r=watch?space.r:metrics.radius, {x,y,w,h}=keyBox;
+  return html`<${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
+    <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r} stroke=${danger?tone.danger:undefined} data-switch-key="1"/>${children}</${Hit}>`;
+}
+// A grey 28 px disc with a glyph: the picture above a key that opens a page.
+const KeyDisc=({kind,color,...rest})=>html`<${Rect} x=${66} y=${40} w=${28} h=${28} fill=${tone.raised} r=${14} ...${rest}/>
+  <${Icon} kind=${kind} x=${kind.endsWith('_s')?70:72} y=${kind.endsWith('_s')?44:46} mono=${Boolean(color)} color=${color}/>`;
 function SettingsPanel({s,m}) {
   const title=say(s,settingGroups[s.settingsGroup]), c=m.controls[0], watch=watchUI(s);
-  const area=children=>html`<${Hit} attrs=${{'data-action-row':'0'}} x=${7} y=${26} w=${146} h=${94}>${children}</${Hit}>`;
   let body=null;
   switch(c?.kind){
     // Static and dynamic light (1.5): the preview on top, eight position
@@ -731,27 +743,22 @@ function SettingsPanel({s,m}) {
       const marks=c.options.map((_,j)=>html`<${Rect} x=${mx+j*(mw+mg)} y=${70} w=${mw} h=${5} fill=${effect?tone.text:c.colors[j]} r=${2} data-colour-mark=${effect?undefined:j===c.index?'on':'off'} data-effect-mark=${effect?(j===c.index?'on':'off'):undefined} opacity=${j===c.index?undefined:effect?'.3':'.45'}/>`);
       const bar=html`<${Rect} x=${mx+c.index*(mw+mg)+1} y=${78} w=${mw-2} h=${2} fill=${tone.accent} r=${1} data-colour-current=${effect?undefined:'1'} data-effect-current=${effect?'1':undefined}/>`;
       // The key: the cycle glyph and the current name, centred on one line.
-      const kx=7, ky=86, kw=146, kh=32, kr=watch?space.r:metrics.radius, glyph=watch&&space.x?'repeat_s':'next';
+      const ky=keyBox.y, glyph=watch&&space.x?'repeat_s':'next';
       const gw=glyph==='repeat_s'?16:12, tw=textWidth(name), gap=4, gx=Math.round(80-(gw+gap+tw)/2), base=ky+21;
       const label=html`<${Icon} kind=${glyph} x=${gx-2} y=${iconYFor(glyph,textInk(name,base))} level="w"/><${Text} x=${gx+gw+gap} y=${base} value=${name}/>`;
       body=html`<g data-row-kind=${c.kind} data-row="0" data-effect=${effect?e:undefined} data-effect-state=${effect?(live?'on':'off'):undefined}><desc>${say(s,c.label)+' · '+name}</desc>
         ${preview}${marks}${bar}
-        <${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(kr)}} x=${kx} y=${ky} w=${kw} h=${kh}>
-          <${Rect} x=${kx} y=${ky} w=${kw} h=${kh} fill=${tone.surface} r=${kr} data-switch-key="1"/>${label}
-        </${Hit}></g>`;
+        <${SettingKey} s=${s}>${label}</${SettingKey}></g>`;
       break;
     }
     case 'language': {
-      // The one screen that opens another page, so it gets an icon as well as
-      // the key: a globe on a grey disc, then the current language on a wide
-      // key with the chevron that says a list follows (Victor, 2026-12-14).
-      const label=c.value, w=146, dx=66, dy=38, ky=76, kh=32;
-      body=html`<g data-row-kind="language" data-row="0"><desc>${say(s,c.label)+' · '+label}</desc>${area(html`
-        <${Rect} x=${dx} y=${dy} w=${28} h=${28} fill=${tone.raised} r=${14} data-language-disc="1"/>
-        <${Icon} kind="globe_s" x=${dx+4} y=${dy+4}/>
-        ${watch?html`<${Platter} x=${7} y=${ky} w=${w} h=${kh}/>`:html`<${Rect} x=${7} y=${ky} w=${w} h=${kh} fill=${tone.surface} r=${metrics.radius}/>`}
-        <${Text} x=${72} y=${ky+21} value=${label} anchor="middle" maxWidth=${112} data-language-current="1"/>
-        <${Icon} kind="chevron" x=${134} y=${iconYFor('chevron',textInk(label,ky+21))}/>`)}</g>`;
+      // Opens the language list, so the key carries a chevron and the globe
+      // disc above says what it is (Victor, 2026-12-14).
+      const label=c.value, base=keyBox.y+21;
+      body=html`<g data-row-kind="language" data-row="0"><desc>${say(s,c.label)+' · '+label}</desc>
+        <${KeyDisc} kind="globe_s" data-language-disc="1"/>
+        <${SettingKey} s=${s}><${Text} x=${72} y=${base} value=${label} anchor="middle" maxWidth=${112} data-language-current="1"/>
+          <${Icon} kind="chevron" x=${134} y=${iconYFor('chevron',textInk(label,base))}/></${SettingKey}></g>`;
       break;
     }
     case 'about': {
@@ -768,12 +775,12 @@ function SettingsPanel({s,m}) {
       break;
     }
     case 'reset': {
-      // One or two centred lines in the red key, never a smaller strike.
-      const label=say(s,c.label), [first,second]=splitLabel(label,118);
-      body=html`<g data-row-kind="reset" data-row="0"><desc>${label}</desc>${area(html`
-        <${Rect} x=${15} y=${48} w=${130} h=${44} fill=${tone.surface} r=${watch?22:metrics.radius} stroke=${tone.danger} data-reset-key="1"/>
-        ${second?html`<${Text} x=${80} y=${67} value=${first} anchor="middle" fill=${tone.danger}/><${Text} x=${80} y=${83} value=${second} anchor="middle" fill=${tone.danger}/>`:
-          html`<${Text} x=${80} y=${75} value=${label} anchor="middle" fill=${tone.danger}/>`}`)}</g>`;
+      // A trash disc above, the red-outlined key below; the key opens the
+      // shared confirmation. One line, or the 10 px strike when it covers it.
+      const label=say(s,c.label), size=textWidth(label)<=134?undefined:'small';
+      body=html`<g data-row-kind="reset" data-row="0"><desc>${label}</desc>
+        <${KeyDisc} kind="trash" color=${tone.danger} data-reset-disc="1"/>
+        <${SettingKey} s=${s} danger=${true}><${Text} x=${80} y=${keyBox.y+21} value=${label} anchor="middle" fill=${tone.danger} size=${size} maxWidth=${134} data-reset-key="1"/></${SettingKey}></g>`;
       break;
     }
   }
