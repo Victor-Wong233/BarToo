@@ -92,8 +92,8 @@ export const presetBands = [[0,0,0],[2,0,3],[4,1,2],[1,3,-2],[3,-1,4]];
 // source) is not repeated here; time, timers and one-off standby stay in the app.
 // RGB light is split into two screens (Victor, 2026-12-14): static colour and
 // dynamic effect, each with its own preview and a tap for the next one.
-export const settingGroups = ['静态灯光', '动态灯光', '语言', '设备信息', '恢复出厂'];
-export const settingKeys = ['static', 'dynamic', 'language', 'about', 'reset'];
+export const settingGroups = ['静态灯光', '动态灯效', '系统'];
+export const settingKeys = ['static', 'dynamic', 'system'];
 // The LIGHT knob's press cycles what turning it sets; after 3 s without
 // touching it the knob goes back to the strip brightness.
 export const knobTargets = ['strip', 'screen', 'effect'];
@@ -247,19 +247,16 @@ export function settingsPanel(s, group=s.settingsGroup) {
     case 'static': return [{kind:'colour',label:'颜色',options:lightColorNames,colors:lightColors,index:s.lightColor,active:!s.lightMode}];
     // A tap on the effect preview moves to the next dynamic effect.
     case 'dynamic': return [{kind:'effect',label:'灯效',options:lightLooks.slice(1),index:Math.max(0,(s.lightEffect||1)-1),active:s.lightMode>0}];
-    case 'language': return [{kind:'language',label:'语言',value:s.language}];
-    case 'about': {
-      const total=s.rules?.model?.storageMb ?? 128;
-      return [{kind:'about',label:'可用空间',free:Math.min(total,s.storageFreeMb),total,firmware:s.firmware}];
-    }
-    case 'reset': return [{kind:'reset',label:'恢复出厂',danger:true}];
+    // System (no title): language, device info and factory reset on one
+    // screen; each tile opens its own page.
+    case 'system': return [{kind:'system',label:'语言',value:s.language,icon:'globe_s'},{kind:'system',label:'设备信息',short:'设备信息（短）',icon:'info_s'},{kind:'system',label:'恢复出厂',short:'恢复出厂（短）',icon:'trash_s',danger:true}];
     default: return [];
   }
 }
 export function settingsFeature(s) {
   if (s.stack.some(layer=>layer.page==='language')) return 'settings.language';
   if (s.module!=='settings') return null;
-  return {static:'settings.rgb',dynamic:'settings.rgb',language:'settings.language'}[settingKeys[s.settingsGroup]] ?? 'settings.system';
+  return {static:'settings.rgb',dynamic:'settings.rgb'}[settingKeys[s.settingsGroup]] ?? 'settings.system';
 }
 const rowLabel=c=>{
   if(c.kind==='switch'||c.kind==='lamp')return c.label+' · '+enabled(c.on);
@@ -521,15 +518,17 @@ export class DeviceModel {
     const group=settingKeys[s.settingsGroup];
     if(c.kind==='stepper' && part!==undefined)return this.step(c.key,part===0?-1:1);
     if(c.choice)return this.open('choice',c.choice);
-    // Two keys per screen (Victor, 2026-12-14): part 0 = the upper key
-    // (previous), part 1 = the lower key (next); a keyed Enter is "next".
-    const step=part===0?-1:1;
+    // Light screens (Victor, 2026-12-14): part 0 = the left key (previous),
+    // part 1 = the right key (next), part 2 + n = the n-th colour chip; a
+    // keyed Enter is "next".
+    const step=part===0?-1:1, pick=part>=2?part-2:null;
     const lit=()=>{s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;};
     switch(group) {
-      // Static colour: from an effect, the first press shows the colour as it
-      // was; then each press steps one colour, wrapping round.
+      // Static colour: a chip picks its colour; from an effect, the first key
+      // press shows the colour as it was; then each press steps one colour.
       case 'static': {
-        s.lightColor=s.lightMode?s.lightColor:cycle(s.lightColor+step,lightColors.length);
+        if(pick!==null)s.lightColor=cycle(pick,lightColors.length);
+        else s.lightColor=s.lightMode?s.lightColor:cycle(s.lightColor+step,lightColors.length);
         s.lightMode=0;lit();return;
       }
       // Dynamic effect: from static light, the first press turns the shown
@@ -539,13 +538,8 @@ export class DeviceModel {
         const next=s.lightMode?cycle(now-1+step,count)+1:now;
         s.lightEffect=next;s.lightMode=next;lit();return;
       }
-      // Language: the keys step through the 19 languages in place.
-      case 'language': {
-        const list=localeList(s), at=Math.max(0,list.findIndex(l=>l.id===s.locale)), next=list[cycle(at+step,list.length)];
-        s.locale=next.id;s.language=next.label;return;
-      }
-      case 'about': return;
-      case 'reset': return this.open('confirm','reset');
+      // System tiles: the language list, device info, the reset confirmation.
+      case 'system': return i===0?this.open('language'):i===1?this.open('about'):this.open('confirm','reset');
     }
   }
   select(i) {

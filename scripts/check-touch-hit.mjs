@@ -103,14 +103,14 @@ try {
     await root.locator('.bt-labs [data-act=volumePress]').click()
     // Screens wrap round: one step down from the first screen is the last.
     await touch.press('ArrowDown')
-    assert.equal(await pageTitle(), '恢复出厂')
-    // Factory reset asks twice, in the shared popup: message on top, Cancel
+    assert.equal(await pageTitle(), '系统')
+    // Factory reset (the system screen's third tile) asks twice, in the shared popup: message on top, Cancel
     // left, the action right. A tap outside the sheet cancels.
-    await row(0).click()
+    await row(2).click()
     assert.equal(await pageTitle(), '将清除本机模拟设置')
     await tap(80, 8)
-    assert.equal(await pageTitle(), '恢复出厂')
-    await row(0).click()
+    assert.equal(await pageTitle(), '系统')
+    await row(2).click()
     await row(1).click()
     assert.equal(await pageTitle(), '再次确认恢复出厂？')
     // A tap on the sheet between its buttons does nothing.
@@ -126,9 +126,9 @@ try {
     assert.equal(await pageTitle(), '再次确认恢复出厂？')
     assert.equal(await root.getAttribute('data-muted'), 'true')
     await row(0).click()
-    assert.equal(await pageTitle(), '恢复出厂')
+    assert.equal(await pageTitle(), '系统')
     assert.equal(await root.getAttribute('data-muted'), 'true')
-    await row(0).click()
+    await row(2).click()
     await row(1).click()
     await row(1).click()
     assert.equal(await root.getAttribute('data-page'), 'setupLanguage')

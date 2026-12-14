@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lightColors, lampColor } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lightColors, lampColor } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -700,14 +700,14 @@ function Breadcrumb({s,title}) {
   return html`<g data-settings-title="1" data-settings-path=${title}>
     <${Text} x=${80} y=${17} value=${title} anchor="middle" fill=${tone.text} size=${size} maxWidth=${146}/></g>`;
 }
-// Settings screens (1.5, Victor 2026-12-14): a tap switches inside the
-// screen, a swipe switches outside it (left / right = module, up / down =
-// settings screen). The title stays on top, so the two switch keys sit on
-// the left and right at mid height: left steps back, right forward. The
-// preview sits between them and a sketch of the speaker under them shows
-// what the strip does. At rest a key shows only its chevron, no key shape;
+// Settings screens (1.5, Victor 2026-12-14): three screens. A tap switches
+// inside a screen, a swipe switches outside it (left / right = module, up /
+// down = settings screen). On the two light screens the title stays on top,
+// so the switch keys sit on the left and right at mid height: left steps
+// back, right forward. At rest a key shows only its chevron, no key shape;
 // the pressed area appears only while a finger is on it (raster key press).
-const leftKey={x:7,y:30,w:36,h:60}, rightKey={x:117,y:30,w:36,h:60}, middleKey={x:47,y:30,w:66,h:60};
+// The system screen has no title: three tiles that each open their page.
+const leftKey={x:7,y:26,w:36,h:60}, rightKey={x:117,y:26,w:36,h:60};
 function SettingKey({s,box,attrs,glyph,color,children}) {
   const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
   return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
@@ -715,70 +715,49 @@ function SettingKey({s,box,attrs,glyph,color,children}) {
 }
 const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left"/>`;
 const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right"/>`;
-// A line sketch of the speaker: the body outline, the two knobs, and the
-// strip along its foot lit with the colour or the running effect.
-function SpeakerSketch({s,cells,live}) {
-  const x=30, y=98, w=100, h=22, n=cells.length, sw=Math.floor((w-12-(n-1))/n), sx=x+Math.round((w-(n*sw+(n-1)))/2);
-  return html`<g data-speaker-sketch="1"><${Rect} x=${x} y=${y} w=${w} h=${h} fill="none" stroke=${tone.line} r=${6}/>
-    <circle cx=${x+12} cy=${y+9} r="4" fill="none" stroke=${tone.line}/><circle cx=${x+24} cy=${y+9} r="3" fill="none" stroke=${tone.line}/>
-    <${Rect} x=${x+36} y=${y+6} w=${w-48} h=${6} fill="none" stroke=${tone.line} r=${2}/>
-    <g data-strip-sketch="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${sx+i*(sw+1)} y=${y+h-5} w=${sw} h=${2} fill=${col} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g></g>`;
+// Static light: the colour block between the keys, and under them the eight
+// colours as chips, each a tap to that colour; no selected mark.
+function StaticLight({s,c,watch}) {
+  const live=c.active!==false, colour=c.colors[c.index], cell=18, x0=80-4*cell;
+  return html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+say(s,c.options[c.index])}</desc>
+    <${PrevKey} s=${s}/><${Rect} x=${56} y=${36} w=${48} h=${40} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
+    <g data-colour-chips="1">${c.colors.map((col,i)=>html`<${Hit} attrs=${{'data-screen-command':'part:0:'+(i+2),'data-press':'key','data-press-r':'4','data-chip':col}} x=${x0+i*cell} y=${92} w=${cell} h=${32}>
+      <${Rect} x=${x0+i*cell+3} y=${102} w=${12} h=${12} fill=${col} r=${3}/></${Hit}>`)}</g></g>`;
+}
+// Light effects: the effect's large icon between the keys, a dim row of
+// position dots under it and the effect's name, dimmed, under them.
+function DynamicLight({s,c}) {
+  const live=c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length, pitch=6, w=(n-1)*pitch+6, x0=Math.round(80-w/2);
+  let x=x0;
+  const dots=c.options.map((_,i)=>{const on=i===c.index, at=x;x+=on?6+pitch-2:pitch;return html`<${Rect} x=${at} y=${72} w=${on?6:2} h=${2} fill=${on?tone.muted:tone.line} data-dot=${on?'on':'off'}/>`;});
+  return html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>
+    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${Icon} kind=${'fx_'+(lookIcons[e] ?? 'breathe')} x=${68} y=${38} data-effect-icon=${lookIcons[e]}/></g><${NextKey} s=${s}/>
+    <g data-effect-dots=${e+'/'+n}>${dots}</g>
+    <${Text} x=${80} y=${100} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name,'small')<=146?'small':undefined} maxWidth=${146} data-effect-name="1"/></g>`;
+}
+// System: no title. Language across the top (globe, the current language,
+// a chevron), device info and factory reset side by side under it.
+const systemTiles=[{x:7,y:8,w:146,h:52},{x:7,y:68,w:70,h:52},{x:83,y:68,w:70,h:52}];
+function SystemScreen({s,m,watch}) {
+  const r=watch?space.r:metrics.radius;
+  return html`<g data-row-kind="system">${m.controls.map((c,i)=>{
+    const {x,y,w,h}=systemTiles[i], label=say(s,c.label), attrs={'data-action-row':String(i),'data-press':'key','data-press-r':String(r),'data-system-tile':c.icon.replace('_s','')};
+    const tile=html`<${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/>`;
+    if(i===0) return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}>${tile}<desc>${label+' · '+c.value}</desc>
+      <${Icon} kind="globe_s" x=${x+12} y=${iconYFor('globe_s',textInk(c.value,y+h/2+5))}/><${Text} x=${x+36} y=${y+h/2+5} value=${c.value} maxWidth=${w-60} data-language-current="1"/>
+      <${Icon} kind="chevron" x=${x+w-22} y=${iconYFor('chevron',textInk(c.value,y+h/2+5))}/></${Hit}>`;
+    // The tiles use a short name of their own ("Reset", "Info") so it fits.
+    const name=say(s,c.short), size=textWidth(name,'small')<=w-8?'small':undefined;
+    return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}>${tile}<desc>${label}</desc>
+      <${Icon} kind=${c.icon} x=${x+w/2-8} y=${y+10} mono=${Boolean(c.danger)} color=${c.danger?tone.danger:undefined}/>
+      <${Text} x=${x+w/2} y=${y+h-10} value=${name} anchor="middle" fill=${tone.muted} size=${size} maxWidth=${w-8}/></${Hit}>`;
+  })}</g>`;
 }
 function SettingsPanel({s,m}) {
-  const title=say(s,settingGroups[s.settingsGroup]), c=m.controls[0], watch=watchUI(s);
-  let body=null;
-  switch(c?.kind){
-    // Static and dynamic light: the colour block or a live 4 x 3 grid of the
-    // effect between the keys, the strip on the sketch below. No position
-    // marks and no names.
-    case 'colour': case 'effect': {
-      const effect=c.kind==='effect', live=c.active!==false, name=say(s,c.options[c.index]), e=c.index+1;
-      let preview, strip;
-      if(effect){
-        const cells=lightPreview(e,s.now,lampColor(s),12), cw=12, ch=8, g=2, x0=80-(4*cw+3*g)/2, y0=60-(3*ch+2*g)/2;
-        preview=html`<g data-effect-preview="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${x0+(i%4)*(cw+g)} y=${y0+Math.floor(i/4)*(ch+g)} w=${cw} h=${ch} fill=${col} r=${2} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g>`;
-        strip=lightPreview(e,s.now,lampColor(s),16);
-      } else {
-        const colour=c.colors[c.index];
-        preview=html`<${Rect} x=${58} y=${44} w=${44} h=${32} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/>`;
-        strip=Array.from({length:16},()=>[colour,1]);
-      }
-      body=html`<g data-row-kind=${c.kind} data-row="0" data-effect=${effect?e:undefined} data-effect-state=${effect?(live?'on':'off'):undefined}><desc>${say(s,c.label)+' · '+name}</desc>
-        <${PrevKey} s=${s}/>${preview}<${NextKey} s=${s}/><${SpeakerSketch} s=${s} cells=${strip} live=${live}/></g>`;
-      break;
-    }
-    case 'language': {
-      // The keys step through the languages in place; no list page. The
-      // globe over the name says what the screen sets.
-      const label=c.value;
-      body=html`<g data-row-kind="language" data-row="0"><desc>${say(s,c.label)+' · '+label}</desc>
-        <${PrevKey} s=${s}/><${Icon} kind="globe_s" x=${72} y=${40}/><${Text} x=${80} y=${76} value=${label} anchor="middle" maxWidth=${72} data-language-current="1"/><${NextKey} s=${s}/></g>`;
-      break;
-    }
-    case 'about': {
-      const cx=80, cy=62, r=24, ratio=Math.max(0,Math.min(1,c.free/Math.max(1,c.total))), len=2*Math.PI*r;
-      // The firmware on one line, in the 10 px strike if needed, else on two.
-      const firmware=say(s,'固件版本')+' '+c.firmware, fwSize=[undefined,'small'].find(size=>textWidth(firmware,size)<=140) ?? null;
-      body=html`<g data-row-kind="about" data-row="0" data-free=${c.free} data-total=${c.total}><desc>${say(s,c.label)+' · '+c.free+' / '+c.total+' MB · '+firmware}</desc>
-        <circle cx=${cx} cy=${cy} r=${r} fill="none" stroke=${tone.track} stroke-width="4"/>
-        <circle cx=${cx} cy=${cy} r=${r} fill="none" stroke=${tone.accent} stroke-width="4" stroke-dasharray=${(len*ratio).toFixed(1)+' '+len.toFixed(1)} transform=${'rotate(-90 '+cx+' '+cy+')'} data-free-ring="1"/>
-        <${Text} x=${cx} y=${cy+3} value=${String(c.free)} anchor="middle" data-free-value="1"/>
-        <${Text} x=${cx} y=${cy+15} value="MB" anchor="middle" fill=${tone.muted} size="small"/>
-        ${fwSize===null?html`<${Text} x=${80} y=${104} value=${say(s,'固件版本')} anchor="middle" fill=${tone.muted} data-firmware="1"/><${Text} x=${80} y=${118} value=${c.firmware} anchor="middle" fill=${tone.muted}/>`:
-          html`<${Text} x=${80} y=${112} value=${firmware} anchor="middle" fill=${tone.muted} size=${fwSize} data-firmware="1"/>`}</g>`;
-      break;
-    }
-    case 'reset': {
-      // One action, so one key: in the middle, with the red delete glyph; it
-      // opens the shared confirmation.
-      const label=say(s,c.label);
-      body=html`<g data-row-kind="reset" data-row="0"><desc>${label}</desc>
-        <${SettingKey} s=${s} box=${middleKey} attrs=${{'data-action-row':'0'}} glyph="trash" color=${tone.danger}><g data-reset-key="1"/></${SettingKey}></g>`;
-      break;
-    }
-  }
+  const key=settingKeys[s.settingsGroup], title=say(s,settingGroups[s.settingsGroup]), c=m.controls[0], watch=watchUI(s);
+  const body=key==='static'?html`<${StaticLight} s=${s} c=${c} watch=${watch}/>`:key==='dynamic'?html`<${DynamicLight} s=${s} c=${c}/>`:html`<${SystemScreen} s=${s} m=${m} watch=${watch}/>`;
   return html`<${Backdrop}/>
-    <${Area} name="content"><${Breadcrumb} s=${s} title=${title}/>${body}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${76}/></${Area}>`;
+    <${Area} name="content">${key==='system'?null:html`<${Breadcrumb} s=${s} title=${title}/>`}${body}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${64}/></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------

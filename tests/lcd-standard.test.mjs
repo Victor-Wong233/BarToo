@@ -105,12 +105,14 @@ function targets(svg) {
 test('热区：所有可点目标不小于 32 × 32 px（约 7 mm；贴顶边的顶栏键 36 × 24），同屏目标互不重叠', () => {
   for (const [name, d] of screens('zh-Hans')) {
     const list = targets(screenMarkup(d.state))
-    // Device info (settings screen 4) only shows values: nothing to tap.
-    assert.ok(list.length || name.startsWith('settings/3/'), name)
+    assert.ok(list.length, name)
     for (const t of list) {
       // Header keys sit against the top edge, where the bezel adds depth: 32 wide, 24 tall.
       const minHeight = t.y === 0 && t.name === 'data-screen-back="1"' || t.y === 0 && /^data-screen-command="(?:settings|select|delete)"/.test(t.name) ? metrics.edgeTarget : metrics.minTarget
-      assert.ok(t.w >= metrics.minTarget && t.h >= minHeight, name + ' ' + t.name + ' ' + t.w + '×' + t.h)
+      // Exception (Victor, 2026-12-14): the eight static colour chips share
+      // one row, 18 px wide each; the left and right keys stay full size.
+      const minWidth = /data-chip=/.test(t.name) ? 18 : metrics.minTarget
+      assert.ok(t.w >= minWidth && t.h >= minHeight, name + ' ' + t.name + ' ' + t.w + '×' + t.h)
       assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.w <= 160 && t.y + t.h <= 128, name + ' ' + t.name + ' off screen')
     }
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
