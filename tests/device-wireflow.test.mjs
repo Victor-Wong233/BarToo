@@ -81,7 +81,7 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   resumed.dispatch('tick', resumed.state.bootAt + 8000)
   assert.equal(shown(resumed), 'clock')
   resumed.dispatch('module', 'settings')
-  for (let i = 0; i < 3; i++) resumed.dispatch('gesture', 'up')
+  for (let i = 0; i < 4; i++) resumed.dispatch('gesture', 'up')
   // Factory reset (its own screen since 1.5) asks twice, both times in the shared confirmation popup.
   enter(resumed, 0)
   assert.equal(shown(resumed), 'confirm')
@@ -355,24 +355,24 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(shown(d), 'settings')
 })
 
-test('设置四屏上下循环、一屏一件事：RGB 大色块轻点换色、语言、设备信息直接显示、恢复出厂大按键', () => {
+test('设置五屏上下循环、一屏一件事：静态灯光大色块与动态灯光预览轻点切换、语言、设备信息直接显示、恢复出厂大按键', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'settings')
   const titles = []
-  for (let i = 0; i < 5; i++) { titles.push(menu(d.state).title); d.dispatch('gesture', 'up') }
+  for (let i = 0; i < 6; i++) { titles.push(menu(d.state).title); d.dispatch('gesture', 'up') }
   // Screens wrap round both ways, like the modules left and right.
-  assert.deepEqual(titles, ['RGB 灯光', '语言', '设备信息', '恢复出厂', 'RGB 灯光'])
-  assert.equal(menu(d.state).title, '语言')
+  assert.deepEqual(titles, ['静态灯光', '动态灯光', '语言', '设备信息', '恢复出厂', '静态灯光'])
+  assert.equal(menu(d.state).title, '动态灯光')
   d.dispatch('gesture', 'down'); d.dispatch('gesture', 'down')
   assert.equal(menu(d.state).title, '恢复出厂')
   d.dispatch('gesture', 'up')
-  assert.equal(menu(d.state).title, 'RGB 灯光')
+  assert.equal(menu(d.state).title, '静态灯光')
   // Left and right still move between modules, never between screens.
   d.dispatch('gesture', 'right')
   assert.equal(d.state.module, 'lyrics')
   assert.equal(d.state.overlay.kind, 'module')
   d.dispatch('gesture', 'left')
-  assert.equal(menu(d.state).title, 'RGB 灯光')
+  assert.equal(menu(d.state).title, '静态灯光')
   // One control per screen; nothing a physical control does (EQ, brightness, effect).
   assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['colour'])
   let svg = screenMarkup(d.state)
@@ -390,6 +390,25 @@ test('设置四屏上下循环、一屏一件事：RGB 大色块轻点换色、�
   enter(d, 0)
   assert.deepEqual([d.state.lightColor, d.state.lightMode], [0, 0])
   assert.equal(shown(d), 'settings')
+  // Dynamic light: a live preview of the effect; the first tap turns the
+  // shown effect on, later taps step to the next one and wrap round.
+  d.dispatch('gesture', 'up')
+  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['effect'])
+  svg = screenMarkup(d.state)
+  assert.match(svg, /data-effect-state="off"/)
+  assert.equal([...svg.matchAll(/data-effect-mark="(on|off)"/g)].length, 8)
+  const effect = d.state.lightEffect
+  enter(d, 0)
+  assert.deepEqual([d.state.lightMode, d.state.lightEffect], [effect, effect])
+  assert.match(screenMarkup(d.state), /data-effect-state="on"/)
+  enter(d, 0)
+  assert.equal(d.state.lightMode, effect % 8 + 1)
+  for (let i = 0; i < 7; i++) enter(d, 0)
+  assert.equal(d.state.lightMode, effect)
+  // The preview moves: two moments of the same effect draw differently.
+  const at = t => { d.state.now = t; return screenMarkup(d.state).match(/<g data-effect-preview[\s\S]*?<\/g>/)[0] }
+  d.state.lightMode = d.state.lightEffect = 2
+  assert.notEqual(at(1000), at(1300))
   // Language: the current language on a wide key that opens the list.
   d.dispatch('gesture', 'up')
   assert.match(screenMarkup(d.state), /data-language-current="1"/)

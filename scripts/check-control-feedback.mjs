@@ -248,7 +248,7 @@ try {
     await wheel('volume')
     assert.equal(await device.getAttribute('data-muted'), 'false')
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
-    assert((await caption()).includes('RGB'))
+    assert((await caption()).includes('静态灯光'))
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
     await waitForPixels([[151, 6], [153, 8]], colors => colors.every(c => !sameColor(c, danger)), 'Mute X remained painted after restoring volume')
   })
@@ -305,7 +305,7 @@ try {
   })
   await check('06 · RGB 大色块：轻点切到下一种静态颜色并同步机身灯带', async () => {
     await device.locator('[data-module-key=settings]').click()
-    assert((await caption()).includes('RGB'))
+    assert((await caption()).includes('静态灯光'))
     assert.equal(await lcd.locator('[data-slider]').count(), 0, 'no sliders left to fight the module swipe')
     assert.equal(await lcd.locator('[data-colour-mark]').count(), 8)
     const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')'

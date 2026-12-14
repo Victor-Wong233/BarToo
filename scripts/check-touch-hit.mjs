@@ -98,7 +98,7 @@ try {
     await root.locator('[data-module-key=settings]').click()
     // Settings rows reach the bottom edge; only the title band is blank.
     await tap(80, 14)
-    assert.equal(await pageTitle(), 'RGB 灯光')
+    assert.equal(await pageTitle(), '静态灯光')
     // Mute: a VOL press on USB computer audio.
     await root.locator('.bt-labs [data-act=volumePress]').click()
     // Screens wrap round: one step down from the first screen is the last.

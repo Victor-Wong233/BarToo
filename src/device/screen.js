@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lightColors, lampColor } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -716,9 +716,26 @@ function SettingsPanel({s,m}) {
     case 'colour': {
       const colour=c.colors[c.index], n=c.colors.length, cw=10, gap=4, x0=Math.round((160-(n*cw+(n-1)*gap))/2);
       body=html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+say(s,c.options[c.index])}</desc>${area(html`
-        <${Rect} x=${36} y=${34} w=${88} h=${54} fill=${colour} r=${watch?12:6} data-swatch=${colour} data-swatch-state="on" data-colour-block="1"/>
+        <${Rect} x=${36} y=${34} w=${88} h=${54} fill=${colour} r=${watch?12:6} data-swatch=${colour} data-swatch-state=${c.active===false?'off':'on'} data-colour-block="1" opacity=${c.active===false?'.4':undefined}/>
         ${c.colors.map((col,j)=>html`<${Rect} x=${x0+j*(cw+gap)} y=${98} w=${cw} h=${6} fill=${col} r=${2} data-colour-mark=${j===c.index?'on':'off'} opacity=${j===c.index?undefined:'.45'}/>`)}
         <${Rect} x=${x0+c.index*(cw+gap)+1} y=${108} w=${cw-2} h=${2} fill=${tone.accent} r=${1} data-colour-current="1"/>`)}</g>`;
+      break;
+    }
+    case 'effect': {
+      // A row of twelve light cells plays the effect in the current colour
+      // (rainbow uses all seven); under it the effect's icon and name, then
+      // eight marks with the accent bar under the current effect. Dimmed
+      // until the effect is on: the first tap turns it on.
+      const e=c.index+1, name=say(s,c.options[c.index]), kind=lookIcons[e] ?? 'lamp', n=12, cw=8, cg=2, x0=Math.round((160-(n*cw+(n-1)*cg))/2);
+      const cells=lightPreview(e,s.now,lampColor(s),n), live=c.active;
+      const nw=textWidth(name), rowW=12+4+nw, rx=Math.round(80-rowW/2), base=84;
+      const m8=c.options.length, mw=10, mg=4, mx=Math.round((160-(m8*mw+(m8-1)*mg))/2);
+      body=html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>${area(html`
+        <g data-effect-preview="1" opacity=${live?undefined:'.4'}>${cells.map(([col,lvl],i)=>html`<${Rect} x=${x0+i*(cw+cg)} y=${36} w=${cw} h=${28} fill=${col} r=${2} opacity=${lvl>=1?undefined:String(lvl)}/>`)}</g>
+        <${Icon} kind=${kind} x=${rx-2} y=${iconYFor(kind,textInk(name,base))} level="w"/>
+        <${Text} x=${rx+16} y=${base} value=${name}/>
+        ${c.options.map((_,j)=>html`<${Rect} x=${mx+j*(mw+mg)} y=${98} w=${mw} h=${6} fill=${tone.text} r=${2} data-effect-mark=${j===c.index?'on':'off'} opacity=${j===c.index?undefined:'.3'}/>`)}
+        <${Rect} x=${mx+c.index*(mw+mg)+1} y=${108} w=${mw-2} h=${2} fill=${tone.accent} r=${1} data-effect-current="1"/>`)}</g>`;
       break;
     }
     case 'language': {
@@ -837,6 +854,25 @@ function LookToast({s,o}) {
     <${Text} x=${x+26} y=${21} value=${name} maxWidth=${w-32}/><${KnobMarks} s=${s}/></g>`;
 }
 const lookIcons=['lamp','breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
+// Preview cells for a dynamic effect at time t: [colour, level 0..1] each,
+// levels in 0.05 steps so the raster sees few distinct tints.
+function lightPreview(e,t,colour,n) {
+  const q=v=>Math.max(.1,Math.round(Math.min(1,v)*20)/20), wave=p=>.5-.5*Math.cos(2*Math.PI*p);
+  const hash=(i,k)=>{let h=(i*374761393+k*668265263)>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return (h>>>8)/16777216;};
+  return Array.from({length:n},(_,i)=>{
+    switch(e){
+      case 1:return [colour,q(.15+.85*wave(t/2400))];                          // breathe
+      case 2:{const head=Math.floor(t/90)%n, d=(head-i+n)%n;return [colour,q(1-d/5)];} // flow
+      case 3:return [colour,Math.floor(t/260)%2?1:.1];                          // flash
+      case 4:return [lightColors[(i+Math.floor(t/160))%7],1];                   // rainbow
+      case 5:return [colour,q(.15+.85*wave(i/n-t/1600))];                       // wave
+      case 6:return [colour,hash(i,Math.floor(t/180))<.3?1:.12];               // sparkle
+      case 7:return [colour,((i-Math.floor(t/120))%3+3)%3===0?1:.12];                 // chase
+      case 8:{const amp=Math.abs(Math.sin(Math.PI*t/460)), d=Math.abs(i-(n-1)/2)/(n/2);return [colour,d<=amp?1:.12];} // beat
+      default:return [colour,1];
+    }
+  });
+}
 // EQ key: the preset's name and its three bands (low, mid, high) on a sheet
 // in the middle; it fades back to the page after the usual feedback time.
 function EqSheet({s,o}) {

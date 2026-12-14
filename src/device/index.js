@@ -4,7 +4,7 @@ import { animate } from 'motion';
 import { playBootSound } from './boot-sound.js';
 // The boot sound as a file (rendered from boot-sound.js by scripts/render-boot-sound.mjs).
 const bootSoundUrl=new URL('./audio/boot-sound.wav', import.meta.url).href;
-import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving, lightLooks } from './model.js';
+import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving, lightLooks, lightPreviewing } from './model.js';
 import { screenLabel, screenMarkup } from './screen.js';
 import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
@@ -603,7 +603,7 @@ export function mountDevice(root,options={}){
   }
   const timer=setInterval(()=>{
     if(booting(model.state) || photoMoving(model.state,Date.now())){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
-    const s=model.state, top=s.stack.at(-1)?.page, live=(!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics');
+    const s=model.state, top=s.stack.at(-1)?.page, live=((!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics')) || lightPreviewing(s);
     const now=Date.now();if(!live && now-lastTick<220)return;
     lastTick=now;model.tick(now);render();
   },100);

@@ -90,8 +90,10 @@ export const presetBands = [[0,0,0],[2,0,3],[4,1,2],[1,3,-2],[3,-1,4]];
 // Settings, 1.5: one thing per screen, more screens instead of levels. What
 // the physical controls already do (EQ, brightness, light effect, volume,
 // source) is not repeated here; time, timers and one-off standby stay in the app.
-export const settingGroups = ['RGB 灯光', '语言', '设备信息', '恢复出厂'];
-export const settingKeys = ['rgb', 'language', 'about', 'reset'];
+// RGB light is split into two screens (Victor, 2026-12-14): static colour and
+// dynamic effect, each with its own preview and a tap for the next one.
+export const settingGroups = ['静态灯光', '动态灯光', '语言', '设备信息', '恢复出厂'];
+export const settingKeys = ['static', 'dynamic', 'language', 'about', 'reset'];
 // The LIGHT knob's press cycles what turning it sets; after 3 s without
 // touching it the knob goes back to the strip brightness.
 export const knobTargets = ['strip', 'screen', 'effect'];
@@ -194,6 +196,8 @@ function advancePhoto(s,step) {
 }
 // How long a slideshow theme takes to move to the next photo.
 export const photoShiftMs=700;
+// The dynamic light screen animates its preview while it is on screen.
+export const lightPreviewing=s=>s.module==='settings' && settingKeys[s.settingsGroup]==='dynamic' && !s.stack.length && s.setupComplete && !s.standby && !s.screenOff;
 export const photoMoving=(s,now=s.now)=>s.module==='photo' && !!s.photoShift && now-s.photoShift.at<photoShiftMs;
 export function workCount(s) { return s.empty && s.category === 0 ? 0 : works[s.category].length; }
 const optionsLabel = {clockMenu:'表盘',pixelMenu:'像素播放',faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认' };
@@ -240,7 +244,9 @@ const photoSpeed=s=>s.photoSpeedMs ?? s.rules?.model?.photoIntervalMs ?? 5000;
 export function settingsPanel(s, group=s.settingsGroup) {
   switch (settingKeys[group]) {
     // A tap on the big colour block moves to the next static colour.
-    case 'rgb': return [{kind:'colour',label:'颜色',options:lightColorNames,colors:lightColors,index:s.lightColor}];
+    case 'static': return [{kind:'colour',label:'颜色',options:lightColorNames,colors:lightColors,index:s.lightColor,active:!s.lightMode}];
+    // A tap on the effect preview moves to the next dynamic effect.
+    case 'dynamic': return [{kind:'effect',label:'灯效',options:lightLooks.slice(1),index:Math.max(0,(s.lightEffect||1)-1),active:s.lightMode>0}];
     case 'language': return [{kind:'language',label:'语言',value:s.language}];
     case 'about': {
       const total=s.rules?.model?.storageMb ?? 128;
@@ -253,11 +259,11 @@ export function settingsPanel(s, group=s.settingsGroup) {
 export function settingsFeature(s) {
   if (s.stack.some(layer=>layer.page==='language')) return 'settings.language';
   if (s.module!=='settings') return null;
-  return {rgb:'settings.rgb',language:'settings.language'}[settingKeys[s.settingsGroup]] ?? 'settings.system';
+  return {static:'settings.rgb',dynamic:'settings.rgb',language:'settings.language'}[settingKeys[s.settingsGroup]] ?? 'settings.system';
 }
 const rowLabel=c=>{
   if(c.kind==='switch'||c.kind==='lamp')return c.label+' · '+enabled(c.on);
-  if(c.kind==='segment'||c.kind==='effects'||c.kind==='swatches'||c.kind==='presets'||c.kind==='colour')return c.label+' · '+c.options[c.index];
+  if(c.kind==='segment'||c.kind==='effects'||c.kind==='swatches'||c.kind==='presets'||c.kind==='colour'||c.kind==='effect')return c.label+' · '+c.options[c.index];
   if(c.kind==='about')return c.label+' · '+c.free+' / '+c.total+' MB';
   if(c.kind==='tile'&&c.on!==undefined)return c.label+' · '+c.value;
   return c.value!==undefined?c.label+' · '+c.value:c.label;
@@ -517,9 +523,16 @@ export class DeviceModel {
     if(c.choice)return this.open('choice',c.choice);
     switch(group) {
       // The colour block: a tap shows the next static colour on the strip.
-      case 'rgb': {
+      case 'static': {
         const next=part!==undefined && part<lightColors.length?part:cycle(s.lightColor+(s.lightMode?0:1),lightColors.length);
         s.lightColor=next;s.lightMode=0;s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;return;
+      }
+      // The effect preview: the first tap turns the shown effect on (when
+      // static light was on), later taps step to the next effect.
+      case 'dynamic': {
+        const count=lightLooks.length-1, now=Math.max(1,s.lightEffect||1);
+        const next=part!==undefined && part<count?part+1:(s.lightMode?cycle(now,count)+1:now);
+        s.lightEffect=next;s.lightMode=next;s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;return;
       }
       case 'language': return this.open('language');
       case 'about': return;
