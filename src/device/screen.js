@@ -743,13 +743,13 @@ function DynamicLight({s,c}) {
 }
 // System: no title. Three full-width rows, like a list: language (globe,
 // the current language, chevron), device info (chevron) and factory reset
-// (red bin). A name that does not fit even in the 10 px strike falls back
+// (red bin, chevron: it opens the confirmation). A name that does not fit even in the 10 px strike falls back
 // to its short form ("Info", "Reset").
 const systemRows=[0,1,2].map(i=>({x:7,y:6+i*40,w:146,h:36}));
 function SystemScreen({s,m,watch}) {
   const r=watch?space.r:metrics.radius;
   return html`<g data-row-kind="system">${m.controls.map((c,i)=>{
-    const {x,y,w,h}=systemRows[i], base=y+h/2+5, chevron=!c.danger, room=w-36-(chevron?24:8);
+    const {x,y,w,h}=systemRows[i], base=y+h/2+5, chevron=true, room=w-60;
     const full=i===0?c.value:say(s,c.label), name=[full,c.short&&say(s,c.short)].find(t=>t&&textWidth(t,'small')<=room) ?? full;
     const size=textWidth(name)<=room?undefined:'small';
     const attrs={'data-action-row':String(i),'data-press':'key','data-press-r':String(r),'data-system-tile':c.icon.replace('_s','')};
