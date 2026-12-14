@@ -85,7 +85,7 @@ async function insets(cdp, landscape, side) {
 async function layout(page, width, side = 0) {
   const bounds = await page.evaluate(() => {
     const viewport = document.querySelector('meta[name=viewport]')?.content || ''
-    const selectors = ['[data-mobile-display]', '[data-lcd-mode]', '[data-touch=zoom]', '[data-knob]', '[data-act=power]']
+    const selectors = ['[data-mobile-display]', '[data-lcd-mode]', '[data-touch=zoom]', '[data-knob]', '[data-act=eq]']
     const controls = [...document.querySelectorAll(selectors.join(','))].filter(el => el.getClientRects().length)
     return {outer:document.documentElement.scrollWidth, inside:innerWidth, viewport,
       controls:controls.map(el=>{const r=el.getBoundingClientRect();return {tag:el.getAttribute('aria-label') || el.tagName,left:r.left,right:r.right}})}
@@ -114,7 +114,7 @@ async function singleColumnControls(page, width, side = 0) {
   assert.ok(hardwareBox.y >= screenBox.y + screenBox.height-1, '机身控件位于触屏下方')
   closeTo(hardwareBox.x,screenBox.x,1,'机身与屏幕共用单列左边距')
   closeTo(hardwareBox.width,screenBox.width,1,'机身与屏幕共用单列宽度')
-  for (const selector of [lcd,'[data-knob=volume]','[data-knob=light]',...['previous','next','source','power'].map(key=>'.mobile-buttons [data-act='+key+']')]) {
+  for (const selector of [lcd,'[data-knob=volume]','[data-knob=light]',...['previous','next','eq','source'].map(key=>'.mobile-buttons [data-act='+key+']')]) {
     const control = page.locator(selector)
     await control.scrollIntoViewIfNeeded()
     const usable = await control.evaluate(el => {
@@ -177,8 +177,16 @@ async function sliderGesture(page, cdp, type) {
   const after = Number(await page.locator(device).getAttribute('data-'+type))
   assert.ok(after > before, type + ' 拖动应使数值增加')
   assert.ok(await page.locator(lcd + ' [data-feedback-overlay]').count(), type + ' 调节后 LCD 反馈')
+  // 1.5: a VOL tap plays / pauses (mute only without a session); a LIGHT
+  // tap moves the knob to its next target (strip, then screen brightness).
+  const playing = await page.locator(device).getAttribute('data-playing')
   await knob.tap()
-  await state(page, type === 'volume' ? {muted:true} : {lightOn:false})
+  if (type === 'volume') {
+    await page.waitForFunction(({device, playing}) => {
+      const d = document.querySelector(device)?.dataset
+      return d && (d.playing !== playing || d.muted === 'true')
+    }, {device, playing}, {timeout:3500})
+  } else await state(page, {knobTarget:'screen'})
 }
 
 async function gestures(page, cdp) {
@@ -213,16 +221,17 @@ async function gestures(page, cdp) {
   await state(page,{source:'USB'})
   await sliderGesture(page, cdp, 'volume')
   await sliderGesture(page, cdp, 'light')
-  const power = page.locator('[data-act=power]:visible').first()
+  const power = page.locator('[data-knob=volume]:visible').first() // 1.5: hold VOL for power
   await power.scrollIntoViewIfNeeded()
   const box = await power.boundingBox()
   await press(page, cdp, [{x:box.x+box.width/2,y:box.y+box.height/2}], spec.behavior.powerHoldMs + 220)
   await state(page, {standby:true})
-  // In standby a tap does nothing; holding power again starts the device.
+  // In standby a VOL tap does nothing; holding VOL again starts the device.
   await power.tap()
   await state(page, {standby:true})
   await press(page, cdp, [{x:box.x+box.width/2,y:box.y+box.height/2}], spec.behavior.powerHoldMs + 220)
   await state(page, {standby:false})
+  await page.waitForTimeout(8200) // the boot animation redraws the LCD every frame
 }
 
 async function migration(page) {
@@ -313,7 +322,7 @@ async function scanFallback(browser, handset, storageState) {
 
 async function checkMobileLabels(page, cdp, uiFont) {
   const selectors = ['[data-knob=volume] .mobile-dial-label>span:last-child',
-    '[data-knob=light] .mobile-dial-label>span:last-child', '.mobile-help', '.mobile-buttons [data-act=power]',
+    '[data-knob=light] .mobile-dial-label>span:last-child', '.mobile-help', '.mobile-buttons [data-act=eq]',
     '.mobile-header h1 span', 'select[data-mobile-ui-font]', '[data-mobile-display]', '.mobile-ruler-panel p', '[data-lcd-save]']
   const labels = await page.evaluate(async selectors => {
     await document.fonts.ready
@@ -336,7 +345,7 @@ async function checkMobileLabels(page, cdp, uiFont) {
       return {text:element.textContent.trim(),size:parseFloat(style.fontSize),font:style.fontFamily,clipped}
     })
   },selectors)
-  const texts = [/音量/, /灯带/, /旋钮/, /电源/, /手机模拟器/, /BarToo Pixel/, /iPhone/, /直尺/, /保存校准/]
+  const texts = [/音量/, /灯带/, /旋钮/, /EQ/, /手机模拟器/, /BarToo Pixel/, /iPhone/, /直尺/, /保存校准/]
   for (const [index,label] of labels.entries()) {
     assert.match(label.text,texts[index])
     assert.equal(label.clipped,false,label.text+' 排版完整')
@@ -482,7 +491,7 @@ async function runEngine(kind, phone, full) {
     await showSettings(page,false)
     await checkPixels(page,4)
     await checkChineseScreenshot(page,kind,phone)
-    const secondRow=geometry.contentY + geometry.rowHeight + geometry.rowGap + geometry.rowHeight/2
+    const secondRow=32+16 // 1.5 first-run list: no title, four 32 px rows from the top
     const [zh]=await pointsOnLcd(page,[[65,secondRow]])
     await page.touchscreen.tap(zh.x,zh.y)
     await state(page,{locale:'zh-Hans',setupComplete:true,page:'clock'})
@@ -491,7 +500,7 @@ async function runEngine(kind, phone, full) {
         'rgba(0, 0, 0, 0)','触屏按下不会将整面 LCD 染成浏览器高亮色')
     }
     await gestures(page,cdp)
-    const selected={locale:'zh-Hans',faceId:spec.behavior.watchfaces[1].id,muted:true,lightOn:false}
+    const selected={locale:'zh-Hans',faceId:spec.behavior.watchfaces[1].id}
     await state(page,selected)
     await showSettings(page,true)
     await mode.selectOption('physical')
@@ -509,7 +518,7 @@ async function runEngine(kind, phone, full) {
     await state(page,selected)
     const [point]=await pointsOnLcd(page,[[78,65]])
     await page.touchscreen.tap(point.x,point.y)
-    await state(page,{page:'faces'})
+    await state(page,{page:'clockMenu'}) // since 1.4 a clock tap opens the manage sheet
     await scan(page,phone.id,{match:'matched'})
     await display(page,physicalWidth*850/50)
     if (full) {

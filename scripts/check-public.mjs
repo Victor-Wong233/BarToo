@@ -108,27 +108,32 @@ try {
       return {
         grille:normalize('[data-part=grille]'),
         screen:normalize('[data-touch=mini]'),
-        power:normalize('.bt-keys [data-act=power]'),
+        source:normalize('.bt-keys [data-act=source]'),
         ratio:el.clientWidth/el.getBoundingClientRect().height
       }
     })
     assert(Math.abs(geometry.ratio - 840/117) < .03, 'Front panel aspect ratio')
     assert(geometry.grille[2] > 653 && geometry.grille[2] < 658, 'Grille proportion')
     for (const [i,value] of [682,13,76,60.8].entries()) assert(Math.abs(geometry.screen[i]-value) < .3,'LCD alignment')
-    assert(Math.abs(geometry.power[2]-geometry.power[3]) < .3,'Round power button')
+    assert(Math.abs(geometry.source[2]-geometry.source[3]) < .5,'Round source key')
   }
   await page.setViewportSize({width:1280,height:980})
   const artwork = panel.locator('.bt-panel-art > svg')
   assert.equal(await artwork.locator('[data-part=nameplate] text').count(),0)
+  // 1.5: on USB a VOL press mutes; a LIGHT press picks what the knob sets.
   await panel.locator('[data-knob=volume]').click()
   assert.equal(await device.getAttribute('data-muted'),'true')
+  await panel.locator('[data-knob=volume]').click()
+  assert.equal(await device.getAttribute('data-muted'),'false')
   await panel.locator('[data-knob=volume]').hover()
   await page.mouse.wheel(0,-90)
-  await page.waitForFunction(()=>document.querySelector('#device-host [data-testid=device]').dataset.muted==='false')
-  const lamp = panel.locator('[data-knob=light]'), beforeLamp = await lamp.getAttribute('aria-pressed')
+  const lamp = panel.locator('[data-knob=light]')
   await lamp.click()
-  assert.notEqual(await lamp.getAttribute('aria-pressed'),beforeLamp)
+  assert.equal(await device.getAttribute('data-knob-target'),'screen')
   await lamp.click()
+  assert.equal(await device.getAttribute('data-knob-target'),'effect')
+  await panel.locator('[data-act=eq]').click()
+  assert.equal(await device.getAttribute('data-preset'),'1')
   await panel.locator('[data-act=source]').click()
   assert.equal(await device.getAttribute('data-source'),'BT')
   await panel.locator('[data-act=source]').click()

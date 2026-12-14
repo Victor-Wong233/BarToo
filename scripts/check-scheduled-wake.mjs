@@ -25,8 +25,7 @@ try {
   const root = (await iframe.count() ? iframe.contentFrame() : page).locator('[data-testid=device]')
   const lcd = root.locator('[data-touch=zoom]')
   const row = index => lcd.locator('[data-action-row="' + index + '"]')
-  const power = root.locator('.bt-keys [data-act=power]')
-  const lamp = root.locator('[data-knob=light]')
+  const power = root.locator('[data-knob=volume]') // 1.5: hold VOL for power
   const media = root.locator('[data-status-media]')
   const stripOpacity = () => root.locator('.bt-strip').evaluate(strip => Number(getComputedStyle(strip, '::before').opacity))
 
@@ -68,15 +67,16 @@ try {
   await checkDisplays(true)
   assert.equal(await stripOpacity(), 0, '定时开机后灯带应保持熄灭')
   assert.equal(await root.locator('[data-status-lamp]').textContent(), '灯带关闭')
-  assert.equal(await lamp.getAttribute('aria-pressed'), 'false')
   assert.equal(await media.textContent(), '已暂停')
 
-  await lamp.click()
+  // 1.5: the strip comes back by turning LIGHT (0 = off, any step relights it).
+  await root.locator('[data-dial=light][data-step="-1"]').click()
+  await root.locator('[data-dial=light][data-step="1"]').click()
   assert.equal(await root.locator('[data-val=light]').textContent(), savedLight)
   assert.equal(await stripOpacity(), originalOpacity)
   assert.equal(await media.textContent(), '已暂停')
   await holdForStandby()
-  // A short press in standby does nothing; holding power starts the device.
+  // A short VOL press in standby does nothing; holding VOL starts the device.
   await power.click()
   assert.equal(await root.getAttribute('data-standby'), 'true')
   await power.hover()
@@ -87,5 +87,5 @@ try {
   assert.equal(await stripOpacity(), originalOpacity, '手动唤醒应恢复之前开启的灯带')
   assert.equal(await media.textContent(), '已暂停')
   assert.deepEqual(errors, [])
-  console.log('PASS · 到点双屏亮、灯带熄灭、音乐暂停；短按 LIGHT 恢复原亮度，长按开机仍恢复灯带')
+  console.log('PASS · 到点双屏亮、灯带熄灭、音乐暂停；转动 LIGHT 恢复原亮度，长按 VOL 开机仍恢复灯带')
 } finally { await browser.close() }

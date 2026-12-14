@@ -29,7 +29,7 @@ async function checkOperationPaths(page) {
   await fit.click()
   await node('controls.volume.rotate').click()
   await meter.waitFor()
-  assert.match(await meter.innerText(), /喇叭.*数值.*竖条/)
+  assert.match(await meter.innerText(), /喇叭.*填充/)
   assert(await node('controls.volume.rotate.fade').isVisible())
   await page.getByRole('link', { name: '设备模拟器', exact: true }).click()
   await page.getByRole('link', { name: '功能导图', exact: true }).click()
@@ -42,15 +42,15 @@ async function checkOperationPaths(page) {
   await page.getByRole('button', { name: '收起分支' }).click()
   assert.equal(await page.locator('[data-op-node]:visible').count(), 5)
   assert(await page.locator('#map-detail').isHidden())
-  for (const id of ['controls', 'controls.light', 'controls.light.press', 'controls.light.press.off']) {
+  for (const id of ['controls', 'controls.light', 'controls.light.press']) {
     await node(id).click()
     assert.equal(await node(id).getAttribute('aria-expanded'), 'true')
     await fit.click()
   }
-  const restore = node('controls.light.press.off.restore')
+  const restore = node('controls.light.press.timeout')
   await restore.click()
   assert.match(await page.locator('.opmap-trail').innerText(), /LIGHT/)
-  assert.match(page.url(), /controls\.light\.press\.off\.restore$/)
+  assert.match(page.url(), /controls\.light\.press\.timeout$/)
   await page.reload()
   await restore.waitFor()
   assert.equal(await restore.getAttribute('aria-current'), 'true')

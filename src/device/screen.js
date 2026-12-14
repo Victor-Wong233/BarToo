@@ -2,7 +2,7 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor } from './model.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
 import { workPaths, workHue } from './lcd/pixel-works.js';
@@ -388,13 +388,17 @@ export function headerKey(s,m) {
   if(m.page==='photoGrid' && m.rows.length)return {command:'select',kind:s.stack.at(-1)?.selecting?'picked':'select',label:'多选'};
   return null;
 }
-// Watch header: a round glass back key at the top left, the title in the
-// accent colour beside it, left-aligned; the right key is a glass circle too.
+// Watch header: a round glass back key at the top left, the title centred
+// between it and its mirror; the right key is a glass circle too.
 function WatchHeader({s,m,g}) {
   const back=m.page!=='setupLanguage', key=headerKey(s,m), height=g.headerHeight, title=say(s,m.title);
   const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
-  const left=back?30:8, right=key?(s.muted?54:30):(s.muted?24:8), room=160-left-right, base=17;
-  const label=textWidth(title)<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text}/>`:
+  // Centred (Victor, 1.5) when it fits between the back key and its mirror,
+  // in the 10 px strike if needed; a longer title starts after the back key.
+  const left=back?30:8, right=key?(s.muted?54:30):(s.muted?24:8), room=160-left-right, centred=160-2*Math.max(left,right), base=17;
+  const label=textWidth(title)<=centred?html`<${Text} x=${80} y=${base} value=${title} fill=${tone.text} anchor="middle"/>`:
+    textWidth(title,'small')<=centred?html`<${Text} x=${80} y=${base} value=${title} fill=${tone.text} anchor="middle" size="small"/>`:
+    textWidth(title)<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text}/>`:
     textWidth(title,'small')<=room?html`<${Text} x=${left} y=${base} value=${title} fill=${tone.text} size="small"/>`:
     html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.text} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
   return html`<${Area} name="header">
@@ -546,6 +550,20 @@ function List({s,m}) {
       if(thumb)tx=x+46+sx;
       const width=x+visual-tx-(selected||trash?22:metrics.textInset);
       const color=focus?tone.hilite:tone.text;
+      // First-run language list (1.5): no title, so the pills keep one rhythm
+      // with the screen edge: 7 px margins all round and 6 px between rows
+      // (24 px pills on a 30 px visual pitch). The touch targets stay on the
+      // 32 px pitch; each pill sits wholly inside its own target.
+      if(m.page==='setupLanguage'){
+        const py=Math.round(7+(y-geo.top)*30/32), ph=24, px=7, pw=146;
+        const pill=focus?html`<${Rect} x=${px} y=${py} w=${pw} h=${ph} fill=${tone.focus} r=${watchUI(s)?space.r:metrics.pill}/>`
+          :watchUI(s)?html`<${Rect} x=${px} y=${py} w=${pw} h=${ph} fill=${tone.surface} r=${space.r}/>`:null;
+        item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
+          ${pill}<${LabelBlock} x=${px+metrics.textInset+2} top=${py} value=${label} color=${color} width=${pw-2*metrics.textInset-4} elapsed=${s.now-s.lastTouch} height=${ph}/>
+        </${Hit}>`;
+        items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
+        continue;
+      }
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
         ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h} watch=${watchUI(s)}/>`:watchUI(s)?html`<${Platter} x=${x} y=${y} w=${visual} h=${h} inset=${0}/>`:null}
         ${thumb}
@@ -563,7 +581,7 @@ function List({s,m}) {
   const empty=!m.rows.length?html`${m.page==='photoGrid'?html`<${Icon} kind="album" x=${68} y=${38} level="d" data-album-empty="1"/>`:null}
     ${noteLines.map((line,k)=>html`<${Text} x=${80} y=${(m.page==='photoGrid'?80:82)+k*16} value=${line} fill=${tone.muted} anchor="middle"/>`)}`:null;
   const list=html`<${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
-  return html`<${Backdrop}/>${list}<${Header} s=${s} m=${m} g=${g}/>`;
+  return html`<${Backdrop}/>${list}${m.page==='setupLanguage'?null:html`<${Header} s=${s} m=${m} g=${g}/>`}`;
 }
 // Album preview: the cover photo at the screen's 5:4 shape, no name, with
 // two cards stacked behind it (each 2 px higher and 3 px narrower a side) so
@@ -674,98 +692,78 @@ function Segments({s,i,x,y,w,h,options,active,labelOf}) {
       </${Part}>`;
     })}`;
 }
-// Sound effects: the five presets as chips, two per row, labels centred;
-// the chosen one is a solid accent chip.
-function PresetChips({s,c,i,top}) {
-  const x=7, W=146, gap=2, cw=Math.floor((W-gap)/2), h=32;
-  return c.options.map((option,j)=>{
-    const row=Math.floor(j/2), last=j===c.options.length-1 && j%2===0;
-    const cx=last?x:x+(j%2)*(cw+gap), w=last?W:cw, y=top+row*(h+gap), on=j===c.index;
-    const label=c.raw && !presets.includes(option)?option:say(s,option), watch=watchUI(s);
-    // Watch: flat platters 4 px apart, the chosen preset the glass key.
-    const ink=on?(watch?tone.hilite:tone.ink):tone.text;
-    return html`<${Part} i=${i} j=${j} x=${cx} y=${y} w=${w} h=${h} label=${label}>
-      ${watch?html`<${Platter} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.focus:tone.surface} data-preset=${on?'on':'off'}/>`:
-        html`<${Rect} x=${cx} y=${y} w=${w} h=${h} fill=${on?tone.accent:tone.surface} r=${metrics.radius} data-preset=${on?'on':'off'}/>`}
-      ${textWidth(label)<=w-12?html`<${Text} x=${cx+Math.round(w/2)} y=${y+21} value=${label} fill=${ink} anchor="middle"/>`:
-        html`<${LabelBlock} x=${cx+6} top=${y} value=${label} color=${ink} width=${w-12} elapsed=${s.now-s.lastTouch} height=${h}/>`}
-    </${Part}>`;
-  });
-}
-
 // Settings title: a left-aligned path like a folder, "Settings › RGB light":
 // the parent in grey, a fine chevron, the group name in white. The chevron
 // sits on the middle of the group name's ink (iconYFor), in every script. A path too
 // long for the band tries the 10 px strike, then shows the parent as the
 // settings gear.
+// Settings title (1.5): the screen's own name only, no "Settings >" path,
+// centred, in the smallest strike that covers it (10 px Latin; Han 12 px).
 function Breadcrumb({s,title}) {
-  const parent=say(s,'设置'), x=7+(watchUI(s)?space.x:0), room=146-(watchUI(s)?space.x:0);
-  for(const size of [undefined,'small']){
-    const pw=textWidth(parent,size), tw=textWidth(title,size);
-    if(pw+13+tw<=room)return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
-      <${Text} x=${x} y=${17} value=${parent} fill=${tone.muted} size=${size}/>
-      <${Icon} kind="chevron" x=${x+pw-1} y=${iconYFor('chevron',textInk(title,17,size))}/>
-      <${Text} x=${x+pw+13} y=${17} value=${title} fill=${tone.text} size=${size}/></g>`;
-  }
-  return html`<g data-settings-title="1" data-settings-path=${parent+' > '+title}>
-    <${Icon} kind="gear" x=${x-2} y=${iconYFor('gear',textInk(title,17))}/><${Icon} kind="chevron" x=${x+11} y=${iconYFor('chevron',textInk(title,17))}/>
-    <${Text} x=${x+24} y=${17} value=${title} fill=${tone.text} maxWidth=${room-24}/></g>`;
+  const size=textWidth(title,'small')<=146?'small':undefined;
+  return html`<g data-settings-title="1" data-settings-path=${title}>
+    <${Text} x=${80} y=${17} value=${title} anchor="middle" fill=${tone.text} size=${size} maxWidth=${146}/></g>`;
 }
-// Settings groups: a title band (the group path, left-aligned) so each screen says
-// what it is at a glance, then the controls from y 26. The RGB group shows the
-// controls that belong to its mode: a 4 × 2 grid of eight colour chips when
-// static, the same grid of eight effect icons when dynamic.
+// Settings screens (1.5, Victor 2026-12-14): three screens. A tap switches
+// inside a screen, a swipe switches outside it (left / right = module, up /
+// down = settings screen). On the two light screens the title stays on top,
+// so the switch keys sit on the left and right at mid height: left steps
+// back, right forward. At rest a key shows only its chevron, no key shape;
+// the pressed area appears only while a finger is on it (raster key press).
+// The system screen has no title: three tiles that each open their page.
+const leftKey={x:7,y:26,w:36,h:60}, rightKey={x:117,y:26,w:36,h:60};
+function SettingKey({s,box,attrs,glyph,color,children}) {
+  const r=watchUI(s)?space.r:metrics.radius, {x,y,w,h}=box;
+  return html`<${Hit} attrs=${{...attrs,'data-press':'key','data-press-r':String(r)}} x=${x} y=${y} w=${w} h=${h}>
+    ${glyph?html`<${Icon} kind=${glyph} x=${x+w/2-8} y=${y+h/2-8} mono=${Boolean(color)} color=${color} data-key-glyph=${glyph}/>`:null}${children}</${Hit}>`;
+}
+const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left"/>`;
+const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right"/>`;
+// Both light screens share one layout: the keys at the sides, the current
+// colour (a block) or effect (its 24 px icon) between them, and under them a
+// dim row of position dots and the dim name. The keys wrap round both ways.
+function PositionDots({index,count,y}) {
+  const pitch=6, w=(count-1)*pitch+6;
+  let x=Math.round(80-w/2);
+  return html`<g data-position-dots=${index+1+'/'+count}>${Array.from({length:count},(_,i)=>{const on=i===index, at=x;x+=on?6+pitch-2:pitch;
+    return html`<${Rect} x=${at} y=${y} w=${on?6:2} h=${2} fill=${on?tone.muted:tone.line} data-dot=${on?'on':'off'}/>`;})}</g>`;
+}
+const DimName=({s,name,...rest})=>html`<${Text} x=${80} y=${100} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name,'small')<=146?'small':undefined} maxWidth=${146} ...${rest}/>`;
+function StaticLight({s,c,watch}) {
+  const live=c.active!==false, colour=c.colors[c.index], name=say(s,c.options[c.index]);
+  return html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+name}</desc>
+    <${PrevKey} s=${s}/><${Rect} x=${60} y=${34} w=${40} h=${28} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
+    <${PositionDots} index=${c.index} count=${c.colors.length} y=${72}/><${DimName} s=${s} name=${name} data-colour-name="1"/></g>`;
+}
+function DynamicLight({s,c}) {
+  const live=c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length;
+  return html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>
+    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${Icon} kind=${'fx_'+(lookIcons[e] ?? 'breathe')} x=${68} y=${36} data-effect-icon=${lookIcons[e]}/></g><${NextKey} s=${s}/>
+    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${72}/></g><${DimName} s=${s} name=${name} data-effect-name="1"/></g>`;
+}
+// System: no title. Three full-width rows, like a list: language (globe,
+// the current language, chevron), device info (chevron) and factory reset
+// (red bin, chevron: it opens the confirmation). A name that does not fit even in the 10 px strike falls back
+// to its short form ("Info", "Reset").
+const systemRows=[0,1,2].map(i=>({x:7,y:6+i*40,w:146,h:36}));
+function SystemScreen({s,m,watch}) {
+  const r=watch?space.r:metrics.radius;
+  return html`<g data-row-kind="system">${m.controls.map((c,i)=>{
+    const {x,y,w,h}=systemRows[i], base=y+h/2+5, chevron=true, room=w-60;
+    const full=i===0?c.value:say(s,c.label), name=[full,c.short&&say(s,c.short)].find(t=>t&&textWidth(t,'small')<=room) ?? full;
+    const size=textWidth(name)<=room?undefined:'small';
+    const attrs={'data-action-row':String(i),'data-press':'key','data-press-r':String(r),'data-system-tile':c.icon.replace('_s','')};
+    return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/><desc>${i===0?say(s,c.label)+' · '+c.value:say(s,c.label)}</desc>
+      <${Icon} kind=${c.icon} x=${x+12} y=${iconYFor(c.icon,textInk(name,base,size))} mono=${Boolean(c.danger)} color=${c.danger?tone.danger:undefined}/>
+      <${Text} x=${x+36} y=${base} value=${name} size=${size} maxWidth=${room} data-language-current=${i===0?'1':undefined}/>
+      ${chevron?html`<${Icon} kind="chevron" x=${x+w-22} y=${iconYFor('chevron',textInk(name,base,size))}/>`:null}</${Hit}>`;
+  })}</g>`;
+}
 function SettingsPanel({s,m}) {
-  const R=metrics.panelRow, G=2, x=7, W=146, top=26;
-  // Colour and effect keys share one 4 × 2 grid across the full width.
-  const keyX=j=>x+Math.round((j%4)*W/4), keyW=j=>x+Math.round((j%4+1)*W/4)-keyX(j);
-  const title=say(s,settingGroups[s.settingsGroup]);
-  const dynamic=m.controls.some(c=>c.kind==='effects' && c.on), watch=watchUI(s);
-  let y=top;
-  const rows=m.controls.map((c,i)=>{
-    switch(c.kind){
-      case 'presets': return html`<g data-row-kind="presets" data-row=${i}><desc>${say(s,c.label)}</desc><${PresetChips} s=${s} c=${c} i=${i} top=${top}/></g>`;
-      case 'segment': {
-        const at=y;y+=R+6;
-        return html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,c.label)}</desc><${Segments} s=${s} i=${i} x=${x} y=${at} w=${W} h=${R} options=${c.options} active=${c.index} labelOf=${o=>say(s,o)}/></g>`;
-      }
-      case 'swatches': {
-        if(dynamic)return null;
-        // Eight small colour chips in the effects grid. The chosen colour is
-        // marked like the active effect: a short accent bar under it.
-        const at=y;
-        return html`<g data-row-kind="swatches" data-row=${i}><desc>${say(s,c.label)}</desc>${c.colors.map((color,j)=>{
-          const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=j===c.index, cx=kx+Math.round(kw/2);
-          return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,c.options[j])}>
-            ${watch && !space.x?html`<${Rect} x=${cx-7} y=${ky+9} w=${14} h=${14} fill=${color} r=${7} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
-              ${on?html`<rect x=${cx-9.5} y=${ky+6.5} width=${19} height=${19} rx="9.5" fill="none" stroke=${tone.text} data-swatch-ring="1"/>`:null}`:
-            html`<${Rect} x=${cx-8} y=${ky+7} w=${16} h=${14} fill=${color} r=${3} data-swatch=${color} data-swatch-state=${on?'on':'off'}/>
-            ${on?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1}/>`:null}`}
-          </${Part}>`;
-        })}</g>`;
-      }
-      case 'effects': {
-        if(!dynamic)return null;
-        // Eight effects in the same grid, icon keys without tiles. The active
-        // effect is the white icon with a short accent bar under it.
-        const at=y;
-        return html`<g data-row-kind="effects" data-row=${i}><desc>${say(s,c.label)}</desc>${c.options.map((option,j)=>{
-          const kx=keyX(j), kw=keyW(j), ky=at+Math.floor(j/4)*R, on=c.on && j===c.index, cx=kx+Math.round(kw/2);
-          return html`<${Part} i=${i} j=${j} x=${kx} y=${ky} w=${kw} h=${R} label=${say(s,option)}>
-            ${watch && !space.x && on?html`<${Rect} x=${cx-12} y=${ky+1} w=${24} h=${24} fill=${tone.raised} r=${12} data-glass-key="effect"/>`:null}
-            <${Icon} kind=${c.icons[j]} x=${cx-8} y=${ky+5} level=${on||space.x&&watch?'w':'l'} data-effect=${on?'on':'off'}/>
-            ${on && (!watch || space.x)?html`<${Rect} x=${cx-4} y=${ky+R-6} w=${8} h=${2} fill=${tone.accent} r=${1} data-effect-mark="1"/>`:null}
-          </${Part}>`;
-        })}</g>`;
-      }
-      default: {
-        const at=y;y+=R+G;
-        return html`<${SettingRow} s=${s} c=${c} i=${i} x=${x} y=${at} w=${W} h=${R} card=${true}/>`;
-      }
-    }
-  });
+  const key=settingKeys[s.settingsGroup], title=say(s,settingGroups[s.settingsGroup]), c=m.controls[0], watch=watchUI(s);
+  const body=key==='static'?html`<${StaticLight} s=${s} c=${c} watch=${watch}/>`:key==='dynamic'?html`<${DynamicLight} s=${s} c=${c}/>`:html`<${SystemScreen} s=${s} m=${m} watch=${watch}/>`;
   return html`<${Backdrop}/>
-    <${Area} name="content"><${Breadcrumb} s=${s} title=${title}/>${rows}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${76}/></${Area}>`;
+    <${Area} name="content">${key==='system'?null:html`<${Breadcrumb} s=${s} title=${title}/>`}${body}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${64}/></${Area}>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -802,7 +800,7 @@ function LinkToast({s,o}) {
     <${LinkIcon} kind=${kind} on=${Boolean(o.value?.on)} x=${x+10} y=${iconYFor(kind,textInk(message,base))} data-feedback-icon="link"/>
     <${Text} x=${x+28} y=${base} value=${message} maxWidth=${w-36}/>`;
 }
-const toastIcons={mute:s=>s.muted?'mute':'volume',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
+const toastIcons={mute:s=>s.muted?'mute':'volume',play:s=>s.playing?'play':'pause',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
   track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
 function IconToast({s,o}) {
   const kind=toastIcons[o.kind](s,o);
@@ -821,8 +819,41 @@ function TopSlider({kind,ratio,feedback,children}) {
 }
 function KnobMeter({s,o}) {
   const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
+  if(o.kind==='screenLight')return html`<g data-meter-value=${String(o.value)}><${TopSlider} kind="screen" ratio=${(o.value-10)/90} feedback=${o.kind}><desc>${say(s,o.text)+' '+o.value}</desc></${TopSlider}><${KnobMarks} s=${s}/></g>`;
   const kind=o.kind==='light'?(s.lightOn?'lamp':'lampOff'):(s.muted?'mute':'volume');
-  return html`<g data-meter-value=${String(o.value)}><${TopSlider} kind=${kind} ratio=${(o.value-low)/Math.max(1,high-low)} feedback=${o.kind}><desc>${say(s,o.text)+' '+o.value}</desc></${TopSlider}></g>`;
+  return html`<g data-meter-value=${String(o.value)}><${TopSlider} kind=${kind} ratio=${(o.value-low)/Math.max(1,high-low)} feedback=${o.kind}><desc>${say(s,o.text)+' '+o.value}</desc></${TopSlider}>${o.kind==='light'?html`<${KnobMarks} s=${s}/>`:null}</g>`;
+}
+// Under every LIGHT knob answer: three small marks for what the knob sets
+// now (strip, screen, effect), the current one a short white bar, so a press
+// reads at a glance without words.
+function KnobMarks({s}) {
+  const at=knobTargets.indexOf(s.knobTarget);
+  let x=72;
+  return html`<g data-knob-target=${s.knobTarget}>${knobTargets.map((key,i)=>{
+    const on=i===at, mark=html`<${Rect} x=${x} y=${31} w=${on?6:2} h=${2} fill=${markTone(on?0:2)} r=${1} data-knob-mark=${on?'on':'off'}/>`;
+    x+=on?9:5;return mark;
+  })}</g>`;
+}
+// LIGHT knob on the effect target: the effect's icon and name at the top.
+function LookToast({s,o}) {
+  const name=say(s,o.text), kind=lookIcons[o.value] ?? 'lamp', w=Math.min(148,Math.max(64,textWidth(name)+40)), x=Math.round((160-w)/2);
+  return html`<g data-light-look=${o.value}><${Capsule} x=${x} y=${4} w=${w} h=${24}/>
+    <${Icon} kind=${kind} x=${x+8} y=${iconYFor(kind,textInk(name,21))} level="w" data-feedback-icon="lightLook"/>
+    <${Text} x=${x+26} y=${21} value=${name} maxWidth=${w-32}/><${KnobMarks} s=${s}/></g>`;
+}
+const lookIcons=['lamp','breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
+// EQ key: the preset's name and its three bands (low, mid, high) on a sheet
+// in the middle; it fades back to the page after the usual feedback time.
+function EqSheet({s,o}) {
+  const bands=presetBands[o.value] ?? [0,0,0], name=say(s,o.text), x=30, y=30, w=100, h=68;
+  const base=y+56, full=26;
+  return html`<g data-eq-sheet=${o.value}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.raised} r=${12} stroke=${tone.line}/>
+    <${Icon} kind="eq" x=${x+8} y=${iconYFor('eq',textInk(name,y+18))} data-feedback-icon="eq"/>
+    <${Text} x=${x+26} y=${y+18} value=${name} maxWidth=${w-34}/>
+    ${bands.map((gain,i)=>{
+      const bh=Math.max(2,Math.round(full*(gain+6)/12)), bx=x+20+i*24;
+      return html`<${Rect} x=${bx} y=${base-full} w=${12} h=${full} fill=${tone.track} r=${2}/><${Rect} x=${bx} y=${base-bh} w=${12} h=${bh} fill=${tone.accent} r=${2} data-eq-band=${['low','mid','high'][i]+':'+gain}/>`;
+    })}</g>`;
 }
 // Module switch: only a row of small dots at the bottom edge; the current
 // module is a short white bar and the others one dark grey.
@@ -842,7 +873,7 @@ function Overlay({s,progress}) {
     <${TopSlider} kind="power" ratio=${progress} feedback="power"><desc>${say(s,'按住待机')}</desc></${TopSlider}></g>`;
   if(!s.overlay)return null;
   const o=s.overlay;
-  const body=['volume','light'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleDots} s=${s}/>`:o.kind==='link'?html`<${LinkToast} s=${s} o=${o}/>`:
+  const body=['volume','light','screenLight'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='lightLook'?html`<${LookToast} s=${s} o=${o}/>`:o.kind==='eq'?html`<${EqSheet} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleDots} s=${s}/>`:o.kind==='link'?html`<${LinkToast} s=${s} o=${o}/>`:
     toastIcons[o.kind]?html`<${IconToast} s=${s} o=${o}/>`:html`<${Toast} message=${o.literal?o.text:say(s,o.text)}/>`;
   return html`<g class="bt-feedback" data-sketch-region="feedback" data-feedback-overlay="1" data-feedback-kind=${o.kind} pointer-events="none">${body}</g>`;
 }
@@ -869,7 +900,23 @@ function Page({s,m}) {
     return html`<g data-under="1" pointer-events="none"><${HitsOff}><${Page} s=${under} m=${menu(under)}/></${HitsOff}></g><g data-popup="confirm"><${ConfirmPopup} s=${s} m=${m}/></g>`;
   }
   if(pagedGrids.has(m.page))return html`<${GridPages} s=${s} m=${m}/>`;
+  if(m.page==='about')return html`<${AboutPage} s=${s} m=${m}/>`;
   return html`<${List} s=${s} m=${m}/>`;
+}
+// Device info: nothing to tap, so a picture instead of rows. Free space as a
+// ring with the number in it, the firmware version under it (on two lines
+// when it does not fit on one).
+function AboutPage({s,m}) {
+  const g=layoutOf(s), total=s.rules?.model?.storageMb ?? 128, free=Math.min(total,s.storageFreeMb), cx=80, cy=64, r=22;
+  const len=2*Math.PI*r, ratio=Math.max(0,Math.min(1,free/Math.max(1,total)));
+  const firmware=say(s,'固件版本')+' '+s.firmware, fwSize=textWidth(firmware)<=146?'':textWidth(firmware,'small')<=146?'small':null;
+  return html`<${Backdrop}/><${Area} name="content"><g data-about="1" data-free=${free} data-total=${total}><desc>${say(s,'可用空间')+' · '+free+' / '+total+' MB · '+firmware}</desc>
+    <circle cx=${cx} cy=${cy} r=${r} fill="none" stroke=${tone.track} stroke-width="4"/>
+    <circle cx=${cx} cy=${cy} r=${r} fill="none" stroke=${tone.accent} stroke-width="4" stroke-dasharray=${(len*ratio).toFixed(1)+' '+len.toFixed(1)} transform=${'rotate(-90 '+cx+' '+cy+')'} data-free-ring="1"/>
+    <${Text} x=${cx} y=${cy+3} value=${String(free)} anchor="middle" data-free-value="1"/>
+    <${Text} x=${cx} y=${cy+14} value="MB" anchor="middle" fill=${tone.muted} size="small"/>
+    ${fwSize===null?html`<${Text} x=${80} y=${104} value=${say(s,'固件版本')} anchor="middle" fill=${tone.muted} size="small" data-firmware="1"/><${Text} x=${80} y=${118} value=${s.firmware} anchor="middle" fill=${tone.muted} size="small"/>`:
+      html`<${Text} x=${80} y=${112} value=${firmware} anchor="middle" fill=${tone.muted} size=${fwSize||undefined} data-firmware="1"/>`}</g></${Area}><${Header} s=${s} m=${m} g=${g}/>`;
 }
 // Choose album and the play borders: one screen holds four whole previews
 // (2 × 2); up and down switch screens, and grey carousel dots at the right
@@ -931,7 +978,7 @@ function Screen({s,progress,sketch}) {
   if(on && booting(s))inside=html`<${BootAnimation} t=${s.now-s.bootAt} level=${Math.max(0,Math.min(1,(s.volume ?? 50)/100))}/>`;
   else if(on){
     const g=layoutOf(s);
-    const top=m?.page==='settings'?0:g.headerHeight;
+    const top=m?.page==='settings'||m?.page==='setupLanguage'?0:g.headerHeight;
     const page=html`<${Page} s=${s} m=${m}/>`;
     inside=html`      ${page}
       ${s.muted?html`<${MutedBadge} s=${s} m=${m}/>`:null}

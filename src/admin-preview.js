@@ -30,15 +30,15 @@ export function lcdPreview(spec, initial = 'clock') {
   const inputs = [
     [t('上滑'), 'gesture', 'up'], [t('下滑'), 'gesture', 'down'], [t('左滑'), 'gesture', 'left'], [t('右滑'), 'gesture', 'right'],
     [t('长按'), 'gesture', 'hold'], [t('轻点'), 'gesture', 'tap'], [t('返回'), 'gesture', 'back'],
-    ['VOL −', 'volume', -volumeStep], ['VOL ＋', 'volume', volumeStep], [t('静音'), 'mute'],
-    ['LIGHT −', 'light', -lightStep], ['LIGHT ＋', 'light', lightStep], [t('熄灯'), 'lamp'],
+    ['VOL −', 'volume', -volumeStep], ['VOL ＋', 'volume', volumeStep], [t('VOL 短按'), 'volumePress'],
+    ['LIGHT −', 'light', -lightStep], ['LIGHT ＋', 'light', lightStep], [t('LIGHT 短按'), 'lightPress'],
   ]
   for (const [name, type, value] of inputs) actions.append(button(name, ()=>dispatch(type, value)))
   const hardware = el('div', {class:'adm-tools'})
-  for (const [name, action] of [[t('上一首'),'previous'], [t('下一首'),'next'], [t('切换音源'),'source'], [t('电源短按'),'powerShort']]) {
+  for (const [name, action] of [[t('上一首'),'previous'], [t('下一首'),'next'], ['EQ','eq'], [t('切换音源'),'source'], [t('音源长按'),'sourceHold']]) {
     hardware.append(button(name, ()=>dispatch(action)))
   }
-  const powerHold = button(t('电源长按（') + holdSeconds(model.rules) + t(' 秒）'), startPowerHold)
+  const powerHold = button(t('VOL 长按（') + holdSeconds(model.rules) + t(' 秒）'), startPowerHold)
   hardware.append(powerHold)
   const sceneControls = el('details', {class:'adm-scene-controls'}, el('summary', {}, t('场景与实体键')),
     el('div', {class:'adm-row'}, field(t('模块配置'), regionPicker), field(t('场景'), scenePicker), external), hardware, media)

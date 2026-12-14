@@ -27,8 +27,9 @@ try {
   const bench = wf.locator('.bt-device')
   const screen = main.locator('[data-touch=zoom]')
   const row = i => screen.locator('[data-action-row="'+i+'"]')
-  const tap = () => main.locator('[data-gesture=tap]').click()
-  const gesture = direction => main.locator('[data-gesture="'+direction+'"]').click()
+  const tap = () => main.locator('[data-touch=zoom]').press('Enter')
+  // The touch pad beside the LCD is gone (1.5): drive gestures with the screen's keys.
+  const gesture = direction => screen.press({up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',tap:'Enter',back:'Escape'}[direction])
   const module = key => main.locator('[data-module-key="'+key+'"]').click()
   const at = (device,name) => device.locator('[data-touch=zoom] svg[data-device-page="'+name+'"]').waitFor()
   const navigate = key => page.locator('nav a[href="#'+key+'"]').click()
@@ -69,7 +70,7 @@ try {
   await row(0).click() // 选择相簿
   await at(main,'browseAlbums')
   // All photos is the last album, on the second screen of four.
-  await main.locator('[data-gesture=up]').click()
+  await main.locator('[data-touch=zoom]').press('ArrowUp')
   await tap()
   await at(main,'photoGrid')
   await row(1).click()
@@ -107,17 +108,17 @@ try {
   console.log('PASS D02 · 相簿内点第二张进入单张，从此张播放后按间隔续播，切到单张播放后停留')
 
   assert.deepEqual(await main.locator('.bt-keys button').evaluateAll(nodes=>nodes.map(n=>n.dataset.act)),
-    ['previous','next','source','power'])
+    ['previous','next','eq','source'])
   assert.deepEqual(await main.locator('.bt-knobs button').evaluateAll(nodes=>nodes.map(n=>n.dataset.knob)),['volume','light'])
   assert.equal(await main.locator('.bt-labs [data-external-playback],.bt-product [data-external-playback]').count(),0)
   await module('settings')
   await at(main,'settings')
-  // Sound is the first carousel group. Volume and mute live on the knob, so
-  // the group keeps only the preset block.
+  // 1.5: settings open on the RGB colour screen; sound presets live on the
+  // EQ key and volume / mute on the VOL knob, so neither is listed here.
   const soundRows=new Set(await screen.locator('[data-sketch-region=content] desc').allTextContents())
-  assert.ok([...soundRows].some(s=>s.includes('音效')))
+  assert.ok(![...soundRows].some(s=>/音效|Original|Gaming/.test(s)),'音效只在 EQ 键')
   assert.ok(![...soundRows].some(s=>/静音|音量/.test(s)),'实体旋钮能做的音量与静音不再列入设置')
-  assert.ok(![...soundRows].some(s=>/播放音乐|暂停音乐/.test(s)),'机内声音设置只有声音相关控件')
+  assert.ok(![...soundRows].some(s=>/播放音乐|暂停音乐/.test(s)),'设置里没有播放控件')
 
   // The selected source's external control sends the music transport state.
   await main.locator('[data-scenario]').selectOption('desk')
@@ -128,11 +129,13 @@ try {
   assert.equal(await playing(),'false')
   await external.click()
   assert.equal(await playing(),'true')
-  const mute = main.locator('[data-knob=volume]')
-  await mute.click()
+  // 1.5: on USB computer audio (games, any system sound) a VOL press mutes.
+  const vol = main.locator('[data-knob=volume]')
+  await vol.click()
   assert.equal(await main.getAttribute('data-muted'),'true')
   assert.equal(await playing(),'true','静音时主机仍在播放')
-  await mute.click()
+  await vol.click()
+  assert.equal(await main.getAttribute('data-muted'),'false')
 
   await main.locator('.bt-keys [data-act=source]').click()
   assert.equal(await main.getAttribute('data-source'),'BT')
@@ -142,6 +145,12 @@ try {
   assert(await external.isEnabled())
   assert.equal(await playing(),'false')
   await external.click()
+  assert.equal(await playing(),'true')
+  // On Bluetooth a VOL press plays / pauses.
+  await vol.click()
+  assert.equal(await playing(),'false')
+  assert.equal(await main.getAttribute('data-muted'),'false')
+  await vol.click()
   assert.equal(await playing(),'true')
   await external.click()
   assert.equal(await playing(),'false')

@@ -125,7 +125,7 @@ function sampler(spec) {
   return panel(t('BarToo Pixel 点阵字样'),field(t('试排文字'),input),output,metrics)
 }
 function iconGallery() {
-  const types=[['previous',t('上一首'),'previous'],['next',t('下一首'),'next'],['source',t('切换音源'),'source'],['power',t('电源'),'power'],['mute',t('音量旋钮'),'volume'],['lamp',t('灯光旋钮'),'light']]
+  const types=[['previous',t('上一首'),'previous'],['next',t('下一首'),'next'],['eq','EQ','next'],['source',t('切换音源'),'source'],['volumePress',t('音量旋钮'),'volume'],['lightPress',t('灯光旋钮'),'light']]
   return panel(t('实体控件图标'),el('div',{class:'adm-icon-grid'},types.map(([id,title,to])=>{
     const glyph=el('span',{'aria-hidden':'true'})
     glyph.innerHTML=hardwareIcon(id)

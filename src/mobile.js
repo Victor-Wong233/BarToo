@@ -47,7 +47,8 @@ function calibrationPanel() {
 }
 
 function mobileDial(id, action, name, label, key, icon) {
-  return `<button type="button" class="mobile-dial" data-knob="${id}" data-act="${action}"
+  const hold = action === 'volumePress' ? ' data-hold="powerHold"' : ''
+  return `<button type="button" class="mobile-dial" data-knob="${id}" data-act="${action}"${hold}
       data-ui-aria="${key}" data-ui-title="dialHint">
     <span class="mobile-dial-label"><span>${icon(action)}${name}</span><span data-ui="@${label}"></span></span>
     <i class="mobile-metal" aria-hidden="true"><i></i></i>
@@ -66,7 +67,7 @@ async function start() {
   const updateTitle = () => { document.title = 'BarToo · '+ui('mobile') }
   updateTitle()
   window.addEventListener('bartoo:ui-language',updateTitle)
-  const { mountDevice, hardwareButton, hardwareIcon, environmentControls } = device
+  const { mountDevice, hardwareButton, hardwareIcon, environmentControls, frontKeys } = device
   const mobileLayout = rules => `
     <section class="bt-device mobile-device" data-testid="device" data-ui-aria="mobile">
       <header class="mobile-header">
@@ -86,11 +87,11 @@ async function start() {
         <section class="mobile-hardware" data-ui-aria="hardware">
             <header class="mobile-heading"><h2 data-ui="hardware"></h2><div class="mobile-strip" aria-hidden="true"></div></header>
             <div class="mobile-dials">
-              ${mobileDial('volume','mute','VOL','音量','muteToggle',hardwareIcon)}
-              ${mobileDial('light','lamp','LIGHT','灯带','lampToggle',hardwareIcon)}
+              ${mobileDial('volume','volumePress','VOL','音量','muteToggle',hardwareIcon)}
+              ${mobileDial('light','lightPress','LIGHT','灯带','lampToggle',hardwareIcon)}
             </div>
             <p class="mobile-help" data-ui="dialHint"></p>
-            <div class="bt-buttons mobile-buttons">${['previous','next','source','power'].map(key=>hardwareButton(key)).join('')}</div>
+            <div class="bt-buttons mobile-buttons">${frontKeys.map(key=>hardwareButton(key)).join('')}</div>
             <p class="mobile-help" data-power-hint></p>
         </section>
         <details class="mobile-display-settings" data-mobile-settings>
@@ -118,7 +119,7 @@ async function start() {
   }, listenerOptions)
   matchMedia('(orientation: portrait)').addEventListener('change', () => simulator.cancelGesture(), listenerOptions)
   host.addEventListener('contextmenu', event => {
-    if (event.target.closest('[data-touch],[data-knob],[data-act="power"]')) event.preventDefault()
+    if (event.target.closest('[data-touch],[data-knob],[data-hold]')) event.preventDefault()
   })
   window.addEventListener('pagehide', event => {
     if (!event.persisted) {

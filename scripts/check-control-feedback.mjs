@@ -24,6 +24,9 @@ try { browser = await chromium.launch({ headless: true }) }
 catch { browser = await chromium.launch({ channel: 'chrome', headless: true }) }
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' })
 await useInitializedDevice(page)
+// The pixel probes below are calibrated to the lime layout (Air, the default
+// from 1.5, draws the same feedback in its watch layout), so pin lime here.
+await page.addInitScript(() => { if (!localStorage.getItem('bartoo.lcd-theme.v1')) localStorage.setItem('bartoo.lcd-theme.v1', 'lime') })
 page.setDefaultTimeout(4000)
 page.on('pageerror', e => report.runtimeErrors.push(e.message))
 let app, lcd, bothScreens, device, overlay, canvas
@@ -171,7 +174,7 @@ async function verifyMeter(kind) {
     const fill = await meter.locator('[data-meter-fill]').evaluate(el => el.getBBox().width)
     assert(track.h > 0 && track.w > 10 * track.h, 'Meter must have a thin horizontal track')
     const { rangeMin, rangeMax } = behavior.model
-    assert(Math.abs(fill / track.w - (value - rangeMin) / (rangeMax - rangeMin)) < .03, 'Fill and value disagree')
+    assert(Math.abs(fill / track.w - (value - rangeMin) / (rangeMax - rangeMin)) < .03, 'Fill and value disagree '+fill+'/'+track.w+' '+value)
   }
 }
 
@@ -233,6 +236,7 @@ try {
   await check('01 · VOL 顶部横向滑条：喇叭图标与填充，无文字', () => verifyMeter('volume'))
   await check('02 · LIGHT 顶部横向滑条：灯光图标与填充，无文字', () => verifyMeter('light'))
   await check('03 · 静音标志跨页面，转动实体旋钮解除静音', async () => {
+    // 1.5: on USB computer audio a VOL press mutes.
     await dial('volume').click()
     await muteIcon()
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
@@ -244,7 +248,7 @@ try {
     await wheel('volume')
     assert.equal(await device.getAttribute('data-muted'), 'false')
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
-    assert((await caption()).includes('音效'))
+    assert((await caption()).includes('静态灯光'))
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
     await waitForPixels([[151, 6], [153, 8]], colors => colors.every(c => !sameColor(c, danger)), 'Mute X remained painted after restoring volume')
   })
@@ -299,17 +303,16 @@ try {
     assert.equal(await device.getAttribute('data-page'),'themes')
     await swipe('right')
   })
-  await check('06 · 静态八色色块：七彩加纯白，点按即选中并同步机身灯带', async () => {
+  await check('06 · 静态灯光：轻点切换键切到下一种颜色并同步机身灯带', async () => {
     await device.locator('[data-module-key=settings]').click()
-    await swipe('up')
-    assert((await caption()).includes('RGB'))
+    assert((await caption()).includes('静态灯光'))
     assert.equal(await lcd.locator('[data-slider]').count(), 0, 'no sliders left to fight the module swipe')
-    const chips = lcd.locator('[data-swatch]')
-    assert.equal(await chips.count(), 8)
+    assert.equal(await lcd.locator('[data-colour-mark]').count(), 0, 'no position marks: the preview and the key say it')
+    assert.equal(await lcd.locator('[data-key-glyph]').count(), 2, 'a left and a right key, glyph only at rest')
     const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')'
     const colors = []
-    for (const j of [2, 5, 7]) {
-      await lcd.locator('[data-screen-command="part:1:' + j + '"]').click()
+    for (const taps of [2, 3, 2]) {
+      for (let i = 0; i < taps; i++) await row(0).click()
       const picked = await lcd.locator('[data-swatch-state="on"]').getAttribute('data-swatch')
       await app.waitForFunction(expected => {
         const lamp = getComputedStyle(document.querySelector('.bt-strip'), '::before')
@@ -320,8 +323,8 @@ try {
     assert.deepEqual(colors, ['#ffff00', '#0000ff', '#ffffff'])
     report.evidence.colors = colors
   })
-  await check('07 · 长按电源时顶部滑条增长，进入待机后清屏；再长按开机，开机动画与开机音效同步', async () => {
-    const button = device.locator('.bt-buttons [data-act=power]')
+  await check('07 · 长按 VOL 时顶部滑条增长，进入待机后清屏；再长按开机，开机动画与开机音效同步', async () => {
+    const button = device.locator('.bt-dial-line [data-act=volumePress]')
     await button.hover()
     await page.mouse.down()
     try {

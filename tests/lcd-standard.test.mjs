@@ -88,7 +88,7 @@ function* screens(locale) {
   }
   for (const muted of [false, true]) {
     for (let group = 0; group < settingGroups.length; group++) {
-      for (const lightMode of group === 2 ? [0, 1] : [0]) {
+      for (const lightMode of group < 2 ? [0, 1] : [0]) {
         const d = fresh()
         Object.assign(d.state, { module: 'settings', settingsGroup: group, lightMode, muted, displayTimeout: 60, sleepAt: d.state.now + 3600000, btConnected: true })
         yield ['settings/' + group + '/' + lightMode + (muted ? '/muted' : ''), d]
@@ -98,7 +98,7 @@ function* screens(locale) {
 }
 
 function targets(svg) {
-  return [...svg.matchAll(/<g (data-action-row="\d+"|data-screen-command="[^"]+"[^>]*|data-screen-back="1")><rect x="(-?\d+)" y="(-?\d+)" width="(\d+)" height="(\d+)"/g)]
+  return [...svg.matchAll(/<g (data-action-row="\d+"[^>]*|data-screen-command="[^"]+"[^>]*|data-screen-back="1")><rect x="(-?\d+)" y="(-?\d+)" width="(\d+)" height="(\d+)"/g)]
     .map(m => ({ name: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] }))
 }
 

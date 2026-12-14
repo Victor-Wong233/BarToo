@@ -86,7 +86,7 @@ try {
     await touch.press('ArrowUp')
     await touch.press('Enter')
     assert.equal(await root.getAttribute('data-page'), 'clock')
-    await root.locator('[data-gesture=tap]').click()
+    await root.locator('[data-touch=zoom]').press('Enter')
     await row(0).click()
     assert.equal(await row(1).locator('[data-checked]').count(), 1)
     await tap(80, 8)
@@ -98,12 +98,13 @@ try {
     await root.locator('[data-module-key=settings]').click()
     // Settings rows reach the bottom edge; only the title band is blank.
     await tap(80, 14)
-    assert.equal(await pageTitle(), '音效')
-    await root.locator('.bt-labs [data-act=mute]').click()
-    // Groups wrap round: one step down from the first group is the last.
+    assert.equal(await pageTitle(), '静态灯光')
+    // Mute: a VOL press on USB computer audio.
+    await root.locator('.bt-labs [data-act=volumePress]').click()
+    // Screens wrap round: one step down from the first screen is the last.
     await touch.press('ArrowDown')
     assert.equal(await pageTitle(), '系统')
-    // Factory reset asks twice, in the shared popup: message on top, Cancel
+    // Factory reset (the system screen's third tile) asks twice, in the shared popup: message on top, Cancel
     // left, the action right. A tap outside the sheet cancels.
     await row(2).click()
     assert.equal(await pageTitle(), '将清除本机模拟设置')

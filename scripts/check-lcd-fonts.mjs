@@ -115,7 +115,7 @@ export async function checkLcdFonts(browser, url, appearance) {
     }
     // The default face is covered by the full-frame/DPR comparisons. Check
     // the other faces too: their large text used a different drawing path.
-    const nextFace = page.locator('[data-gesture=up]')
+    const nextFace = {click: () => page.locator('[data-touch=zoom]').first().press('ArrowUp')}
     await show(nextFace)
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:02Z'))
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
@@ -135,29 +135,31 @@ export async function checkLcdFonts(browser, url, appearance) {
     await show(module('lyrics'))
     // The current line is the large animated line; the next line is 1× pixel text.
     await sampleLabel(page, '晚风经过窗边', bg, muted)
-    await show(module('settings'))
-    // The sound group is a grid of preset chips; the selected chip is a solid
-    // accent fill with ink text, the others are text on the tile surface.
-    const ink = rgb(palette.ink)
-    const native = await sampleLabel(page, '中', accent, ink)
+    // 1.5: presets live on the EQ key; each press shows the preset name on
+    // the EQ sheet (text on the raised sheet). Frozen time keeps it up.
+    const eq = page.locator('.bt-buttons [data-act=eq]')
+    await show(eq)
+    const latin = await sampleLabel(page, 'A0', raised, text)
+    assert.deepEqual(trimInk(latin), [
+      '...#.....###.', '...#....#...#', '..#.#...#...#', '..#.#...#..##', '.#...#..#.#.#',
+      '.#####..##..#', '.#...#..#...#', '#.....#.#...#', '#.....#..###.'
+    ], '英文字母与数字须匹配 12 px 点阵')
+    await show(eq)
+    const replacement = await sampleLabel(page, '🪩', raised, text)
+    assert.deepEqual(trimInk(replacement), [
+      '###########', '###....####', '##.####.###', '##.####.###', '#######.###', '######.####', '#####.#####',
+      '#####.#####', '###########', '#####.#####', '###########'
+    ], '超出 BMP 的符号使用项目字库的替代字形')
+    await show(eq)
+    const native = await sampleLabel(page, '中', raised, text)
     // Golden masks from the 12 px LCD strike (Fusion Pixel 12 px with Unifont
     // fallback) distinguish the actual Latin, Han and replacement shapes.
     assert.deepEqual(trimInk(native), [
       '.....#.....', '.....#.....', '###########', '#....#....#', '#....#....#', '#....#....#', '###########',
       '.....#.....', '.....#.....', '.....#.....', '.....#.....'
     ], '实际 LCD 的「中」须匹配字库')
-    const latin = await sampleLabel(page, 'A0', surface, text)
-    assert.deepEqual(trimInk(latin), [
-      '...#.....###.', '...#....#...#', '..#.#...#...#', '..#.#...#..##', '.#...#..#.#.#',
-      '.#####..##..#', '.#...#..#...#', '#.....#.#...#', '#.....#..###.'
-    ], '英文字母与数字须匹配 12 px 点阵')
-    const replacement = await sampleLabel(page, '🪩', surface, text)
-    assert.deepEqual(trimInk(replacement), [
-      '###########', '###....####', '##.####.###', '##.####.###', '#######.###', '######.####', '#####.#####',
-      '#####.#####', '###########', '#####.#####', '###########'
-    ], '超出 BMP 的符号使用项目字库的替代字形')
     await mode.selectOption('2')
-    const twice = await sampleLabel(page, '中', accent, ink)
+    const twice = await sampleLabel(page, '中', raised, text)
     assert.deepEqual(twice, native.flatMap(line => Array(2).fill([...line].map(pixel => pixel + pixel).join(''))), '2× 中文每点覆盖同色的 2×2 块')
     await mode.selectOption('1')
     // Knob feedback is an icon and a slider: no number on the LCD.

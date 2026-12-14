@@ -25,34 +25,35 @@ test('首次开机必须选语言，十九种自称连续滚动，越界选择�
     assert.equal(shown(d), 'setupLanguage')
   }
   assert.doesNotMatch(screenMarkup(d.state), /data-screen-back/)
-  for (let start = 0; start < 16; start += 3) {
-    assert.deepEqual(rows(d), [start, start + 1, start + 2])
+  // No title on first run: four 32 px rows fill the screen.
+  for (let start = 0; start < 15; start += 4) {
+    assert.deepEqual(rows(d), [start, start + 1, start + 2, start + 3])
     d.dispatch('command', 'next')
   }
-  assert.deepEqual(rows(d), [16, 17, 18])
-  assert.match(screenLabel(d.state), /19\/19$/)
+  assert.deepEqual(rows(d), [15, 16, 17, 18])
+  assert.match(screenLabel(d.state), /17\/19$/)
   assert.match(screenMarkup(d.state), /<desc>Polski<\/desc>/)
   d.dispatch('command', 'next')
-  assert.deepEqual(rows(d), [16, 17, 18])
+  assert.deepEqual(rows(d), [15, 16, 17, 18])
   enter(d, 19)
   assert.equal(shown(d), 'setupLanguage')
   assert.equal(d.getProfile().setupComplete, false)
   d.dispatch('command', 'previous')
-  assert.deepEqual(rows(d), [15, 16, 17])
+  assert.deepEqual(rows(d), [14, 15, 16, 17])
   // Finger scroll: rows cut by an edge stay drawn but lose their targets.
   d.dispatch('scroll', 40)
   assert.equal(d.state.stack.at(-1).scroll, 40)
-  assert.deepEqual(rows(d), [2, 3])
+  assert.deepEqual(rows(d), [2, 3, 4])
   assert.match(screenMarkup(d.state), /data-row-partial="1"/)
-  assert.match(screenMarkup(d.state), /data-scrollbar="40\/542"/)
+  assert.match(screenMarkup(d.state), /data-scrollbar="40\/480"/)
   d.dispatch('scroll', 9999)
-  assert.equal(d.state.stack.at(-1).scroll, 542)
+  assert.equal(d.state.stack.at(-1).scroll, 480)
   d.dispatch('scroll', -50)
   assert.equal(d.state.stack.at(-1).scroll, 0)
-  assert.equal(menu(d.state).cursor, 15)
+  assert.equal(menu(d.state).cursor, 14)
   d.dispatch('gesture', 'down')
-  assert.equal(d.state.stack.at(-1).scroll, 406)
-  assert.deepEqual(rows(d), [12, 13, 14])
+  assert.equal(d.state.stack.at(-1).scroll, 320)
+  assert.deepEqual(rows(d), [10, 11, 12, 13])
   enter(d, 18)
   assert.equal(shown(d), 'clock')
   assert.deepEqual(d.getProfile(), { setupComplete: true, locale: 'pl', faceId: 'digital' })
@@ -81,7 +82,7 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   assert.equal(shown(resumed), 'clock')
   resumed.dispatch('module', 'settings')
   for (let i = 0; i < 2; i++) resumed.dispatch('gesture', 'up')
-  // Factory reset asks twice, both times in the shared confirmation popup.
+  // Factory reset (a tile on the system screen since 1.5) asks twice, both times in the shared confirmation popup.
   enter(resumed, 2)
   assert.equal(shown(resumed), 'confirm')
   assert.equal(resumed.state.stack.at(-1).key, 'reset')
@@ -124,7 +125,7 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
     for (const [i, x] of [[0, 8], [1, 44], [2, 80], [3, 116]]) {
       assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="6" width="36" height="44"'))
     }
-    for (const kind of ['album', 'nowPlaying', 'repeat', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '"'))
+    for (const kind of ['album', 'nowPlaying', 'repeat', 'settings']) assert.match(bar, new RegExp('data-icon="' + kind + '(_s)?"'))
     assert.equal(bar.includes('data-sketch-guides'), sketch)
   }
   d.dispatch('gesture', 'back')
@@ -240,7 +241,7 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.progress, 4)
   d.dispatch('externalPlayback', false)
   d.dispatch('module', 'settings')
-  assert.deepEqual(menu(d.state).rows, ['音效 · Original'])
+  assert.deepEqual(menu(d.state).rows, ['颜色 · 红'])
   assert.equal(d.state.muted, true)
   assert.equal(d.state.playing, false)
   d.dispatch('scenario', 'bluetooth')
@@ -354,63 +355,83 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(shown(d), 'settings')
 })
 
-test('设置三组上下循环轮播、每组一屏操作；音效五项、RGB 静态八色与动态灯效同一网格、系统列表', () => {
+test('设置三屏上下循环：静态灯光左右键与色块、轮播点和颜色名、动态灯效图标与轮播点、无标题系统页三块入口', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'settings')
   const titles = []
   for (let i = 0; i < 4; i++) { titles.push(menu(d.state).title); d.dispatch('gesture', 'up') }
-  // Groups wrap round both ways, like the modules left and right.
-  assert.deepEqual(titles, ['音效', 'RGB 灯光', '系统', '音效'])
-  assert.equal(menu(d.state).title, 'RGB 灯光')
+  // Screens wrap round both ways, like the modules left and right.
+  assert.deepEqual(titles, ['静态灯光', '动态灯效', '系统', '静态灯光'])
   d.dispatch('gesture', 'down'); d.dispatch('gesture', 'down')
   assert.equal(menu(d.state).title, '系统')
-  d.dispatch('gesture', 'up'); d.dispatch('gesture', 'up')
-  assert.equal(menu(d.state).title, 'RGB 灯光')
-  // Left and right still move between modules, never between groups.
+  d.dispatch('gesture', 'up')
+  assert.equal(menu(d.state).title, '静态灯光')
+  // Left and right still move between modules, never between screens.
   d.dispatch('gesture', 'right')
   assert.equal(d.state.module, 'lyrics')
-  assert.equal(d.state.overlay.kind, 'module')
   d.dispatch('gesture', 'left')
-  assert.equal(menu(d.state).title, 'RGB 灯光')
-  // Static: eight colour chips in the effects grid, the seven rainbow colours then white; no sliders.
-  assert.deepEqual(menu(d.state).controls.map(c => c.kind), ['segment', 'swatches', 'effects'])
-  const chips = [...screenMarkup(d.state).matchAll(/data-swatch="([^"]+)"/g)].map(m => m[1])
-  assert.deepEqual(chips, ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#8000ff', '#ffffff'])
-  assert.doesNotMatch(screenMarkup(d.state), /data-slider=/)
-  assert.match(screenMarkup(d.state), /data-swatch="#ff0000"[^>]*data-swatch-state="on"/)
-  d.dispatch('lamp')
-  d.dispatch('command', 'part:1:7')
+  assert.equal(menu(d.state).title, '静态灯光')
+  // Static light: the block between a left and a right key, the eight
+  // colours as chips under them; no selected mark, no names.
+  let svg = screenMarkup(d.state)
+  assert.match(svg, /data-colour-block="1"/)
+  assert.match(svg, /data-screen-command="part:0:0"[^>]*data-press="key"/)
+  assert.match(svg, /data-action-row="0"[^>]*data-press="key"/)
+  assert.match(svg, /data-key-glyph="left"/)
+  assert.match(svg, /data-key-glyph="right"/)
+  // Under them the same dim dots and name as Light effects.
+  assert.match(svg, /data-position-dots="1\/8"/)
+  assert.match(svg, /data-colour-name="1"/)
+  assert.doesNotMatch(svg, /data-chip=|data-colour-mark=|data-speaker-sketch=/)
+  // The right key steps forward, red to white then round; the left key back.
+  for (let i = 1; i < 8; i++) enter(d, 0)
   assert.deepEqual([d.state.lightColor, d.state.lightOn, d.state.lightMode], [7, true, 0])
-  assert.match(screenMarkup(d.state), /data-swatch="#ffffff"[^>]*data-swatch-state="on"/)
-  assert.equal(shown(d), 'settings')
-  d.dispatch('command', 'part:0:1')
-  assert.equal(d.state.lightMode, 1)
-  d.dispatch('command', 'part:2:3')
-  assert.equal(d.state.lightMode, 4)
-  assert.doesNotMatch(screenMarkup(d.state), /data-slider=/)
-  assert.match(screenMarkup(d.state), /data-icon="rainbow"[^>]*data-effect="on"/)
+  assert.match(screenMarkup(d.state), /data-swatch="#ffffff"/)
+  enter(d, 0)
+  assert.equal(d.state.lightColor, 0)
   d.dispatch('command', 'part:0:0')
-  assert.equal(d.state.lightMode, 0)
-  assert.doesNotMatch(screenMarkup(d.state), /data-effect="on"/)
-  d.dispatch('command', 'part:0:1')
-  assert.equal(d.state.lightMode, 4, 'dynamic mode remembers the last preset effect')
-  // Sound: five preset chips on one screen.
-  d.dispatch('gesture', 'down')
-  d.dispatch('command', 'part:0:4')
-  assert.equal(d.state.preset, 4)
-  assert.equal((screenMarkup(d.state).match(/data-preset="/g) ?? []).length, 5)
-  // System: a plain list without icons.
-  d.dispatch('gesture', 'up'); d.dispatch('gesture', 'up')
-  assert.deepEqual(menu(d.state).controls.map(c => c.label), ['语言', '设备信息', '恢复出厂'])
-  assert.ok(menu(d.state).controls.every(c => !c.icon))
-  enter(d, 1)
-  assert.equal(shown(d), 'about')
-  assert.deepEqual(menu(d.state).rows, ['可用空间', '固件版本'])
-  assert.match(menu(d.state).controls[0].value, /^\d+ \/ 128 MB$/)
-  assert.match(menu(d.state).controls[1].value, /^\d{6}$/)
-  d.dispatch('gesture', 'back')
+  assert.equal(d.state.lightColor, 7)
+  d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0')
+  assert.equal(d.state.lightColor, 2)
+  // From a dynamic effect the first key press goes back to the colour shown.
+  d.state.lightMode = 4
+  enter(d, 0)
+  assert.deepEqual([d.state.lightColor, d.state.lightMode], [2, 0])
+  // Light effects: the effect's large icon, position dots and its name.
+  d.dispatch('gesture', 'up')
+  svg = screenMarkup(d.state)
+  assert.match(svg, /data-effect-state="off"/)
+  assert.match(svg, /data-effect-icon="breathe"/)
+  assert.match(svg, /data-effect-dots="1\/8"/)
+  assert.match(svg, /data-effect-name="1"/)
+  const effect = d.state.lightEffect
+  enter(d, 0)
+  assert.deepEqual([d.state.lightMode, d.state.lightEffect], [effect, effect])
+  assert.match(screenMarkup(d.state), /data-effect-state="on"/)
+  enter(d, 0)
+  assert.equal(d.state.lightMode, effect % 8 + 1)
+  for (let i = 0; i < 7; i++) enter(d, 0)
+  assert.equal(d.state.lightMode, effect)
+  d.dispatch('command', 'part:0:0')
+  assert.equal(d.state.lightMode, (effect + 6) % 8 + 1)
+  // System: no title; language, device info and factory reset tiles.
+  d.dispatch('gesture', 'up')
+  svg = screenMarkup(d.state)
+  assert.doesNotMatch(svg, /data-settings-title=/)
+  assert.match(svg, /data-language-current="1"/)
+  for (const tile of ['globe', 'info', 'trash']) assert.match(svg, new RegExp('data-system-tile="' + tile + '"'))
+  // Language opens the list page with a title and back.
   enter(d, 0)
   assert.equal(shown(d), 'language')
+  d.dispatch('gesture', 'back')
+  assert.equal(shown(d), 'settings')
+  // Device info opens its page.
+  enter(d, 1)
+  assert.equal(shown(d), 'about')
+  d.dispatch('gesture', 'back')
+  // Reset: the shared confirmation.
+  enter(d, 2)
+  assert.equal(shown(d), 'confirm')
 })
 
 test('十九种语言的子页居中标题逐段完整显示，照片弹窗只用图标', () => {
@@ -610,20 +631,18 @@ test('待机时长按电源开机：先播 8 秒开机动画（硬件冷启动�
   assert.match(screenMarkup(d.state), /data-boot-frame="100"/)
   d.dispatch('gesture', 'tap')
   assert.equal(d.state.stack.length, 0)
-  d.dispatch('powerShort')
-  assert.equal(d.state.standby, false)
+  d.dispatch('eq')
+  assert.equal(d.state.preset, 0)
   d.dispatch('tick', 7999)
   assert.match(screenMarkup(d.state), /data-boot-frame="249"/)
   d.dispatch('tick', 8000)
   assert.doesNotMatch(screenMarkup(d.state), /data-boot-frame/)
   assert.equal(d.state.module, 'clock')
-  // A short press turns the screen off and on, playing on; in standby it does nothing.
+  // 1.5: no short-press screen off; in standby the knob press does nothing.
   d.dispatch('powerShort')
-  assert.deepEqual([d.state.screenOff, d.state.standby], [true, false])
-  d.dispatch('powerShort')
-  assert.equal(d.state.screenOff, false)
+  assert.deepEqual([d.state.screenOff, d.state.standby], [false, false])
   d.dispatch('powerHold')
-  d.dispatch('powerShort')
+  d.dispatch('volumePress')
   assert.deepEqual([d.state.standby, d.state.screenOff], [true, false])
   d.dispatch('powerHold')
   assert.match(screenMarkup(d.state), /data-boot-frame="0"/)

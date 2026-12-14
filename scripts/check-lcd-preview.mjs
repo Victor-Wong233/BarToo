@@ -294,7 +294,7 @@ async function checkDisplay(browser, reference) {
       assert(scrollable, '对照页拉开原图后，高倍率画面应能在预览区内滚动')
     }
     // System group: the language row opens a sub page; its header back key returns.
-    for (let i = 0; i < 2; i++) await within('[data-gesture=up]').click()
+    for (let i = 0; i < 2; i++) await within('[data-touch=zoom]').press('ArrowUp')
     const system = await caption.textContent()
     await row(0).click()
     assert.match(await caption.textContent(), /语言/)
