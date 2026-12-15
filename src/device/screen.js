@@ -989,7 +989,11 @@ export function wrapWords(text,width,size,locale) {
   if(line.trim())lines.push(line.trimEnd());
   return lines;
 }
-export const appPromptBox={textX:7,textW:80,qrX:93,qrY:28,module:2,skip:{x:52,y:96,w:56,h:28}};
+// Layout (Victor, 2026-12-15): the QR code is centred on the screen's
+// horizontal midline (y 64), the words beside it centred on the same line
+// and the pair centred across the screen; the title and the skip key sit at
+// mirror heights about that midline.
+export const appPromptBox={textW:80,gap:8,module:2,quiet:3,skip:{w:48,h:20}};
 export function appPromptLayout(s) {
   const title=say(s,appPromptTitle), body=say(s,appPromptBody), {textW}=appPromptBox;
   const titleSize=textWidth(title)<=146?undefined:'small';
@@ -997,19 +1001,26 @@ export function appPromptLayout(s) {
   if(lines.length>5 || lines.some(l=>textWidth(l)>textW+6)){size='small';lines=wrapWords(body,textW,'small',s.locale);}
   return {title,titleSize,size,lines,pitch:size?12:14};
 }
+export function appPromptGeometry(s) {
+  const o=appPromptLayout(s), {gap,module:k,quiet,skip}=appPromptBox, side=appQr.length*k, box=side+2*quiet;
+  const tw=Math.max(...o.lines.map(t=>textWidth(t,o.size))), left=Math.round(80-(tw+gap+box)/2);
+  const boxX=left+tw+gap, boxY=64-box/2, [top,bottom]=textInk(o.title,17,o.titleSize), titleMid=(top+bottom)/2, skipMid=128-titleMid;
+  return {...o,textX:left,boxX,boxY,box,qrX:boxX+quiet,qrY:boxY+quiet,titleMid,skipMid,
+    skip:{x:80-skip.w/2,y:Math.round(skipMid-skip.h/2),w:skip.w,h:skip.h}};
+}
 function AppPrompt({s,m}) {
-  const {title,titleSize,size,lines,pitch}=appPromptLayout(s), {textX,qrX,qrY,module:k,skip}=appPromptBox;
-  const n=appQr.length, side=n*k, mid=qrY+side/2, first=Math.round(mid-((lines.length-1)*pitch)/2+4);
+  const g=appPromptGeometry(s), {title,titleSize,size,lines,pitch,textX,qrX,qrY,boxX,boxY,box,skip}=g, k=appPromptBox.module;
+  const first=Math.round(64-((lines.length-1)*pitch)/2+4);
   const runs=[];
   appQr.forEach((row,y)=>{for(const r of row.matchAll(/#+/g))runs.push(html`<rect x=${qrX+r.index*k} y=${qrY+y*k} width=${r[0].length*k} height=${k} fill="#000"/>`);});
-  const at=centreIcon('next',skip.x+skip.w/2,skip.y+skip.h/2), r=watchUI(s)?14:metrics.radius;
+  const at=centreIcon('skip',80,g.skipMid), r=skip.h/2;
   return html`<${Backdrop}/><g data-app-prompt="1"><desc>${title+' · '+say(s,appPromptBody)}</desc>
     <${Text} x=${80} y=${17} value=${title} anchor="middle" size=${titleSize} maxWidth=${146} data-app-title="1"/>
     ${lines.map((t,i)=>html`<${Text} x=${textX} y=${first+i*pitch} value=${t} size=${size} fill=${tone.muted} data-app-line=${i}/>`)}
-    <g data-app-qr=${appDownloadUrl}><rect x=${qrX-4} y=${qrY-4} width=${side+8} height=${side+8} rx="2" fill="#fff"/>${runs}</g>
-    <${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(r),'data-app-skip':'1'}} x=${skip.x} y=${skip.y-2} w=${skip.w} h=${skip.h+4}>
+    <g data-app-qr=${appDownloadUrl}><rect x=${boxX} y=${boxY} width=${box} height=${box} rx="2" fill="#fff"/>${runs}</g>
+    <${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(r),'data-app-skip':'1'}} x=${skip.x-4} y=${skip.y-6} w=${skip.w+8} h=${Math.min(128-(skip.y-6),skip.h+12)}>
       <${Rect} x=${skip.x} y=${skip.y} w=${skip.w} h=${skip.h} fill=${tone.raised} r=${r}/><desc>${say(s,'跳过')}</desc>
-      <${Icon} kind="next" x=${at.x} y=${at.y} level="w" data-key-glyph="next"/></${Hit}></g>`;
+      <${Icon} kind="skip" x=${at.x} y=${at.y} level="w" data-key-glyph="skip"/></${Hit}></g>`;
 }
 // Device info: nothing to tap, so a picture instead of rows. Free space as a
 // ring with the number in it, the firmware version under it (on two lines
