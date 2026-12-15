@@ -73,13 +73,14 @@ test('首启 App 页：十九种语言的标题与说明都放得下，二维码
     assert.ok(textWidth(o.title, o.titleSize) <= 146, id + ' title')
     assert.ok(o.lines.length <= 5, id + ' lines ' + o.lines.length)
     for (const line of o.lines) assert.ok(textWidth(line, o.size) <= appPromptBox.textW + 6, id + ' ' + line)
-    // QR centred on the midline, the pair centred across, title and skip mirrored.
+    // QR centred on the midline, the pair centred across.
     const g = appPromptGeometry(d.state), tw = Math.max(...g.lines.map(t => textWidth(t, g.size)))
     assert.equal(g.boxY + g.box / 2, 64, id + ' qr')
     assert.ok(Math.abs((g.textX + g.boxX + g.box) / 2 - 80) <= 1, id + ' centred ' + tw)
     assert.ok(g.boxX + g.box <= 157 && g.textX >= 3, id + ' inside')
-    assert.ok(Math.abs(g.titleMid + g.skipMid - 128) < 0.01, id + ' mirror')
-    assert.ok(g.skip.y + g.skip.h <= 127, id + ' skip edge')
+    // The skip key has the same gap to the QR code above and the screen edge below.
+    assert.equal(g.skip.y - (g.boxY + g.box), 128 - (g.skip.y + g.skip.h), id + ' skip gaps')
+    assert.ok(Number.isInteger(g.skip.y), id + ' skip on pixels')
   }
   setTextLocale('zh-Hans')
   assert.equal(appQr.length, 29)

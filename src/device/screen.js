@@ -991,8 +991,9 @@ export function wrapWords(text,width,size,locale) {
 }
 // Layout (Victor, 2026-12-15): the QR code is centred on the screen's
 // horizontal midline (y 64), the words beside it centred on the same line
-// and the pair centred across the screen; the title and the skip key sit at
-// mirror heights about that midline.
+// and the pair centred across the screen; the title sits at the top.
+// The skip key sits in the space under the QR code with equal gaps above
+// and below it (Victor, 2026-12-15).
 export const appPromptBox={textW:80,gap:8,module:2,quiet:3,skip:{w:48,h:20}};
 export function appPromptLayout(s) {
   const title=say(s,appPromptTitle), body=say(s,appPromptBody), {textW}=appPromptBox;
@@ -1004,9 +1005,9 @@ export function appPromptLayout(s) {
 export function appPromptGeometry(s) {
   const o=appPromptLayout(s), {gap,module:k,quiet,skip}=appPromptBox, side=appQr.length*k, box=side+2*quiet;
   const tw=Math.max(...o.lines.map(t=>textWidth(t,o.size))), left=Math.round(80-(tw+gap+box)/2);
-  const boxX=left+tw+gap, boxY=64-box/2, [top,bottom]=textInk(o.title,17,o.titleSize), titleMid=(top+bottom)/2, skipMid=128-titleMid;
-  return {...o,textX:left,boxX,boxY,box,qrX:boxX+quiet,qrY:boxY+quiet,titleMid,skipMid,
-    skip:{x:80-skip.w/2,y:Math.round(skipMid-skip.h/2),w:skip.w,h:skip.h}};
+  const boxX=left+tw+gap, boxY=64-box/2, below=128-(boxY+box), space=(below-skip.h)/2, skipY=boxY+box+space;
+  return {...o,textX:left,boxX,boxY,box,qrX:boxX+quiet,qrY:boxY+quiet,skipMid:skipY+skip.h/2,space,
+    skip:{x:80-skip.w/2,y:skipY,w:skip.w,h:skip.h}};
 }
 function AppPrompt({s,m}) {
   const g=appPromptGeometry(s), {title,titleSize,size,lines,pitch,textX,qrX,qrY,boxX,boxY,box,skip}=g, k=appPromptBox.module;
