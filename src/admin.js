@@ -12,6 +12,7 @@ import { mountQuality } from './admin-quality.js'
 import { lcdPreview } from './admin-preview.js'
 import { hardwareIcon } from './device/index.js'
 import { pixelText, textWidth } from './device/lcd-text.js'
+import { air, lcdThemes, metrics, airSpace } from './device/lcd-theme.js'
 import { modules } from './device/model.js'
 
 setupAdminLanguage()
@@ -110,6 +111,38 @@ function catalog(spec) {
   return searchable(t('搜索分类、关键词或功能 ID'),adminCatalog.map(r=>({title:r.title,desc:r.summary,href:'#rule/'+r.id,
     search:[r.id,r.title,r.summary,...r.aliases,...r.featureIds,...r.featureIds.map(id=>featuresOf(spec).find(f=>f.id===id)?.title)].join(' '),tag:r.group})))
 }
+// Read from the same variables the simulator uses. LCD pixels, CSS pixels
+// and the physical ruler must never be substituted for one another.
+function visualScale() {
+  const style=getComputedStyle(document.documentElement)
+  const token=key=>style.getPropertyValue('--'+key).trim()
+  function row(title,values) {
+    return el('section',{},el('h3',{},t(title)),el('div',{class:'adm-chips'},values.map(([key,value])=>{
+      const patch=el('i',{'aria-hidden':true})
+      patch.style.backgroundColor=value
+      return el('div',{},patch,el('span',{},key),el('code',{},value.toUpperCase()))
+    })))
+  }
+  const space=el('div',{class:'adm-scale'},[1,2,3,4,5,6].map(i=>{
+    const size=token('space-'+i), bar=el('i',{'aria-hidden':true})
+    bar.style.width=size
+    return el('span',{},bar,size)
+  }))
+  return panel(t('视觉规范'),
+    el('div',{class:'adm-visual'},
+      row('模拟器界面',['page','panel','raised','line','ink','muted','accent','mint','danger'].map(k=>[k,token(k)])),
+      row('设备屏幕 · 留白',Object.entries({...air,...Object.fromEntries(['text','muted','selection','accent'].map(k=>[k,lcdThemes.air[k]]))})),
+      el('section',{},el('h3',{},t('界面间距')),space),
+      el('section',{},el('h3',{},t('字体与文字')),el('div',{class:'adm-type'},['xs','sm','base','title'].map(k=>{
+        const sample=el('span',{},'Aa 08 · '+token('text-'+k))
+        sample.style.fontSize=token('text-'+k)
+        return sample
+      }))),
+      el('section',{},el('h3',{},t('屏幕组件尺寸')),el('div',{class:'adm-scale'},[
+        [t('触控目标'),metrics.minTarget],[t('顶栏高度'),metrics.panelHeader],[t('行内边距'),metrics.textInset],[t('圆角半径'),airSpace.r]
+      ].map(([label,n])=>el('span',{},label,el('code',{},n+' px')))))
+    ))
+}
 function sampler(spec) {
   const input=el('input',{value:t('BarToo  音量 32'),maxLength:120,'aria-label':t('字模样本内容')})
   const output=el('div',{class:'adm-sample'}), metrics=el('output')
@@ -185,6 +218,7 @@ function render() {
     content=ruleView(spec,rule,afterSave,canonical.standardTexts?.[rule.id] ?? '')
     if (key==='typography') content.splice(1,0,sampler(spec))
     if (key==='color') content.splice(2,0,screenPanel(spec))
+    if (['color','layout','components'].includes(key)) content.splice(1,0,visualScale())
     if (key==='icons') content.splice(1,0,iconGallery())
   } else if (area==='feature' && f) {
     title=f.title;sub=f.id+'　/　'+statuses[f.status];content=featureView(spec,f,afterSave,featuresOf(canonical).find(item=>item.id===f.id))
@@ -192,7 +226,7 @@ function render() {
   else if (area==='features') content=[featureRegistration(spec,afterRegistration),searchable(t('搜索功能、规则或来源'),all.map(f=>({title:f.title,desc:f.description,href:'#feature/'+f.id,
     search:[f.id,f.title,f.description,statuses[f.status],...f.sourceIds].join(' '),tag:statuses[f.status]})))]
   else if (area==='sources') content=[link(t('打开参考图对照页 ↗'),'../reference/','adm-inline-link'),sourceRegistration(afterRegistration),...sourcesView(spec,afterSave,canonical.sources)]
-  else if (area==='foundations') content=[cards(['typography','color','motion']),sampler(spec),parameters(spec,['appearance'],afterSave),screenPanel(spec)]
+  else if (area==='foundations') content=[cards(['typography','color','layout','motion']),visualScale(),sampler(spec),parameters(spec,['appearance'],afterSave),screenPanel(spec)]
   else if (area==='components') content=[cards(['components','states','input-focus']),el('div',{class:'adm-split'},screenPanel(spec,'settings'),
     panel(t('组件对应功能'),featureLinks(spec,lookup('components').featureIds),note(t('在预览中轻点打开选项，使用上滑、长按与返回检查各层列表。'))))]
   else if (area==='feedback') content=[cards(['feedback','input-focus','motion']),el('div',{class:'adm-split'},screenPanel(spec),

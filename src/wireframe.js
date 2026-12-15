@@ -8,7 +8,7 @@ import { flatten, operationRoot } from './workbench.js'
 
 const prefix = 'bartoo.wireframe.v1.'
 const notePrefix = prefix + 'note.'
-const temporary = new Set(['rules','now','lastTouch','photoAt','pixelAt','lyricAt','overlay','pendingTrack','powerStarted','event'])
+const temporary = new Set(['rules','now','lastTouch','photoAt','pixelAt','pixelLists','pixelSpectrum','lyricAt','overlay','pendingTrack','powerStarted','event'])
 const moduleFeature = key => 'module.' + (key === 'photo' ? 'photos' : key)
 const regionNames = () => ({screen:dt("整屏", "Entire screen"),header:dt("顶栏", "Header"),content:dt("内容区", "Content"),back:dt("返回", "Back"),feedback:dt("屏幕反馈", "Screen feedback"),muted:dt("常驻静音标识", "Persistent mute marker"),power:dt("待机进度", "Standby progress"),settings:dt("设置入口", "Settings entry"),next:dt("下一页", "Next page"),previous:dt("上一页", "Previous page")})
 const regionName = id => regionNames()[id] || id
@@ -76,6 +76,12 @@ function loadProgress(storage, spec) {
     !state.stack.every(layer => typeof layer?.page === 'string' && Number.isInteger(layer.cursor) && layer.cursor >= 0) ||
     typeof state.setupComplete !== 'boolean' || typeof state.locale !== 'string') return
   const base = new DeviceModel(Date.now(), spec).state
+  // Two-source snapshots predate the five playlists. Preserve unrelated settings.
+  if(state.work?.length===2 && [0,1].includes(state.category)){
+    state.category=0
+    state.work=base.work.slice()
+    state.singleWork=false
+  }
   function matches(value, initial) {
     if (initial === null) return value === null || Number.isFinite(value)
     if (Array.isArray(initial)) return Array.isArray(value) && (!initial.length || value.every(item => matches(item, initial[0])))
@@ -89,7 +95,7 @@ function loadProgress(storage, spec) {
   if (!localeList(view).some(l=>l.id===view.locale) || installedFaces(view)[view.clockFace]?.id!==view.faceId ||
       !moduleKeys(view).includes(view.module) || !index(view.album,albums.length) || !index(view.browseAlbum,albums.length) ||
       !(index(view.photoIndex,albumList(view).length) || view.photoIndex===0 && !albumList(view).length) || !index(view.category,works.length) ||
-      view.work.length!==works.length || !view.work.every((val,i)=>index(val,works[i].length)) || !index(view.pixelDuration,pixelDurations.length)) return
+      view.work.length!==works.length || !view.work.every((val,i)=>index(val,Math.max(1,works[i].length))) || !index(view.pixelDuration,pixelDurations.length)) return
   // Use the model's row sets to validate preferences and every saved breadcrumb.
   // Some submenus read the owning timer or parent page while calculating their rows.
   function rowsAt(stack) { return menu({...view,stack})?.rows ?? [] }

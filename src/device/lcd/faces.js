@@ -1,8 +1,8 @@
-// Watch faces. Large numerals are a 5 × 7 dot matrix: crisp lit dots over a
-// faint unlit grid, like an LED panel; the colon blinks with the seconds.
+// The default face uses a 7 × 12 LED matrix, the smaller layouts use 5 × 7.
+// The colon blinks with the seconds.
 import { html } from './html.js'
 import { Rect, Line, Text, textWidth } from './ui.js'
-import { tone, moduleHue, metrics } from '../lcd-theme.js'
+import { tone, moduleHue, metrics, lcdThemes, palette } from '../lcd-theme.js'
 import { clockText, clockPeriod, dateText, faceList, temperatureText } from '../model.js'
 
 const font = {
@@ -64,18 +64,65 @@ function faceParts(s) {
   }
 }
 
-// Captions around the numerals are secondary: muted, and in the 10 px strike
-// wherever it covers them (digits, Latin weekdays), so the time has air.
+// The horizontal face has its own 7 × 12 LED strike. Columns below are 0–9.
+// Each 3 px lamp sits on a 4 px pitch. Compile both paths once per digit.
+const digitalRows = [
+  '0111110 0001100 0111110 1111110 0000110 1111111 0111110 1111111 0111110 0111110',
+  '1111111 0011100 1111111 1111111 0001110 1111111 1111110 1111111 1111111 1111111',
+  '1100011 0111100 1100011 0000011 0001110 1100000 1100000 0000011 1100011 1100011',
+  '1100011 0101100 0000011 0000011 0011110 1100000 1100000 0000011 1100011 1100011',
+  '1100011 0001100 0000011 0000011 0110110 1100000 1100000 0000110 1100011 1100011',
+  '1100011 0001100 0000111 0011110 0110110 1111110 1111110 0000110 0111110 1111111',
+  '1100011 0001100 0001110 0011110 1100110 1111111 1111111 0001100 0111110 0111111',
+  '1100011 0001100 0011100 0000011 1111111 0000011 1100011 0001100 1100011 0000011',
+  '1100011 0001100 0111000 0000011 1111111 0000011 1100011 0011000 1100011 0000011',
+  '1100011 0001100 1110000 0000011 0000110 1100011 1100011 0011000 1100011 0000011',
+  '1111111 0111110 1111111 1111111 0000110 1111111 1111111 0011000 1111111 0111111',
+  '0111110 0111110 1111111 1111110 0000110 0111110 0111110 0011000 0111110 0111110'
+].map(row => row.split(' '))
+
+const digitalDigits = Array.from({length: 10}, (_, n) => {
+  let lit = '', unlit = ''
+  digitalRows.forEach((row, y) => {
+    for (let x = 0; x < 7; x++) {
+      const lamp = dot(x * 4, y * 4, 3)
+      if (row[n][x] === '1') lit += lamp
+      else unlit += lamp
+    }
+  })
+  return {lit, unlit}
+})
+
+// Twelve groups of five seconds span the same 142 px as the time.
+const secondTicks = Array.from({length: 60}, (_, i) => {
+  const x = 9 + i * 2 + Math.floor(i / 5) * 2
+  return 'M' + x + (i % 5 ? ' -1h1v2h-1z' : ' -2h1v5h-1z')
+})
+
 function digital(s, p) {
-  const width = dotWidth(p.time, 5), x = Math.round((160 - width) / 2)
-  const limit = (s.muted ? 118 : 150) - x
-  // The weekday sits above the numerals; the full date, in the chosen format, below.
+  const positions = [9, 42, 91, 124]
+  const colon = 77
+  const hour = lcdThemes[s.lcdTheme]?.watch ? palette.text : tone.text
+  const elapsed = p.d.getSeconds() + 1
   return html`
-    <${Text} x=${x} y=${30} value=${p.week} fill=${tone.muted} maxWidth=${limit} size="small"/>
-    <${DotDigits} x=${x} y=${44} text=${p.time} pitch=${5} colon=${p.blink}/>
-    <${Rect} x=${x} y=${90} w=${width} h=${1} fill=${tone.line}/>
-    <${Text} x=${x} y=${110} value=${p.date} maxWidth=${p.period ? 104 - x : 150 - x} size="small"/>
-    ${p.period ? html`<${Text} x=${x + width} y=${110} value=${p.period} fill=${tone.muted} anchor="end" maxWidth=${44} size="small"/>` : null}`
+    <${Text} x=${9} y=${27} value=${p.date}/>
+    <${Text} x=${p.period ? 17 + textWidth(p.date) : 151} y=${27} value=${p.week} anchor=${p.period ? 'start' : 'end'} fill=${tone.muted}/>
+    ${p.period ? html`<${Text} x=${151} y=${27} value=${p.period} fill=${tone.accent} anchor="end"/>` : null}
+    <g data-dot-digits=${p.time} transform="translate(0 44)">
+      <desc>${p.time}</desc>
+      ${positions.map((x, i) => {
+        const digit = digitalDigits[p.time[i < 2 ? i : i + 1]]
+        return html`<g transform=${'translate(' + x + ' 0)'}>
+          <path d=${digit.unlit} fill=${tone.dim}/>
+          <path d=${digit.lit} fill=${i < 2 ? hour : tone.accent}/>
+        </g>`
+      })}
+      <path d=${dot(colon, 10, 6) + dot(colon, 31, 6)} fill=${p.blink ? hour : tone.track}/>
+    </g>
+    <g data-second-ticks=${elapsed} transform="translate(0 109)">
+      <path d=${secondTicks.slice(0, elapsed).join('')} fill=${tone.accent}/>
+      <path d=${secondTicks.slice(elapsed).join('')} fill=${tone.track}/>
+    </g>`
 }
 
 function stacked(s, p) {
@@ -160,11 +207,26 @@ export function Clock({s}) {
   return (drawers[face] ?? digital)(s, faceParts(s))
 }
 
+// A 1 px strike keeps the sample time legible in the 34 × 28 preview.
+const digitalSample = [...'10:08'].map((digit, i) => {
+  let path = ''
+  font[digit].forEach((row, y) => {
+    for (let x = 0; x < row.length; x++)
+      if (row[x] === '1') path += dot([4, 10, 17, 19, 25][i] + x, 10 + y, 1)
+  })
+  return path
+})
+
 /** 34 × 28 preview used in the face list. */
 export function FaceThumb({id, x, y}) {
   const bar = (a, b, w, h, c = tone.accent) => html`<${Rect} x=${x + a} y=${y + b} w=${w} h=${h} fill=${c} r=${1}/>`
   let ink = null
-  if (id === 'digital') ink = html`${bar(5, 9, 5, 10)}${bar(11, 9, 5, 10)}${bar(17, 11, 1, 2, tone.muted)}${bar(17, 16, 1, 2, tone.muted)}${bar(19, 9, 5, 10)}${bar(25, 9, 5, 10)}`
+  if (id === 'digital') ink = html`
+    ${bar(4, 5, 9, 1, tone.muted)}${bar(26, 5, 4, 1, tone.muted)}
+    <g transform=${'translate(' + x + ' ' + y + ')'}>
+      ${digitalSample.map((d, i) => html`<path d=${d} fill=${i < 3 ? palette.text : tone.accent}/>`)}
+    </g>
+    ${bar(4, 22, 16, 1)}${bar(21, 22, 9, 1, tone.track)}`
   if (id === 'stacked') ink = html`${bar(5, 5, 10, 7)}${bar(19, 16, 10, 7, tone.text)}${bar(16, 4, 1, 20, tone.track)}`
   if (id === 'analog') ink = html`<circle cx=${x + 17} cy=${y + 14} r="10" fill="none" stroke=${tone.track}/><${Line} x1=${x + 17} y1=${y + 14} x2=${x + 21} y2=${y + 8} color=${tone.accent} width=${2}/><${Line} x1=${x + 17} y1=${y + 14} x2=${x + 11} y2=${y + 12} color=${tone.text} width=${2}/>`
   if (id === 'calendar') ink = html`${bar(5, 4, 24, 5, moduleHue.clock)}${bar(5, 11, 24, 13, tone.surface)}${bar(12, 14, 10, 7, tone.text)}`

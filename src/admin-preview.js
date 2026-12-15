@@ -1,5 +1,7 @@
 import { t, adminLocale } from './admin-i18n.js'
 import { DeviceModel, available, canControlPlayback, externalPlaybackAction, holdSeconds, moduleKeys, modules, regions, scenarios, sourceName, trackName } from './device/model.js'
+import { shellMessages } from './shell-words.js'
+import { lcdThemes } from './device/lcd-theme.js'
 import { screenMarkup, screenLabel } from './device/screen.js'
 import './device/photo-assets.js'
 import { createLcdRaster } from './device/lcd-raster.js'
@@ -7,8 +9,13 @@ import { el, button, field, link } from './admin-dom.js'
 import { localizeDevice } from './device/device-words.js'
 import './admin-preview.css'
 
+// Keep the chosen preview through draft updates and navigation in this document.
+// A fresh standards tab starts with the device default and never writes to its profile.
+let previewTheme
+
 export function lcdPreview(spec, initial = 'clock') {
   const model = new DeviceModel(Date.now(), spec, {profile:{setupComplete:true,locale:adminLocale(),faceId:'digital'}})
+  if (previewTheme) model.dispatch('theme', previewTheme)
   const size = model.rules.screen || {width:160, height:128}
   const canvas = el('canvas', {role:'img', 'aria-label':t('BarToo 2× 点阵屏幕')})
   const raster = createLcdRaster(canvas, size)
@@ -18,6 +25,14 @@ export function lcdPreview(spec, initial = 'clock') {
   const grid = el('input', {type:'checkbox', 'on:change':e=>frame.classList.toggle('with-grid', e.target.checked)})
   const label = el('output')
   const pagePicker = el('select', {'aria-label':t('预览页面')})
+  const words = shellMessages[adminLocale()]
+  const themePicker = el('select', {'data-preview-theme':'', 'on:change':event=>{
+    previewTheme = event.target.value
+    dispatch('theme', previewTheme)
+  }}, Object.keys(lcdThemes).map(value=>{
+    const name = words['theme-' + value]
+    return el('option', {value}, value === 'lime' ? name + ' · ' + t('当前候选') : name)
+  }))
   const choices = labels=>Object.entries(labels).map(([value, name])=>el('option', {value}, t(name)))
   const regionPicker = el('select', {'on:change':e=>dispatch('region', e.target.value)}, choices(regions))
   const scenePicker = el('select', {'on:change':e=>dispatch('scenario', e.target.value)}, choices(scenarios))
@@ -63,6 +78,7 @@ export function lcdPreview(spec, initial = 'clock') {
       pagePicker.replaceChildren(...moduleKeys(state).map(value=>el('option', {value}, t(modules[value]))))
       lastRegion = state.region
     }
+    themePicker.value = state.lcdTheme
     pagePicker.value = state.module
     pagePicker.disabled = !state.setupComplete || state.standby || state.screenOff
     regionPicker.value = state.region
@@ -136,7 +152,7 @@ export function lcdPreview(spec, initial = 'clock') {
   window.addEventListener('resize', queueAlign, {signal})
   return {
     node: el('section', {class:'adm-preview'},
-      el('div', {class:'adm-row'}, pagePicker, el('span', {class:'adm-mono'}, size.width + ' × ' + size.height + ' · 2×')),
+      el('div', {class:'adm-row'}, pagePicker, field(words.lcdTheme, themePicker), el('span', {class:'adm-mono'}, size.width + ' × ' + size.height + ' · 2×')),
       surface, el('div', {class:'adm-row'}, label, field(t('8 px 网格'), grid)), actions, sceneControls, download),
     dispose() {
       clearInterval(interval)

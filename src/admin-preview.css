@@ -1,7 +1,17 @@
 .adm-preview .adm-lcd { max-width: 100%; overflow: auto; }
 .adm-preview .adm-lcd-origin { display: block; width: max-content; margin-inline: auto; }
 .adm-preview .adm-lcd-frame { position: relative; }
-.adm-preview .adm-scene-controls { margin-block: .8rem; }
+.adm-preview .adm-tools { margin-block: var(--space-3); }
+.adm-preview button { padding: 6px 10px; }
+.adm-preview .adm-scene-controls {
+  margin-block: var(--space-3);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--line);
+}
+.adm-preview .adm-scene-controls summary { padding-block: var(--space-2); }
+.adm-preview .adm-row > * { max-width: 100%; min-width: 0; }
+.adm-preview .adm-field { flex-wrap: wrap; }
+.adm-preview .adm-lcd:focus-visible { outline-offset: -3px; }
 .adm-preview .adm-lcd canvas { display: block; width: 100%; height: 100%; max-width: none; image-rendering: pixelated; }
 .adm-preview .adm-lcd-frame.with-grid::after {
   content: "";

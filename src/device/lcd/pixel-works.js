@@ -2,6 +2,8 @@
 // 2× in the 128 × 128 pixel canvas. Each work is a loop of `frames` frames;
 // `draw(g, f)` paints frame `f` into the grid with palette colours.
 
+export { demoScenes, demoPaths } from './pixel-scenes.js'
+
 export const workFrames = 16
 export const workFrameMs = 125
 export const workLoopMs = workFrames * workFrameMs

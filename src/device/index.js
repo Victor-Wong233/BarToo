@@ -1,60 +1,127 @@
 import frontPanelSvg from './front-panel.svg?raw'
 import { ui, word, getUiLocale, translateShell } from '../shell-i18n.js';
 import { animate } from 'motion';
+import { mountPixelStudio } from './pixel-studio.js';
 import { playBootSound } from './boot-sound.js';
 // The boot sound as a file (rendered from boot-sound.js by scripts/render-boot-sound.mjs).
 const bootSoundUrl=new URL('./audio/boot-sound.wav', import.meta.url).href;
-import { DeviceModel, canControlPlayback, lampColor, dialRatio, externalPlaybackAction, listGeometry, menu, moduleKeys, popupPages, sheetPages, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving, lightLooks } from './model.js';
+import { DeviceModel, canControlPlayback, volumePressControlsSound, lampColor, dialRatio, externalPlaybackAction, listGeometry, menu, moduleKeys, popupPages, sheetPages, fixedPages, pagedGrids, modules, regions, scenarios, settingsFeature, sourceName, booting, photoMoving, lightLooks } from './model.js';
+import './gestures.css';
 import { screenLabel, screenMarkup } from './screen.js';
+import { touchInk } from './lcd-theme.js';
 import './photo-assets.js';
 import { lcdToolsMarkup, lcdViewportMarkup, mountLcdPreview } from './lcd-preview.js';
 
 const icons={
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2"/>',
+  photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 4-4 3 2 5-6 5 5"/>',
+  pixel:'<path fill="currentColor" stroke="none" d="M4 3h3v3H4zm13 0h3v3h-3zM7 6h10v3h3v3h2v7h-3v-4H5v4H2v-7h2V9h3zm0 4v2h3v-2zm7 0v2h3v-2zM6 18h4v3H6zm8 0h4v3h-4z" fill-rule="evenodd"/>',
+  lyrics:'<path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/>',
+  settings:'<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+  rotate:'<path d="M19 11a7 7 0 0 0-12-4L4 10m0-5v5h5m-4 3a7 7 0 0 0 12 4l3-3m0 5v-5h-5"/>',
+  minus:'<path d="M5 12h14"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>',
   previous:'<path d="M4 5v14m14-14L7 12l11 7z"/>',
   next:'<path d="M20 5v14M6 5l11 7-11 7z"/>',
   power:'<path d="M12 2v10m-5-7a8 8 0 1 0 10 0"/>',
   mute:'<path d="M3 9h4l5-4v14l-5-4H3zm13 0q3 3 0 6m3-9q6 6 0 12"/>',
+  silence:'<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
+  play:'<path d="M6 4v16l13-8z" fill="currentColor"/>',
+  pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   lamp:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>',
   // The round vermilion key: a pixel capital M, for Mode (Victor, 2026-12-14).
   source:'<path fill="currentColor" stroke="none" d="M4.5 4.5h3v3h-3zM16.5 4.5h3v3h-3zM4.5 7.5h6v3h-6zM13.5 7.5h6v3h-6zM4.5 10.5h3v3h-3zM10.5 10.5h3v3h-3zM16.5 10.5h3v3h-3zM4.5 13.5h3v3h-3zM16.5 13.5h3v3h-3zM4.5 16.5h3v3h-3zM16.5 16.5h3v3h-3z"/>',
   eq:'<path d="M6 4v16M12 4v16M18 4v16"/><path d="M4 9h4m2 6h4m2-8h4"/>',
   volumePress:'<path d="M5 5v14l8-7zM15 5v14m4-14v14"/>',
-  lightPress:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>'
+  screenLight:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  lightEffect:'<path d="M3 12h2l3-7 4 14 4-12 3 5h2"/>',
+  lightPress:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  horizontal:'<path d="M7 7l-5 5 5 5m10-10 5 5-5 5M3 12h18"/>',
+  vertical:'<path d="M7 7l5-5 5 5M7 17l5 5 5-5M12 3v18"/>',
+  back:'<path d="M16 6l6 6-6 6M3 12h18"/>',
+  tap:'<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+  hold:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>'
 };
 export const hardwareIcon=id=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[id]+'</svg>';
 const icon=hardwareIcon;
 const hwTitles={previous:'@上一首',next:'@下一首',source:'sourceToggle',eq:'eqKey',volumePress:'muteToggle',lightPress:'lampToggle'};
+const lightTargets={
+  strip:{name:'灯带亮度',icon:'lightPress',value:s=>s.light},
+  screen:{name:'屏幕亮度',icon:'screenLight',value:s=>s.displayBrightness},
+  effect:{name:'灯效',icon:'lightEffect',value:s=>word(lightLooks[s.lightMode] ?? lightLooks[0])}
+};
 // 1.5 controls: the VOL knob plays / pauses on a press and powers on or to
 // standby on a hold; the LIGHT knob's press picks what it sets; the four keys
 // are previous, next, EQ and source (hold: drop Bluetooth). No power key.
 const holds={volumePress:'powerHold',source:'sourceHold'};
+const touchHoldMs=620;
 const idForModule=k=>'module.'+(k==='photo'?'photos':k);
 const hwId={previous:'previous',next:'next',source:'source',sourceHold:'source',eq:'eq',powerHold:'power',volume:'volume',volumePress:'volume',mute:'volume',light:'light',lightPress:'light',lamp:'light'};
 const moduleActions={
-  clock:['快捷操作'], photo:['照片','切换相簿'], pixel:['快捷操作'],
+  clock:['快捷操作'], photo:['快捷操作','切换相簿'], pixel:['快捷操作'],
   lyrics:['歌词效果'], settings:[]
 };
-function touchHint(s) {
-  if(s.standby || s.screenOff)return '';
-  if(!s.setupComplete)return ui('swipeHint');
-  if(menu(s) && menu(s).page!=='settings')return ui('menuHint');
-  const [tap,hold]=moduleActions[s.module];
-  return [ui('swipeHint'), tap && ui('tap')+' · '+word(tap), hold && ui('hold')+' · '+word(hold)].filter(Boolean).join('  |  ');
+// nav.touch. Only advertise gestures supported on the current page.
+function touchHints(s,m) {
+  if(s.standby || s.screenOff || booting(s) || m?.page==='appPrompt')return [];
+  const browse=['vertical',ui('swipeHint')], back=['back',ui('right')+' · '+ui('back')];
+  if(m?.page==='setupLanguage')return [browse,['tap',ui('tap')+' · '+word('选择语言')]];
+  if(popupPages.has(m?.page))return [['tap',ui('outsideHint')],back];
+  if(m && m.page!=='settings'){
+    const scroll=pagedGrids.has(m.page)||m.page==='photoView'||listGeometry(s,m.page,m.rows.length).max>0;
+    return scroll?[browse,back]:[back];
+  }
+  return moduleHints(s.module,s.settingsGroup);
+}
+function moduleHints(module,group){
+  const items=[['horizontal',ui('moduleHint')],['vertical',ui('swipeHint')]];
+  const [tap,hold]=moduleActions[module];
+  if(tap)items.push(['tap',ui('tap')+' · '+word(tap)]);
+  if(hold)items.push(['hold',ui('hold')+' · '+word(hold)]);
+  if(module==='settings' && group<2)items.push(['tap',ui('applyHint')]);
+  return items;
+}
+function gestureLabels(items,reserve=false){
+  return items.map(([key,label])=>{
+    const span=document.createElement('span');
+    span.className='bt-gesture';
+    if(!reserve)span.dataset.gesture=key;
+    span.innerHTML=icon(key);
+    span.append(label);
+    return span;
+  });
+}
+function swipeDirection(p,dx,dy){
+  const x=Math.abs(dx),y=Math.abs(dy);
+  if(Math.max(x,y)<(p.swipe ?? 12))return;
+  if(x>=y*1.4)return dx<0?'left':'right';
+  if(y>=x*1.4)return dy<0?'up':'down';
 }
 
 export function hardwareButton(action, live=false){
   const key=hwTitles[action];
   const code={source:'SRC',eq:'EQ'}[action];
-  const label=live ? (action==='source'?icon('source'):code ?? icon(action)) : icon(action)+'<span data-ui="'+key+'">'+ui(key)+'</span>';
+  const label=live ? (action==='source'?icon('source'):code ?? icon(action)) : icon(action==='lightPress'?'rotate':action)+'<span data-ui="'+key+'">'+ui(key)+'</span>';
   const prefix = live && code ? ' data-ui-aria-prefix="'+code+'"' : '';
   const hold = holds[action] ? ' data-hold="'+holds[action]+'"' : '';
   return '<button type="button"'+prefix+hold+' data-act="'+action+'" data-ui-title="'+key+'" data-ui-aria="'+key+'" aria-label="'+ui(key)+'">'+label+'</button>';
 }
-function knob(type, action) {
-  return '<button type="button" class="bt-knob-row" data-ui-aria-prefix="'+(type==='volume'?'VOL':'LIGHT')+'" data-knob="'+type+'" data-act="'+action+'"'+(holds[action]?' data-hold="'+holds[action]+'"':'')+' data-ui-title="dialHint" data-ui-aria="'+hwTitles[action]+'"><i aria-hidden="true"></i></button>'
+// Both views of a dial share one input path and the same model value.
+const rotarySelector='[data-knob],[data-console-knob]';
+const dialType=el=>el?.dataset.knob ?? el?.dataset.consoleKnob;
+const dialAction=el=>el.dataset.act ?? (dialType(el)==='volume'?'volumePress':'lightPress');
+function knob(type, action, large=false) {
+  const mount=large ? 'class="bt-rotary" data-console-knob="'+type+'"' : 'class="bt-knob-row" data-knob="'+type+'" data-act="'+action+'"';
+  const cap=large ? '<i class="bt-cap" aria-hidden="true"><i class="bt-index"></i></i>' : '<i aria-hidden="true"></i>';
+  return '<button type="button" '+mount+' data-ui-aria-prefix="'+(type==='volume'?'VOL':'LIGHT')+'"'+(holds[action]?' data-hold="'+holds[action]+'"':'')+' data-ui-title="dialHint" data-ui-aria="'+hwTitles[action]+'">'+cap+'</button>';
 }
 function slider(type,title,code,action){
-  return '<div class="bt-dial-line"><span class="bt-control-icon">'+icon(action)+'</span><div class="bt-control-name"><b data-ui="@'+title+'"></b><small>'+code+'</small></div><div class="bt-stepper"><button data-dial="'+type+'" data-step="-1" title="−" aria-label="− '+word(title)+'">−</button><output data-val="'+type+'"></output><button data-dial="'+type+'" data-step="1" title="+" aria-label="+ '+word(title)+'">＋</button></div>'+hardwareButton(action)+'</div>';
+  const stepKey=(delta,label,symbol)=>'<button type="button" data-dial="'+type+'" data-step="'+delta+'" aria-label="'+label+' '+word(title)+'">'+icon(symbol)+'</button>';
+  return '<div class="bt-dial-line">'+
+    '<div class="bt-control-name"><span class="bt-control-icon">'+icon(type==='volume'?'mute':action)+'</span><b data-dial-label="'+type+'" data-ui="@'+title+'"></b><small>'+code+'</small></div>'+
+    knob(type,action,true)+
+    '<div class="bt-stepper">'+stepKey(-1,'−','minus')+'<output data-val="'+type+'" data-ui-aria="@'+title+'"></output>'+stepKey(1,'+','plus')+'</div>'+
+    hardwareButton(action)+'</div>';
 }
 // Spatial model for motion: modules sit side by side, same-level content is
 // stacked vertically, sub pages push in from the right, and popups fade in
@@ -101,11 +168,11 @@ function animateMini(svg,kind){
 }
 function hitRect(target){
   const el=target?.closest?.('[data-screen-command],[data-action-row],[data-screen-back]');
-  const r=el?.querySelector(':scope > rect');
+  // The first rect is the generous hit box. Illuminate only its visible face.
+  const face=el?.querySelector(':scope > rect[data-glass-key],:scope > rect[data-confirm-button],:scope > rect[data-press-face]');
+  const r=face ?? el?.querySelector(':scope > rect');
   if(!r)return null;
-  // A marked key (data-press="key") lights up as a whole while pressed.
-  const key=el.dataset.press==='key';
-  return {x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height'),key,r:Number(el.dataset.pressR ?? 8)};
+  return {x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height'),r:Number(r.getAttribute('rx') ?? el.dataset.pressR ?? 8)};
 }
 function touchHit(target) {
   const command=target.closest('[data-screen-command]');
@@ -134,12 +201,17 @@ export function environmentControls(){
   const keys={'lyrics-enabled':'withLyrics',basic:'basic',desk:'desk',bluetooth:'pairing',empty:'empty',night:'night','no-metadata':'noMetadata'};
   const options=labels=>Object.keys(labels).map(value=>'<option value="'+value+'" data-ui="'+keys[value]+'">'+ui(keys[value])+'</option>').join('');
   const themes=['lime','orange','night','ultra','air'].map(id=>'<option value="'+id+'" data-ui="theme-'+id+'">'+ui('theme-'+id)+'</option>').join('');
-  return '<label><span data-ui="profile"></span> <select data-region>'+options(regions)+'</select></label><label><span data-ui="scenario"></span> <select data-scenario>'+options(scenarioOptions)+'</select></label><label><span data-ui="lcdTheme"></span> <select data-lcd-theme>'+themes+'</select></label><div class="bt-source-transport" role="group" data-ui-aria="external"><span data-ui="external"></span><button type="button" data-external-playback></button><button type="button" data-pair-phone></button><button type="button" data-app-wake></button></div>';
+  return '<label><span data-ui="profile"></span> <select data-region>'+options(regions)+'</select></label><label><span data-ui="scenario"></span> <select data-scenario>'+options(scenarioOptions)+'</select></label><label><span data-ui="lcdTheme"></span> <select data-lcd-theme>'+themes+'</select></label><div class="bt-source-transport" role="group" data-ui-aria="external"><span data-ui="external"></span><button type="button" data-external-playback></button><button type="button" data-pair-phone></button><button type="button" data-app-wake></button><button type="button" data-ui="@像素设置" data-pixel-studio></button></div>';
 }
 function template(rules){
-  return '<section class="bt-device" data-testid="device" tabindex="0" data-ui-aria="studio">'+
-    '<div class="bt-labs"><section class="bt-card"><header><h2 data-ui="screen"></h2><span data-screen-geometry></span></header><p class="bt-module-notice" role="status" hidden></p><div class="bt-modules" role="group" data-ui-aria="map"></div>'+lcdToolsMarkup+'<div class="bt-touch-lab">'+lcdViewportMarkup+'</div><p class="bt-hint" data-touch-hint></p></section>'+
-    '<section class="bt-card"><header><h2 data-ui="hardware"></h2></header>'+slider('volume','音量','VOL','volumePress')+slider('light','灯带亮度','LIGHT','lightPress')+'<div class="bt-buttons">'+frontKeys.map(x=>hardwareButton(x)).join('')+'</div><div class="bt-telemetry"><span data-status-source></span><span data-status-media></span><span data-status-lamp></span></div><p class="bt-hint"><span data-ui="dialHint"></span> <span data-ui="wheel"></span> <span data-power-hint></span></p></section></div>'+
+  return '<section class="bt-device" role="group" data-testid="device" tabindex="0" data-ui-aria="studio">'+
+    '<div class="bt-labs"><section class="bt-card"><header><h2 data-ui="screen"></h2><span data-screen-geometry></span></header>'+
+    '<div class="bt-module-slot"><p class="bt-module-notice" role="status" hidden></p><div class="bt-modules" role="group" data-ui-aria="map"></div></div>'+
+    lcdToolsMarkup+'<div class="bt-touch-lab">'+lcdViewportMarkup+'</div>'+
+    '<div class="bt-hint-slot"><p class="bt-hint bt-hint-reserve" aria-hidden="true" inert></p><p class="bt-hint" data-touch-hint></p></div></section>'+
+    '<section class="bt-card"><header><h2 data-ui="hardware"></h2><div class="bt-telemetry"><i class="bt-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i><span data-status-source></span><span data-status-media></span><span data-status-lamp></span></div></header>'+
+    '<div class="bt-channels">'+slider('volume','音量','VOL','volumePress')+slider('light','灯带亮度','LIGHT','lightPress')+'</div>'+
+    '<div class="bt-buttons">'+frontKeys.map(x=>hardwareButton(x)).join('')+'</div><p class="bt-hint"><span data-ui="dialHint"></span> <span data-ui="wheel"></span> <span data-power-hint></span></p></section></div>'+
     '<section class="bt-stage"><header class="bt-stage-head"><span class="bt-plate-label"><i></i> <b data-ui="front"></b></span><span class="bt-device-state"></span></header><div class="bt-product">'+enclosure()+'</div><footer class="bt-stage-foot"><span>BarToo</span><div>'+environmentControls()+'</div></footer></section></section>';
 }
 
@@ -175,14 +247,79 @@ export function mountDevice(root,options={}){
     translateShell(host);
     const powerHint=$('[data-power-hint]');
     if(powerHint)powerHint.textContent=ui('power')+' · '+ui('shortPower');
-    for(const b of all('[data-dial]'))b.setAttribute('aria-label',(b.dataset.step==='-1'?'−':'+')+' '+word(b.dataset.dial==='volume'?'音量':'灯带亮度'));
+    for(const b of all('[data-dial=volume]'))b.setAttribute('aria-label',(b.dataset.step==='-1'?'−':'+')+' '+word('音量'));
+    updateLightTarget(model.state.knobTarget);
+  }
+  function updateLightTarget(target){
+    const {name,icon}=lightTargets[target], label=word(name);
+    const title=$('[data-dial-label=light]'), output=$('[data-val=light]');
+    const symbol=title.closest('.bt-dial-line, .mobile-dial').querySelector('svg');
+    symbol.innerHTML=icons[icon];
+    title.dataset.ui='@'+name;title.textContent=label;
+    output.dataset.uiAria='@'+name;output.setAttribute('aria-label',label);
+    for(const b of all('[data-dial=light]'))b.setAttribute('aria-label',(b.dataset.step==='-1'?'−':'+')+' '+label);
   }
   localizeControls();
+  const volumeKey=$('.bt-dial-line [data-act=volumePress]');
+  const volumeDials=all('[data-knob=volume],[data-console-knob=volume]');
+  const lightDials=all('[data-knob=light],[data-console-knob=light]');
+  function renderVolumeAction(s){
+    const [key,symbol]=s.standby?['standbyNotice','power']
+      :volumePressControlsSound(s)?(s.muted?['unmute','mute']:['@静音','silence'])
+      :s.playing?['@暂停','pause']:['@播放','play'];
+    if(volumeDials[0].dataset.uiAria===key)return;
+    for(const dial of volumeDials){
+      dial.dataset.uiAria=key;
+      translateShell(dial);
+    }
+    if(volumeKey){
+      volumeKey.dataset.uiTitle=key;
+      volumeKey.dataset.uiAria=key;
+      volumeKey.querySelector('span').dataset.ui=key;
+      volumeKey.querySelector('svg').innerHTML=icons[symbol];
+      translateShell(volumeKey);
+    }
+  }
   const miniScreen=$('[data-touch=mini]'), hitLayer=$('.bt-lcd-hit');
   const moduleBar=$('.bt-modules'), moduleNotice=$('.bt-module-notice');
+  const hintEl=$('[data-touch-hint]'), reserve=$('.bt-hint-reserve');
+  let lastHint='',reserveLocale='';
+  function renderHints(s,m){
+    const signature=[getUiLocale(),s.module,m?.page,s.settingsGroup,m?.rows.length,s.standby,s.screenOff,booting(s)].join('/');
+    if(signature===lastHint)return;
+    lastHint=signature;
+    // The four photo gestures size the slot even when only Back is visible.
+    // CSS reflows the reference along with the real hints on resize / zoom.
+    if(reserve && reserveLocale!==getUiLocale()){
+      reserveLocale=getUiLocale();
+      reserve.replaceChildren(...gestureLabels(moduleHints('photo'),true));
+    }
+    const items=touchHints(s,m);
+    hintEl.hidden=!items.length;
+    hintEl.replaceChildren(...gestureLabels(items));
+  }
+  function indicate(direction){
+    const target=direction==='right' && hintEl.querySelector('[data-gesture=back]')?'back':
+      ['left','right'].includes(direction)?'horizontal':['up','down'].includes(direction)?'vertical':direction;
+    for(const item of hintEl.children)item.toggleAttribute('data-active',item.dataset.gesture===target);
+  }
   const step={volume:rules.model?.volumeStep ?? 5,light:rules.model?.lightStep ?? 5};
   const geom=rules.screen || {width:160,height:128};
   const raster=mountLcdPreview(host,geom,controller.signal,options.lcdStorageKey ?? (options.wireframe?'bartoo.wireframe.lcd-preview.v1':undefined),rules.mobileDisplays);
+  function markMini(rect){
+    const svg=miniScreen?.firstElementChild;
+    if(!svg)return;
+    svg.querySelector('[data-touch-wash]')?.remove();
+    if(!rect)return;
+    const {x,y,w,h,r}=rect, mark=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    const attrs={x:x+.5,y:y+.5,width:w-1,height:h-1,rx:r,fill:touchInk.wash,stroke:touchInk.rim,'pointer-events':'none','data-touch-wash':'1'};
+    for(const [key,value] of Object.entries(attrs))mark.setAttribute(key,value);
+    svg.append(mark);
+  }
+  function pressFace(rect){
+    raster.setPress(rect);
+    markMini(rect);
+  }
   const feedbackMs=rules.overlayMs ?? 1000;
   let previousFeedback=null;
   $('[data-screen-geometry]').textContent=geom.width+' × '+geom.height+' PX';
@@ -235,23 +372,21 @@ export function mountDevice(root,options={}){
     followBoot(s);
     const el=$('.bt-device-state'), keys=moduleKeys(s), state=s.standby?word('待机'):s.screenOff?word('息屏'):ui('active');
     const currentMenu=menu(s);
-    const hint=touchHint(s);
-    const hintEl=$('[data-touch-hint]');
-    hintEl.hidden=!hint;
-    if(hintEl.textContent!==hint)hintEl.textContent=hint;
+    renderHints(s,currentMenu);
     host.dataset.page=currentMenu?.page || s.module;
+    host.dataset.pixelCategory=String(s.category);
     host.dataset.cursor=String(currentMenu?.cursor ?? '');
     host.dataset.scroll=currentMenu && currentMenu.page!=='settings'?String(Math.round(s.stack.at(-1)?.scroll ?? 0)):'';
     host.dataset.scrolling=scrollMotion?'true':'false';
     for(const field of ['module','volume','source','playing','standby','screenOff','muted','lightOn','light','region','locale','faceId','clockFace','setupComplete'])host.dataset[field]=s[field];
     el.textContent=state;
-    const notice=s.standby?ui('standbyNotice'):s.screenOff?ui('wake'):!s.setupComplete?ui('onboard'):'';
+    const notice=s.standby?ui('standbyNotice'):s.screenOff?ui('wake'):currentMenu?.page==='appPrompt'?ui('qrHint'):!s.setupComplete?ui('onboard'):'';
     if(moduleNotice.textContent!==notice)moduleNotice.textContent=notice;
     moduleNotice.hidden=!notice;
-    if(moduleBar)moduleBar.hidden=Boolean(notice);
+    if(moduleBar)moduleBar.inert=Boolean(notice);
     const sig=getUiLocale()+'/'+keys.join('/');
     if(moduleBar && sig!==lastModules){
-      moduleBar.innerHTML=keys.map(k=>'<button data-module-key="'+k+'">'+word(modules[k])+'</button>').join('');lastModules=sig;
+      moduleBar.innerHTML=keys.map(k=>'<button data-module-key="'+k+'">'+icon(k)+'<span>'+word(modules[k])+'</span></button>').join('');lastModules=sig;
     }
     all('[data-module-key]').forEach(b=>{b.setAttribute('aria-pressed',String(s.setupComplete && s.module===b.dataset.moduleKey));b.disabled=!s.setupComplete || s.standby || s.screenOff;});
     $('[data-scenario]').disabled=!s.setupComplete;
@@ -265,11 +400,18 @@ export function mountDevice(root,options={}){
     // Scheduled power on lives in the phone app; the bench sets it to the next minute.
     const wake=$('[data-app-wake]');
     if(wake){const label=ui(s.powerOnTimer.enabled?'appWakeOff':'appWake');if(wake.textContent!==label)wake.textContent=label;wake.disabled=!s.setupComplete;}
+    if(host.dataset.knobTarget!==s.knobTarget)updateLightTarget(s.knobTarget);
+    renderVolumeAction(s);
     for(const type of ['volume','light']){
       // LIGHT shows what the knob sets now: strip, screen brightness or effect.
-      const value=type==='light'&&s.knobTarget==='screen'?s.displayBrightness:type==='light'&&s.knobTarget==='effect'?word(lightLooks[s.lightMode] ?? lightLooks[0]):s[type];
-      const out=$('[data-val="'+type+'"]');out.textContent=typeof value==='number'?String(value).padStart(2,'0'):value;
-      const k=$('[data-knob="'+type+'"]');k.style.setProperty('--bt-angle',(-132+264*dialRatio(s,s[type]))+'deg');
+      const value=type==='light'?lightTargets[s.knobTarget].value(s):s.volume;
+      const out=$('[data-val="'+type+'"]'), text=typeof value==='number'?String(value).padStart(2,'0'):value;
+      if(out.textContent!==text)out.textContent=text;
+      const ratio=typeof value==='number'?dialRatio(s,value):s.lightMode/(lightLooks.length-1);
+      const angle=(-132+264*ratio)+'deg';
+      for(const k of type==='volume'?volumeDials:lightDials){
+        if(k.style.getPropertyValue('--bt-angle')!==angle)k.style.setProperty('--bt-angle',angle);
+      }
     }
     host.dataset.knobTarget=s.knobTarget;host.dataset.preset=s.preset;
     const color=lampColor(s), lvl=s.lightOn&&!s.standby?dialRatio(s,s.light):0;
@@ -277,10 +419,13 @@ export function mountDevice(root,options={}){
     host.style.setProperty('--bt-lamp-speed',(4.4-s.lightSpeed*.8)+'s');host.dataset.lightMode=s.lightMode;
     host.style.setProperty('--bt-lcd-intensity',String(s.screenOff||s.standby?1:Math.max(.08,s.displayBrightness/100)));
     const progress=pointer?.hold==='powerHold' && !pointer.completed && !pointer.moved && !s.standby ? Math.min(1,(performance.now()-pointer.at)/(rules.powerHoldMs ?? 1000)):null;
-    const svg=screenMarkup(s,progress,{sketch:options.wireframe===true});
+    const svg=screenMarkup(pixelStudio?.frame(s) ?? s,progress,{sketch:options.wireframe===true});
     const svgChanged=svg!==lastSvg;
     if(svgChanged){
-      if(miniScreen)miniScreen.innerHTML=svg;
+      if(miniScreen){
+        miniScreen.innerHTML=svg;
+        if(pointer?.face && !pointer.moved && !pointer.held)markMini(pointer.face);
+      }
       hitLayer.innerHTML=svg;lastSvg=svg;
       const visible=Array.from(hitLayer.querySelectorAll('desc'),item=>item.textContent).filter(Boolean).join('，');
       for(const screen of all('[data-touch]'))screen.setAttribute('aria-label',ui('screen')+' · '+(visible || state));
@@ -300,11 +445,12 @@ export function mountDevice(root,options={}){
       }
     }
     previousFeedback=s.overlay;
-    $('.bt-lcd-caption').textContent=screenLabel({...s,locale:getUiLocale()});
+    const caption=$('.bt-lcd-caption'), name=screenLabel({...s,locale:getUiLocale()});
+    if(caption.textContent!==name)caption.textContent=name;
     $('[data-status-source]').textContent=word(sourceName(s));
     $('[data-status-media]').textContent=s.standby?ui('audioOff'):s.muted?word('已静音'):s.playing?ui('playing'):ui('paused');
     $('[data-status-lamp]').textContent=!s.standby&&s.lightOn?word('灯带')+' '+Math.round(dialRatio(s,s.light)*100)+'%':ui('lampOff');
-    const eventSig=[s.btConnected,s.usbReady,s.standby,s.screenOff,s.module,s.volume,s.light,s.muted,s.lightOn,s.source,s.playing,s.region,s.scenario,s.overlay?.text,s.photoIndex,currentMenu?.page,currentMenu?.cursor,s.event,s.locale,s.faceId,s.setupComplete,s.work[s.category],s.lyricTheme].join('|');
+    const eventSig=[s.btConnected,s.usbReady,s.standby,s.screenOff,s.module,s.volume,s.light,s.muted,s.lightOn,s.source,s.playing,s.region,s.scenario,s.overlay?.text,s.photoIndex,currentMenu?.page,currentMenu?.cursor,s.event,s.locale,s.faceId,s.setupComplete,s.category,s.work[s.category],s.lyricTheme].join('|');
     if(eventSig!==lastSignal){lastSignal=eventSig;options.onChange?.(model.getState());}
   }
   function audition(s){
@@ -321,12 +467,14 @@ export function mountDevice(root,options={}){
   }
   function dispatch(type,value) {
     if(destroyed)return model.getState();
+    const previousSvg=lastSvg;
     const prior=model.state, was=menu(prior), wasDark=prior.screenOff;
     if(type!=='tick')model.tick(Date.now());
     if(type!=='tick')stopScroll();
     const before=motionKey(model.state), beforeLayer=model.state.stack.at(-1), beforeScroll=beforeLayer?.scroll ?? 0;
     model.dispatch(type,value);
     const s=model.state;
+    if(was?.page==='confirm' && beforeLayer?.key==='confirmReset' && !s.setupComplete)pixelStudio?.reset();
     const afterLayer=s.stack.at(-1);
     if(type!=='tick' && afterLayer && afterLayer===beforeLayer && (afterLayer.scroll ?? 0)!==beforeScroll){
       const target=afterLayer.scroll;glide(beforeScroll,target);
@@ -348,13 +496,21 @@ export function mountDevice(root,options={}){
       persistProfile();
       lastSignal='';
     }
-    render();return model.getState();
+    render();
+    if(type==='gesture' && ['left','right','up','down'].includes(value) && lastSvg!==previousSvg &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const label=$('.bt-lcd-caption');
+      label.getAnimations().forEach(a=>a.cancel());
+      label.animate([{color:'var(--focus)'},{}],
+        {duration:320,easing:'cubic-bezier(.2,.8,.25,1)'});
+    }
+    return model.getState();
   }
   // Scrolling the top list: drags write the offset directly, releases and
   // focus moves hand it to a spring that starts at the finger's velocity.
   function listScroll(){
     const s=model.state, m=menu(s), layer=s.stack.at(-1);
-    if(!m || !layer || m.page==='settings' || s.screenOff || s.standby)return null;
+    if(!m || !layer || m.page==='settings' || fixedPages.has(m.page) || s.screenOff || s.standby)return null;
     return {layer,geo:listGeometry(s,m.page,m.rows.length)};
   }
   function stopScroll(){
@@ -406,7 +562,9 @@ export function mountDevice(root,options={}){
   }
   function stopPointer(){
     const p=pointer;pointer=null;
-    raster.setPress?.(null);
+    p?.holdCue?.cancel();
+    indicate(null);
+    pressFace(null);
     if(p?.el && p.id!==undefined && p.el.hasPointerCapture?.(p.id))p.el.releasePointerCapture(p.id);
     clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);render();
   }
@@ -432,10 +590,10 @@ export function mountDevice(root,options={}){
   }
   listen(host,'pointerdown',e=>{
     if(e.button!==0 || pointer)return;
-    const el=e.target.closest('[data-touch],[data-knob],[data-hold]');if(!el)return;
+    const el=e.target.closest('[data-touch],[data-hold],'+rotarySelector);if(!el)return;
     el.focus({preventScroll:true});el.setPointerCapture(e.pointerId);
-    if(el.dataset.hold && !el.dataset.knob)return startHold(e,el,el.dataset.act,el.dataset.hold);
-    if(el.dataset.knob){
+    if(el.dataset.hold && !dialType(el))return startHold(e,el,el.dataset.act,el.dataset.hold);
+    if(dialType(el)){
       // The icon shares the dial's axes. Ignore its SVG scale so each tick
       // still spans nine CSS pixels even when the whole panel is turned.
       const matrix=el.querySelector('svg')?.getScreenCTM()?.inverse();
@@ -468,9 +626,24 @@ export function mountDevice(root,options={}){
     pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(at),page:menu(model.state)?.page,moved:false,held:false,
       caught,list:list?{layer:list.layer,start:list.layer.scroll ?? 0}:null,dragging:false,samples:[],slop,swipe,slider};
     if(caught){render();return;}
-    const pressed=hitRect(at);
-    if(pressed)raster.setPress?.(pressed);
-    holdTimer=setTimeout(()=>{if(!pointer || pointer.moved || pointer.kind!=='touch')return;pointer.held=true;dispatch('gesture','hold');},620);
+    if(!popupPages.has(pointer.page)||pointer.hit==='background')indicate('tap');
+    pointer.face=hitRect(at);
+    if(pointer.face)pressFace(pointer.face);
+    const dial=hintEl.querySelector('[data-gesture=hold] circle');
+    if(dial && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      pointer.holdCue=dial.animate([{strokeDasharray:'0 57',strokeWidth:3},{strokeDasharray:'57 57',strokeWidth:3}],
+        {duration:touchHoldMs,easing:'linear'});
+    }
+    // Light keys have no hold action. Even a slow release on the same key
+    // applies exactly once. Moving off the key still cancels the tap.
+    if(pointer.page==='settings' && model.state.settingsGroup<2)return;
+    holdTimer=setTimeout(()=>{
+      if(!pointer || pointer.moved || pointer.kind!=='touch')return;
+      pointer.held=true;
+      indicate(null);
+      pressFace(null);
+      dispatch('gesture','hold');
+    },touchHoldMs);
   });
   function slide(e){
     const svg=pointer.el.querySelector('svg'), m=svg?.getScreenCTM();
@@ -482,7 +655,13 @@ export function mountDevice(root,options={}){
     if(!pointer || pointer.id!==e.pointerId || pointer.kind==='press')return;
     if(pointer.kind==='slider')return slide(e);
     const [dx,dy]=delta(pointer,e);
-    if(Math.max(Math.abs(dx),Math.abs(dy))>(pointer.slop ?? 7)){pointer.moved=true;clearTimeout(holdTimer);raster.setPress?.(null);}
+    if(!pointer.moved && Math.max(Math.abs(dx),Math.abs(dy))>(pointer.slop ?? 7)){
+      pointer.moved=true;
+      pointer.holdCue?.cancel();
+      clearTimeout(holdTimer);
+      pressFace(null);
+    }
+    if(pointer.kind==='touch' && pointer.moved && !pointer.held)indicate(swipeDirection(pointer,dx,dy));
     if(pointer.kind==='touch' && pointer.slider && pointer.moved && Math.abs(dx)>Math.abs(dy)){
       pointer={...pointer.slider,kind:'slider',el:pointer.el,id:pointer.id};return slide(e);
     }
@@ -498,7 +677,7 @@ export function mountDevice(root,options={}){
     }
     if(pointer.kind==='knob'){
       const ticks=Math.trunc((Math.abs(dy)>=Math.abs(dx)?-dy:dx)/9);
-      if(ticks!==pointer.ticks){dispatch(pointer.el.dataset.knob,(ticks-pointer.ticks)*step[pointer.el.dataset.knob]);pointer.ticks=ticks;}
+      if(ticks!==pointer.ticks){const type=dialType(pointer.el);dispatch(type,(ticks-pointer.ticks)*step[type]);pointer.ticks=ticks;}
     }
   });
   listen(host,'pointerup',e=>{
@@ -506,15 +685,15 @@ export function mountDevice(root,options={}){
     if(pointer.kind==='slider')return stopPointer();
     const p=pointer,[dx,dy]=delta(p,e);
     if(p.kind==='press' && !p.completed)dispatch(p.act);
-    if(p.kind==='knob' && !p.moved && !p.completed)dispatch(p.el.dataset.act);
+    if(p.kind==='knob' && !p.moved && !p.completed)dispatch(dialAction(p.el));
     if(p.kind==='touch' && p.dragging){stopPointer();fling(p);return;}
     if(p.kind==='touch' && p.slider && !p.moved && !p.held){pointer={...p.slider,kind:'slider',el:p.el,id:p.id};slide(e);return stopPointer();}
     if(p.kind==='touch' && !p.held && !p.caught){
       const x=Math.abs(dx),y=Math.abs(dy);
       // A swipe needs its own distance and a clear direction (1.4 : 1).
       if(Math.max(x,y)>=(p.swipe ?? 12)){
-        if(x>=y*1.4)dispatch('gesture',dx<0?'left':'right');
-        else if(y>=x*1.4 && (!p.page || p.page==='settings' || p.page==='photoView' || p.page==='browseAlbums' || p.page==='pixelBorder'))dispatch('gesture',dy<0?'up':'down');
+        const direction=swipeDirection(p,dx,dy);
+        if(direction && (x>y || !p.page || p.page==='settings' || p.page==='photoView' || pagedGrids.has(p.page)))dispatch('gesture',direction);
       }else if(!p.moved && Math.max(x,y)<=(p.slop ?? 7))tapScreen(p,e);
     }
     stopPointer();
@@ -526,6 +705,7 @@ export function mountDevice(root,options={}){
     if(model.state.screenOff)return dispatch('gesture','tap');
     const page=menu(model.state)?.page;
     if(page!==press.page || touchHit(released)!==press.hit)return;
+    if(press.hit==='command/part:0:2' && page==='settings')raster.acknowledgeLight();
     if(typeof press.hit==='number')return dispatch('select',press.hit);
     if(press.hit.startsWith('command/'))return dispatch('command',press.hit.slice(8));
     // A tap outside a popup closes it.
@@ -538,9 +718,10 @@ export function mountDevice(root,options={}){
   for(const event of ['pointercancel','lostpointercapture'])listen(host,event,e=>{if(pointer?.id===e.pointerId)stopPointer();});
   listen(window,'blur',stopPointer);
   listen(host,'wheel',e=>{
-    const el=e.target.closest('[data-knob],[data-touch]');
+    const el=e.target.closest('[data-touch],'+rotarySelector);
     if(!el || !e.deltaY || (el.dataset.touch==='zoom' && (e.shiftKey || e.ctrlKey || Math.abs(e.deltaX)>Math.abs(e.deltaY))))return;e.preventDefault();
-    if(el.dataset.knob)dispatch(el.dataset.knob,(e.deltaY<0?1:-1)*step[el.dataset.knob]);
+    const type=dialType(el);
+    if(type)dispatch(type,(e.deltaY<0?1:-1)*step[type]);
     else dispatch('gesture',e.deltaY>0?'up':'down');
   },{passive:false});
   listen(host,'click',e=>{
@@ -554,8 +735,9 @@ export function mountDevice(root,options={}){
       const next=new Date(s.now+s.offsetMs+60000);
       return dispatch('app',{powerOnTimer:{enabled:true,hour:next.getHours(),minute:next.getMinutes(),days:[0,1,2,3,4,5,6]}});
     }
+    if(dialType(btn)){if(e.detail===0)dispatch(dialAction(btn));return;}
     if(!btn.dataset.act)return;
-    if(btn.dataset.knob || btn.dataset.hold){if(e.detail===0)dispatch(btn.dataset.act);return;}
+    if(btn.dataset.hold){if(e.detail===0)dispatch(btn.dataset.act);return;}
     dispatch(btn.dataset.act);
   });
   listen(host,'change',e=>{
@@ -568,10 +750,10 @@ export function mountDevice(root,options={}){
     if(e.target.matches('select,input,textarea,[data-lcd-scroll]') || e.target.closest('.bt-preview-tools,.bt-calibration') || e.ctrlKey||e.metaKey||e.altKey)return;
     const holdKey=e.target.closest('[data-hold]');
     if((e.code==='Space'||e.code==='Enter') && holdKey){
-      e.preventDefault();if(!e.repeat && !pointer)startHold({},holdKey,holdKey.dataset.act,holdKey.dataset.hold);return;
+      e.preventDefault();if(!e.repeat && !pointer)startHold({},holdKey,dialAction(holdKey),holdKey.dataset.hold);return;
     }
     if(e.target.closest('button') && ['Space','Enter'].includes(e.code))return;
-    const knob=e.target.closest('[data-knob]')?.dataset.knob;
+    const knob=dialType(e.target.closest(rotarySelector));
     if(knob && ['ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.key)){
       e.preventDefault();dispatch(knob,(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*step[knob]);return;
     }
@@ -589,6 +771,20 @@ export function mountDevice(root,options={}){
     }
   });
   listen(window,'bartoo:ui-language',()=>{localizeControls();lastSvg='';render();});
+  const pixelStudio=options.wireframe?null:mountPixelStudio(host,model,render,controller.signal);
+  // Same-page adapter for App delivery. No device discovery or background polling.
+  if(!options.wireframe){
+    listen(host,'bartoo:pixel-recommendations',e=>{
+      if(Array.isArray(e.detail)){
+        model.dispatch('app',{pixelRecommendations:e.detail});
+        render();
+      }
+    });
+    listen(host,'bartoo:pixel-spectrum',e=>{
+      // Let the normal display clock consume samples without interrupting gestures.
+      if(e.detail===null||Array.isArray(e.detail))model.dispatch('app',{pixelSpectrum:e.detail});
+    });
+  }
   render();
   // Animated content (pixel works at 125 ms a frame, lyric effects), also
   // under a manage sheet, ticks at
@@ -605,7 +801,9 @@ export function mountDevice(root,options={}){
   }
   const timer=setInterval(()=>{
     if(booting(model.state) || photoMoving(model.state,Date.now())){if(!bootFrame)bootFrame=requestAnimationFrame(bootLoop);return;}
-    const s=model.state, top=s.stack.at(-1)?.page, live=((!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics')) || (s.overlay?.kind==='eq' && s.now<s.overlay.until);
+    const s=model.state, top=s.stack.at(-1)?.page;
+    const effect=!top && s.module==='settings' && s.settingsGroup===1 && s.lightOn && s.lightMode>0;
+    const live=effect || ((!top || sheetPages.has(top)) && (s.module==='pixel' || s.module==='lyrics')) || (s.overlay?.kind==='eq' && s.now<s.overlay.until);
     const now=Date.now();if(!live && now-lastTick<220)return;
     lastTick=now;model.tick(now);render();
   },100);

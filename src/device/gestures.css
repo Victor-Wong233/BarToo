@@ -1,0 +1,32 @@
+.bt-hint-slot{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+}
+.bt-hint-slot>.bt-hint{grid-area:1/1}
+.bt-hint-reserve{visibility:hidden;pointer-events:none}
+.bt-device :is([data-touch-hint],.bt-hint-reserve):not([hidden]){
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:6px 18px;
+}
+.bt-device .bt-gesture{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  overflow-wrap:anywhere;
+  transition:color 220ms ease-out;
+}
+.bt-device .bt-gesture svg{
+  flex:none;
+  color:var(--accent,#f4c989);
+  transition:transform 200ms ease-out;
+}
+.bt-device [data-gesture][data-active]{color:var(--focus,#ffdb9e);transition-duration:0s}
+.bt-device [data-gesture][data-active] svg{transform:scale(1.22);transition-duration:80ms}
+@media(prefers-reduced-motion:reduce){
+  .bt-device [data-gesture],.bt-device [data-gesture] svg{transition:none!important;transform:none!important}
+}

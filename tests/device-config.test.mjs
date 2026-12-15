@@ -6,6 +6,22 @@ import { screenMarkup } from '../src/device/screen.js'
 
 const source = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
 
+test('prototype.fixtures · 音量、灯带和屏幕亮度默认满值，调低后刷新、重置与切换场景恢复满值', () => {
+  const device = new DeviceModel(0, source)
+  const values = ({ volume, light, displayBrightness }) => [volume, light, displayBrightness]
+  const max = [100, 100, 100]
+  assert.deepEqual(values(device.state), max)
+  for (const control of ['volume', 'light', 'lightPress', 'light']) device.dispatch(control, -5)
+  assert.deepEqual(values(device.state), [95, 95, 95])
+  assert.deepEqual(values(new DeviceModel(1, source, {profile:device.getProfile()}).state), max)
+  device.reset(2)
+  assert.deepEqual(values(device.state), max)
+  for (const scene of ['night','desk','first-boot']) {
+    device.dispatch('volume', -10)
+    assert.deepEqual(values(device.dispatch('scenario', scene)), max)
+  }
+})
+
 test('rotary input and its feedback share the configured range; knob functions are not settings', () => {
   const spec = structuredClone(source)
   Object.assign(spec.behavior.model, { rangeMin: 10, rangeMax: 20 })

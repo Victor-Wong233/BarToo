@@ -1,0 +1,41 @@
+/* Shared simulator chrome. Native LCD ink and physical calibration are independent. */
+:root {
+  color-scheme: dark;
+  --page: #0d0e10;
+  --well: #111214;
+  --panel: #1d1f22;
+  --panel-2: #202428;
+  --raised: #272b2e;
+  --line: #353a3e;
+  --line-strong: #50565b;
+  --ink: #f3f2ed;
+  --muted: #b2b7ba;
+  --accent: #ffab62;
+  --accent-soft: #403023;
+  --focus: #ffd4a4;
+  --gold: var(--accent);
+  --mint: #96ddbd;
+  --danger: #ff9688;
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --font-ui: var(--bt-ui-font);
+  --font-mono: var(--bt-ui-font), ui-monospace, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-title: 16px;
+  --text-readout: 32px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --ease-out: cubic-bezier(.2,.75,.25,1);
+  --press-time: 90ms;
+  --settle-time: 180ms;
+  accent-color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --press-time: 0ms; --settle-time: 0ms; }
+}

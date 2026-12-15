@@ -4,17 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BarToo · Reference desk</title>
+  <link rel="stylesheet" href="/fonts/typography.css">
+  <link rel="stylesheet" href="../src/design.css">
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#17201d;color:#f3f2e9;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
-    main{height:100dvh;display:flex}iframe{border:0;flex:1;min-width:0}
-    aside{border-left:1px solid #536459;display:flex;flex:none;max-width:100%;background:#1e2823}
-    aside.open{width:clamp(300px,36vw,600px);flex-direction:column}
-    button{background:#28382f;border:1px solid #596d5e;color:inherit;cursor:pointer;font:inherit;padding:6px 12px}
-    #drawer-toggle{min-width:40px;writing-mode:vertical-rl;border:0;color:#f6ce83}.open #drawer-toggle{writing-mode:horizontal-tb;text-align:left;border-bottom:1px solid #536459}
-    #reference-content{overflow:auto;padding:14px}nav{display:flex;gap:8px}figure{margin:22px 0 0}figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
-    .sheet{overflow:auto;max-height:75vh;border-radius:5px}.sheet img{display:block;width:100%;height:auto}.expanded img{width:1000px;max-width:none}
-    :focus-visible{outline:2px solid #ffcc77;outline-offset:-2px}
-    @media(max-width:650px){aside{position:absolute;right:0;top:76px;max-height:calc(100dvh - 76px)}aside.open{width:min(94vw,420px);top:0;height:100dvh;max-height:none}}
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--page); color: var(--ink); font: var(--text-base)/1.5 var(--font-ui) }
+    main { height: 100dvh; display: flex }
+    iframe { border: 0; flex: 1; min-width: 0 }
+    aside { border-left: 1px solid var(--line); display: flex; flex: none; max-width: 100%; background: var(--panel) }
+    aside.open { width: clamp(300px,36vw,600px); flex-direction: column }
+    button {
+      background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+      color: inherit; cursor: pointer; font: inherit; padding: 6px var(--space-3); min-height: 36px;
+    }
+    button:hover { border-color: var(--accent); background: var(--raised) }
+    button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent) }
+    button:active { box-shadow: inset 0 0 0 2px currentColor }
+    #drawer-toggle {
+      min-width: 44px; writing-mode: vertical-rl; border: 0; border-radius: 0; color: var(--accent);
+      display: flex; flex: none; gap: var(--space-3); align-items: center; justify-content: center;
+    }
+    #drawer-toggle::before {
+      content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px;
+      transform: rotate(45deg);
+    }
+    .open #drawer-toggle {
+      writing-mode: horizontal-tb; justify-content: space-between; min-height: 52px;
+      padding-inline: var(--space-4); font-size: var(--text-title); border-bottom: 1px solid var(--line);
+    }
+    .open #drawer-toggle::before { order: 1; transform: rotate(225deg) }
+    #reference-content { overflow: auto; padding: var(--space-4) }
+    nav { display: flex; gap: var(--space-2) }
+    nav button { flex: 1 1 auto }
+    figure { margin: var(--space-5) 0 0 }
+    figcaption { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2) }
+    figcaption button { flex: none; font-size: var(--text-sm) }
+    .sheet { overflow: auto; max-height: 75vh; border-radius: var(--radius-control); background: var(--well) }
+    .sheet img { display: block; width: 100%; height: auto; cursor: zoom-in }
+    .expanded img { width: 1000px; max-width: none; cursor: zoom-out }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: -2px }
+    @media (max-width: 650px) {
+      main { flex-direction: column }
+      iframe { min-height: 0 }
+      aside { border: 0; border-top: 1px solid var(--line) }
+      aside.open { position: absolute; inset: 0; width: 100%; border: 0 }
+      button { min-height: 44px }
+      #reference-content { padding: var(--space-3) }
+      #drawer-toggle { writing-mode: horizontal-tb; width: 100% }
+      #drawer-toggle::before { transform: rotate(135deg) }
+      .open #drawer-toggle::before { transform: rotate(-45deg) }
+    }
   </style>
 </head>
 <body>

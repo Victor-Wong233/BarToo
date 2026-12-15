@@ -1,9 +1,33 @@
 import { useInitializedDevice } from './initialized-device.mjs'
 import assert from 'node:assert/strict'
-import { palette } from '../src/device/lcd-theme.js'
+import { air, lcdThemes, palette } from '../src/device/lcd-theme.js'
 
 const screen = '[data-touch=zoom]'
 const family = 'BarToo Pixel'
+
+// Each case opens a fresh device. Check the shipped default before switching
+// to the editable Lime palette, without sampling the expected inks from the LCD.
+export async function checkLcdTheme(frame, theme, appearance) {
+  const selector = frame.locator('select[data-lcd-theme]')
+  assert.equal(await selector.inputValue(), 'air', '首次打开使用留白主题')
+  const colors = {...palette, ...appearance}
+  if (theme === 'lime') {
+    const canvas = frame.locator(screen + ' canvas')
+    const before = await canvas.evaluate(el => el.toDataURL())
+    await selector.selectOption(theme)
+    // The SVG updates before the canvas has finished crossfading the two themes.
+    await frame.waitForFunction(({screen, before}) => {
+      const el = document.querySelector(screen + ' canvas')
+      return !el.dataset.moving && el.toDataURL() !== before
+    }, {screen, before})
+  } else {
+    assert.equal(theme, 'air')
+    Object.assign(colors, lcdThemes.air, air)
+  }
+  await frame.locator(screen + ' svg[data-lcd-theme="' + theme + '"]').waitFor({state:'attached'})
+  // The Air face uses warm white LEDs independently of its white date ink.
+  return {...colors, hour: theme === 'air' ? palette.text : colors.text}
+}
 
 function trimInk(rows) {
   const ink = rows.filter(row => row.includes('#'))
@@ -82,15 +106,11 @@ async function checkStudioFont(page) {
   } finally { await session.detach() }
 }
 
-export async function checkLcdFonts(browser, url, appearance) {
+export async function checkLcdFonts(browser, url, appearance, theme) {
   const page = await browser.newPage({viewport:{width:1440,height:1050}, deviceScaleFactor:1.25, timezoneId:'UTC'})
   await useInitializedDevice(page)
   page.setDefaultTimeout(6000)
   const rgb = hex => parseInt(hex.slice(1), 16)
-  const accent = rgb(appearance?.accent ?? '#ffbf63')
-  const text = rgb(appearance?.text ?? '#f6f0d9')
-  const muted = rgb(appearance?.muted ?? '#abab99')
-  const bg = rgb(palette.bg), surface = rgb(palette.surface), raised = rgb(palette.raised)
   try {
     // Editable presets provide a full-size Han glyph, Latin/numerals, and an
     // out-of-range codepoint via the same entry point as a real edited spec.
@@ -101,11 +121,12 @@ export async function checkLcdFonts(browser, url, appearance) {
     })
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:00Z'))
     await page.goto(url)
+    const colors = await checkLcdTheme(page, theme, appearance)
+    const text = rgb(colors.text), muted = rgb(colors.muted), bg = rgb(colors.bg), raised = rgb(colors.raised)
     const canvas = page.locator(screen + ' canvas')
     const mode = page.locator('[data-lcd-mode]')
     await mode.selectOption('1')
     const module = key => page.locator('[data-module-key=' + key + ']')
-    const row = index => page.locator(screen + ' [data-action-row="' + index + '"]')
     async function show(control) {
       const before = await canvas.evaluate(el => el.toDataURL())
       await control.click()
@@ -113,8 +134,12 @@ export async function checkLcdFonts(browser, url, appearance) {
       // Page transitions blend two frames; sample only the settled frame.
       await page.waitForFunction(screen => !document.querySelector(screen + ' canvas').dataset.moving, screen)
     }
-    // The default face is covered by the full-frame/DPR comparisons. Check
-    // the other faces too: their large text used a different drawing path.
+    // The horizontal face has two full-size captions above the LED numerals.
+    await page.waitForFunction(screen => !document.querySelector(screen + ' canvas').dataset.moving, screen)
+    const date = trimInk(await sampleLabel(page, '2026-11-26', bg, text))
+    const weekday = trimInk(await sampleLabel(page, '周四', bg, muted))
+    assert.deepEqual([date[0].length, date.length], [59, 9], '大字横排日期使用 12 px 数字字形')
+    assert.deepEqual([weekday[0].length, weekday.length], [24, 11], '大字横排星期使用 12 px 中文字形')
     const nextFace = {click: () => page.locator('[data-touch=zoom]').first().press('ArrowUp')}
     await show(nextFace)
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:02Z'))
@@ -166,6 +191,6 @@ export async function checkLcdFonts(browser, url, appearance) {
     await show(page.locator('[data-dial=volume][data-step="1"]'))
     assert.equal(await page.locator(screen + ' [data-feedback-overlay] [data-lcd-text]').count(), 0, '旋钮反馈不显示文字')
     await checkStudioFont(page)
-    console.log('PASS · 真实 LCD 表盘、歌词与混排音效预设使用点阵字形，照片、像素与旋钮反馈无文字，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
+    console.log('PASS · ' + theme + ' 真实 LCD 表盘、歌词与混排音效预设使用点阵字形，照片、像素与旋钮反馈无文字，2× 汉字逐点一致；模拟器、导图和验证台加载项目字体')
   } finally { await page.close() }
 }

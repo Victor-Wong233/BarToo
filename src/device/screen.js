@@ -2,16 +2,18 @@
 // render to one SVG string at the panel's native 160 × 128 grid.
 // Visual system "Pixel Glow": near-black glass, warm white 1× pixel text,
 // one electric-lime accent and a hue per module. See docs/lcd-standard.md.
-import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, works, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor, appPromptTitle, appPromptBody, appDownloadUrl } from './model.js';
+import { photoNames, albums, albumList, albumPage, gridSpecs, allAlbum, installedFaces, confirmKinds, categories, clockText, clockPeriod, hueColor, menu, moduleKeys, modules, photoCount, presets, trackName, temperatureText, workCount, workFrame, available, dialRatio, settingGroups, settingKeys, faceList, themes, layoutOf, listGeometry, popupPages, sheetPages, gearPages, photoMode, pagedGrids, booting, photoMoving, photoShiftMs, knobTargets, presetBands, lampColor, appPromptTitle, appPromptBody, appDownloadUrl } from './model.js';
 import { appQr } from './lcd/qr.js';
 import { textWidth, setTextLocale } from './lcd-text.js';
 import { localizeDevice } from './device-words.js';
-import { workPaths, workHue } from './lcd/pixel-works.js';
+import { demoPaths } from './lcd/pixel-works.js';
+import { categoryIcons, currentPixel, customLimit } from './pixel-library.js';
+import { eqPaths, pixelLevels } from './lcd/pixel-eq.js';
 import { BootAnimation } from './lcd/boot.js';
-import { tone, moduleHue, metrics, lcdThemes, glass, air, watchSpace, airSpace } from './lcd-theme.js';
+import { tone, moduleHue, metrics, lcdThemes, glass, air, watchSpace, airSpace, panelInk } from './lcd-theme.js';
 import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, markTone, textInk, iconYFor, centreIcon, iconInk } from './lcd/ui.js';
-import { linkColors, slashedIcon, iconPaths, icons } from './lcd/icons.js';
+import { linkColors, slashedIcon, iconPaths, icons, sheetDetails } from './lcd/icons.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
 import { photoSource, photoTones } from './photo-art.js';
 
@@ -166,14 +168,19 @@ function PhotoTransition({s,id}) {
   }
 }
 
+function PhotoBadge({value,y}) {
+  const size=textWidth(value)>138?'small':undefined;
+  const w=Math.min(150,textWidth(value,size)+12);
+  return html`<${Glass} x=${4} y=${y} w=${w} h=${20} r=${10}/><${Text} x=${10} y=${y+15} value=${value} size=${size} maxWidth=${w-12}/>`;
+}
 function Photo({s}) {
   if(!photoCount(s))return html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')} hue=${moduleHue.photo}/>`;
   const i=albumList(s)[s.photoIndex];
   const time=[clockText(s),clockPeriod(s)].filter(Boolean).join(' ');
   const caption=say(s,albums[s.album]), count=(s.photoIndex+1)+'/'+photoCount(s);
   return html`<g data-photo-position=${count} data-photo=${photoNames[i]} data-photo-theme=${s.photoTheme}><${PhotoTransition} s=${s} id=${i}/></g>
-    ${s.photoClock?html`<${Glass} x=${4} y=${4} w=${Math.min(126,Math.max(50,textWidth(time)+12))} h=${20} r=${10}/><${Text} x=${10} y=${19} value=${time} maxWidth=${116}/>`:null}
-    ${s.photoWeather?html`<${Glass} x=${4} y=${27} w=${150} h=${20} r=${10}/><${Text} x=${10} y=${42} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)} maxWidth=${140}/>`:null}
+    ${s.photoClock?html`<${PhotoBadge} y=${4} value=${time}/>`:null}
+    ${s.photoWeather?html`<${PhotoBadge} y=${s.photoClock?27:4} value=${s.weatherC==null?say(s,'无天气数据'):say(s,'示例天气')+' '+temperatureText(s)}/>`:null}
     <desc>${caption+' '+count}</desc>`;
 }
 
@@ -238,13 +245,29 @@ function PixelBorder({mode,hue,t=0}) {
     default: return null;
   }
 }
+function PixelEmpty({s}) {
+  const name=say(s,categories[s.category]), custom=s.category>=2;
+  const sheet=s.stack.at(-1)?.page==='pixelMenu';
+  const message=say(s,custom?'在 App 添加作品':'暂无推荐');
+  const lines=textWidth(message)<=136?[message]:splitLabel(message,136).slice(0,2);
+  const icon=categoryIcons[s.category], at=centreIcon(icon,80,30);
+  return html`<g data-pixel-empty=${s.category}>
+    ${!sheet?html`<${Icon} kind=${icon} x=${at.x} y=${at.y} mono=${true} color=${panelInk.warm}/>`:null}
+    ${custom?Array.from({length:customLimit},(_,i)=>html`<${Rect} x=${34+8*i} y=${sheet?59:49} w=${5} h=${5} r=${1} fill=${panelInk.edge}/>`):null}
+    <${Text} x=${80} y=${sheet?94:78} value=${custom?name+' · 0/'+customLimit:name} anchor="middle" maxWidth=${136}/>
+    ${lines.map((line,i)=>html`<${Text} x=${80} y=${(sheet?116:101)+(i*14)-(lines.length-1)*7} value=${line} fill=${tone.muted} anchor="middle" maxWidth=${136}/>`)}
+  </g>`;
+}
 function Pixel({s}) {
-  if(!workCount(s))return html`<${Empty} title=${say(s,categories[s.category])} hint=${say(s,'在 App 添加作品')} icon="pixel"/>`;
-  const id=s.work[s.category], hue=workHue[s.category][id];
-  // A 64 × 64 colour animation shown at 2× in the 128 × 128 square.
-  return html`<${Backdrop}/><g data-pixel-border=${s.pixelBorder}><${PixelBorder} mode=${s.pixelBorder} hue=${hue} t=${s.now-s.pixelAt}/></g>
-    <g data-pixel-canvas="16 0 128 128" data-pixel-frame=${workFrame(s)}>${workPaths(s.category,id,workFrame(s)).map(([c,d])=>html`<path fill=${c} d=${d}/>`)}</g>
-    <desc>${say(s,categories[s.category])+' · '+works[s.category][id]+' '+(id+1)+'/'+workCount(s)}</desc>`;
+  const item=currentPixel(s), frame=workFrame(s), id=s.work[s.category];
+  const art=item?.demo!=null?demoPaths(item.demo,frame):
+    item?.eq!=null?eqPaths(item.eq,pixelLevels(s,available(s),dialRatio(s,s.volume))):null;
+  const title=say(s,categories[s.category]);
+  return html`<${Backdrop}/><g data-pixel-border=${s.pixelBorder}><${PixelBorder} mode=${s.pixelBorder} hue=${item?.hue ?? panelInk.warm} t=${s.now-s.pixelAt}/></g>
+    ${item?html`<g data-pixel-canvas="16 0 128 128" data-pixel-frame=${frame} data-pixel-size=${item.size} data-pixel-source=${item.eq!=null?'eq':item.demo!=null?'demo':s.category===0?'community':'custom'}>
+      ${art?art.map(([c,d])=>html`<path fill=${c} d=${d}/>`):html`<image x="16" y="0" width="128" height="128" image-rendering="pixelated" href=${item.frames[frame]}/>`}
+    </g><desc>${title+' · '+item.name+' '+(id+1)+'/'+workCount(s)}</desc>`:html`<${PixelEmpty} s=${s}/>`}
+  `;
 }
 
 const lyricLines=['晚风经过窗边','城市慢慢亮起','把今夜留给你'];
@@ -344,7 +367,7 @@ const watchUI=s=>Boolean(themeOverride(s).watch);
 let space=watchSpace;
 const Platter=({x,y,w,h,inset=1,fill=tone.surface,...rest})=>{
   const ix=inset+space.x, iy=space.y;
-  return html`<${Rect} x=${x+ix} y=${y+iy} w=${w-2*ix} h=${h-2*iy} fill=${fill} r=${space.r} ...${rest}/>`;
+  return html`<${Rect} x=${x+ix} y=${y+iy} w=${w-2*ix} h=${h-2*iy} fill=${fill} r=${space.r} data-press-face="1" ...${rest}/>`;
 };
 const lcdAccent=s=>themeOverride(s).accent ?? (/^#[0-9a-f]{6}$/i.test(s.rules?.appearance?.accent ?? '')?s.rules.appearance.accent:lcdThemes.lime.accent);
 
@@ -389,8 +412,7 @@ export function headerKey(s,m) {
   if(m.page==='photoGrid' && m.rows.length)return {command:'select',kind:s.stack.at(-1)?.selecting?'picked':'select',label:'多选'};
   return null;
 }
-// Watch header: a round glass back key at the top left, the title centred
-// between it and its mirror; the right key is a glass circle too.
+// Centre the title between the back key and its mirror where it fits.
 function WatchHeader({s,m,g}) {
   const back=m.page!=='setupLanguage', key=headerKey(s,m), height=g.headerHeight, title=say(s,m.title);
   const layer=s.stack.at(-1), picked=m.page==='photoGrid' && layer?.selecting ? layer.picked?.length ?? 0 : 0;
@@ -404,7 +426,10 @@ function WatchHeader({s,m,g}) {
     html`<${LineFrames} x=${left} y=${base} value=${title} color=${tone.text} width=${room} elapsed=${s.now-s.lastTouch} markY=${height-2}/>`;
   return html`<${Area} name="header">
     <${Rect} x=${0} y=${0} w=${160} h=${Math.max(height,g.contentY)} fill=${tone.screen}/>
-    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}><${Rect} x=${4} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key="back"/><${Icon} kind="back" x=${centreIcon('back',14,12).x} y=${centreIcon('back',14,12).y} level="w" data-glass-icon="back"/></${Hit}>`:null}
+    ${back?html`<${Hit} attrs=${{'data-screen-back':'1'}} x=${0} y=${0} w=${g.backWidth} h=${height}>
+      <${Rect} x=${7} y=${2} w=${22} h=${20} fill=${tone.raised} r=${7} data-glass-key="back"/>
+      <${Icon} kind="left" x=${centreIcon('left',18,12).x} y=${centreIcon('left',18,12).y} mono=${true} color=${themeOverride(s).flat?panelInk.warm:tone.hilite} data-glass-icon="back"/>
+    </${Hit}>`:null}
     ${picked?html`<${FloatingDelete} s=${s} count=${picked} height=${height}/>`:label}
     ${key?html`<${Hit} attrs=${{'data-screen-command':key.command}} x=${160-g.actionWidth} y=${0} w=${g.actionWidth} h=${height}><desc>${say(s,key.label)}</desc><${Rect} x=${136} y=${2} w=${20} h=${20} fill=${tone.raised} r=${10} data-glass-key=${key.command}/><${Icon} kind=${key.kind} x=${centreIcon(key.kind,146,12).x} y=${centreIcon(key.kind,146,12).y} mono=${key.active} color=${key.active?tone.danger:undefined} data-header-key=${key.command} data-header-active=${key.active?'1':undefined}/></${Hit}>`:null}
   </${Area}>`;
@@ -449,66 +474,91 @@ function FocusPill({x,y,w,h,watch=false}) {
   if(watch)return html`<${Platter} x=${x} y=${y} w=${w} h=${h} inset=${0} fill=${tone.focus} data-focus-glass="1"/>`;
   return html`<${Rect} x=${x} y=${y+2} w=${w} h=${h-4} fill=${tone.focus} r=${metrics.pill}/>`;
 }
-// The selected mark: the check alone, with no disc behind it (in the accent on a watch).
-const Check=({x,cy,watch=false})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} mono=${watch} color=${watch?tone.hilite:undefined} data-checked="1"/>`;
+// The selected mark has no disc behind it.
+const Check=({x,cy,color})=>html`<${Icon} kind="check" x=${x-1} y=${cy-8} mono=${true} color=${color} data-checked="1"/>`;
+
+// Paint the row independently of its full-size, continuously scrolling hit box.
+// Leave the selected check visible when the user moves focus to another item.
+function RowFace({s,x,y,w,h,focus,selected=false,rule=false,indent=8}){
+  if(focus)return html`<${FocusPill} x=${x} y=${y} w=${w} h=${h} watch=${watchUI(s)}/>`;
+  if(themeOverride(s).flat){
+    return html`<${Rect} x=${x} y=${y+1} w=${w} h=${h-2} fill=${selected?panelInk.selected:'transparent'} r=${7} data-press-face="1"/>
+      ${rule&&!selected?html`<${Rect} x=${x+indent} y=${y+h} w=${w-indent-6} h=${1} fill=${panelInk.rule} pointer-events="none"/>`:null}`;
+  }
+  return watchUI(s)?html`<${Platter} x=${x} y=${y} w=${w} h=${h} inset=${0} fill=${selected?tone.raised:tone.surface}/>`:null;
+}
 
 // Rows show no values: only a switch, or a chevron that opens the list where
 // the current value is marked.
+const glyphInset=30;
+const tailWidth=c=>c.kind==='switch'?30:14;
 function Trailing({s,c,right,cy}) {
-  if(c.kind==='switch')return [html`<${Switch} x=${right-26} cy=${cy} on=${c.on}/>`,30];
+  if(c.kind==='switch')return [html`<${Switch} x=${right-26} cy=${cy} on=${c.on} active=${themeOverride(s).flat?panelInk.warm:tone.hilite}/>`,tailWidth(c)];
   // Read-only facts (device information) show their value, muted.
   if(c.kind==='info'){const v=String(c.value);return [html`<${Text} x=${right} y=${cy+5} value=${v} fill=${tone.muted} anchor="end" size="small"/>`,textWidth(v,'small')+6];}
-  return [html`<${Icon} kind="chevron" x=${right-13} y=${cy-8}/>`,14];
+  return [html`<${Icon} kind="chevron" x=${right-13} y=${cy-8}/>`,tailWidth(c)];
 }
-function SettingRow({s,c,i,x,y,w,h,focus=false,visual=w,card=false}) {
-  const color=c.danger?tone.danger:focus?tone.hilite:tone.text, right=x+visual-6;
-  const lx=x+metrics.textInset+(watchUI(s)?space.x:0), cy=y+Math.round(h/2);
+function SettingRow({s,c,i,x,y,w,h,focus=false,glyph,rule}) {
+  const color=c.danger?tone.danger:focus?tone.hilite:tone.text, right=x+w-6;
+  const lx=x+(glyph?glyphInset:metrics.textInset+(watchUI(s)?space.x:0)), cy=y+Math.round(h/2);
   const [tail,tw]=Trailing({s,c,right,cy});
   if(c.kind==='info')return html`<g data-info-row=${String(i)}>
     <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${tone.text} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>${tail}</g>`;
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-    ${watchUI(s)?(focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h} watch=${true}/>`:html`<${Platter} x=${x} y=${y} w=${visual} h=${h} inset=${0}/>`):
-      card?html`<${Rect} x=${x} y=${y} w=${visual} h=${h} fill=${focus?tone.focus:tone.surface} r=${metrics.radius}/>`:focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h}/>`:null}
+    <${RowFace} s=${s} x=${x} y=${y} w=${w} h=${h} focus=${focus} rule=${rule} indent=${lx-x}/>
+    ${glyph?html`<${Icon} kind=${glyph} x=${centreIcon(glyph,x+14,cy).x} y=${iconYFor(glyph,textInk(say(s,c.label),cy+5))} mono=${true} color=${panelInk.warm}/>`:null}
     <${LabelBlock} x=${lx} top=${y} value=${say(s,c.label)} color=${color} width=${right-tw-2-lx} elapsed=${s.now-s.lastTouch} height=${h}/>
     ${tail}
   </${Hit}>`;
 }
 
-// Manage overlay (photo, watch face, pixel): a floating sheet inset 7 px
-// from the sides and 6 px from the top, with rounded corners and a
-// translucent glass fill so the content shows through: it reads as a popup
-// over the content, not a new page. Large icons, no words, no boxes and no
-// selected mark. Photo: album (stacked photos), play this album, the current
+// Management strip for module.clock, module.photos and module.pixel.
+// Draw one frame around the keys, inset 2 px vertically inside the original
+// 44 px targets. The second ink identifies a detail of each action.
+// Photo: album (stacked photos), play this album, the current
 // play mode (single, loop or shuffle; a tap cycles it) and settings. Watch
 // face: face list, temperature unit (°C / °F), hour cycle (24 / 12) and
-// date format. Pixel: source (a person for my works, a heart for
-// recommended), play time and border. Keys that switch in place show the
+// date format. Pixel: category, play time and border. In-place keys show the
 // new value as their icon and say it under the sheet. The raster lifts
-// `data-popup-layer` into its own layer so the sheet can drop in and fade
-// out over the unchanged content.
+// `data-popup-layer` into its own layer so the sheet fades in place over
+// the unchanged content.
 export const photoSheet={x:7,y:6,w:146,h:44,r:10};
 const sheetKinds={
   photoMenu:s=>['album','nowPlaying',['repeatOne','repeat','shuffle'][photoMode(s)],'settings'],
   clockMenu:s=>['faceList',s.temperatureUnit==='F'?'tempF':'tempC',s.use24?'clock24':'clock12','calendar'],
-  pixelMenu:s=>[s.category?'heart':'person','timer','frame']
+  pixelMenu:s=>[categoryIcons[s.category],'timer','frame']
 };
 function IconSheet({s,m}) {
-  const kinds=sheetKinds[m.page](s);
-  const watch=watchUI(s), air=watch && space.x>0, {x:sx,y:sy,w:sw,h:sh,r}=photoSheet, kw=air?38:36, left=sx+Math.round((sw-kinds.length*kw)/2);
-  // On a watch the keys float as separate glass circles (32 px, 4 px apart;
-  // in Air 38 px apart with the 24 px glyphs, so they read at arm's length)
-  // with no panel behind them. Over a watch face the strip behind the keys is
-  // cleared to the screen colour, so the weekday never peeks between them.
+  const kw=watchUI(s) && space.x>0?38:36;
+  return html`<${ManageStrip} s=${s} m=${m} box=${photoSheet} kinds=${sheetKinds[m.page](s)} kw=${kw}/>`;
+}
+
+// The frame is continuous. The transparent key face inside each original
+// hit box tells the raster which part of the strip to light during a press.
+function ManageStrip({s,m,box,kinds,kw}) {
+  const {x:sx,y:sy,w:sw,h:sh,r}=box, left=sx+Math.round((sw-kinds.length*kw)/2);
+  const watch=watchUI(s), flat=watch && space.x>0, clock=m.page==='clockMenu';
+  const ink=watch?panelInk.paper:tone.text, accent=watch?panelInk.warm:tone.accent;
+  const body=flat?panelInk.base:watch?tone.raised:tone.surface, edge=watch?panelInk.edge:tone.track;
+  // Keep the clock strip above the digits at y=44 without shrinking the touch targets.
+  const bar=kinds.length===3?viewSheet:box;
+  const barY=clock?sy:sy+2, barH=clock?36:sh-4, cy=barY+barH/2;
   return html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
-    ${watch && m.page==='clockMenu'?html`<rect x="0" y="0" width="160" height=${sy+38} fill=${tone.screen} data-sheet-mask="1"/>`:null}
-    ${watch?html`<rect x=${sx} y=${sy} width=${sw} height=${sh} fill="transparent" data-popup-sheet="1"/>`:
-      html`<${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>`}
+    ${watch && clock?html`<rect x="0" y="0" width="160" height=${sy+38} fill=${tone.screen} data-sheet-mask="1"/>`:null}
+    <rect x=${sx} y=${sy} width=${sw} height=${sh} fill="transparent" data-popup-sheet="1"/>
+    <rect x=${bar.x+.5} y=${barY+.5} width=${bar.w-1} height=${barH-1} rx=${r-.5}
+      fill=${body} fill-opacity=${clock?1:.97} stroke=${edge} data-manage-strip=${m.page}/>
     ${kinds.map((kind,i)=>{
-      const x=left+i*kw;
-      return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc>
-        ${air?html`<${Rect} x=${x+3} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:watch?html`<${Rect} x=${x+2} y=${sy+6} w=${32} h=${32} fill=${tone.raised} r=${16} data-glass-key=${kind}/>`:null}
-        ${(()=>{const at=centreIcon(kind,x+kw/2,sy+22);return html`<${Icon} kind=${kind} x=${at.x} y=${at.y} data-sheet-key=${kind}/>`;})()}
-      </${Hit}>`;
+      const x=left+i*kw, cx=x+kw/2, at=centreIcon(kind,cx,cy);
+      const transform='translate('+at.x+' '+at.y+')', art=sheetDetails[kind];
+      return html`
+        ${i?html`<${Rect} x=${x} y=${cy-8} w=${1} h=${16} fill=${edge} pointer-events="none"/>`:null}
+        <${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}>
+          <desc>${say(s,m.rows[i])}</desc>
+          <${Rect} x=${cx-15} y=${cy-16} w=${30} h=${32} fill="transparent" r=${7} data-glass-key=${kind}/>
+          <path data-icon=${kind} data-sheet-key=${kind} transform=${transform} fill=${ink} d=${art?.shape ?? iconPaths[kind]}/>
+          ${art?html`<path transform=${transform} fill=${kind==='delete'?tone.danger:accent} d=${art.accent}/>`:null}
+        </${Hit}>`;
     })}
   </g></${Area}>`;
 }
@@ -521,10 +571,14 @@ function IconSheet({s,m}) {
 // target stays at least 32 px tall. Popups draw the content behind them and
 // sit as a sheet under the top strip; sub pages draw their header last, so it
 // masks rows that slide beneath it.
+const photoSettingIcons=['timer_s','photo','repeat_s','timeMini','weatherMini'];
 function List({s,m}) {
   const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
   const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0, keyed=Boolean(s.stack.at(-1)?.keyed);
   const bottom=geo.top+geo.viewport;
+  // Never narrow a long translation or shift text columns when scrolling.
+  const iconsFit=m.page==='photoSettings' && themeOverride(s).flat &&
+    m.rows.every((label,i)=>textWidth(say(s,label))<=160-2*g.contentX-glyphInset-8-tailWidth(m.controls[i]));
   const items=[];
   for(let i=0;i<m.rows.length;i++){
     const line=Math.floor(i/geo.columns), col=i%geo.columns;
@@ -539,9 +593,9 @@ function List({s,m}) {
     const raw=['language','setupLanguage','works'].includes(m.page) || (m.page==='choice' && m.raw);
     const label=raw?m.rows[i]:say(s,m.rows[i]);
     let item;
-    const control=m.controls?.[i];
+    const control=m.controls?.[i], rule=i<m.rows.length-1 && y+h<bottom-1;
     if(control?.kind==='segment')item=html`<g data-row-kind="segment" data-row=${i}><desc>${say(s,m.rows[i])}</desc><${Segments} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} options=${control.options} active=${control.index} labelOf=${o=>say(s,o)}/></g>`;
-    else if(control)item=html`<${SettingRow} s=${s} c=${{...m.controls[i],label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus}/>`;
+    else if(control)item=html`<${SettingRow} s=${s} c=${{...control,label:m.rows[i]}} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus} rule=${rule} glyph=${iconsFit&&photoSettingIcons[i]}/>`;
     else if(m.page==='browseAlbums')item=html`<${AlbumTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
     else if(grid)item=html`<${PhotoTile} s=${s} i=${i} x=${x} y=${y} w=${w} h=${h} focus=${focus && keyed}/>`;
     else {
@@ -551,26 +605,27 @@ function List({s,m}) {
       const sx=watchUI(s)?space.x:0, thumb=faced?html`<${FaceThumb} id=${installedFaces(s)[i].id} x=${x+5+sx} y=${y+2}/>`:null;
       if(thumb)tx=x+46+sx;
       const width=x+visual-tx-(selected||trash?22:metrics.textInset);
-      const color=focus?tone.hilite:tone.text;
+      const color=focus?tone.hilite:selected&&themeOverride(s).flat?panelInk.warm:tone.text;
       // First-run language list (1.5): no title, so the pills keep one rhythm
       // with the screen edge: 7 px margins all round and 6 px between rows
       // (24 px pills on a 30 px visual pitch). The touch targets stay on the
       // 32 px pitch; each pill sits wholly inside its own target.
       if(m.page==='setupLanguage'){
         const py=Math.round(7+(y-geo.top)*30/32), ph=24, px=7, pw=146;
-        const pill=focus?html`<${Rect} x=${px} y=${py} w=${pw} h=${ph} fill=${tone.focus} r=${watchUI(s)?space.r:metrics.pill}/>`
-          :watchUI(s)?html`<${Rect} x=${px} y=${py} w=${pw} h=${ph} fill=${tone.surface} r=${space.r}/>`:null;
+        const arrow=themeOverride(s).flat && textWidth(label)<=pw-34;
+        const pill=watchUI(s)||focus?html`<${Rect} x=${px} y=${py} w=${pw} h=${ph} fill=${focus?tone.focus:tone.surface} r=${7} data-press-face="1"/>`:null;
         item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
           ${pill}<${LabelBlock} x=${px+metrics.textInset+2} top=${py} value=${label} color=${color} width=${pw-2*metrics.textInset-4} elapsed=${s.now-s.lastTouch} height=${ph}/>
+          ${arrow?html`<${Icon} kind="chevron" x=${px+pw-22} y=${py+4} mono=${true} color=${panelInk.warm}/>`:null}
         </${Hit}>`;
         items.push(live?item:html`<g data-row-partial=${String(i)}><${HitsOff}>${item}</${HitsOff}></g>`);
         continue;
       }
       item=html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}>
-        ${focus?html`<${FocusPill} x=${x} y=${y} w=${visual} h=${h} watch=${watchUI(s)}/>`:watchUI(s)?html`<${Platter} x=${x} y=${y} w=${visual} h=${h} inset=${0}/>`:null}
+        <${RowFace} s=${s} x=${x} y=${y} w=${visual} h=${h} focus=${focus} selected=${selected&&!trash} rule=${rule&&i+1!==m.checked} indent=${tx-x}/>
         ${thumb}
         <${LabelBlock} x=${tx} top=${y} value=${label} color=${color} width=${width} elapsed=${s.now-s.lastTouch} height=${h}/>
-        ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)} watch=${watchUI(s)}/>`:null}
+        ${selected?html`<${Check} x=${x+visual-20} cy=${y+Math.round(h/2)} color=${color}/>`:null}
         ${trash?html`<${Icon} kind="trash" x=${x+visual-20} y=${y+Math.round(h/2)-6} mono=${true} color=${tone.danger} data-delete-face=${installedFaces(s)[i].id}/>`:null}
       </${Hit}>`;
     }
@@ -626,17 +681,11 @@ function PhotoTile({s,i,x,y,w,h,focus}) {
 export const viewSheet={x:18,y:6,w:124,h:44,r:10};
 function PhotoView({s,m}) {
   const layer=s.stack.at(-1), list=albumList(s,s.browseAlbum), id=list[layer.index];
-  const {x:sx,y:sy,w:sw,h:sh,r}=viewSheet, kw=36, kinds=['goBack','nowPlaying','delete'], left=sx+Math.round((sw-kinds.length*kw)/2);
+  const kinds=['goBack','nowPlaying','delete'];
   const photo=id===undefined?html`<${Empty} title=${say(s,'空相簿')} hint=${say(s,'去 App 添加照片')}/>`:
     html`<g data-photo-view=${photoNames[id]} data-photo-position=${(layer.index+1)+'/'+list.length}><${PhotoImage} id=${id}/></g>`;
   return html`<${Area} name="content">${photo}<desc>${say(s,albums[s.browseAlbum])+' '+(layer.index+1)+'/'+list.length}</desc></${Area}>
-    ${layer.sheet && id!==undefined?html`<${Area} name="popup"><g data-popup-layer=${[sx,sy,sw,sh].join(' ')}>
-      <${Rect} x=${sx} y=${sy} w=${sw} h=${sh} fill=${tone.raised} fill-opacity=".8" r=${r} stroke=${tone.track} stroke-opacity=".7" data-popup-sheet="1"/>
-      ${kinds.map((kind,i)=>{
-        const x=left+i*kw;
-        return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${sy} w=${kw} h=${sh}><desc>${say(s,m.rows[i])}</desc><${Icon} kind=${kind} x=${x+4} y=${sy+8}/></${Hit}>`;
-      })}
-    </g></${Area}>`:null}`;
+    ${layer.sheet && id!==undefined?html`<${ManageStrip} s=${s} m=${m} box=${viewSheet} kinds=${kinds} kw=${36}/>`:null}`;
 }
 
 // Confirmation popup, the same everywhere: a local sheet over the page it
@@ -649,7 +698,9 @@ function ConfirmPopup({s,m}) {
   const {x,y,w,h,r}=confirmSheet, pad=6, bh=32, by=y+h-pad-bh, bw=Math.floor((w-3*pad)/2);
   const message=say(s,kind.text), room=w-16;
   const lines=textWidth(message)<=room?[message]:splitLabel(message,room).slice(0,2);
-  const mid=y+Math.round((by-y)/2);
+  // Reserve the top 33 rows for key and connection feedback. The decision
+  // stays in the same place even when a notice arrives while reading it.
+  const mid=49;
   const text=lines.length===1?html`<${Text} x=${80} y=${mid+5} value=${lines[0]} anchor="middle" maxWidth=${room}/>`:
     html`<${Text} x=${80} y=${mid-3} value=${lines[0]} anchor="middle" maxWidth=${room}/><${Text} x=${80} y=${mid+13} value=${lines[1]} anchor="middle" maxWidth=${room}/>`;
   const button=(i,bx)=>{
@@ -659,7 +710,7 @@ function ConfirmPopup({s,m}) {
       html`<${LineFrames} x=${bx+4} y=${by+20} value=${label} color=${color} width=${bw-8} elapsed=${s.now-s.lastTouch} markY=${by+bh-4}/>`;
     // On a watch both keys are capsules: Cancel a flat platter, the action
     // the one glass key, so the eye lands on it.
-    const face=watch?html`<${Rect} x=${bx+1} y=${by+1} w=${bw-2} h=${bh-2} fill=${i?tone.raised:tone.surface} r=${Math.round((bh-2)/2)} data-confirm-button=${i?'action':'cancel'}/>`:
+    const face=watch?html`<${Rect} x=${bx+1} y=${by+1} w=${bw-2} h=${bh-2} fill=${i?(kind.danger?panelInk.redWell:tone.raised):tone.surface} r=${8} data-confirm-button=${i?'action':'cancel'}/>`:
       html`<${Rect} x=${bx} y=${by} w=${bw} h=${bh} fill=${tone.surface} r=${metrics.pill} data-confirm-button=${i?'action':'cancel'}/>`;
     return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${bx} y=${by} w=${bw} h=${bh}>${face}${ink}</${Hit}>`;
   };
@@ -702,16 +753,15 @@ function Segments({s,i,x,y,w,h,options,active,labelOf}) {
 // Settings title (1.5): the screen's own name only, no "Settings >" path,
 // centred, in the smallest strike that covers it (10 px Latin; Han 12 px).
 function Breadcrumb({s,title}) {
-  const size=textWidth(title,'small')<=146?'small':undefined;
+  const size=textWidth(title)<=146?undefined:'small';
   return html`<g data-settings-title="1" data-settings-path=${title}>
-    <${Text} x=${80} y=${17} value=${title} anchor="middle" fill=${tone.text} size=${size} maxWidth=${146}/></g>`;
+    <${Text} x=${80} y=${17} value=${title} anchor="middle" fill=${tone.muted} size=${size} maxWidth=${146}/></g>`;
 }
 // Settings screens (1.5, Victor 2026-12-14): three screens. A tap switches
 // inside a screen, a swipe switches outside it (left / right = module, up /
 // down = settings screen). On the two light screens the title stays on top,
 // so the switch keys sit on the left and right at mid height: left steps
-// back, right forward. At rest a key shows only its chevron, no key shape;
-// the pressed area appears only while a finger is on it (raster key press).
+// back, right forward. Chevrons use a two-pixel stroke on a dark key.
 // The system screen has no title: three tiles that each open their page.
 const leftKey={x:7,y:31,w:36,h:56}, rightKey={x:117,y:31,w:36,h:56};
 function SettingKey({s,box,attrs,glyph,color,base,children}) {
@@ -722,74 +772,208 @@ function SettingKey({s,box,attrs,glyph,color,base,children}) {
 }
 const PrevKey=({s})=>html`<${SettingKey} s=${s} box=${leftKey} attrs=${{'data-screen-command':'part:0:0'}} glyph="left" base=${true}/>`;
 const NextKey=({s})=>html`<${SettingKey} s=${s} box=${rightKey} attrs=${{'data-action-row':'0'}} glyph="right" base=${true}/>`;
-// Both light screens share one layout: the keys at the sides, the current
-// colour (a block) or effect (its 24 px icon) between them, and under them a
-// dim row of position dots and the dim name. The keys wrap round both ways.
-function PositionDots({index,count,y}) {
-  const pitch=6, w=(count-1)*pitch+6;
+// The centre applies the preview. Keep the whole target live, including
+// transparent pixels between the strokes of an effect icon.
+const previewKey={x:50,y:31,w:60,h:56};
+function LightPreview({s,mode,children}) {
+  return html`<${SettingKey} s=${s} box=${previewKey} attrs=${{'data-screen-command':'part:0:2','data-light-apply':mode}}>${children}</${SettingKey}>`;
+}
+function PositionDots({index,count,y,live}) {
+  const pitch=7, w=(count-1)*pitch+6;
   let x=Math.round(80-w/2);
   return html`<g data-position-dots=${index+1+'/'+count}>${Array.from({length:count},(_,i)=>{const on=i===index, at=x;x+=on?6+pitch-2:pitch;
-    return html`<${Rect} x=${at} y=${y} w=${on?6:2} h=${2} fill=${on?tone.muted:tone.line} data-dot=${on?'on':'off'}/>`;})}</g>`;
+    return html`<${Rect} x=${at} y=${y} w=${on?6:2} h=${2} fill=${markTone(on?(live?0:1):2)} data-dot=${on?'on':'off'}/>`;})}</g>`;
 }
-const DimName=({s,name,...rest})=>html`<${Text} x=${80} y=${115} value=${name} anchor="middle" fill=${tone.muted} size=${textWidth(name)<=146?undefined:'small'} maxWidth=${146} ...${rest}/>`;
+const LightName=({live,name,...rest})=>html`<${Text} x=${80} y=${115} value=${name} anchor="middle" fill=${live?tone.text:tone.muted} size=${textWidth(name)<=146?undefined:'small'} maxWidth=${146} ...${rest}/>`;
 function StaticLight({s,c,watch}) {
-  const live=c.active!==false, colour=c.colors[c.index], name=say(s,c.options[c.index]);
+  const live=s.lightOn && c.active!==false, colour=c.colors[c.index], name=say(s,c.options[c.index]), r=watch?8:5;
   return html`<g data-row-kind="colour" data-row="0"><desc>${say(s,c.label)+' · '+name}</desc>
-    <${PrevKey} s=${s}/><${Rect} x=${50} y=${37} w=${60} h=${44} fill=${colour} r=${watch?8:5} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1" opacity=${live?undefined:'.4'}/><${NextKey} s=${s}/>
-    <${PositionDots} index=${c.index} count=${c.colors.length} y=${91}/><${DimName} s=${s} name=${name} data-colour-name="1"/></g>`;
+    <${PrevKey} s=${s}/>
+    <${LightPreview} s=${s} mode="static">
+      <g opacity=${live?undefined:'.4'}>
+        <${Rect} x=${50} y=${37} w=${60} h=${44} fill=${colour} r=${r} data-swatch=${colour} data-swatch-state=${live?'on':'off'} data-colour-block="1"/>
+        <${Rect} x=${50} y=${37} w=${60} h=${44} fill="#000" r=${r} opacity=".22"/>
+        <${Rect} x=${50} y=${37} w=${60} h=${41} fill=${colour} r=${r}/>
+        <rect x="51" y="38" width="58" height="39" rx=${r-1} fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".22"/>
+      </g>
+    </${LightPreview}>
+    <${NextKey} s=${s}/>
+    <${PositionDots} index=${c.index} count=${c.colors.length} y=${91} live=${live}/><${LightName} live=${live} name=${name} data-colour-name="1"/></g>`;
 }
-// Light effect icons in colour (Victor, 1.5): unlike every other UI icon,
-// the effect drawings are coloured so they read as moving, many-coloured
-// light next to the single static colour, and centred on their ink. Each cell takes the colour of the
-// part of the drawing it belongs to; runs of one colour become one path.
-const fxColours={
-  breathe:(x,y)=>Math.hypot(x-21.5,y-21.5)<10?'#ffd27a':'#ff8a3d',
-  flow:x=>x<16?'#36d6ff':x<28?'#3d8eff':'#8a6bff',
-  flash:(x,y)=>y<22?'#ffe066':'#ffc21a',
-  rainbow:(x,y)=>{const d=Math.hypot(x+.5-22,y+.5-32);return d>=17?'#ff5a5a':d>=11?'#ffd23f':'#4d9bff';},
-  wave:(x,y)=>y<22?'#36d6ff':'#3d8eff',
-  sparkle:(x,y)=>Math.hypot(x-17,y-22)<15?'#ffd23f':y<20?'#ffffff':'#ff9be0',
-  chase:x=>x<12?'#1f9e5a':x<26?'#2fc46f':'#4dff9a',
-  beat:x=>['#ff4dd2','#c56bff','#8a6bff','#5b8cff','#36d6ff'][Math.min(4,Math.floor((x-4)/8))],
+// settings.rgb · Native 44 × 44 artwork. Each painted cell belongs to an
+// animation channel, so a travelling highlight can follow a ribbon or bar
+// independently of the shades used to give it depth.
+const chaseLeds=[[8,5],[15,5],[23,5],[30,5],[36,9],[38,15],[38,22],[36,28],
+  [30,32],[23,32],[15,32],[8,32],[2,28],[0,22],[0,15],[2,9]];
+const fxPixels={
+  breathe(x,y){
+    const r=Math.hypot(x-21.5,y-21.5);
+    if(r>=17 && r<20)return [x+y<40?'#ff9747':'#ef5c36',2];
+    if(r>13.5)return;
+    const glow=Math.hypot(x-18,y-17);
+    if(glow<3)return ['#fff7cc',0];
+    if(glow<6)return ['#ffdf82',0];
+    if(glow<10)return ['#ffb74d',0];
+    if(glow<14)return ['#ff842c',1];
+    return [r>12?'#ff8342':'#eb502c',1];
+  },
+  flow(x,y,mask){
+    // Reuse the three chevron silhouettes. Their cut faces catch the light
+    // in sequence, with a blue return edge behind each leading stroke.
+    const edge=mask[y]?.[x]==='#', shadow=mask[y]?.[x+2]==='#';
+    if(!edge && !shadow)return;
+    const n=Math.floor((x+(edge?0:2)-mask[y].indexOf('#'))/12);
+    const colors=[['#16678b','#25c1d9','#76fbff'],['#273e9a','#398af4','#66bcff'],['#5938a0','#945df3','#d2a5ff']];
+    return [colors[n][!edge?0:y<22?2:1],n];
+  },
+  flash(x,y,mask){
+    if(mask[y]?.[x]==='#'){
+      const edge=x+y*.58;
+      return [edge<32?'#fff79e':edge<36?'#ffcd38':'#ff8b24',0];
+    }
+    const dx=Math.abs(x-21.5), dy=Math.abs(y-21.5);
+    if((x<22)===(y<22) && dx>10 && dx<17 && Math.abs(dx-dy)<2)return ['#ffb335',1];
+  },
+  rainbow(x,y){
+    // Five three-pixel bands, separated by one unlit pixel.
+    const radius=Math.hypot(x-21.5,Math.min(0,y-30));
+    if(y>35 || radius>=22 || radius<3)return;
+    const band=Math.floor((22-radius)/4);
+    if((22-radius)%4>=3)return;
+    return [['#ff565e','#ffad36','#76e371','#2acaff','#a074ff'][band],band];
+  },
+  wave(x,y){
+    if(x<2 || x>41)return;
+    const crest=Math.round(6*Math.sin((x-1)*Math.PI/20));
+    const row=y-crest-11, band=Math.round(row/10);
+    if(band<0 || band>2 || Math.abs(row-band*10)>1)return;
+    const colors=[['#27d2cd','#4ef5d1','#53e4ff','#33b4ff','#458fff'],
+      ['#3880ff','#5f92ff','#9682ff','#bf71f4','#e358d2'],
+      ['#be5ef6','#ec58c0','#ff5789','#ff7459','#ffae4c']];
+    const n=Math.floor((x-2)/8);
+    return [colors[band][n],n+band*.35];
+  },
+  sparkle(x,y){
+    for(const [cx,cy,size,n] of [[15,23,14,0],[34,9,8,1],[35,34,6,2]]){
+      const dx=Math.abs(x-cx),dy=Math.abs(y-cy);
+      if(Math.max(dx,dy)>size || (dx+1)*(dy+1)>2*(size+1))continue;
+      const face=dx+dy<=size/3?2:(x<cx)===(y<cy)?1:0;
+      const colors=[['#ff9c21','#ffdb59','#fff9c4'],['#5fa6ff','#6eefff','#efffff'],['#e35abf','#ff98ce','#fff1f9']];
+      return [colors[n][face],n];
+    }
+  },
+  chase(x,y){
+    // Two highlights travel round a loop of sixteen 6 × 6 LEDs.
+    for(const [i,[left,top]] of chaseLeds.entries()){
+      const dx=Math.abs(x-left-2.5), dy=Math.abs(y-top-2.5);
+      if(dx>2.5 || dy>2.5 || dx+dy>4)continue;
+      return [i<8?'#42ffaa':'#89ff69',i%8];
+    }
+  },
+  beat(x,y){
+    const n=Math.floor((x-3)/8), bar=38-y;
+    if(n<0 || n>4 || (x-3)%8>=6 || bar<0 || bar%4===3)return;
+    const height=[3,6,8,4,6][n], level=Math.floor(bar/4);
+    if(level===height+1)return ['#ffdfae',n];
+    if(level>=height)return;
+    const colour=['#ff539c','#d664fd','#937aff','#579dff','#30e3ed'][n];
+    return [level<2?mix(colour,'#000000',.28):colour,n];
+  }
 };
-function FxIcon({kind,x,y}) {
-  const rows=icons['fx_'+kind] ?? [], colour=fxColours[kind] ?? (()=>tone.text), paths={};
-  rows.forEach((row,j)=>{let i=0;while(i<row.length){if(row[i]!=='#'){i++;continue;}
-    const c=colour(i,j);let k=i;while(k<row.length&&row[k]==='#'&&colour(k,j)===c)k++;
-    (paths[c] ??= []).push('M'+i+' '+j+'h'+(k-i)+'v1h-'+(k-i)+'z');i=k;}});
-  // Centre the ink, not the box, so low drawings (rainbow, chase) sit in the middle.
-  let x0=99,x1=-1,y0=99,y1=-1;
-  rows.forEach((row,j)=>{const a=row.indexOf('#'),b=row.lastIndexOf('#');if(a>=0){x0=Math.min(x0,a);x1=Math.max(x1,b);y0=Math.min(y0,j);y1=j;}});
-  const dx=x1<0?0:Math.round((rows.length-(x0+x1+1))/2), dy=y1<0?0:Math.round((rows.length-(y0+y1+1))/2);
-  return html`<g data-effect-icon=${kind} transform=${'translate('+(x+dx)+' '+(y+dy)+')'}>${Object.entries(paths).map(([c,d])=>html`<path fill=${c} d=${d.join('')}/>`)}</g>`;
+
+// Cache row runs once per icon. During playback only the path fills change.
+const fxCache=new Map();
+function effectDrawing(kind){
+  if(fxCache.has(kind))return fxCache.get(kind);
+  const draw=fxPixels[kind], mask=icons['fx_'+kind], groups=new Map();
+  let x0=44,y0=44,x1=-1,y1=-1;
+  for(let y=0;y<44;y++){
+    let run, start=0;
+    for(let x=0;x<=44;x++){
+      const ink=x<44 && draw(x,y,mask), key=ink && ink.join('/');
+      if(run?.key===key)continue;
+      if(run){
+        run.path+='M'+start+' '+y+'h'+(x-start)+'v1h-'+(x-start)+'z';
+        x1=Math.max(x1,x-1);
+      }
+      run=null;
+      if(!ink)continue;
+      if(!groups.has(key))groups.set(key,{key,colour:ink[0],channel:ink[1],path:''});
+      run=groups.get(key);start=x;
+      x0=Math.min(x0,x);y0=Math.min(y0,y);y1=y;
+    }
+  }
+  const drawing={dx:Math.round((43-x0-x1)/2),dy:Math.round((43-y0-y1)/2),paths:[...groups.values()]};
+  fxCache.set(kind,drawing);
+  return drawing;
+}
+// Animate the existing ink, never the hit target or the label. Modulate local
+// highlights, keeping even the dimmest live stroke brighter than an idle icon.
+const fxRhythm={
+  breathe:(p,i)=>p*.5-i*.06,
+  flow:(p,i)=>p-i*.23,
+  flash:p=>2*p,
+  rainbow:(p,i)=>p*.8+i/3,
+  wave:(p,i)=>p*1.5-i*.18,
+  sparkle:(p,i)=>p*(1+i*.28)+i*.39,
+  chase:(p,i)=>p*1.5-i/8,
+  beat:(p,i)=>p*2+i*.18
+};
+function effectInk(kind,colour,i,phase){
+  if(kind==='chase'){
+    const distance=(fxRhythm.chase(phase??0,i)+1)%1;
+    return distance<.125?mix(colour,'#ffffff',.58):mix(colour,'#000000',Math.min(.58,(distance-.125)*1.2));
+  }
+  if(phase===null)return colour;
+  const wave=.5+.5*Math.cos(2*Math.PI*fxRhythm[kind](phase,i));
+  const light=kind==='flash'||kind==='sparkle'?wave**4:wave;
+  return light>.72?mix(colour,'#ffffff',(light-.72)*1.2):mix(colour,'#000000',(.72-light)*.39);
+}
+function FxIcon({kind,x,y,phase}){
+  const {dx,dy,paths}=effectDrawing(kind);
+  return html`<g data-effect-icon=${kind} transform=${'translate('+(x+dx)+' '+(y+dy)+')'}>${paths.map(({colour,channel,path})=>
+    html`<path fill=${effectInk(kind,colour,channel,phase)} d=${path}/>`)}</g>`;
 }
 function DynamicLight({s,c}) {
-  const live=c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length;
+  const live=s.lightOn && c.active!==false, e=c.index+1, name=say(s,c.options[c.index]), n=c.options.length;
+  const phase=live && !s.reduceMotion ? s.now/((4.4-s.lightSpeed*.8)*1000) : null;
   return html`<g data-row-kind="effect" data-row="0" data-effect=${e} data-effect-state=${live?'on':'off'}><desc>${say(s,c.label)+' · '+name}</desc>
-    <${PrevKey} s=${s}/><g opacity=${live?undefined:'.4'}><${FxIcon} kind=${lookIcons[e] ?? 'breathe'} x=${58} y=${37}/></g><${NextKey} s=${s}/>
-    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${91}/></g><${DimName} s=${s} name=${name} data-effect-name="1"/></g>`;
+    <${PrevKey} s=${s}/>
+    <${LightPreview} s=${s} mode="dynamic">
+      <${Rect} x=${50} y=${31} w=${60} h=${56} fill=${tone.surface} r=${watchUI(s)?space.r:metrics.radius} opacity=".55"/>
+      <g opacity=${live?undefined:'.4'}><${FxIcon} kind=${lookIcons[e] ?? 'breathe'} x=${58} y=${37} phase=${phase}/></g>
+    </${LightPreview}>
+    <${NextKey} s=${s}/>
+    <g data-effect-dots=${e+'/'+n}><${PositionDots} index=${c.index} count=${n} y=${91} live=${live}/></g><${LightName} live=${live} name=${name} data-effect-name="1"/></g>`;
 }
 // System: no title. Three full-width rows, like a list: language (globe,
 // the current language, chevron), device info (chevron) and factory reset
 // (red bin, chevron: it opens the confirmation). A name that does not fit even in the 10 px strike falls back
 // to its short form ("Info", "Reset").
 const systemRows=[0,1,2].map(i=>({x:7,y:6+i*40,w:146,h:36}));
-function SystemScreen({s,m,watch}) {
-  const r=watch?space.r:metrics.radius;
+function SystemScreen({s,m}) {
+  const r=8;
+  const wells=[panelInk.amberWell,panelInk.blueWell,panelInk.redWell];
+  const hues=[themeOverride(s).flat?panelInk.warm:tone.accent,panelInk.cool,tone.danger];
   return html`<g data-row-kind="system">${m.controls.map((c,i)=>{
-    const {x,y,w,h}=systemRows[i], base=y+h/2+5, chevron=true, room=w-60;
+    const {x,y,w,h}=systemRows[i], base=y+h/2+5, room=w-57;
     const full=i===0?c.value:say(s,c.label), name=[full,c.short&&say(s,c.short)].find(t=>t&&textWidth(t,'small')<=room) ?? full;
     const size=textWidth(name)<=room?undefined:'small';
     const attrs={'data-action-row':String(i),'data-press':'key','data-press-r':String(r),'data-system-tile':c.icon.replace('_s','')};
-    return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}><${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r}/><desc>${i===0?say(s,c.label)+' · '+c.value:say(s,c.label)}</desc>
-      <${Icon} kind=${c.icon} x=${x+12} y=${iconYFor(c.icon,textInk(name,base,size))} mono=${Boolean(c.danger)} color=${c.danger?tone.danger:undefined}/>
+    const ink=textInk(name,base,size);
+    return html`<${Hit} attrs=${attrs} x=${x} y=${y} w=${w} h=${h}>
+      <${Rect} x=${x} y=${y} w=${w} h=${h} fill=${tone.surface} r=${r} data-press-face="1"/>
+      <desc>${i===0?say(s,c.label)+' · '+c.value:say(s,c.label)}</desc>
+      <${Rect} x=${x+5} y=${y+6} w=${24} h=${24} r=${7} fill=${wells[i]}/>
+      <${Icon} kind=${c.icon} x=${centreIcon(c.icon,x+17,y+h/2).x} y=${iconYFor(c.icon,ink)} mono=${true} color=${hues[i]}/>
       <${Text} x=${x+36} y=${base} value=${name} size=${size} maxWidth=${room} data-language-current=${i===0?'1':undefined}/>
-      ${chevron?html`<${Icon} kind="chevron" x=${x+w-22} y=${iconYFor('chevron',textInk(name,base,size))}/>`:null}</${Hit}>`;
+      <${Icon} kind="right" x=${x+w-21} y=${iconYFor('right',ink)} mono=${true} color=${tone.muted}/>
+    </${Hit}>`;
   })}</g>`;
 }
 function SettingsPanel({s,m}) {
   const key=settingKeys[s.settingsGroup], title=say(s,settingGroups[s.settingsGroup]), c=m.controls[0], watch=watchUI(s);
-  const body=key==='static'?html`<${StaticLight} s=${s} c=${c} watch=${watch}/>`:key==='dynamic'?html`<${DynamicLight} s=${s} c=${c}/>`:html`<${SystemScreen} s=${s} m=${m} watch=${watch}/>`;
+  const body=key==='static'?html`<${StaticLight} s=${s} c=${c} watch=${watch}/>`:key==='dynamic'?html`<${DynamicLight} s=${s} c=${c}/>`:html`<${SystemScreen} s=${s} m=${m}/>`;
   return html`<${Backdrop}/>
     <${Area} name="content">${key==='system'?null:html`<${Breadcrumb} s=${s} title=${title}/>`}${body}<${Dots} index=${s.settingsGroup} count=${settingGroups.length} cy=${64}/></${Area}>`;
 }
@@ -809,9 +993,7 @@ function Toast({message}) {
   return html`<${Rect} x=${6} y=${44} w=${148} h=${44} fill=${tone.raised} r=${12} stroke=${tone.line}/>
     <${Text} x=${12} y=${61} value=${first} maxWidth=${maxWidth}/><${Text} x=${12} y=${80} value=${second} maxWidth=${maxWidth}/>`;
 }
-// Connection toasts: the connection's icon and a short line in the middle
-// (a disconnected one dims its icon).
-// Link icon: Bluetooth in its blue, USB audio in white; a lost link adds the
+// Link icon: Bluetooth in its blue, USB audio in purple; a lost link adds the
 // red slash with the icon cut one pixel clear of it.
 function LinkIcon({kind,on,x,y,...rest}) {
   const t='translate('+x+' '+y+')';
@@ -819,17 +1001,27 @@ function LinkIcon({kind,on,x,y,...rest}) {
   const cut=slashedIcon(kind);
   return html`<g data-link-state="off"><path data-icon=${kind} ...${rest} transform=${t} fill=${linkColors[kind]} d=${cut.icon}/><path data-link-slash="1" transform=${t} fill=${linkColors.cut} d=${cut.slash}/></g>`;
 }
-// Connection toast: the link icon and the words, centred on one line; the
-// icon sits on the middle of the words' ink, whatever the script.
-function LinkToast({s,o}) {
-  const message=say(s,o.text), w=Math.min(148,Math.max(64,textWidth(message)+40)), x=Math.round((160-w)/2);
-  const kind=o.value?.kind==='bt'?'bluetooth':'usb', base=70;
-  return html`<${Capsule} x=${x} y=${52} w=${w} h=${26}/>
-    <${LinkIcon} kind=${kind} on=${Boolean(o.value?.on)} x=${x+10} y=${iconYFor(kind,textInk(message,base))} data-feedback-icon="link"/>
-    <${Text} x=${x+28} y=${base} value=${message} maxWidth=${w-36}/>`;
+// overlay.feedback: keep the original capsule when possible. A transient
+// notice must show the whole status at once, including the end of the verb.
+function LinkToast({s,o,compact=false}) {
+  const message=say(s,o.text), kind=o.value?.kind==='bt'?'bluetooth':'usb';
+  const maxWidth=148, inset=28, room=maxWidth-inset-8;
+  const regular=textWidth(message);
+  const size=regular>room && textWidth(message,'small')<=room?'small':undefined;
+  const lines=regular<=room || size?[message]:wrapWords(message,room,size,s.locale);
+  const longest=Math.max(...lines.map(line=>textWidth(line,size)));
+  const w=Math.min(maxWidth,Math.max(64,longest+40));
+  const pitch=compact?14:16, x=Math.round((160-w)/2), extra=(lines.length-1)*pitch;
+  const first=compact?(extra?14:18):70-extra/2;
+  const ink=textInk(lines[0],first,size);
+  if(extra)ink[1]=textInk(lines.at(-1),first+extra,size)[1];
+  const tight=compact && extra>0;
+  return html`<${Rect} x=${x} y=${compact?(tight?0:1):52-extra/2} w=${w} h=${compact?(tight?32:24):26+extra} fill=${tone.raised} r=${tight?6:13} stroke=${tone.line}/>
+    <${LinkIcon} kind=${kind} on=${Boolean(o.value?.on)} x=${x+10} y=${iconYFor(kind,ink)} data-feedback-icon="link"/>
+    ${lines.map((line,i)=>html`<${Text} x=${x+inset} y=${first+i*pitch} value=${line} size=${size} maxWidth=${w-inset-8}/>`)}`;
 }
 const toastIcons={mute:s=>s.muted?'mute':'volume',play:s=>s.playing?'play':'pause',lamp:s=>s.lightOn?'lamp':'lampOff',source:s=>s.source==='USB'?'usb':'bluetooth',
-  track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power'};
+  track:(s,o)=>o.value==='previous'?'previous':'next',power:()=>'power',eq:()=>'eq'};
 // Key answers (1.5, Victor 2026-12-14): previous / next, the source key, VOL
 // presses and the strip lamp say what happened with an icon and words in a
 // capsule at the top edge. No veil: the page stays fully visible under it.
@@ -839,6 +1031,12 @@ const toastIcons={mute:s=>s.muted?'mute':'volume',play:s=>s.playing?'play':'paus
 function IconToast({s,o}) {
   const kind=toastIcons[o.kind](s,o), dim=o.kind==='track'&&o.text==='无可用媒体会话', room=148-34;
   let message=say(s,o.text);
+  if(readoutKeys.has(o.kind)){
+    const tint=kind==='mute'?panelInk.warm:kind==='lampOff'?tone.muted:panelInk.paper;
+    return html`<g data-key-toast=${o.kind}><${Readout} s=${s} kind=${kind} feedback=${o.kind} tint=${tint}>
+      <${Text} x=${92} y=${23} value=${message} anchor="middle" size=${textWidth(message)>106?'small':undefined} maxWidth=${106}/>
+    </${Readout}></g>`;
+  }
   const fit=t=>textWidth(t)<=room?undefined:textWidth(t,'small')<=room?'small':null;
   if(fit(message)===null && message.includes(' · '))message=message.split(' · ')[0];
   const size=fit(message) ?? 'small', w=Math.min(148,Math.max(64,textWidth(message,size)+40)), x=Math.round((160-w)/2);
@@ -848,40 +1046,87 @@ function IconToast({s,o}) {
   return html`<g data-key-toast=${o.kind}><${Capsule} x=${x} y=${4} w=${w} h=${24}/><desc>${say(s,o.text)}</desc>
     ${icon}<${Text} x=${x+26} y=${21} value=${message} size=${size} maxWidth=${w-32}/></g>`;
 }
-// Horizontal slider at the top: the control's icon, a grey track and a white fill.
-function TopSlider({kind,ratio,feedback,children}) {
-  const x=24, w=112, track=80, fill=Math.round(track*Math.max(0,Math.min(1,ratio)));
-  return html`<${Capsule} x=${x} y=${4} w=${w} h=${24}/>
-    <${Icon} kind=${kind} x=${x+4} y=${8} data-feedback-icon=${feedback}/>
-    <${Rect} x=${x+24} y=${15} w=${track} h=${2} fill=${markTone(3)} r=${1} data-meter-track="1"/>
-    <${Rect} x=${x+24} y=${15} w=${fill} h=${2} fill=${markTone(0)} r=${1} data-meter-fill="1"/>
-    ${fill>0?html`<${Rect} x=${x+23+fill} y=${13} w=${2} h=${6} fill=${markTone(0)} r=${1}/>`:null}${children}`;
+// VOL has a stepped audio scale. LIGHT has a continuous track and a
+// pointer. The model still owns the value and its range in both cases.
+const meterWidth=100;
+const audioSteps=20;
+const readoutKeys=new Set(['mute','play','lamp']);
+const meterKinds=new Set(['volume','light','screenLight']);
+const manageOpen=layer=>sheetPages.has(layer?.page)||(layer?.page==='photoView'&&layer.sheet);
+const noHeader=new Set(['settings','setupLanguage','appPrompt','photoView']);
+const hasHeader=page=>Boolean(page)&&!noHeader.has(page)&&!popupPages.has(page);
+function audioScale(length){
+  let d='';
+  const pitch=meterWidth/audioSteps;
+  for(let i=0;i<audioSteps;i++){
+    const x=i*pitch, w=Math.min(pitch-1,length-x), h=5+Math.floor(i/4);
+    if(w<=0)break;
+    d+='M'+(42+x)+' '+(22-h)+'h'+w+'v'+h+'h-'+w+'z';
+  }
+  return d;
+}
+const audioTrack=audioScale(meterWidth);
+
+function Readout({s,kind,feedback,tint,children}){
+  // A persistent mute icon owns the top right 16 px. Keep the meter at
+  // the same scale even there, by tightening the left and right margins.
+  const layer=s.stack.at(-1);
+  const narrow=s.muted&&!manageOpen(layer);
+  const left=narrow?3:6, width=narrow?136:148;
+  // On subpages keep the complete first row (including the face thumbnail).
+  // Shift all artwork in whole pixels so its stroke weights never change.
+  const dock=hasHeader(layer?.page), dx=narrow?-7:0, dy=dock?-6:0;
+  return html`<g data-readout=${feedback}>
+    ${dock?html`<${Rect} x=${0} y=${0} w=${narrow?140:160} h=${24} fill=${tone.screen}/>`:null}
+    <${Rect} x=${left} y=${dock?1:3} w=${width} h=${dock?22:30} r=${dock?7:9} fill=${panelInk.base} stroke=${panelInk.edge}/>
+    <g transform=${dx||dy?'translate('+dx+' '+dy+')':undefined}>
+      <${Rect} x=${dock?14:12} y=${dock?9:7} w=${dock?18:22} h=${dock?18:22} r=${dock?5:6} fill=${tint}/>
+      <${Icon} kind=${kind} x=${15} y=${10} mono=${true} color=${panelInk.base} data-feedback-icon=${feedback}/>
+      ${children}
+    </g>
+  </g>`;
+}
+function LevelTrack({fill,tint,power=false}) {
+  return html`<${Rect} x=${42} y=${13} w=${meterWidth} h=${6} fill=${panelInk.track} r=${3} data-meter-track="1"/>
+    ${fill?html`<${Rect} x=${42} y=${13} w=${fill} h=${6} fill=${markTone(0)} r=${3} data-meter-fill="1"/>`:null}
+    ${power?null:html`<${Rect} x=${40+fill} y=${10} w=${4} h=${12} r=${2} fill=${tint} data-meter-pointer="1"/>`}`;
 }
 function KnobMeter({s,o}) {
-  const low=s.rules?.model?.rangeMin ?? 0, high=s.rules?.model?.rangeMax ?? 100;
-  if(o.kind==='screenLight')return html`<g data-meter-value=${String(o.value)}><${TopSlider} kind="screen" ratio=${(o.value-10)/90} feedback=${o.kind}><desc>${say(s,o.text)+' '+o.value}</desc></${TopSlider}><${KnobMarks} s=${s}/></g>`;
-  const kind=o.kind==='light'?(s.lightOn?'lamp':'lampOff'):(s.muted?'mute':'volume');
-  return html`<g data-meter-value=${String(o.value)}><${TopSlider} kind=${kind} ratio=${(o.value-low)/Math.max(1,high-low)} feedback=${o.kind}><desc>${say(s,o.text)+' '+o.value}</desc></${TopSlider}>${o.kind==='light'?html`<${KnobMarks} s=${s}/>`:null}</g>`;
+  const audio=o.kind==='volume', screen=o.kind==='screenLight';
+  const low=screen?10:s.rules?.model?.rangeMin ?? 0, high=screen?100:s.rules?.model?.rangeMax ?? 100;
+  const ratio=Math.max(0,Math.min(1,(o.value-low)/Math.max(1,high-low)));
+  const fill=Math.round(meterWidth*ratio);
+  const kind=audio?(s.muted?'mute':'volume'):screen?'screen':s.lightOn?'lamp':'lampOff';
+  const tint=audio?panelInk.paper:screen?panelInk.cool:s.lightOn?panelInk.warm:tone.muted;
+  return html`<g data-meter-value=${String(o.value)}>
+    <desc>${say(s,o.text)+' '+o.value}</desc>
+    <${Readout} s=${s} kind=${kind} tint=${tint} feedback=${o.kind}>
+      ${audio?html`<path d=${audioTrack} fill=${panelInk.track} data-meter-track="1"/>
+        ${fill?html`<path d=${audioScale(fill)} fill=${markTone(0)} data-meter-fill="1"/>`:null}`:
+      html`<${LevelTrack} fill=${fill} tint=${tint}/><${KnobMarks} s=${s}/>`}
+    </${Readout}>
+  </g>`;
 }
-// Under every LIGHT knob answer: three small marks for what the knob sets
-// now (strip, screen, effect), the current one a short white bar, so a press
-// reads at a glance without words.
+// A wider white mark identifies the current LIGHT target, even over a
+// white photograph. All three marks sit on the opaque feedback surface.
 function KnobMarks({s}) {
   const at=knobTargets.indexOf(s.knobTarget);
-  let x=72;
   return html`<g data-knob-target=${s.knobTarget}>${knobTargets.map((key,i)=>{
-    const on=i===at, mark=html`<${Rect} x=${x} y=${31} w=${on?6:2} h=${2} fill=${markTone(on?0:2)} r=${1} data-knob-mark=${on?'on':'off'}/>`;
-    x+=on?9:5;return mark;
+    const on=i===at, x=92+(i-1)*12;
+    return html`<${Rect} x=${x-(on?4:1)} y=${25} w=${on?8:2} h=${2} fill=${on?markTone(0):tone.muted} r=${1} data-knob-mark=${on?'on':'off'}/>`;
   })}</g>`;
 }
-// LIGHT knob on the effect target: the effect's icon and name at the top.
-function LookToast({s,o}) {
-  const name=say(s,o.text), kind=lookIcons[o.value] ?? 'lamp', w=Math.min(148,Math.max(64,textWidth(name)+40)), x=Math.round((160-w)/2);
-  return html`<g data-light-look=${o.value}><${Capsule} x=${x} y=${4} w=${w} h=${24}/>
-    <${Icon} kind=${kind} x=${x+8} y=${iconYFor(kind,textInk(name,21))} level="w" data-feedback-icon="lightLook"/>
-    <${Text} x=${x+26} y=${21} value=${name} maxWidth=${w-32}/><${KnobMarks} s=${s}/></g>`;
-}
 const lookIcons=['lamp','breathe','flow','flash','rainbow','wave','sparkle','chase','beat'];
+function LookToast({s,o}) {
+  const name=say(s,o.text), kind=lookIcons[o.value] ?? 'lamp';
+  const size=textWidth(name)<=106?undefined:'small';
+  return html`<g data-light-look=${o.value}>
+    <${Readout} s=${s} kind=${kind} tint=${panelInk.violet} feedback="lightLook">
+      <${Text} x=${92} y=${20} value=${name} anchor="middle" size=${size} maxWidth=${106}/>
+      <${KnobMarks} s=${s}/>
+    </${Readout}>
+  </g>`;
+}
 // EQ key (1.5, Victor 2026-12-14): a panel at the top, no veil. Its first
 // row is the icon and the preset's name; under it a moving spectrum of 18
 // bars whose loudness follows the preset's curve (low, mid and high gains
@@ -931,21 +1176,46 @@ function ModuleDots({s}) {
   });
   return html`<${Rect} x=${x0-5} y=${117} w=${width+10} h=${10} fill=${tone.screen} r=${5}/>${dots}<desc>${say(s,modules[s.module])}</desc>`;
 }
-function Overlay({s,progress}) {
-  if(progress!==null)return html`<g data-power-progress="1" data-sketch-region="feedback" pointer-events="none">
-    <${TopSlider} kind="power" ratio=${progress} feedback="power"><desc>${say(s,'按住待机')}</desc></${TopSlider}></g>`;
+function Overlay({s,m,progress}) {
+  // Keep the entire y=6..50 management row and the mute badge clear.
+  const sheet=manageOpen(s.stack.at(-1));
+  const top=sheet?(s.muted?66:54):0;
+  // Hide the *whole* date line under transient controls, including its ends.
+  // It returns with the fade, without changing the underlying clock.
+  const clearDate=!m&&s.module==='clock'&&faceList(s)[s.clockFace]?.id==='digital'
+    ?html`<${Rect} x=${6} y=${16} w=${148} h=${15} fill=${tone.screen} data-date-cover="1"/>`:null;
+  if(progress!==null)return html`<g data-power-progress="1" data-sketch-region="feedback" pointer-events="none" transform=${top?'translate(0 '+top+')':undefined}>
+    ${clearDate}<${Readout} s=${s} kind="power" feedback="power" tint=${panelInk.paper}>
+      <desc>${say(s,'按住待机')}</desc><${LevelTrack} fill=${Math.round(meterWidth*progress)} power=${true}/>
+    </${Readout}></g>`;
   if(!s.overlay)return null;
-  const o=s.overlay;
-  const body=['volume','light','screenLight'].includes(o.kind)?html`<${KnobMeter} s=${s} o=${o}/>`:o.kind==='lightLook'?html`<${LookToast} s=${s} o=${o}/>`:o.kind==='eq'?html`<${EqSheet} s=${s} o=${o}/>`:o.kind==='module'?html`<${ModuleDots} s=${s}/>`:o.kind==='link'?html`<${LinkToast} s=${s} o=${o}/>`:
-    toastIcons[o.kind]?html`<${IconToast} s=${s} o=${o}/>`:html`<${Toast} message=${o.literal?o.text:say(s,o.text)}/>`;
-  return html`<g class="bt-feedback" data-sketch-region="feedback" data-feedback-overlay="1" data-feedback-kind=${o.kind} pointer-events="none">${body}</g>`;
+  const o=s.overlay, compact=m?.page==='confirm';
+  const meter=meterKinds.has(o.kind);
+  let body;
+  if(meter)body=html`<${KnobMeter} s=${s} o=${o}/>`;
+  else if(o.kind==='lightLook')body=html`<${LookToast} s=${s} o=${o}/>`;
+  else if(o.kind==='eq' && !compact)body=html`<${EqSheet} s=${s} o=${o}/>`;
+  else if(o.kind==='sheet' && m?.page==='pixelMenu' && !workCount(s))body=html`<desc>${say(s,o.text)}</desc>`;
+  else if(o.kind==='module')body=html`<${ModuleDots} s=${s}/>`;
+  else if(o.kind==='link')body=html`<${LinkToast} s=${s} o=${o} compact=${compact}/>`;
+  else if(toastIcons[o.kind])body=html`<${IconToast} s=${s} o=${o}/>`;
+  else body=html`<${Toast} message=${o.literal?o.text:say(s,o.text)}/>`;
+  const edge=meter||o.kind==='lightLook'||Boolean(toastIcons[o.kind]);
+  const offset=!sheet||o.kind==='module'?0:edge?top:24;
+  return html`<g class="bt-feedback" data-sketch-region="feedback" data-feedback-overlay="1" data-feedback-kind=${o.kind} pointer-events="none" transform=${offset?'translate(0 '+offset+')':undefined} data-compact=${compact?'1':undefined}>${edge?clearDate:null}${body}</g>`;
 }
-// Mute status: one small icon, fixed at the top right; a header gear moves it left.
-function MutedBadge({s,m}) {
-  const header=m && m.page!=='settings' && !popupPages.has(m.page);
-  // Under a manage sheet it moves just below the sheet's right end.
-  const x=m && m.page!=='settings' && headerKey(s,m)?108:142, y=header?4:m && sheetPages.has(m.page)?52:0;
+// While the meter covers the header, keep mute in its reserved right margin.
+function MutedBadge({s,m,progress}) {
+  const header=hasHeader(m?.page);
+  const kind=s.overlay?.kind;
+  const readout=progress!==null||meterKinds.has(kind)||kind==='lightLook'||readoutKeys.has(kind);
+  const action=header && headerKey(s,m);
+  // The full-width minutes leave room for mute only below the seconds ticks.
+  const belowTicks=m?.page==='clockMenu' && faceList(s)[s.clockFace]?.id==='digital';
+  const x=belowTicks?144:action && !readout?108:142;
+  const y=belowTicks?112:manageOpen(s.stack.at(-1))?52:header?4:0;
   return html`<g data-status-muted="1" data-sketch-region="feedback" style="pointer-events:none">
+    ${action && readout?html`<${Rect} x=${136} y=${0} w=${24} h=${24} fill=${tone.screen}/>`:null}
     <${Rect} x=${x+1} y=${y+1} w=${14} h=${14} fill=${tone.screen} r=${4}/>
     <${Icon} kind="mute" x=${x} y=${y} data-status-icon="mute"/>
   </g>`;
@@ -998,7 +1268,8 @@ export const appPromptBox={textW:80,gap:8,module:2,quiet:3,skip:{w:48,h:20}};
 export function appPromptLayout(s) {
   const title=say(s,appPromptTitle), body=say(s,appPromptBody), {textW}=appPromptBox;
   const titleSize=textWidth(title)<=146?undefined:'small';
-  let size, lines=wrapWords(body,textW,undefined,s.locale);
+  // Keep the store, app name and QR instruction together on the first boot.
+  let size, lines=body===appPromptBody?['在软件','商城搜索','「点音」，','或扫描右侧','二维码下载']:wrapWords(body,textW,undefined,s.locale);
   if(lines.length>5 || lines.some(l=>textWidth(l)>textW+6)){size='small';lines=wrapWords(body,textW,'small',s.locale);}
   return {title,titleSize,size,lines,pitch:size?12:14};
 }
@@ -1020,7 +1291,7 @@ function AppPrompt({s,m}) {
     ${lines.map((t,i)=>html`<${Text} x=${textX} y=${first+i*pitch} value=${t} size=${size} fill=${tone.muted} data-app-line=${i}/>`)}
     <g data-app-qr=${appDownloadUrl}><rect x=${boxX} y=${boxY} width=${box} height=${box} rx="2" fill="#fff"/>${runs}</g>
     <${Hit} attrs=${{'data-action-row':'0','data-press':'key','data-press-r':String(r),'data-app-skip':'1'}} x=${skip.x-4} y=${skip.y-6} w=${skip.w+8} h=${Math.min(128-(skip.y-6),skip.h+12)}>
-      <${Rect} x=${skip.x} y=${skip.y} w=${skip.w} h=${skip.h} fill=${tone.raised} r=${r}/><desc>${say(s,'跳过')}</desc>
+      <${Rect} x=${skip.x} y=${skip.y} w=${skip.w} h=${skip.h} fill=${tone.raised} r=${r} data-press-face="1"/><desc>${say(s,'跳过')}</desc>
       <${Icon} kind="skip" x=${at.x} y=${at.y} level="w" data-key-glyph="skip"/></${Hit}></g>`;
 }
 // Device info: nothing to tap, so a picture instead of rows. Free space as a
@@ -1060,7 +1331,7 @@ function GridPages({s,m}) {
 // an empty album); no name. The chosen border is outlined in the theme
 // highlight, the way touch selection reads everywhere.
 function BorderTile({s,i,x,y,w,h,focus,selected}) {
-  const id=s.work[s.category], hue=workHue[s.category]?.[id] ?? tone.accent, key='bd-clip-'+i, k=w/160;
+  const hue=currentPixel(s)?.hue ?? panelInk.warm, key='bd-clip-'+i, k=w/160;
   const side=Math.round(16*k), area=w-2*side, cx=x+Math.round(w/2), cy=y+Math.round(h/2);
   return html`<${Hit} attrs=${{'data-action-row':String(i)}} x=${x} y=${y} w=${w} h=${h}><desc>${say(s,'播放边框')+' '+(i+1)}</desc>
     <g data-border-preview=${i}><clipPath id=${key}><rect x=${x} y=${y} width=${w} height=${h} rx=${albumRadius}/></clipPath>
@@ -1101,8 +1372,8 @@ function Screen({s,progress,sketch}) {
     const top=m?.page==='settings'||m?.page==='setupLanguage'?0:g.headerHeight;
     const page=html`<${Page} s=${s} m=${m}/>`;
     inside=html`      ${page}
-      ${s.muted?html`<${MutedBadge} s=${s} m=${m}/>`:null}
-      <${Overlay} s=${s} progress=${progress}/>
+      ${s.muted?html`<${MutedBadge} s=${s} m=${m} progress=${progress}/>`:null}
+      <${Overlay} s=${s} m=${m} progress=${progress}/>
       ${sketch?html`<g data-sketch-guides="1" pointer-events="none" fill="none" stroke="#9edaba" stroke-dasharray="2 2"><rect x="1" y="1" width="158" height="126"/>${m&&top?html`<path d=${'M0 '+top+'h160'}/>`:null}</g>`:null}`;
   }
   // The drawing uses the source board's 160 × 128 coordinate grid. Fit the
@@ -1111,9 +1382,9 @@ function Screen({s,progress,sketch}) {
     ${glassy?html`<${GlassDefs}/>`:null}<rect x="0" y="0" width="160" height="128" fill=${glassy?glass.bg:flat?air.bg:'#05070a'}/>${inside}</svg>`;
 }
 
-export function screenMarkup(s, progress=null, {sketch=false}={}) {
+export function screenMarkup(s, progress=null, {sketch=false,reduceMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches}={}) {
   setTextLocale(s.locale ?? 'zh-Hans');
-  return toMarkup(html`<${Screen} s=${s} progress=${progress} sketch=${sketch}/>`);
+  return toMarkup(html`<${Screen} s=${reduceMotion?{...s,reduceMotion}:s} progress=${progress} sketch=${sketch}/>`);
 }
 export function screenLabel(s){
   if(s.standby || s.screenOff)return say(s,s.standby?'待机':'息屏');

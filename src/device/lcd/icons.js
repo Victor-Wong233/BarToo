@@ -3,8 +3,8 @@
 // same as the earlier 2 × 2 cell drawings; one-pixel cells allow thin strokes
 // and finer detail (outlined speaker, thin chevrons, framed photo art).
 //
-// Monochrome: on a 0.22 mm pixel a per-cell bevel turns to noise, so each
-// icon is a single tone. The tone follows the function ladder:
+// Each silhouette uses one flat tone. The management strip highlights a
+// detail with a second ink (sheetDetails). Default tones follow this ladder:
 //   w  current / active: knob and key feedback, the selected check, the
 //      focused photo key, the active light effect
 //   l  available action: photo keys, the gear, idle light effects
@@ -22,12 +22,52 @@ export const iconPalette = {
 /** Function ladder, brightest first. */
 export const iconLadder = ['w', 'l', 'm', 'd']
 
+// Pixel playlists share a 20 × 18 folder. Double the 5-row digits in
+// both axes to match the two-pixel strokes of the adjacent timer and frame.
+function customFolder(digit) {
+  const gap = '.'.repeat(8 - digit[0].length)
+  return [
+    '........................',
+    '........................',
+    '........................',
+    '...#######..............',
+    '..#########.............',
+    '..##.....############...',
+    '..##......############..',
+    '..##................##..',
+    ...digit.flatMap(line => {
+      const row = '..##' + gap + line.replace(/./g, '$&$&') + gap + '##..'
+      return [row, row]
+    }),
+    '..##................##..',
+    '..####################..',
+    '...##################...',
+    '........................',
+    '........................',
+    '........................'
+  ]
+}
+const folderDigit = (x, y) => x >= 8 && x < 16 && y >= 8 && y < 18
+// The four amber peak indicators float one pixel above the spectrum.
+const barTops = [12, 3, 9, 6]
+
 export const icons = {
+  // Photo settings. The clock indicates visibility, independent of 12/24 h.
+  timeMini: [
+    '....####....', '..##....##..', '.#........#.', '.#...#....#.',
+    '#....#.....#', '#....#.....#', '#....##....#', '#......#...#',
+    '.#......#.#.', '.#........#.', '..##....##..', '....####....'
+  ],
+  weatherMini: [
+    '.....#......', '.#.......#..', '....###.....', '...#...#....',
+    '...#....###.', '##.#...#...#', '....###....#', '..##.......#',
+    '.#.........#', '.#.........#', '..#########.', '............'
+  ],
   back: ['............', '............', '............', '.......#....', '......#.....', '.....#......', '....#.......', '.....#......', '......#.....', '.......#....', '............', '............'],
   chevron: ['............', '............', '............', '....#.......', '.....#......', '......#.....', '.......#....', '......#.....', '.....#......', '....#.......', '............', '............'],
   // Settings keys: the left key steps back, the right one forward.
-  left: ['............', '............', '............', '.......#....', '......#.....', '.....#......', '....#.......', '....#.......', '.....#......', '......#.....', '.......#....', '............'],
-  right: ['............', '............', '............', '....#.......', '.....#......', '......#.....', '.......#....', '.......#....', '......#.....', '.....#......', '....#.......', '............'],
+  left: ['............', '.......##...', '......##....', '.....##.....', '....##......', '...##.......', '...##.......', '....##......', '.....##.....', '......##....', '.......##...', '............'],
+  right: ['............', '...##.......', '....##......', '.....##.....', '......##....', '.......##...', '.......##...', '......##....', '.....##.....', '....##......', '...##.......', '............'],
   check: ['............', '............', '............', '..........#.', '.........##.', '........##..', '.#.....##...', '.##...##....', '..##.##.....', '...###......', '....#.......', '............'],
   minus: ['............', '............', '............', '............', '............', '............', '..########..', '............', '............', '............', '............', '............'],
   plus: ['............', '............', '......#.....', '......#.....', '......#.....', '......#.....', '..#########.', '......#.....', '......#.....', '......#.....', '......#.....', '............'],
@@ -463,7 +503,7 @@ export const icons = {
     '........................',
     '........................',
   ],
-  // Pixel source: my works (a person) or recommended works (a heart).
+  // Profile silhouette retained for older views.
   person: [
     '........................',
     '........................',
@@ -490,6 +530,7 @@ export const icons = {
     '........................',
     '........................',
   ],
+  // Pixel categories: recommended community art, music EQ and three folders.
   heart: [
     '........................',
     '........................',
@@ -500,12 +541,12 @@ export const icons = {
     '..##....###..###....##..',
     '..##.....######.....##..',
     '..##................##..',
-    '..##................##..',
-    '..##................##..',
-    '...##..............##...',
-    '...###............###...',
-    '....###..........###....',
-    '.....###........###.....',
+    '..##.....##..##.....##..',
+    '..##....########....##..',
+    '...##...########...##...',
+    '...###...######...###...',
+    '....###...####...###....',
+    '.....###...##...###.....',
     '......###......###......',
     '.......###....###.......',
     '........###..###........',
@@ -516,6 +557,11 @@ export const icons = {
     '........................',
     '........................',
   ],
+  musicBars: Array.from({ length: 24 }, (_, y) =>
+    '...' + barTops.map(top => y < top || y === top + 2 || y > 20 ? '...' : '###').join('..') + '...'),
+  custom1: customFolder(['.#.', '##.', '.#.', '.#.', '###']),
+  custom2: customFolder(['####', '...#', '####', '#...', '####']),
+  custom3: customFolder(['####', '...#', '.###', '...#', '####']),
   // Pixel play time: a round clock with a play triangle at the bottom right.
   timer: [
     '........................',
@@ -574,10 +620,7 @@ export const icons = {
 icons.lampOff = icons.lamp
 icons.light = icons.lamp
 
-// Manage-key glyphs at 16 × 16 for the Air theme, where each key is a 28 px
-// grey disc: the 24 px drawings crowd the disc, so these keep the same
-// shapes in one-pixel strokes on a smaller keyline (14 px circles, 12 px
-// squares). Suffix `_s`; tone follows the 24 px icon.
+// Compact glyphs for list rows. Suffix `_s`; tone follows the 24 px icon.
 const sheetSmall = {
   album: ['................', '................', '.....######.....', '................', '...##########...', '................', '..############..', '.#............#.', '.#..##........#.', '.#..##....#...#.', '.#.......###..#.', '.#..#...#####.#.', '.#.###.########.', '.##############.', '..############..', '................'],
   nowPlaying: ['................', '..##########....', '.#..........#...', '.#..........#...', '.#..##......#...', '.#..##......#...', '.#..........#...', '.#......#.......', '.#.....##..#....', '.#....###..##...', '.#...####..###..', '.#..#####..####.', '..########.###..', '...........##...', '...........#....', '................'],
@@ -628,6 +671,7 @@ const level = {
   trash: 'l', select: 'l', picked: 'w', delete: 'w', goBack: 'w', pixelArea: 'd',
   album: 'w', nowPlaying: 'w', repeatOne: 'w', repeat: 'w', shuffle: 'w', settings: 'w',
   faceList: 'w', tempC: 'w', tempF: 'w', clock24: 'w', clock12: 'w', calendar: 'w', person: 'w', heart: 'w', timer: 'w', frame: 'w', globe: 'w', info: 'w', fx: 'w',
+  musicBars: 'w', custom1: 'w', custom2: 'w', custom3: 'w',
 }
 export const iconLevel = kind => level[kind] ?? level[kind.split('_')[0]] ?? 'l'
 
@@ -658,6 +702,49 @@ export const iconPaths = Object.fromEntries(Object.entries(icons).map(([kind, ro
 export const iconLayers = Object.fromEntries(Object.keys(icons).map(kind => [kind, [[iconLevel(kind), iconPaths[kind]]]]))
 /** Off / waiting variant: the bottom step of the ladder. */
 export const iconLayersDim = Object.fromEntries(Object.keys(icons).map(kind => [kind, [['d', iconPaths[kind]]]]))
+
+// Strip-only variants keep the same centre as the shared 24 px glyphs.
+// Let the time clear both sides of the bezel, and open up the gear hub.
+const sheetShapes = {
+  faceList: icons.faceList.map((row, y) => {
+    if (y < 3 || y > 20) return row
+    if (y === 3 || y === 20) return '....################....'
+    if (y === 4 || y === 19) return '...##################...'
+    return '..##.' + row.slice(5, 19) + '.##..'
+  }),
+  settings: icons.settings.map((row, y) => [...row].map((cell, x) => {
+    const radius2 = (x - 11.5) ** 2 + (y - 11.5) ** 2
+    return radius2 >= 30 ? cell : radius2 >= 4 && radius2 < 16 ? '#' : '.'
+  }).join(''))
+}
+// The second ink identifies details such as the degree mark or play arrow.
+const sheetParts = {
+  faceList: (x, y) => x >= 5 && x < 19 && y >= 10 && y <= 14,
+  tempC: x => x < 9,
+  tempF: x => x < 9,
+  clock24: (x, y) => x >= 6 && x < 18 && y >= 9 && y <= 15,
+  clock12: (x, y) => x >= 6 && x < 18 && y >= 9 && y <= 15,
+  calendar: (x, y) => y < 5 || (x >= 6 && x < 18 && y >= 11 && y <= 16),
+  album: (x, y) => y < 6 || (x >= 6 && x <= 10 && y >= 9 && y <= 12),
+  nowPlaying: (x, y) => x >= 15 && y >= 13,
+  repeat: (x, y) => x >= 15 && (y < 10 || (x === 16 && y === 10)),
+  repeatOne: (x, y) => x >= 9 && x <= 13 && y >= 10 && y <= 14,
+  shuffle: (x, y) => x >= 17 && y <= 10,
+  settings: (x, y) => (x - 11.5) ** 2 + (y - 11.5) ** 2 < 23,
+  person: (x, y) => y <= 12,
+  heart: (x, y) => x >= 8 && x < 16 && y >= 9 && y < 15,
+  musicBars: (x, y) => y < barTops[Math.floor((x - 3) / 5)] + 2,
+  custom1: folderDigit, custom2: folderDigit, custom3: folderDigit,
+  timer: (x, y) => x >= 14 && y >= 14,
+  frame: (x, y) => x >= 6 && x < 18 && y >= 8 && y <= 15,
+  goBack: (x, y) => x < 10 && y < 14,
+  delete: (x, y) => y <= 6
+}
+export const sheetDetails = Object.fromEntries(Object.entries(sheetParts).map(([kind, detail]) => {
+  const rows = sheetShapes[kind] ?? icons[kind]
+  const accent = rows.map((row, y) => [...row].map((cell, x) => detail(x, y) ? cell : '.').join(''))
+  return [kind, { shape: sheetShapes[kind] ? path(rows) : iconPaths[kind], accent: path(accent) }]
+}))
 
 // Link icons (connection toasts and the source toast) are the one exception
 // to the grey ladder: Bluetooth shows in its own blue, USB audio in bright

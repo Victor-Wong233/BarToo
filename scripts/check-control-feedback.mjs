@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
-import { palette } from '../src/device/lcd-theme.js'
+import { palette, panelInk } from '../src/device/lcd-theme.js'
 import { iconBitmaps } from '../src/device/lcd/ui.js'
 
 const { values, positionals } = parseArgs({
@@ -60,8 +60,9 @@ async function check(name, run) {
   }
 }
 
-async function wheel(kind, sign = 1) {
+async function wheel(kind) {
   const before = Number(await device.getAttribute('data-' + kind))
+  const sign = before === behavior.model.rangeMax ? -1 : 1
   const step = behavior.model[kind + 'Step']
   const after = Math.max(behavior.model.rangeMin, Math.min(behavior.model.rangeMax, before + sign * step))
   await dial(kind).hover()
@@ -124,7 +125,6 @@ async function waitForPixels(points, condition, message) {
 
 const accent = (behavior.appearance?.accent ?? '#ffbf63').slice(1).match(/../g).map(byte => parseInt(byte, 16))
 const rgb = hex => hex.slice(1).match(/../g).map(byte => parseInt(byte, 16))
-const raised = rgb(palette.raised) // behind the knob capsule
 const glass = rgb(palette.bg) // behind the mute badge
 const danger = rgb('#ff7b6b') // the mute badge draws its cross in the warning colour
 function hasAccent(pixel, background, ink = accent) {
@@ -146,10 +146,11 @@ function probesFor(kind, origin, background) {
   const spread = (list, n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[Math.floor(i * list.length / n)])
   return { origin, background, ink: spread(lit, 5), gaps: spread(holes, 3) }
 }
-// The top slider draws its icon at (28, 8); the mute badge sits at (142, 0) on content pages.
+// The readout draws dark glyphs on dedicated light wells. Sample the native
+// screen, including holes inside the glyph, rather than the SVG alone.
 const iconProbes = {
-  volume: probesFor('volume', [28, 8], raised),
-  light: probesFor('lamp', [28, 8], raised),
+  volume: probesFor('volume', [15, 10], rgb(panelInk.paper)),
+  light: probesFor('lamp', [15, 10], rgb(panelInk.warm)),
   mute: probesFor('mute', [142, 0], glass),
 }
 const sameColor = (a, b) => a[3] === 255 && b.every((channel, i) => Math.abs(channel - a[i]) <= 2)
@@ -166,7 +167,7 @@ async function verifyMeter(kind) {
     const meter = surface.locator('[data-feedback-overlay]')
     const icon = meter.locator('[data-feedback-icon="' + kind + '"]')
     await icon.waitFor({ state: 'visible' })
-    assert.equal(await icon.getAttribute('data-icon-tone'), 'w', 'Active feedback icon uses the top step of the grey ladder')
+    assert.equal(await icon.getAttribute('fill'), panelInk.base, 'Meter glyph has high contrast against its lit background')
     assert((await icon.getAttribute('d'))?.length > 0, 'Icon is missing painted geometry')
     assert.equal(Number(await meter.locator('[data-meter-value]').getAttribute('data-meter-value')), value)
     assert.equal(await meter.locator('[data-lcd-text]').count(), 0, 'Control feedback shows no text')
@@ -188,7 +189,7 @@ async function muteIcon() {
 async function checkFade() {
   // This position in the meter track sits over a static, unlettered area
   // of the default watch face even when the displayed time changes.
-  const probe = [[52, 15]]
+  const probe = [[52, 18]]
   const [baseline] = await waitForPixels(probe, ([c]) => c[3] === 255, 'Initial watch face missing')
   const start = performance.now()
   await wheel('volume')
@@ -237,7 +238,10 @@ try {
   await check('02 · LIGHT 顶部横向滑条：灯光图标与填充，无文字', () => verifyMeter('light'))
   await check('03 · 静音标志跨页面，转动实体旋钮解除静音', async () => {
     // 1.5: on USB computer audio a VOL press mutes.
+    const action = device.locator('.bt-dial-line [data-act=volumePress]')
+    assert.equal(await action.innerText(), '静音')
     await dial('volume').click()
+    assert.equal(await action.innerText(), '恢复声音')
     await muteIcon()
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
     await muteIcon()
@@ -247,6 +251,7 @@ try {
     await muteIcon()
     await wheel('volume')
     assert.equal(await device.getAttribute('data-muted'), 'false')
+    assert.equal(await action.innerText(), '静音')
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
     assert((await caption()).includes('静态灯光'))
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
@@ -328,7 +333,7 @@ try {
     await button.hover()
     await page.mouse.down()
     try {
-      const points = [[52, 15], [88, 15], [124, 15]]
+      const points = [[48, 15], [92, 15], [136, 15]]
       const samples = await rasterSamples(points, behavior.powerHoldMs + 150)
       const patterns = samples.map(colors => colors.map(color => Number(sameWhite(color))).join(''))
       const early = patterns.indexOf('100'), middle = patterns.indexOf('110'), late = patterns.indexOf('111')
@@ -343,6 +348,30 @@ try {
     finally { await page.mouse.up() }
     await app.waitForFunction(() => document.querySelector('[data-testid=device]').dataset.bootSound === 'file', null, { timeout: 2000 })
     assert.equal(await app.evaluate(() => !!document.querySelector('[data-boot-frame]')), true, 'boot animation shows')
+  })
+  await check('08 · 工作台旋钮和机身读数同步，点击与拖动互斥', async () => {
+    for (const type of ['volume', 'light']) {
+      const knob = device.locator('[data-console-knob=' + type + ']')
+      const output = device.locator('[data-val=' + type + ']')
+      const from = Number(await output.innerText())
+      await knob.hover()
+      const box = await knob.boundingBox()
+      await page.mouse.down()
+      try { await page.mouse.move(box.x + box.width / 2 - 27, box.y + box.height / 2, {steps: 3}) }
+      finally { await page.mouse.up() }
+      const reduced = Number(await output.innerText())
+      assert(reduced < from)
+      assert.equal(await device.getAttribute('data-muted'), 'false')
+      assert.equal(await device.getAttribute('data-knob-target'), 'strip')
+      await knob.press('ArrowRight')
+      assert(Number(await output.innerText()) > reduced)
+      const angle = el => el.style.getPropertyValue('--bt-angle')
+      assert.equal(await knob.evaluate(angle), await dial(type).evaluate(angle))
+    }
+    await device.locator('[data-console-knob=light]').click()
+    assert.equal(await device.getAttribute('data-knob-target'), 'screen')
+    await device.locator('[data-console-knob=volume]').click()
+    assert.equal(await device.getAttribute('data-muted'), 'true')
   })
   if (report.runtimeErrors.length) process.exitCode = 1
 } finally {

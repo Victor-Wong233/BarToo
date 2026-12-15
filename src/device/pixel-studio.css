@@ -1,0 +1,33 @@
+.pixel-studio{
+  width:min(392px,calc(100vw - 24px));max-height:94dvh;overflow:auto;box-sizing:border-box;
+  padding:18px;border:1px solid #474b52;border-radius:18px;background:#1c1f23;color:#f8f4ee;
+  font:14px/1.5 var(--font-ui,system-ui);box-shadow:0 20px 60px #0008;
+}
+.pixel-studio::backdrop{background:#050608bd}
+.pixel-studio header,.pixel-studio footer,.pixel-studio .px-groups,.pixel-studio .px-audio{display:flex;align-items:center;gap:6px}
+.pixel-studio header{justify-content:space-between;margin:0 0 14px}
+.pixel-studio h2{margin:0;font-size:17px}
+.pixel-studio output{color:#ffb574;font:600 14px ui-monospace,monospace}
+.pixel-studio button{
+  border:1px solid #42464c;border-radius:8px;cursor:pointer;background:#292d32;color:inherit;
+  font:inherit;padding:6px;min-width:0;min-height:40px;overflow-wrap:anywhere;
+}
+.pixel-studio button:enabled:hover,.pixel-studio button:focus-visible{border-color:#ffb574}
+.pixel-studio button:disabled{opacity:.5;cursor:wait}
+.pixel-studio button[aria-pressed=true],.pixel-studio [data-px-add]{background:#442d1f;color:#ffbf85;border-color:#995f34}
+.pixel-studio .px-groups{align-items:stretch}
+.pixel-studio .px-groups button,.pixel-studio footer button{flex:1}
+.pixel-studio .px-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}
+.pixel-studio .px-grid>*{aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:8px}
+.pixel-studio .px-grid span{color:#939ca6;background:#121418;font:12px ui-monospace,monospace}
+.pixel-studio [data-px-add]{font-size:24px;line-height:1}
+.pixel-studio .px-grid img{width:100%;height:100%;image-rendering:pixelated;border-radius:8px}
+.pixel-studio .px-grid div button{position:absolute;right:1px;top:1px;background:#11151bee;width:28px;min-height:28px;line-height:1;padding:0;font-size:18px}
+.pixel-studio p{font-size:12px;color:#bdc4cb;line-height:1.55;margin:0}
+.pixel-studio .px-audio{border-top:1px solid #393d43;margin:12px 0;padding-top:12px;flex-wrap:wrap}
+.pixel-studio .px-audio button:first-of-type{flex:1}
+.pixel-studio .px-audio button:last-of-type{width:42px}
+.pixel-studio .px-audio p{flex:1 0 100%}
+.pixel-studio .px-error{color:#ff947e}
+.pixel-studio footer{margin-top:14px}
+.pixel-studio button[data-px-save]{background:#ffb574;color:#25160c;font-weight:600}

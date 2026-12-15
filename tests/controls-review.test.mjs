@@ -17,7 +17,7 @@ function deviceWithMorningTimer() {
 test('从待机定时开机只亮屏，随后手动开灯按记忆亮度恢复', () => {
   for (const wasLit of [true, false]) {
     const device = deviceWithMorningTimer()
-    const brightness = device.dispatch('light', 10).light
+    const brightness = device.dispatch('light', -10).light
     if (!wasLit) device.dispatch('lamp')
     assert.equal(device.state.playing, true)
     assert.equal(device.state.lightOn, wasLit)

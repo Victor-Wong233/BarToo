@@ -47,7 +47,7 @@ const coverageByStep = {
     { ids: ['control.power', 'screen.sleep'], check: '运行短按熄屏与亮屏、长按待机、待机旋钮无效、待机短按无效、长按开机播开机动画，以及夜间场景的首触行为。' },
     { ids: ['settings.sound', 'settings.rgb'], check: '预设列表与导图一致，滚动保持预设，点选应用。动态灯效可以调整速度。' },
     { ids: ['settings.connection', 'control.source', 'control.next', 'media.session'], check: '模拟蓝牙配对、切换音源、下一首、断开后的媒体指令。' },
-    { ids: ['module.clock', 'module.pixel', 'module.lyrics'], check: '表盘切换后记忆、两种像素分类分别记忆作品、歌词主题切换保留曲目。' },
+    { ids: ['module.clock', 'module.pixel', 'module.lyrics'], check: '表盘切换后记忆、像素五类循环且分别记忆作品、歌词主题切换保留曲目。' },
     { ids: ['settings.system'], check: '恢复出厂有二次确认；取消保留参数，确认后恢复默认。' },
     { ids: ['settings.time'], check: '模拟 23:55 待机、次日 00:05 只亮屏，灯带关闭、音乐暂停。30 和 60 分钟单次待机均只触发一次。' }
   ],
@@ -234,13 +234,16 @@ function checkContentChoices(now) {
   assert.equal(act('tick', now + due + 20).photoIndex, manual)
   assert.notEqual(act('tick', now + 2 * due).photoIndex, manual)
   assert.equal(act('module', 'clock').clockFace, 1)
-  pick('pixel', 1)
+  act('module','pixel')
   act('gesture', 'up')
   assert.equal(m.getState().work[m.getState().category], 1)
   act('gesture','tap')
-  act('select',2)
-  act('select',2)
-  assert.equal(m.getState().work[m.getState().category],2)
+  for(const category of [1,2,3,4,0]){
+    const state=act('select',0)
+    assert.equal(state.category,category)
+    assert.equal(state.stack.at(-1)?.page,'pixelMenu')
+  }
+  assert.equal(act('gesture','back').work[0],1)
   const track = m.getState().trackIndex
   pick('lyrics', 2)
   assert.equal(m.getState().lyricTheme, 2)
@@ -405,8 +408,9 @@ async function scenarioCycle(iteration) {
       const knob = ui('[data-knob=volume]')
       await knob.hover()
       const initial = Number(await device().getAttribute('data-volume'))
-      await page.mouse.wheel(0, -100)
-      await deviceIs('data-volume', Math.min(spec.behavior.model.rangeMax, initial + spec.behavior.model.volumeStep))
+      assert.equal(initial, spec.behavior.model.rangeMax)
+      await page.mouse.wheel(0, 100)
+      await deviceIs('data-volume', Math.max(spec.behavior.model.rangeMin, initial - spec.behavior.model.volumeStep))
       await knob.click()
       await deviceIs('data-muted', true)
       await screen.press('-')

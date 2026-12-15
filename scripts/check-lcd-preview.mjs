@@ -2,8 +2,7 @@ import { useInitializedDevice } from './initialized-device.mjs'
 import { localUrl } from './dev-port.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import { checkLcdFonts } from './check-lcd-fonts.mjs'
-import { palette } from '../src/device/lcd-theme.js'
+import { checkLcdFonts, checkLcdTheme } from './check-lcd-fonts.mjs'
 
 const base = new URL(process.argv[2] ?? localUrl('/'))
 assert(['http:', 'https:'].includes(base.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))
@@ -105,49 +104,68 @@ async function compareTile(page, canvas, scale, dpr, watchface = null) {
 
 // Read the production face before enlarging it. Size alone cannot detect
 // antialiasing that was baked into the 160 × 128 frame in the first place.
-async function readWatchface(canvas) {
-  return canvas.evaluate((el, {accent, colors}) => {
+async function readWatchface(canvas, themeColors, second) {
+  // All pixels outside the measured captions, 7 × 12 lamps, blink dots and
+  // second ticks must remain solid screen black. Don't infer inks from the SVG.
+  const palette = ['bg', 'muted', 'accent', 'track', 'text', 'dim', 'hour']
+    .map(key => parseInt(themeColors[key].slice(1), 16))
+  return canvas.evaluate((el, {palette, second}) => {
     if (el.width !== 160 || el.height !== 128) throw Error('需要读取原生 1× 表盘')
-    // Background, then one ink set per region: muted weekday, lit and unlit
-    // matrix dots, the one-pixel hairline and the date in body text.
-    const palette = [colors.bg, colors.muted, accent, colors.line, colors.text, colors.dim]
-    const regions = [
-      {name:'星期和日期', top:0, bottom:32, minWidth:40, minHeight:5, inks:[1]},
-      {name:'时间点阵', top:32, bottom:87, minWidth:100, minHeight:30, inks:[2, 5]},
-      {name:'一像素分隔线', top:87, bottom:100, minWidth:112, minHeight:1, inks:[3]},
-      {name:'底栏日期', top:100, bottom:128, minWidth:20, minHeight:5, inks:[4]}
-    ]
     const {data} = el.getContext('2d').getImageData(0, 0, 160, 128)
     const indices = new Uint8Array(160 * 128)
-    for (const [section, region] of regions.entries()) {
+    const rgb = pos => (data[pos * 4] << 16) | (data[pos * 4 + 1] << 8) | data[pos * 4 + 2]
+    const paint = (x, y, w, h, ink) => {
+      for (let i = y; i < y + h; i++) indices.fill(ink, i * 160 + x, i * 160 + x + w)
+    }
+
+    // Both dates use a 12 px strike. Their final numeral differs in width.
+    for (const [name, x, y, w, h, ink] of [['日期', 9, 18, 59, 9, 4], ['星期', 126, 17, 24, 11, 1]]) {
       let left = 160, right = -1, top = 128, bottom = -1
-      for (let y = region.top; y < region.bottom; y++) for (let x = 0; x < 160; x++) {
-        const pos = y * 160 + x, i = pos * 4
-        const rgb = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2]
-        const ink = region.inks.find(index => palette[index] === rgb)
-        if (data[i + 3] !== 255 || (rgb !== palette[0] && ink === undefined)) {
-          throw Error(`${region.name}原生像素 (${x}, ${y}) 出现过渡色 #${rgb.toString(16)}`)
-        }
-        if (rgb === palette[0]) continue
+      for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) {
+        const pos = row * 160 + col
+        if (rgb(pos) !== palette[ink]) continue
         indices[pos] = ink
-        if (ink === 5) continue
-        left = Math.min(left, x); right = Math.max(right, x)
-        top = Math.min(top, y); bottom = Math.max(bottom, y)
+        left = Math.min(left, col); right = Math.max(right, col)
+        top = Math.min(top, row); bottom = Math.max(bottom, row)
       }
-      if (right - left + 1 < region.minWidth || bottom - top + 1 < region.minHeight) {
-        throw Error(region.name + '缺少可见笔画')
+      if (left !== x || top !== y || right < x + w - (name === '日期' ? 2 : 1) || bottom !== y + h - 1)
+        throw Error(name + '点阵位置或笔画不完整')
+    }
+
+    // Every lamp must occupy exactly three solid pixels per axis, with a
+    // one-pixel gutter. Require visible strokes and dark lamps in each digit.
+    for (const x of [9, 42, 91, 124]) {
+      const ink = x < 80 ? 6 : 2
+      let lit = 0
+      for (let row = 0; row < 12; row++) for (let col = 0; col < 7; col++) {
+        const u = x + col * 4, v = 44 + row * 4
+        const on = rgb(v * 160 + u) === palette[ink]
+        if (on) lit++
+        paint(u, v, 3, 3, on ? ink : 5)
       }
-      if (section === 2 && bottom !== top) throw Error('分隔线应只占一个原生像素行')
+      if (lit < 30 || lit > 65) throw Error('时分数字缺少笔画或暗格 x=' + x)
+    }
+    for (const y of [54, 75]) {
+      const ink = second % 2 ? 3 : 6
+      paint(78, y, 4, 6, ink)
+      paint(77, y + 1, 6, 4, ink)
+    }
+    for (let group = 0; group < 12; group++) for (let i = 0; i < 5; i++) {
+      paint(9 + group * 12 + i * 2, i ? 108 : 107, 1, i ? 2 : 5, group * 5 + i <= second ? 2 : 3)
+    }
+    for (const [pos, ink] of indices.entries()) {
+      if (data[pos * 4 + 3] !== 255 || rgb(pos) !== palette[ink]) {
+        throw Error(`原生表盘像素 (${pos % 160}, ${Math.floor(pos / 160)}) 应为 #${palette[ink].toString(16)}，实际 #${rgb(pos).toString(16)}`)
+      }
     }
     return {
       indices: btoa(String.fromCharCode(...indices)),
       palette: palette.map(n => [n >> 16, (n >> 8) & 255, n & 255])
     }
-  }, {accent: parseInt((appearance?.accent ?? '#ffbf63').slice(1), 16),
-    colors: Object.fromEntries(['bg', 'muted', 'line', 'text', 'dim'].map(key => [key, parseInt(palette[key].slice(1), 16)]))})
+  }, {palette, second})
 }
 
-async function checkWatchface(browser, dpr, referenceDesk = false) {
+async function checkWatchface(browser, dpr, theme, referenceDesk = false) {
   const viewport = referenceDesk ? {width:760,height:850} : {width:1440,height:1100}
   const page = await browser.newPage({viewport, deviceScaleFactor:dpr, timezoneId:'UTC'})
   await useInitializedDevice(page)
@@ -156,6 +174,7 @@ async function checkWatchface(browser, dpr, referenceDesk = false) {
     await page.goto(referenceDesk ? deskUrl : url)
     if (referenceDesk) await page.locator('#drawer-toggle').click()
     const frame = referenceDesk ? await (await page.locator('iframe').elementHandle()).contentFrame() : page
+    const colors = await checkLcdTheme(frame, theme, appearance)
     const canvas = frame.locator(screenCanvas), mode = frame.locator('[data-lcd-mode]')
     await mode.selectOption('1')
     const description = await frame.locator('[data-touch=zoom] svg').textContent()
@@ -165,7 +184,7 @@ async function checkWatchface(browser, dpr, referenceDesk = false) {
       const canvas = document.querySelector(selector)
       return canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255
     }, screenCanvas)
-    const reference = await readWatchface(canvas)
+    const reference = await readWatchface(canvas, colors, 0)
     for (const scale of [1, 2]) {
       await mode.selectOption(String(scale))
       await frameSettled(canvas)
@@ -175,23 +194,27 @@ async function checkWatchface(browser, dpr, referenceDesk = false) {
     if (dpr === 1.25 && !referenceDesk) {
       await mode.selectOption('1')
       const before = await canvas.evaluate(el => el.toDataURL())
-      await page.clock.setFixedTime(new Date('2026-12-01T07:08:00Z'))
+      await page.clock.setFixedTime(new Date('2026-12-01T07:08:37Z'))
       await page.waitForFunction(before => {
         const lcd = document.querySelector('[data-touch=zoom]')
         const text = lcd.querySelector('svg').textContent
         return text.includes('07:08') && text.includes('周二') && text.includes('2026-12-01')
           && lcd.querySelector('canvas').toDataURL() !== before
       }, before, {timeout:5000})
-      const december = await readWatchface(canvas)
+      const december = await readWatchface(canvas, colors, 37)
       const novemberFrame = Buffer.from(reference.indices, 'base64'), decemberFrame = Buffer.from(december.indices, 'base64')
-      for (const [y0, y1] of [[0,32],[32,87],[100,128]]) {
-        assert(!novemberFrame.subarray(y0 * 160, y1 * 160).equals(decemberFrame.subarray(y0 * 160, y1 * 160)), '跨月后屏幕相应内容应更新')
+      for (const [name,x0,x1,y0,y1] of [
+        ['日期',9,69,17,28], ['星期',126,151,17,28], ['小时',9,69,44,91],
+        ['冒号',77,83,54,81], ['分钟',91,151,44,91], ['秒刻度',9,151,107,112]
+      ]) {
+        const region = frame => frame.subarray(y0 * 160, y1 * 160).filter((_, i) => i % 160 >= x0 && i % 160 < x1)
+        assert(!region(novemberFrame).equals(region(decemberFrame)), name + '应随时刻更新')
       }
       await mode.selectOption('2')
       await frameSettled(canvas)
       await compareTile(page, canvas, 2, dpr, december)
     }
-    console.log(`PASS · ${referenceDesk ? '原图展开对照页' : '模拟器'}真实点阵表盘 DPR ${dpr}，日期、时分及分隔线原生纯色，2× 截图逐像素匹配`)
+    console.log(`PASS · ${theme} ${referenceDesk ? '原图展开对照页' : '模拟器'}真实点阵表盘 DPR ${dpr}，日期、星期、双色时分与秒刻度原生纯色，2× 截图逐像素匹配`)
   } finally { await page.close() }
 }
 
@@ -278,7 +301,7 @@ async function checkDisplay(browser, reference) {
     assert.equal(await mode.inputValue(), '2')
     await within('[data-module-key=settings]').click()
     const before = await caption.textContent(), playing = await media.textContent()
-    assert.match(before, /音效/)
+    assert.match(before, /静态灯光/)
     const miniWidth = (await within('[data-touch=mini] svg').boundingBox()).width
     await mode.selectOption('4')
     await frameSettled(canvas)
@@ -294,8 +317,11 @@ async function checkDisplay(browser, reference) {
       assert(scrollable, '对照页拉开原图后，高倍率画面应能在预览区内滚动')
     }
     // System group: the language row opens a sub page; its header back key returns.
-    for (let i = 0; i < 2; i++) await within('[data-touch=zoom]').press('ArrowUp')
+    await lcd.press('ArrowUp')
+    assert.match(await caption.textContent(), /动态灯效/)
+    await lcd.press('ArrowUp')
     const system = await caption.textContent()
+    assert.match(system, /系统/)
     await row(0).click()
     assert.match(await caption.textContent(), /语言/)
     await lcd.locator('[data-screen-back]').click()
@@ -340,9 +366,11 @@ let browser
 try { browser = await chromium.launch({ headless: true }) }
 catch { browser = await chromium.launch({ headless: true, channel: 'chrome' }) }
 try {
-  await checkLcdFonts(browser, url, appearance)
-  for (const dpr of [1, 1.25, 1.5, 2]) await checkWatchface(browser, dpr)
-  await checkWatchface(browser, 1.25, true)
+  for (const theme of ['air', 'lime']) {
+    await checkLcdFonts(browser, url, appearance, theme)
+    for (const dpr of [1, 1.25, 1.5, 2]) await checkWatchface(browser, dpr, theme)
+    await checkWatchface(browser, 1.25, theme, true)
+  }
   for (const dpr of [1, 1.25, 1.5, 2]) await checkRaster(browser, dpr)
   for (const dpr of [1, 1.25]) await checkRaster(browser, dpr, true)
   await checkDisplay(browser, false)

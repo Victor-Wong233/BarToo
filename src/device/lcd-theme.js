@@ -92,11 +92,19 @@ export const lcdThemes = {
   // Wider margins and gaps (see `airSpace`), flat surfaces, the chosen item a
   // brighter grey with white text; the one bright colour is kept for what
   // needs attention (watch-face digits, warnings, switches that are on).
-  air: { accent: '#ff7424', selection: '#3a3a3f', text: '#ffffff', muted: '#a1a1a6', ink: '#000000', hilite: '#ffffff', watch: true, flat: true } // 留白
+  air: { accent: '#ff7424', selection: '#3a414a', text: '#ffffff', muted: '#b3bac2', ink: '#000000', hilite: '#ffffff', watch: true, flat: true } // 留白
 }
 export const lcdThemeNames = { lime: '青柠绿', orange: '活力橙', night: '夜间暖黄', ultra: 'Ultra 玻璃', air: '留白' }
 // Air surfaces: three flat greys, one step apart, on true black.
-export const air = { bg: '#000000', surface: '#161618', raised: '#222225', line: '#2a2a2e' }
+export const air = { bg: '#000000', surface: '#191d22', raised: '#272d35', line: '#414852' }
+// LCD chrome only. Solid pixel colours keep tiny glyphs legible on photographs.
+export const panelInk = {
+  base: '#181c21', edge: '#424851', rule: '#2a2f35', track: '#555c65',
+  paper: '#fff3dc', warm: '#ffae64', cool: '#86d7e5', violet: '#c7b4ff',
+  selected: '#382719', amberWell: '#472e1b', blueWell: '#173842', redWell: '#422428'
+}
+// Interaction colours are independent of decorative module colours.
+export const touchInk = { wash: 'rgba(255,255,255,.20)', rim: 'rgba(255,255,255,.62)' }
 // Spacing of the watch layouts: how far each platter is drawn inside its
 // touch target (x, y) and its corner radius. Touch targets never change.
 // Ultra: 4 px between rows. Air: 10 px side margins, 8 px between rows.

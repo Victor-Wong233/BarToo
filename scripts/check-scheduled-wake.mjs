@@ -45,7 +45,7 @@ try {
   }
 
   // Start with an audible session and a non-default brightness; enable the alarm from the app bench.
-  await root.locator('[data-dial=light][data-step="1"]').click()
+  await root.locator('[data-dial=light][data-step="-1"]').click()
   assert.equal(await media.textContent(), '播放中')
   const originalOpacity = await stripOpacity()
   const savedLight = await root.locator('[data-val=light]').textContent()

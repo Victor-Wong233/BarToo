@@ -12,6 +12,11 @@ const report = {started:new Date().toISOString(),device:'Chromium CDP emulated t
   matrix:[],locales:[],faces:[],errors:[]}
 let browser, base, spec, overlays, buildDir, server
 
+// nav.onboarding (1.5) has four adjoining language targets with no title.
+// Keep this independent of the header and gaps on ordinary lists.
+const setupRowHeight=32
+const setupRowCenter=(index,scroll=0)=>(index+.5)*setupRowHeight-scroll
+
 async function setup(width, dpr) {
   const context = await browser.newContext({viewport:{width,height:900},deviceScaleFactor:dpr,hasTouch:true})
   const page = await context.newPage()
@@ -79,8 +84,8 @@ async function expected(host, values, reason) {
 async function gestures(w, dpr) {
   const h = await setup(w,dpr)
   try {
-    await finger(h,'zoom').tap(60,56)
-    await expected(h.host,{page:'appPrompt',setup:true},'首启 App 页')
+    await finger(h,'zoom').tap(60,setupRowCenter(1))
+    await expected(h.host,{page:'appPrompt',setup:true,locale:'zh-Hans'},'首启 App 页')
     await finger(h,'zoom').tap(80,110)
     await expected(h.host,{page:'clock',setup:true},'首启')
     const {contentX,contentY,rowHeight,rowGap} = overlays
@@ -149,6 +154,7 @@ async function gestures(w, dpr) {
 
 async function languages() {
   assert.equal(spec.behavior.locales.length,19)
+  assert.equal(spec.behavior.screen.height,4*setupRowHeight,'首启语言页四行满屏')
   for(const [i,locale] of spec.behavior.locales.entries()) {
     const h=await setup(390,2)
     try {
@@ -161,8 +167,8 @@ async function languages() {
       }
       const scroll=await settled(h.host)
       await expected(h.host,{page:'setupLanguage',setup:false,cursor:0},'仅滚动不改焦点 '+locale.id)
-      const y=overlays.contentY+i*(overlays.rowHeight+overlays.rowGap)-scroll+overlays.rowHeight/2
-      assert.ok(y>=overlays.contentY+overlays.rowHeight/2 && y<=128-overlays.rowHeight/2,'目标行完整可见 '+locale.id+' '+y)
+      const y=setupRowCenter(i,scroll)
+      assert.ok(y>=setupRowHeight/2 && y<=spec.behavior.screen.height-setupRowHeight/2,'目标行完整可见 '+locale.id+' '+y)
       await f.tap(65,y)
       // 1.5: the app page (QR code) comes first; its skip key is at the bottom centre.
       await expected(h.host,{page:'appPrompt',setup:true,locale:locale.id},'App 页 '+locale.id)
@@ -183,7 +189,7 @@ async function faces() {
     // Hold wall-clock content constant. Reload after selection removes the transient face-name overlay.
     await h.page.clock.setFixedTime(new Date('2026-11-30T10:22:04Z'))
     const f=finger(h,'zoom')
-    await f.tap(60,56)
+    await f.tap(60,setupRowCenter(1))
     await f.tap(80,110) // 1.5: skip the app page
     const hashes=new Set()
     const pictures=[]

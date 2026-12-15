@@ -1,5 +1,7 @@
 import { useInitializedDevice } from './initialized-device.mjs'
 import assert from 'node:assert/strict'
+import { lcdThemes } from '../src/device/lcd-theme.js'
+import { localizeDevice } from '../src/device/device-words.js'
 
 const adminCanvas = '.adm-preview canvas'
 const deviceCanvas = '[data-touch=zoom] canvas'
@@ -51,13 +53,34 @@ export async function checkAdminLcd(page, base, spec) {
       assert(painted, label + ' 应绘出指定的候选颜色')
       previous = expected
     }
-    // Photos and pixel art draw no interface colours; lyrics and the sound chips do.
-    const roles = {clock:['accent'], photo:[], pixel:[], lyrics:['accent','muted'], settings:['accent','text']}
+    // Air overrides the candidate. Lime reads the staged roles, which must also
+    // survive preview reconstruction when switching standards pages.
+    const studioTheme = studio.locator('select[data-lcd-theme]')
+    const adminTheme = admin.locator('select[data-preview-theme]')
+    assert.equal(await studioTheme.inputValue(), 'air')
+    assert.equal(await adminTheme.inputValue(), 'air')
+    await matchingFrame('默认留白表盘', [lcdThemes.air.accent, lcdThemes.air.text, lcdThemes.air.muted])
+    await studioTheme.selectOption('lime')
+    await adminTheme.selectOption('lime')
+    await matchingFrame('暂存参数后的候选表盘', [appearance.accent, appearance.text, appearance.muted])
+    // The digital clock was checked in the editor. Continue with the other four modules.
+    // In 1.5 the static light swatch uses its own RGB colour; its title and
+    // light name still use the two editable text colours.
+    const roles = {photo:[], pixel:[], lyrics:['accent','muted'], settings:['text','muted']}
     for (const [key, colors] of Object.entries(roles)) {
       await studio.locator('[data-module-key=' + key + ']').click()
       await admin.goto(base + '/specs/#pages/' + key)
+      assert.equal(await adminTheme.inputValue(), 'lime')
       await matchingFrame(key, colors.map(role=>appearance[role]))
     }
+    // Down from static light wraps to System. Enter opens the language list,
+    // where the selected row uses the candidate focus and accent colours.
+    const touch = studio.locator('[data-touch=zoom]')
+    await touch.press('ArrowDown')
+    await admin.getByRole('button', {name:'下滑', exact:true}).click()
+    await touch.press('Enter')
+    await admin.getByRole('button', {name:'轻点', exact:true}).click()
+    await matchingFrame('系统语言焦点', [appearance.selection, appearance.accent])
     const bounds = await preview.evaluate(c=>{
       const r = c.getBoundingClientRect()
       return {width:c.width, height:c.height, displayWidth:r.width * devicePixelRatio, displayHeight:r.height * devicePixelRatio,
@@ -84,7 +107,8 @@ export async function checkAdminLcd(page, base, spec) {
     await matchingFrame('浮层自动清除')
     assert.equal(previous, idle, '浮层到期后应恢复原表盘')
     await studio.locator('[data-knob=volume]').click()
-    await admin.getByRole('button', {name:'静音', exact:true}).click()
+    const pressVolume = admin.getByRole('button', {name:'VOL 短按', exact:true})
+    await pressVolume.click()
     await matchingFrame('静音提示')
     await setTime(settled + candidate.behavior.overlayMs + 2)
     await matchingFrame('静音常驻图标')
@@ -123,15 +147,17 @@ export async function checkAdminLcd(page, base, spec) {
     assert.match(await status.textContent(), /窗边/)
     await scenePanel.getByRole('button', {name:'上一首'}).click()
     assert.match(await status.textContent(), /夜航/)
+    await scenePanel.getByRole('button', {name:'EQ', exact:true}).click()
+    assert((await caption.textContent()).includes(localizeDevice(candidate.behavior.soundPresets[1], 'zh-Hans')), 'EQ 应显示第二档预设')
     await scenePanel.getByRole('button', {name:'切换音源'}).click()
     assert.match(await status.textContent(), /蓝牙 · 等待连接/)
-    await scenePanel.getByRole('button', {name:/电源长按/}).click()
+    await scenePanel.getByRole('button', {name:/VOL 长按/}).click()
     await admin.waitForFunction(()=>document.querySelector('.adm-preview output').textContent==='待机',
       null, {timeout:candidate.behavior.powerHoldMs + 2000})
     // In standby a short press does nothing; a second hold starts the device.
-    await scenePanel.getByRole('button', {name:'电源短按'}).click()
+    await pressVolume.click()
     assert.equal(await admin.locator('.adm-preview output').textContent(), '待机')
-    await scenePanel.getByRole('button', {name:/电源长按/}).click()
+    await scenePanel.getByRole('button', {name:/VOL 长按/}).click()
     await admin.waitForFunction(()=>document.querySelector('.adm-preview output').textContent!=='待机',
       null, {timeout:candidate.behavior.powerHoldMs + 2000})
     assert(!await picker.isDisabled())
@@ -140,6 +166,6 @@ export async function checkAdminLcd(page, base, spec) {
     assert.equal(await studio.locator('select[data-scenario]').inputValue(), 'desk')
     assert.equal(await studio.locator('[data-testid=device]').getAttribute('data-muted'), 'true')
     assert.equal(await device.evaluate(c=>c.toDataURL()), previous, '后台场景与实体键操作仅作用于后台预览实例')
-    console.log('通过：候选颜色及五模块 2× 点阵、静音和 VOL 浮层，模块配置与五种场景、四个实体键和主模拟器状态隔离。')
+    console.log('通过 · 默认留白、四个候选色及五模块 2× 点阵、静音和 VOL 浮层，模块配置与五种场景、四个实体键和主模拟器状态隔离。')
   } finally { await context.close() }
 }

@@ -1,5 +1,8 @@
 // Simulator fixtures are local examples. All public actions represent either a device
 // input, a clock tick, or a test-bench input such as region or transport status.
+import { categories, defaultLists, pixelItems, workCount, applyPixelUpdate } from './pixel-library.js';
+export { categories, workCount, workFrame, animatedWork } from './pixel-library.js';
+export const works=defaultLists.map(list=>list.map(item=>item.name));
 export const modules = { clock: '表盘', photo: '照片', pixel: '像素', lyrics: '歌词', settings: '设置' };
 export const regions = {'lyrics-enabled':'含歌词',basic:'基础'};
 export const scenarios = {desk:'桌面播放', bluetooth:'蓝牙待连接', empty:'空内容 / 无会话', night:'夜间息屏', 'no-metadata':'有会话 / 无曲名歌词','first-boot':'首次开机'};
@@ -74,12 +77,6 @@ export const photoIds = photoNames.map((_,i)=>i);
 export const albumList = (s,k=s.album) => s.empty ? [] : k===allAlbum ? s.library : (s.albumSets?.[k] ?? albumSets[k] ?? []).filter(id=>s.library.includes(id));
 // Kept for the wireframe: album sizes as shipped.
 export const albumPhotos = albums.map((_,k)=>k===allAlbum?photoIds:albumSets[k]);
-export const categories = ['我的创作', '推荐'];
-export const works = [['桌面伙伴', '蓝色行星'], ['琥珀小猫', '夜航飞船', '像素电台']];
-// Every work is a 64 × 64 colour animation looping 16 frames of 125 ms;
-// "play once" plays one loop (2 s).
-export const animatedWork=(s,i=s.work[s.category])=>Boolean(works[s.category]?.[i]);
-export const workFrame=(s)=>Math.floor(Math.max(0,s.now-s.pixelAt)/125)%16;
 // Lyric effects: five widely used animated lyric styles. The first, a
 // karaoke fill that sweeps each line, animates continuously and is the default.
 // The effect list ends with Mixed, which moves to the next style on each new
@@ -130,17 +127,19 @@ export function dialRatio(s,value) {
   return clamp((value-low)/Math.max(1,high-low),0,1);
 }
 const newTimer = (hour) => ({ enabled:false, hour, minute:0, days:[0,1,2,3,4,5,6], last:'' });
-function makeState(now) {
+function makeState(now, rules) {
+  const maximum=rules.model?.rangeMax ?? 100;
   return {
-    now, bootAt:null, region:'lyrics-enabled', module:'clock', standby:false, screenOff:false, volume:32, muted:false,
-    light:50, lightOn:true, lightColor:0, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
+    now, rules, bootAt:null, region:'lyrics-enabled', module:'clock', standby:false, screenOff:false, volume:maximum, muted:false,
+    light:maximum, lightOn:true, lightColor:0, lightMode:0, lightEffect:1, lightSpeed:2, source:'USB', btConnected:false,
     usbReady:true, playing:true, hasLyrics:true, metadataAvailable:true, pendingTrack:null, trackIndex:0, progress:0, mediaRemainder:0,
     setupComplete:true, locale:'zh-Hans',faceId:'digital',clockFace:0, temperatureUnit:'C',
     album:allAlbum, photoIndex:0, photoPaused:false, photoAt:now, browseAlbum:allAlbum, library:[...photoIds], albumSets:albumSets.map(a=>[...a]), removedFaces:[],
     photoSpeedMs:null, photoTheme:0, photoShift:null, photoOrder:0, photoReverse:false, photoClock:false, photoWeather:false,weatherC:22,
-    category:0, work:[0,0], singleWork:false,pixelDuration:0,pixelBorder:0,pixelAt:now,
+    category:0, work:categories.map(()=>0), pixelLists:defaultLists, pixelSpectrum:null,
+    singleWork:false,pixelDuration:0,pixelBorder:0,pixelAt:now,
     lyricMixed:false,
-    lyricTheme:0, empty:false, preset:0, knobTarget:'strip', knobAt:0, storageFreeMb:86, firmware:'102601', displayBrightness:80, displayTimeout:0, lastTouch:now,
+    lyricTheme:0, empty:false, preset:0, knobTarget:'strip', knobAt:0, storageFreeMb:86, firmware:'102601', displayBrightness:100, displayTimeout:0, lastTouch:now,
     use24:true, dateFormat:0, offsetMs:0, powerOnTimer:newTimer(8), powerOffTimer:newTimer(22),
     sleepAt:0, language:'简体中文', stack:[], settingsGroup:0, settingsCursor:0, overlay:null, powerStarted:null,
     scenario:'desk', event:'模拟器已启动', lcdTheme:'air'
@@ -153,6 +152,10 @@ export function moduleKeys(s) {
 export function available(s) { return s.source === 'USB' ? s.usbReady : s.btConnected; }
 export function canControlPlayback(s) {
   return s.setupComplete && !s.standby && available(s);
+}
+// Keep the VOL key legend and its short press on the same decision.
+export function volumePressControlsSound(s) {
+  return s.source==='USB' || !canControlPlayback(s) || s.muted || booting(s);
 }
 export function externalPlaybackAction(s) {
   if (!s.setupComplete) return '请先选择语言';
@@ -201,7 +204,6 @@ function advancePhoto(s,step) {
 export const photoShiftMs=700;
 // The dynamic light screen animates its preview while it is on screen.
 export const photoMoving=(s,now=s.now)=>s.module==='photo' && !!s.photoShift && now-s.photoShift.at<photoShiftMs;
-export function workCount(s) { return s.empty && s.category === 0 ? 0 : works[s.category].length; }
 const optionsLabel = {clockMenu:'表盘',pixelMenu:'像素播放',faces:'表盘列表', albums:'当前播放', works:'选择作品', themes:'歌词效果', quick:'快捷操作', preset:'声音预设', calibrate:'手动校时', hour:'时', minute:'分', powerOnTimer:'定时开机', powerOffTimer:'定时待机', days:'重复日', language:'语言', about:'设备信息', reset:'恢复出厂', confirmReset:'再次确认' };
 const enabled = b => b ? '开启' : '关闭';
 // One popup for every confirmation: a local sheet over the page, the message
@@ -245,9 +247,9 @@ const photoSpeed=s=>s.photoSpeedMs ?? s.rules?.model?.photoIntervalMs ?? 5000;
 // renderer can draw the right touch targets; `label`/`value` stay device copy.
 export function settingsPanel(s, group=s.settingsGroup) {
   switch (settingKeys[group]) {
-    // A tap on the big colour block moves to the next static colour.
+    // The centre applies the stored colour. Only the side keys step it.
     case 'static': return [{kind:'colour',label:'颜色',options:lightColorNames,colors:lightColors,index:s.lightColor,active:!s.lightMode}];
-    // A tap on the effect preview moves to the next dynamic effect.
+    // Inactive effects retain their index while the static colour is active.
     case 'dynamic': return [{kind:'effect',label:'灯效',options:lightLooks.slice(1),index:Math.max(0,(s.lightEffect||1)-1),active:s.lightMode>0}];
     // System (no title): language, device info and factory reset on one
     // screen; each tile opens its own page.
@@ -298,7 +300,7 @@ export function menu(s) {
     case 'pixelDuration':rows=pixelDurations.map(n=>n?secondsLabel(n):'播放一遍');checked=s.pixelDuration;break;
     case 'pixelBorder':rows=borderNames;checked=s.pixelBorder;break;
     case 'albums': rows=albums; checked=s.album; break;
-    case 'works': rows=workCount(s)?works[s.category]:[]; checked=workCount(s)?s.work[s.category]:-1; break;
+    case 'works': rows=pixelItems(s).map(item=>item.name);checked=rows.length?s.work[s.category]:-1;break;
     case 'themes': rows=[...themes,mixedTheme]; checked=s.lyricMixed?themes.length:s.lyricTheme; break;
     // After the first-run language (1.5, Victor): get the app, with its
     // download QR code; the one key skips to the clock.
@@ -341,11 +343,13 @@ export class DeviceModel {
   reset(now) {
     // The LCD theme is a simulator preference: it survives resets and scenarios.
     const theme=this.state?.lcdTheme;
-    this.state=makeState(now);this.state.rules=this.rules;
+    this.state=makeState(now,this.rules);
     if(theme)this.state.lcdTheme=theme;
-    for(const k of ['volume','light'])this.state[k]=clamp(this.state[k],this.rules.model?.rangeMin ?? 0,this.rules.model?.rangeMax ?? 100);
   }
-  getState() { return structuredClone(this.state); }
+  getState() {
+    const {pixelLists,...state}=this.state;
+    return {...structuredClone(state),pixelLists};
+  }
   note(text, kind='toast', value, literal=false) {
     const s=this.state; s.event=text;
     s.overlay = s.screenOff || s.standby ? null : {text,kind,value,literal,until:s.now+(this.rules.overlayMs ?? 1000)};
@@ -523,9 +527,9 @@ export class DeviceModel {
     const group=settingKeys[s.settingsGroup];
     if(c.kind==='stepper' && part!==undefined)return this.step(c.key,part===0?-1:1);
     if(c.choice)return this.open('choice',c.choice);
-    // Light screens (Victor, 2026-12-14): part 0 = the left key (previous),
-    // part 1 = the right key (next); a keyed Enter is "next". Both wrap round.
-    const step=part===0?-1:1;
+    // settings.rgb: the centre (part 2) applies the displayed item without
+    // stepping. The left key goes back, the right key and Enter go forward.
+    const step=part===2?0:part===0?-1:1;
     const lit=()=>{s.lightOn=true;if(!s.light)s.light=this.rules.model?.lightStep ?? 5;};
     switch(group) {
       // Static colour: from an effect, the first key
@@ -574,7 +578,11 @@ export class DeviceModel {
         return this.open('choice','dateFormat');
       // Pixel sheet: the source switches in place (mine / recommended).
       case 'pixelMenu':
-        if(i===0){s.category=s.category?0:1;s.singleWork=false;s.pixelAt=s.now;return this.note(categories[s.category],'sheet');}
+        if(i===0){
+          s.category=cycle(s.category+1,categories.length);
+          s.singleWork=false;s.pixelAt=s.now;
+          return this.note(categories[s.category],'sheet');
+        }
         return this.open(i===1?'pixelDuration':'pixelBorder');
       case 'confirm':return this.confirm(i===1);
       case 'choice':choices[s.stack.at(-1).key].set(s,i);return pop();
@@ -682,7 +690,7 @@ export class DeviceModel {
       // computer (games and any system sound) mutes and unmutes instead, and
       // so does a press with nothing to control (Victor, 2026-12-14).
       case 'volumePress':
-        if(s.source==='USB' || !canControlPlayback(s) || s.muted){s.muted=!s.muted;return this.note(s.muted?'已静音':'已恢复声音','mute');}
+        if(volumePressControlsSound(s))return this.hardware('mute');
         s.playing=!s.playing;return this.note(s.playing?'播放':'暂停','play');
       // LIGHT press: the next target for the knob (strip, screen, effect).
       case 'lightPress':
@@ -748,7 +756,7 @@ export class DeviceModel {
       advancePhoto(s,Math.floor((now-s.photoAt)/photoInterval));s.photoAt=now;
     }
     if(s.module==='pixel' && !s.singleWork && !s.screenOff && !s.stack.length && workCount(s)){
-      const times=works[s.category].map((_,i)=>pixelDurations[s.pixelDuration] || (animatedWork(s,i)?2000:5000));
+      const times=pixelItems(s).map(item=>pixelDurations[s.pixelDuration] || item.loop);
       const round=times.reduce((sum,ms)=>sum+ms,0);
       s.pixelAt+=Math.floor(Math.max(0,now-s.pixelAt)/round)*round;
       while(now-s.pixelAt>=times[s.work[s.category]]){
@@ -759,6 +767,7 @@ export class DeviceModel {
   dispatch(type,value) {
     const s=this.state;
     const photoMenuWasOpen=s.module==='photo' && s.stack.length>0;
+    const pixelMenuWasOpen=s.module==='pixel' && s.stack.length>0;
     if(type==='tick')this.tick(value);
     else if(type==='region'){
       if(typeof value!=='string' || !Object.hasOwn(regions,value))return this.getState();
@@ -767,18 +776,20 @@ export class DeviceModel {
       if(typeof value!=='string' || !Object.hasOwn(scenarios,value))return this.getState();
       const profile=this.getProfile(), region=s.region;
       this.reset(s.now);const n=this.state;n.region=region;n.scenario=value;
+      n.pixelLists=s.pixelLists;
       if(value==='first-boot')this.restoreProfile({});
       else this.restoreProfile(profile);
       if(!n.setupComplete)return this.getState();
       if(value==='bluetooth'){n.source='BT';n.btConnected=false;n.playing=false;n.module='photo';}
       if(value==='empty'){n.empty=true;n.usbReady=false;n.playing=false;n.hasLyrics=false;n.weatherC=null;n.module='pixel';}
       if(value==='no-metadata'){n.metadataAvailable=false;n.hasLyrics=false;n.weatherC=null;n.module=n.region==='lyrics-enabled'?'lyrics':'clock';}
-      if(value==='night'){n.screenOff=true;n.light=clamp(12,this.rules.model?.rangeMin ?? 0,this.rules.model?.rangeMax ?? 100);n.module='clock';}
+      if(value==='night'){n.screenOff=true;n.module='clock';}
     } else if(type==='app'){
       // Settings that live in the phone app only: timers, one-off standby,
       // auto screen-off and screen brightness. The simulator's test bench
       // stands in for the app.
       if(value && typeof value==='object'){
+        applyPixelUpdate(s,value);
         for(const name of ['powerOnTimer','powerOffTimer'])if(value[name] && typeof value[name]==='object'){
           const t=s[name], v=value[name];
           if(typeof v.enabled==='boolean')t.enabled=v.enabled;
@@ -815,6 +826,7 @@ export class DeviceModel {
       else this.hardware(type,value);
     }
     if(photoMenuWasOpen && this.state.module==='photo' && !this.state.stack.length)this.state.photoAt=this.state.now;
+    if(pixelMenuWasOpen && this.state.module==='pixel' && !this.state.stack.length)this.state.pixelAt=this.state.now;
     return this.getState();
   }
 }

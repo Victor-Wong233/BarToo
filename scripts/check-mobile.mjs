@@ -137,13 +137,19 @@ async function calibrate(page, length) {
 }
 
 async function pointsOnLcd(page, points) {
-  const svg = page.locator(lcd + ' svg').first()
-  await svg.scrollIntoViewIfNeeded()
-  return svg.evaluate((el, points) => points.map(([x,y]) => {
-    const p = new DOMPoint(x,y).matrixTransform(el.getScreenCTM())
-    if (!el.contains(document.elementFromPoint(p.x,p.y))) throw Error('触屏命中层被遮挡')
-    return {x:p.x,y:p.y}
-  }), points)
+  // The clock redraws its SVG while WebKit waits for a stable scroll target.
+  // Scroll the persistent LCD box, then read its current hit layer in one frame.
+  const screen = page.locator(lcd)
+  await screen.scrollIntoViewIfNeeded()
+  return screen.evaluate((surface, points) => {
+    const svg = surface.querySelector('svg')
+    const matrix = svg.getScreenCTM()
+    return points.map(([x,y]) => {
+      const p = new DOMPoint(x,y).matrixTransform(matrix)
+      if (!svg.contains(document.elementFromPoint(p.x,p.y))) throw Error('触屏命中层被遮挡')
+      return {x:p.x,y:p.y}
+    })
+  }, points)
 }
 
 async function press(page, cdp, points, hold = 0) {
@@ -172,10 +178,13 @@ async function sliderGesture(page, cdp, type) {
   const box = await knob.boundingBox()
   const x = box.x + box.width / 2, y = box.y + box.height / 2
   const before = Number(await page.locator(device).getAttribute('data-'+type))
-  const stroke = [0,12,24].map(step => type === 'volume' ? {x:x+step,y} : {x,y:y-step})
-  await press(page, cdp, stroke)
+  assert.equal(before, spec.behavior.model.rangeMax)
+  const stroke = sign => [0,12,24].map(step => type === 'volume' ? {x:x+sign*step,y} : {x,y:y-sign*step})
+  await press(page, cdp, stroke(-1))
   const after = Number(await page.locator(device).getAttribute('data-'+type))
-  assert.ok(after > before, type + ' 拖动应使数值增加')
+  assert.ok(after < before, type + ' 从最高值反向拖动应降低数值')
+  await press(page, cdp, stroke(1))
+  assert.equal(Number(await page.locator(device).getAttribute('data-'+type)),before,type + ' 正向拖动应恢复满值')
   assert.ok(await page.locator(lcd + ' [data-feedback-overlay]').count(), type + ' 调节后 LCD 反馈')
   // 1.5: a VOL tap plays / pauses (mute only without a session); a LIGHT
   // tap moves the knob to its next target (strip, then screen brightness).

@@ -15,6 +15,102 @@ function enter(d, ...indices) {
   for (const index of indices) d.dispatch('select', index)
 }
 
+test('control.volume · 音量刻度覆盖从空到满的 20 格，反馈结束后完整恢复日期', () => {
+  const d = newDevice({setupComplete:true,locale:'zh-Hans'})
+  for(const [delta,expected] of [[-100,0],[5,1],[45,10],[50,20]]) {
+    d.dispatch('volume',delta)
+    const svg=screenMarkup(d.state)
+    assert.match(svg,/data-date-cover="1"/)
+    assert.match(svg,/data-readout="volume"/)
+    assert.doesNotMatch(svg,/data-knob-mark|data-meter-pointer/)
+    const fill=svg.match(/<path d="([^"]+)"[^>]*data-meter-fill="1"/)?.[1] ?? ''
+    assert.equal(fill.split('M').length-1,expected)
+  }
+  d.tick(d.state.overlay.until)
+  assert.doesNotMatch(screenMarkup(d.state),/data-date-cover|data-readout/)
+})
+
+test('control.light · 灯带、屏幕、灯效各有一个对应位置标记，只有亮度显示指针', () => {
+  const d = newDevice({setupComplete:true,locale:'zh-Hans'})
+  d.dispatch('light',-5)
+  for (const [index,kind] of ['light','screenLight','lightLook'].entries()) {
+    if(index)d.dispatch('lightPress')
+    const svg=screenMarkup(d.state)
+    assert.ok(svg.includes('data-readout="'+kind+'"'))
+    const marks=[...svg.matchAll(/data-knob-mark="(on|off)"/g)].map(m=>m[1])
+    assert.deepEqual(marks,[0,1,2].map(i=>i===index?'on':'off'))
+    assert.equal(svg.includes('data-meter-pointer'),index!==2)
+  }
+})
+
+test('module.clock · 打开和收起浮层保持六款表盘原位，静音时不挤压数字', () => {
+  const content = svg => svg.split('<g data-sketch-region="content">')[1]?.split(/<g data-popup=|<g data-status-muted=|<\/svg>/)[0]
+  for (const lcdTheme of ['air','ultra','lime','orange','night']) {
+    for (const muted of [false,true]) {
+      const d = newDevice({setupComplete:true,locale:'zh-Hans'})
+      d.tick(new Date(2026,11,15,14,27,11).getTime())
+      Object.assign(d.state,{lcdTheme,muted})
+      for (const [index,face] of faceList(d.state).entries()) {
+        d.setFace(index)
+        const before = content(screenMarkup(d.state))
+        assert.ok(before)
+        d.dispatch('gesture','tap')
+        const opened = screenMarkup(d.state)
+        assert.ok(content(opened) === before, face.id + ' opened · ' + lcdTheme)
+        assert.match(opened,/data-popup-layer="7 6 146 44"/)
+        if (face.id === 'digital') {
+          assert.match(before,/data-dot-digits="[^"]+" transform="translate\(0 44\)"/)
+          assert.match(before,/data-second-ticks="\d+" transform="translate\(0 109\)"/)
+          if (muted) assert.match(opened,/data-status-icon="mute" transform="translate\(144 112\)"/)
+        }
+        d.dispatch('gesture','back')
+        assert.equal(shown(d),'clock')
+        assert.ok(content(screenMarkup(d.state)) === before, face.id + ' closed · ' + lcdTheme)
+      }
+    }
+  }
+})
+
+test('overlay.feedback · 管理面板保留整排热区，反馈避让静音图标且不越过底边', () => {
+  for (const module of ['clock','photo','pixel']) {
+    const d = newDevice({setupComplete:true,locale:'zh-Hans'})
+    d.dispatch('module',module)
+    d.dispatch('gesture','tap')
+    const actions = rows(d)
+    for (const muted of [false,true]) {
+      d.state.muted = muted
+      for (const input of ['eq','lightPress','lightPress','lightPress','volumePress']) {
+        d.dispatch(input)
+        const svg = screenMarkup(d.state)
+        assert.deepEqual(rows(d),actions)
+        const [,dy] = svg.match(/data-feedback-overlay="1"[^>]*pointer-events="none" transform="translate\(0 (\d+)\)"/)
+        assert.ok(Number(dy)+4 >= (d.state.muted ? 68 : 50))
+        assert.ok(Number(dy)+56 <= 128)
+      }
+    }
+  }
+})
+
+test('settings.rgb · 八种已启用的灯效仅改变图标亮度，预览及减少动态模式保持静止', () => {
+  const d=newDevice({setupComplete:true,locale:'zh-Hans'})
+  d.dispatch('module','settings')
+  d.dispatch('gesture','up')
+  const ink=(time,reduceMotion)=>{
+    d.state.now=time
+    const svg=screenMarkup(d.state,null,{reduceMotion})
+    return svg.match(/<g data-effect-icon=.*?<\/g>/)[0]
+  }
+  for(let i=1;i<=8;i++){
+    d.state.lightEffect=i
+    d.state.lightMode=0
+    assert.equal(ink(0,false),ink(630,false))
+    d.dispatch('command','part:0:2')
+    assert.equal(d.state.lightMode,i)
+    assert.notEqual(ink(0,false),ink(630,false))
+    assert.equal(ink(0,true),ink(630,true))
+  }
+})
+
 test('首次开机必须选语言，十九种自称连续滚动，越界选择不生效', () => {
   const d = newDevice({})
   assert.equal(shown(d), 'setupLanguage')
@@ -134,6 +230,14 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
   d.dispatch('gesture', 'tap')
   d.dispatch('select', 0)
   d.dispatch('mute')
+  // Clear the transient readout before checking the resting header.
+  assert.match(screenMarkup(d.state), /data-status-muted[^>]*>.*?<rect x="143" y="5" width="14"/s)
+  d.dispatch('light',-5)
+  const adjusting = screenMarkup(d.state)
+  assert.match(adjusting, /data-status-muted[^>]*>.*?<rect x="143" y="5" width="14"/s)
+  // The compact panel ends before y=26, the top of the first face preview.
+  assert.match(adjusting, /data-readout="light"><rect [^>]*height="24"[^>]*><\/rect><rect x="3" y="1" width="136" height="22"/)
+  d.tick(d.state.overlay.until)
   const svg = screenMarkup(d.state)
   // The face list: back at the left, title centred, the delete key at the right.
   assert.doesNotMatch(svg, /data-popup="1"/)
@@ -152,7 +256,7 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
   for (const sketch of [true, false]) {
     const bar = screenMarkup(d.state, null, { sketch })
     assert.match(bar, /data-popup="1"/)
-    // Air (the default): 38 px keys with 34 px discs and 24 px glyphs.
+    // Air: a continuous tool strip, 38 px touch targets and 24 px glyphs.
     for (const [i, x] of [[0, 4], [1, 42], [2, 80], [3, 118]]) {
       assert.ok(bar.includes('data-action-row="' + i + '"><rect x="' + x + '" y="6" width="38" height="44"'))
     }
@@ -289,7 +393,7 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.standby, true)
 })
 
-test('像素作品为 64 × 64 彩色动画，默认播一遍（16 帧 × 125 ms）后换下一件，上下切作品，像素播放页为来源二选一加播放时长与 2 × 2 八种边框', () => {
+test('module.pixel · 推荐默认播一遍，四种原生尺寸共用居中画布、时长与八种边框', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('module', 'pixel')
   const frame = screenMarkup(d.state)
@@ -305,16 +409,19 @@ test('像素作品为 64 × 64 彩色动画，默认播一遍（16 帧 × 125 ms
   d.dispatch('tick', 2000)
   assert.equal(d.state.work[0], 1)
   d.dispatch('tick', 4000)
-  assert.equal(d.state.work[0], 0)
+  assert.equal(d.state.work[0], 2)
   d.dispatch('gesture', 'up')
-  assert.deepEqual([d.state.category, d.state.work[0]], [0, 1])
-  // A tap opens the manage sheet: source (person / heart), play time, border.
+  assert.deepEqual([d.state.category, d.state.work[0]], [0, 3])
+  for(const size of [128,64,32,16]){
+    d.dispatch('gesture','up')
+    assert.match(screenMarkup(d.state), new RegExp('data-pixel-size="'+size+'"'))
+  }
   d.dispatch('gesture', 'tap')
   assert.equal(shown(d), 'pixelMenu')
-  assert.deepEqual(menu(d.state).rows, ['我的创作', '播放时长', '播放边框'])
+  assert.deepEqual(menu(d.state).rows, ['推荐', '播放时长', '播放边框'])
   let sheet = screenMarkup(d.state)
   assert.match(sheet, /data-popup="pixelMenu"/)
-  for (const kind of ['person', 'timer', 'frame']) assert.match(sheet, new RegExp('data-sheet-key="' + kind + '"'))
+  for (const kind of ['heart', 'timer', 'frame']) assert.match(sheet, new RegExp('data-sheet-key="' + kind + '"'))
   assert.doesNotMatch(sheet, /data-screen-command="settings"/)
   enter(d, 1, 6)
   assert.equal(d.state.pixelDuration, 6)
@@ -337,21 +444,29 @@ test('像素作品为 64 × 64 彩色动画，默认播一遍（16 帧 × 125 ms
   d.dispatch('select', 6)
   assert.equal(d.state.pixelBorder, 6)
   assert.equal(shown(d), 'pixelMenu')
-  // The source key switches in place: the heart icon and a note under the sheet.
+  // The category key updates the artwork and icon in place.
   enter(d, 0)
   assert.equal(d.state.singleWork, false)
   assert.equal(d.state.category, 1)
   assert.equal(shown(d), 'pixelMenu')
   sheet = screenMarkup(d.state)
-  assert.match(sheet, /data-sheet-key="heart"/)
+  assert.match(sheet, /data-sheet-key="musicBars"/)
   assert.match(sheet, /data-feedback-kind="sheet"/)
-  assert.match(sheet, /<desc>推荐<\/desc>/)
+  assert.match(sheet, /<desc>音乐EQ<\/desc>/)
+  for(const [index,icon] of [[2,'custom1'],[3,'custom2'],[4,'custom3'],[0,'heart'],[1,'musicBars']]){
+    enter(d,0)
+    assert.equal(d.state.category,index)
+    assert.equal(shown(d),'pixelMenu')
+    assert.deepEqual([d.state.pixelDuration,d.state.pixelBorder],[6,6])
+    assert.match(screenMarkup(d.state),new RegExp('data-sheet-key="'+icon+'"'))
+    if(index===0)assert.equal(d.state.work[0],3)
+  }
   d.dispatch('gesture', 'back')
   d.dispatch('gesture', 'hold')
   assert.equal(shown(d), 'pixelMenu')
   d.dispatch('gesture', 'back')
   assert.equal(d.state.work[1], 0)
-  d.dispatch('tick', 120001)
+  d.dispatch('tick', 64001)
   assert.equal(d.state.work[1], 1)
 })
 
@@ -384,6 +499,47 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(d.state.lyricTheme, 2)
   d.dispatch('region', 'basic')
   assert.equal(shown(d), 'settings')
+})
+
+test('settings.rgb 中央预览只应用当前项，静态和动态互斥，重复点按不跳项', () => {
+  const d = new DeviceModel(0, spec)
+  d.dispatch('module', 'settings')
+  const s = d.state
+  const apply = () => d.dispatch('command', 'part:0:2')
+  const selection = () => [s.lightMode, s.lightColor, s.lightEffect]
+  for (let i = 0; i < 8; i++) {
+    const effect = 8 - i
+    Object.assign(s, { lightColor: i, lightMode: 0, lightEffect: effect })
+    assert.match(screenMarkup(s), /data-screen-command="part:0:2" data-light-apply="static" data-press="key"/)
+    d.dispatch('gesture', 'up')
+    assert.deepEqual(selection(), [0, i, effect])
+    assert.match(screenMarkup(s), /data-screen-command="part:0:2" data-light-apply="dynamic" data-press="key"/)
+    apply()
+    assert.deepEqual(selection(), [effect, i, effect])
+    assert.match(screenMarkup(s), /data-effect-state="on"/)
+    apply()
+    assert.deepEqual(selection(), [effect, i, effect])
+    d.dispatch('gesture', 'down')
+    assert.deepEqual(selection(), [effect, i, effect])
+    assert.match(screenMarkup(s), /data-swatch-state="off"/)
+    apply()
+    assert.deepEqual(selection(), [0, i, effect])
+    assert.match(screenMarkup(s), /data-swatch-state="on"/)
+    apply()
+    assert.deepEqual(selection(), [0, i, effect])
+  }
+  d.dispatch('light', -100)
+  assert.equal(s.lightOn, false)
+  assert.match(screenMarkup(s), /data-swatch-state="off"/)
+  apply()
+  assert.deepEqual([s.lightOn, s.light, s.lightColor], [true, spec.behavior.model.lightStep, 7])
+  assert.match(screenMarkup(s), /data-swatch-state="on"/)
+  d.dispatch('gesture', 'up')
+  apply()
+  d.dispatch('light', -100)
+  assert.match(screenMarkup(s), /data-effect-state="off"/)
+  apply()
+  assert.match(screenMarkup(s), /data-effect-state="on"/)
 })
 
 test('设置三屏上下循环：静态灯光左右键与色块、轮播点和颜色名、动态灯效图标与轮播点、无标题系统页三块入口', () => {

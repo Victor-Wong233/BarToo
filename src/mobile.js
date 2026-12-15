@@ -49,8 +49,8 @@ function calibrationPanel() {
 function mobileDial(id, action, name, label, key, icon) {
   const hold = action === 'volumePress' ? ' data-hold="powerHold"' : ''
   return `<button type="button" class="mobile-dial" data-knob="${id}" data-act="${action}"${hold}
-      data-ui-aria="${key}" data-ui-title="dialHint">
-    <span class="mobile-dial-label"><span>${icon(action)}${name}</span><span data-ui="@${label}"></span></span>
+      data-ui-aria-prefix="${name}" data-ui-aria="${key}" data-ui-title="dialHint">
+    <span class="mobile-dial-label"><span>${icon(id==='volume'?'mute':action)}${name}</span><span data-dial-label="${id}" data-ui="@${label}"></span></span>
     <i class="mobile-metal" aria-hidden="true"><i></i></i>
     <output data-val="${id}" data-ui-aria="@${label}"></output>
   </button>`
@@ -88,7 +88,7 @@ async function start() {
             <header class="mobile-heading"><h2 data-ui="hardware"></h2><div class="mobile-strip" aria-hidden="true"></div></header>
             <div class="mobile-dials">
               ${mobileDial('volume','volumePress','VOL','音量','muteToggle',hardwareIcon)}
-              ${mobileDial('light','lightPress','LIGHT','灯带','lampToggle',hardwareIcon)}
+              ${mobileDial('light','lightPress','LIGHT','灯带亮度','lampToggle',hardwareIcon)}
             </div>
             <p class="mobile-help" data-ui="dialHint"></p>
             <div class="bt-buttons mobile-buttons">${frontKeys.map(key=>hardwareButton(key)).join('')}</div>
