@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DeviceModel, clockPeriod, clockText, dateText, faceList, menu, photoOrderFor, temperatureText, workFrame } from '../src/device/model.js'
-import { screenLabel, screenMarkup, appPromptLayout, appPromptBox } from '../src/device/screen.js'
+import { screenLabel, screenMarkup, appPromptLayout, appPromptBox, appPromptGeometry } from '../src/device/screen.js'
 import { appQr } from '../src/device/lcd/qr.js'
 import { localizeDevice } from '../src/device/device-words.js'
 import { textWidth, setTextLocale } from '../src/device/lcd-text.js'
@@ -73,6 +73,13 @@ test('首启 App 页：十九种语言的标题与说明都放得下，二维码
     assert.ok(textWidth(o.title, o.titleSize) <= 146, id + ' title')
     assert.ok(o.lines.length <= 5, id + ' lines ' + o.lines.length)
     for (const line of o.lines) assert.ok(textWidth(line, o.size) <= appPromptBox.textW + 6, id + ' ' + line)
+    // QR centred on the midline, the pair centred across, title and skip mirrored.
+    const g = appPromptGeometry(d.state), tw = Math.max(...g.lines.map(t => textWidth(t, g.size)))
+    assert.equal(g.boxY + g.box / 2, 64, id + ' qr')
+    assert.ok(Math.abs((g.textX + g.boxX + g.box) / 2 - 80) <= 1, id + ' centred ' + tw)
+    assert.ok(g.boxX + g.box <= 157 && g.textX >= 3, id + ' inside')
+    assert.ok(Math.abs(g.titleMid + g.skipMid - 128) < 0.01, id + ' mirror')
+    assert.ok(g.skip.y + g.skip.h <= 127, id + ' skip edge')
   }
   setTextLocale('zh-Hans')
   assert.equal(appQr.length, 29)
