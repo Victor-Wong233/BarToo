@@ -51,13 +51,13 @@ export function MenuHeader({s,title,backWidth=36,height=24,children}) {
 }
 
 export function DeviceSettings({s,m}){
-  const home=m.page==='settings',about=m.page==='about'
+  const home=m.page==='settings',about=m.page==='about',clock=m.page==='clockSettings'
   const ink=s.lcdTheme==='lime'?tone.text:white
   const secondary=s.lcdTheme==='lime'?tone.muted:muted
   function row(label,i,y){
     const name=say(s,label)
-    if(home)return html`
-      <${SettingArtwork} s=${s} index=${i} y=${y}/>
+    if(home||clock)return html`
+      <${SettingArtwork} s=${s} index=${clock?[8,6,9][i]:i} y=${y}/>
       <${Label} x=${settingTextX} y=${y} anchor="start" fill=${ink} value=${name} width=${86} lines=${2}/>`
     if(about){
       if(i===2){
@@ -86,9 +86,9 @@ export function DeviceSettings({s,m}){
     <g data-sketch-region="content">
     ${m.rows.map((label,i)=>{
       const h=home?42:34,top=(home?1:26)+i*h,y=top+h/2
-      const inactive=about&&i!==2 || m.controls[i].disabled
+      const inactive=about&&i!==2 || m.controls?.[i].disabled
       const body=html`<g pointer-events="none">${row(label,i,y)}
-        ${i<2&&(!about||!i)?html`<rect x=${home?46:13} y=${top+h-1} width=${home?100:134} height="1" fill="#22272d"/>`:null}
+        ${i<2&&(!about||!i)?html`<rect x=${home||clock?46:13} y=${top+h-1} width=${home||clock?100:134} height="1" fill=${clock?'#242930':'#22272d'}/>`:null}
       </g>`
       return inactive?body:html`<${Hit} attrs=${{'data-action-row':String(i),'aria-label':say(s,label)}} x=${0} y=${top} w=${160} h=${h}>${body}</${Hit}>`
     })}

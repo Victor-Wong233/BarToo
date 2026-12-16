@@ -160,6 +160,39 @@ async function touchMenus(h,f,task) {
   await expected(host,{page:'about',module:'settings'},task+' 原设置页未被触发')
 }
 
+async function touchClock(h,f,task) {
+  const {host}=h
+  const pair=()=>host.locator('[data-touch=zoom] [data-clock-column]').evaluateAll(cols=>cols.map(c=>Number(c.dataset.value)))
+  await f.tap(137,24)
+  await expected(host,{page:'clockSettings'},task+' 表盘齿轮')
+  await f.tap(76,77)
+  await expected(host,{page:'timeWheel'},task+' 进入时间滚轮')
+  // First tap starts a fresh minute, so real-time rollover cannot interfere
+  // with the independent-column and cancellation checks.
+  await f.tap(112,95)
+  const [hour,minute]=await pair()
+  await f.stroke([[48,80],[48,65],[48,49]])
+  assert.deepEqual(await pair(),[(hour+1)%24,minute],task+' 左列上滑一档')
+  await f.stroke([[112,45],[112,63],[112,76]],{cancel:true})
+  assert.deepEqual(await pair(),[(hour+1)%24,minute],task+' 取消拖动不提交')
+  await f.tap(112,33)
+  assert.deepEqual(await pair(),[(hour+1)%24,(minute+59)%60],task+' 右列轻点上方数字')
+  await f.stroke([[48,64],[74,65],[100,66]])
+  await expected(host,{page:'clockSettings'},task+' 横滑只返回一级')
+  await f.tap(74,111)
+  await expected(host,{page:'dateWheel'},task+' 进入日期滚轮')
+  const [month]=await pair()
+  await f.stroke([[48,46],[48,60],[48,77]])
+  const changed=await pair()
+  assert.equal(changed[0],month===1?12:month-1,task+' 月份向下滑动一档')
+  await f.tap(14,12)
+  await f.tap(74,111)
+  assert.deepEqual(await pair(),changed,task+' 返回再进入保持日期')
+  await f.tap(14,12)
+  await f.tap(14,12)
+  await expected(host,{page:'clockMenu'},task+' 返回表盘管理浮层')
+}
+
 async function gestures(w, dpr) {
   const h = await setup(w,dpr)
   try {
@@ -191,6 +224,7 @@ async function gestures(w, dpr) {
       await expected(h.host,{page:'clock'},task+' 点弹窗外关闭')
       await f.tap(80,64)
       await expected(h.host,{page:'clockMenu'},task+' 点按打开管理弹窗')
+      await touchClock(h,f,task)
       await f.tap(26,28)
       await expected(h.host,{page:'faces'},task+' 点开列表')
       const before=await snapshot(h.host)
@@ -354,7 +388,7 @@ try {
   await faces()
   assert.deepEqual(report.errors,[])
   report.status='pass'
-  console.log('PASS · '+report.matrix.length+' 个屏幕/倍率/视口组合含三行设置、LIGHT 与音源触摸，19 种语言独立首启与刷新，6 款表盘像素摘要各异。')
+  console.log('PASS · '+report.matrix.length+' 个屏幕/倍率/视口组合含校时双滚轮、三行设置、LIGHT 与音源触摸，19 种语言独立首启与刷新，6 款表盘像素摘要各异。')
 } catch(error) {
   report.status='fail';report.failure=error.message;throw error
 } finally {

@@ -25,7 +25,8 @@ test('every device label supplies a value in every registered locale', () => {
 });
 
 const pages = [
-  'setupLanguage', 'faces', 'clockMenu', 'photoMenu', 'browseAlbums', 'photoGrid',
+  'setupLanguage', 'faces', 'clockMenu', 'clockSettings', 'timeWheel', 'dateWheel',
+  'photoMenu', 'browseAlbums', 'photoGrid',
   'photoSettings', 'photoSpeed', 'albums', 'pixelMenu',
   'pixelDuration', 'pixelBorder', 'works', 'themes', 'preset',
   'calibrate', 'hour', 'minute', 'powerOnTimer', 'powerOffTimer', 'days',

@@ -808,12 +808,12 @@ test('十九种语言的子页居中标题逐段完整显示，照片弹窗只�
       assert.doesNotMatch(sheet, /data-lcd-text/, locale + ': '+module+' popup has no words')
       d.dispatch('gesture','back')
     }
-    for(const [module,open] of [['clock',[0]],['photo',null],['pixel',[1]]]){
+    for(const [module,open] of [['clock',[0]],['clock',[3]],['photo',null],['pixel',[1]]]){
       d.dispatch('module',module)
       d.dispatch('mute')
       d.dispatch('gesture','hold')
       if(open)enter(d,...open)
-      const header=svg=>svg.split('data-sketch-region="header"')[1].split('data-sketch-region="feedback"')[0]
+      const header=svg=>svg.split('data-sketch-region="header"')[1].split('data-sketch-region=')[0]
       check(d,header,localizeDevice(menu(d.state).title,locale),136)
       d.dispatch('mute')
       d.dispatch('gesture','back')
@@ -846,10 +846,11 @@ test('系统与表盘按同一时制和日期显示，所有表盘 12 小时读�
   enter(d,2)
   assert.equal(d.state.overlay.text,'当前为 24 小时制')
   assert.equal(clockText(d.state),'15:47')
-  // Date format opens the choice list titled Date format.
-  enter(d,3)
+  // The gear opens clock settings. Its first row keeps the date formats.
+  enter(d,3,0)
   assert.equal(menu(d.state).title,'日期格式')
   enter(d,1)
+  assert.equal(shown(d),'clockSettings')
   assert.equal(dateText(d.state),'30-11-2026')
   assert.equal(clockPeriod(d.state),'')
 })
@@ -928,7 +929,7 @@ test('相簿像 iPhone：两个空相簿与末尾全部照片，选择相簿整�
 test('表盘列表右上角删除键进入删除模式：行尾改为删除标记，二次确认提示可在 App 重新下载，至少保留一个表盘', () => {
   const d = new DeviceModel(0, spec)
   d.dispatch('gesture', 'tap')
-  assert.deepEqual(menu(d.state).rows, ['表盘列表', '温度单位', '24 小时制', '日期格式'])
+  assert.deepEqual(menu(d.state).rows, ['表盘列表', '温度单位', '24 小时制', '表盘设置'])
   enter(d, 0)
   assert.equal(shown(d), 'faces')
   let svg = screenMarkup(d.state)

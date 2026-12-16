@@ -20,6 +20,7 @@ Every change requested after the 1.4.0 baseline belongs here: logic, screen cont
 - First-run language list without a title, four rows with even 7 px edges and 6 px gaps; settings titles show the screen name alone, centred, in the smallest strike; the Language screen adds a globe icon because it opens a list. / 首次选择语言去掉标题，改为四行列表，四周 7 px、行间 6 px；设置标题去掉「设置 >」，居中并用最小字号显示本屏名称；语言屏需要点入列表，加地球图标作辅助。
 - The simulator opens in the Air (留白) theme; the power icon sits left of VOL, since holding VOL is power. / 模拟器默认使用「留白」主题；电源图标移到 VOL 左侧（长按 VOL 开关机）。
 - Simulator: porcelain-white front panel per the review, source key printed with a pixel capital M (Mode), no brand on the nameplate; the touch pad beside the LCD is removed. / 模拟器面板按评审改为暖瓷白，音源键印像素大写 M（Mode），铭牌无标识；去掉 LCD 旁的方向键区。
+- Clock settings on the face strip now groups Date format, Set time and Set date. Two independent wheels snap to the centre and apply changes without a confirmation step. / 表盘工具条的齿轮打开表盘设置，日期格式、设置时间、设置日期一屏显示。两列滚轮独立调节，居中吸附后立即生效，无需确认。
 
 ## 1.4.0 (2026-12-14): baseline / 基线
 

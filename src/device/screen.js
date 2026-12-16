@@ -18,6 +18,8 @@ import { html, toMarkup } from './lcd/html.js';
 import { Rect, Line, Text, Icon, Hit, HitsOff, Scrollbar, Dots, Switch, switchWidth, markTone, textInk, iconYFor, centreIcon, iconInk } from './lcd/ui.js';
 import { linkColors, slashedIcon, iconPaths, icons, sheetArt } from './lcd/icons.js';
 import { Clock, FaceThumb } from './lcd/faces.js';
+import { ClockWheel } from './lcd/clock-wheel.js';
+import { isClockWheel } from './clock-wheel.js';
 import { photoSource, photoTones } from './photo-art.js';
 
 const say=(s,text)=>localizeDevice(String(text),s.locale ?? 'zh-Hans');
@@ -453,14 +455,14 @@ function PhotoSettingRow({s,c,i,x,y,w,h,focus,rule}) {
 // Photo: album (stacked photos), play this album, the current
 // play mode (single, loop or shuffle; a tap cycles it) and settings. Watch
 // face: face list, temperature unit (°C / °F), hour cycle (24 / 12) and
-// date format. Pixel: category, play time and border. In-place keys show the
+// settings. Pixel: category, play time and border. In-place keys show the
 // new value as their icon and say it under the sheet. The raster lifts
 // `data-popup-layer` into its own layer so the sheet fades in place over
 // the unchanged content.
 export const photoSheet={x:7,y:6,w:146,h:44,r:10};
 const sheetKinds={
   photoMenu:s=>['album','nowPlaying',['repeatOne','repeat','shuffle'][photoMode(s)],'settings'],
-  clockMenu:s=>['faceList',s.temperatureUnit==='F'?'tempF':'tempC',s.use24?'clock24':'clock12','calendar'],
+  clockMenu:s=>['faceList',s.temperatureUnit==='F'?'tempF':'tempC',s.use24?'clock24':'clock12','settings'],
   pixelMenu:s=>[categoryIcons[s.category],'timer','frame']
 };
 function IconSheet({s,m}) {
@@ -525,8 +527,8 @@ function List({s,m}) {
   const g=layoutOf(s), geo=listGeometry(s,m.page,m.rows.length);
   const grid=geo.grid, scroll=s.stack.at(-1)?.scroll ?? 0, keyed=Boolean(s.stack.at(-1)?.keyed);
   const bottom=geo.top+geo.viewport;
-  const photoPreferences=m.page==='photoSettings'||m.page==='photoSpeed'||
-    (m.page==='choice' && s.stack.at(-1)?.key==='photoTheme');
+  const preferences=m.page==='photoSettings'||m.page==='photoSpeed'||
+    (m.page==='choice' && ['photoTheme','dateFormat'].includes(s.stack.at(-1)?.key));
   const items=[];
   for(let i=0;i<m.rows.length;i++){
     const line=Math.floor(i/geo.columns), col=i%geo.columns;
@@ -586,7 +588,7 @@ function List({s,m}) {
   const empty=!m.rows.length?html`${m.page==='photoGrid'?html`<${Icon} kind="album" x=${68} y=${38} level="d" data-album-empty="1"/>`:null}
     ${noteLines.map((line,k)=>html`<${Text} x=${80} y=${(m.page==='photoGrid'?80:82)+k*16} value=${line} fill=${tone.muted} anchor="middle"/>`)}`:null;
   const list=html`<${Area} name="content">${items}${empty}<${Scrollbar} scroll=${scroll} max=${geo.max} viewport=${geo.viewport} content=${geo.content} top=${geo.top+3} bottom=${bottom-3}/></${Area}>`;
-  if(photoPreferences){
+  if(preferences){
     const title=say(s,m.title);
     const wide=textWidth(title,'small')>106;
     return html`<rect width="160" height="128" fill="#06070a"/>${list}
@@ -870,7 +872,8 @@ function MutedBadge({s,m,progress}) {
 function Page({s,m}) {
   if(!m)return html`<${Content} s=${s}/>`;
   if(deckOf(s))return html`<${Adjustment} s=${s}/>`;
-  if(['settings','bluetooth','about'].includes(m.page))return html`<${DeviceSettings} s=${s} m=${m}/>`;
+  if(['settings','bluetooth','about','clockSettings'].includes(m.page))return html`<${DeviceSettings} s=${s} m=${m}/>`;
+  if(isClockWheel(m.page))return html`<${ClockWheel} s=${s} page=${m.page}/>`;
   if(sheetPages.has(m.page))return html`<${Content} s=${s}/><g data-popup=${m.page}><${IconSheet} s=${s} m=${m}/></g>`;
   if(m.page==='photoView')return html`<${PhotoView} s=${s} m=${m}/>`;
   if(m.page==='confirm'){
@@ -999,7 +1002,7 @@ function Screen({s,progress,sketch}) {
   if(on && booting(s))inside=html`<${BootAnimation} t=${s.now-s.bootAt} level=${volumeRatio(s)}/>`;
   else if(on){
     const g=layoutOf(s);
-    const top=m?.page==='settings'||m?.page==='setupLanguage'?0:g.headerHeight;
+    const top=m?.page==='settings'||m?.page==='setupLanguage'||isClockWheel(m?.page)?0:g.headerHeight;
     const page=html`<${Page} s=${s} m=${m}/>`;
     inside=html`      ${page}
       ${s.muted&&!deckOf(s)?html`<${MutedBadge} s=${s} m=${m} progress=${progress}/>`:null}

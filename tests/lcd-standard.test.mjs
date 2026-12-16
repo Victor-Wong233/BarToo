@@ -53,12 +53,13 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
 // Cover all pages, including the settings hierarchy and temporary control pages.
 function* screens(locale) {
   const fresh = () => new DeviceModel(Date.UTC(2026, 10, 30, 2, 8), spec, { profile: { setupComplete: true, locale, faceId: 'digital' } })
-  const pages = ['faces', 'clockMenu', 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
+  const clockPages = ['faces', 'clockMenu', 'clockSettings', 'timeWheel', 'dateWheel']
+  const pages = [...clockPages, 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
     'pixelMenu', 'pixelDuration', 'pixelBorder', 'works', 'themes',
     'language']
   for (const page of pages) {
     const d = fresh()
-    d.state.module = { faces: 'clock', clockMenu: 'clock', pixelMenu: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', language: 'settings' }[page] ?? 'photo'
+    d.state.module = clockPages.includes(page) ? 'clock' : { pixelMenu: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', language: 'settings' }[page] ?? 'photo'
     const rows = menu({ ...d.state, stack: [{ page, cursor: 0 }] }).rows.length
     for (let cursor = 0; cursor < Math.max(1, rows); cursor += 2) {
       d.state.stack = [{ page, cursor }]
@@ -178,7 +179,7 @@ test('多语言自查：19 种语言的菜单与设置面板文字完整落在�
         if(elapsed===900&&/^(light|eq)Menu\//.test(name)){
           assert.equal(svg.split('data-lcd-text="title"').length-1,1,locale+' '+name)
         }
-        const checkInk = elapsed === 0 && /data-control-deck=|data-settings-page=/.test(svg)
+        const checkInk = elapsed === 0 && /data-control-deck=|data-settings-page=|data-clock-wheel=/.test(svg)
         for (const m of svg.matchAll(/data-lcd-text(?:="([^"]*)")?[^>]* transform="translate\((-?\d+) (-?\d+)\) scale\((\d+)\)"[^>]*><desc>([^<]*)<\/desc>(.*?)<\/g>/g)) {
           const [size, x, scale, label] = [m[1], +m[2], +m[4], unescape(m[5])]
           if (scale !== 1) problems.push(locale + ' ' + name + ': scaled ' + label)

@@ -3,6 +3,7 @@ import { shellMessages } from './shell-words.js'
 import { localizeDevice } from './device/device-words.js'
 import './wireframe.css'
 import { mountDevice } from './device/index.js'
+import { isClockWheel } from './device/clock-wheel.js'
 import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albums, albumList, installedFaces, works, gridPages, popupPages, localeList, faceList, pixelDurations, effects, lightColors, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, eqOptions, settingsPanel, settingsFeature, deckOf } from './device/model.js'
 import { flatten, operationRoot } from './workbench.js'
 
@@ -120,7 +121,7 @@ function loadProgress(storage, spec) {
     if (!view.stack.every((layer,i) => {
       const page = layer.page
       const rows = rowsAt(view.stack.slice(0,i+1))
-      return rows.length ? index(layer.cursor,rows.length) : page==='photoGrid' && layer.cursor===0
+      return rows.length ? index(layer.cursor,rows.length) : (page==='photoGrid' || isClockWheel(page)) && layer.cursor===0
     })) return
     if (!view.setupComplete && view.stack.at(-1)?.page!=='setupLanguage') return
   } catch { return }
@@ -135,7 +136,7 @@ function screenContext(state, spec, featureById) {
   else if (page === 'language') featureId = 'settings.language'
   else if (settingsFeature(state)) featureId = settingsFeature(state)
   const templateId = deckOf(state) ? 'fullscreen' : state.overlay || state.standby || state.screenOff ? 'feedback'
-    : popupPages.has(page) ? 'popup' : gridPages.has(page) ? 'grid' : row || page === 'setupLanguage' ? 'list' : 'fullscreen'
+    : popupPages.has(page) ? 'popup' : gridPages.has(page) ? 'grid' : isClockWheel(page) ? 'fullscreen' : row || page === 'setupLanguage' ? 'list' : 'fullscreen'
   return {page, title:page === 'setupLanguage' ? dt("首启语言", "First-run language") : localizeDevice(row?.title || modules[state.module],developerLanguage()),locale:state.locale,deviceRegion:state.region,scenario:state.scenario,
     featureId:featureById.has(featureId) ? featureId : moduleFeature(state.module), templateId, version:spec.version}
 }

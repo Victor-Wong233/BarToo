@@ -42,6 +42,12 @@ LIGHT, EQ and M open full-screen views. On LIGHT and EQ, look below the dots for
 
 Press **VOL** to mute or restore USB audio. A small red speaker with a cross at the upper right indicates mute after the notice fades. Turning VOL restores sound at the new level. With a controllable Bluetooth session, pressing VOL plays or pauses instead. **Previous** and **Next** show one notice at the top without a later track title popup.
 
+## Correct the clock without the app
+
+Tap or hold a clock face, then tap the gear at the right end of the strip. **Clock settings** offers **Date format** (nine choices), **Set time** and **Set date**.
+
+Swipe either column up to increase or down to decrease. Tap a number above or below the centre to move one step. Edit hours and minutes in 24-hour time, even on a 12-hour face. Set the month and day using the current year. Changes apply as the wheels settle. Tap Back or swipe right to return. The simulator remembers the correction and date format in this browser.
+
 ## Settings on one screen
 
 Settings has three rows. **Bluetooth** offers Auto-connect (on by default), Disconnect and Unpair. Confirming Disconnect keeps the pairing and stops automatic retries for this session. At the next power-on the speaker tries again if Auto-connect is on. Confirming Unpair requires a new pairing from the phone. **Language** lists all 19 languages. **About** shows firmware and free space above a Factory reset button with two confirmation steps.

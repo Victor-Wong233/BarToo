@@ -366,7 +366,9 @@ const badgeColors = [
   ['#095448','#0b9279','#18bc95','#86ffce'], // slideshow
   ['#49219c','#7440cb','#a475fa','#e2bcff'], // reverse order
   ['#973528','#e95130','#ff8341','#ffdf8c'], // clock
-  ['#12508f','#1979c7','#2fa9ed','#97f2ff']  // weather
+  ['#12508f','#1979c7','#2fa9ed','#97f2ff'], // weather
+  ['#413091','#5c50c5','#8674f0','#c1baff'], // date format
+  ['#175476','#1489a8','#22b3c7','#8ef3ff']  // calendar
 ]
 const btTop = ['......11.....','......111....','......1111...','......11.11..','11....11..11.','.11...11...11','..11..11..11.','...11.11.11..','....111111...','.....1111....']
 const btGlyph = btTop.concat(btTop.slice(0,9).reverse()).join('/')
@@ -434,6 +436,23 @@ function badge({box,rect,mask,disk,line},index,pulse) {
     rect(-1,-5,2,6,white)
     line(0,0,3,2,white,2)
     rect(-1,-1,3,3,'#ffdf83')
+  } else if(index===8) {
+    for(const [y,x] of [[-5,3],[0,-3],[5,1]]){
+      rect(-7,y-1,15,2,'#f8fcff')
+      box(x-3,y-3,6,6,2,'#443485')
+      box(x-2,y-2,4,4,1,'#f8fcff')
+    }
+  } else if(index===9) {
+    const ice='#f8fcff', navy='#104159'
+    box(-8,-6,17,14,2,'#125067')
+    box(-8,-6,17,13,2,ice)
+    rect(-8,-5,17,3,navy)
+    rect(-7,-6,15,2,navy)
+    for(const x of [-4,4]){
+      rect(x-1,-8,3,5,'#9be7ff')
+      rect(x-1,-8,2,4,ice)
+    }
+    for(const x of [-5,0,5])for(const y of [0,4])rect(x-1,y-1,3,3,!x&&!y?'#ff6939':navy)
   } else {
     disk(-4,-4,4,'#ffac29')
     disk(-4,-5,3,'#ffe475')

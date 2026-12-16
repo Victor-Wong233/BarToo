@@ -41,7 +41,7 @@ function faceParts(s) {
 
 // The horizontal face has its own 7 × 12 LED strike. Columns below are 0–9.
 // Each 3 px lamp sits on a 4 px pitch. Compile both paths once per digit.
-const digitalRows = [
+export const digitalRows = [
   '0111110 0001100 0111110 1111110 0000110 1111111 0111110 1111111 0111110 0111110',
   '1111111 0011100 1111111 1111111 0001110 1111111 1111110 1111111 1111111 1111111',
   '1100011 0111100 1100011 0000011 0001110 1100000 1100000 0000011 1100011 1100011',

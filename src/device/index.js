@@ -4,6 +4,7 @@ import { animate } from 'motion';
 import { mountPixelStudio } from './pixel-studio.js';
 import { playBootSound } from './boot-sound.js';
 import { beginTurn, moveTurn, createEncoder } from './rotary.js';
+import { isClockWheel, wheelPitch, wheelSteps, bandRadius, wheelY } from './clock-wheel.js';
 import { lampFrame, lightRing } from './lamp.js';
 // The boot sound as a file (rendered from boot-sound.js by scripts/render-boot-sound.mjs).
 const bootSoundUrl=new URL('./audio/boot-sound.wav', import.meta.url).href;
@@ -79,6 +80,7 @@ function touchHints(s,m) {
     return [['horizontal',word(s.overlay.title)],['tap',deckOf(s)==='eq'?ui('eqPresetHint'):word('切换')]];
   }
   if(m?.page==='setupLanguage')return [browse,['tap',ui('tap')+' · '+word('选择语言')]];
+  if(isClockWheel(m?.page))return [browse,['tap',ui('tap')+' · '+word(m.title)],back];
   if(popupPages.has(m?.page))return [['tap',ui('outsideHint')],back];
   if(m && m.page!=='settings'){
     const scroll=pagedGrids.has(m.page)||m.page==='photoView'||listGeometry(s,m.page,m.rows.length).max>0;
@@ -147,6 +149,7 @@ function motionKey(s){
     keys:moduleKeys(s)};
 }
 function motionKind(a,b,type,value){
+  if(type==='clockStep')return null;
   if(a.page===b.page && (sheetPages.has(a.page)||a.page==='bluetooth'||a.page==='photoSettings'))return null;
   if(type==='slider' || a.deck || b.deck)return null; // the LCD animates its own page transitions
   if(a.dark!==b.dark)return b.dark?null:'fade';
@@ -374,6 +377,7 @@ export function mountDevice(root,options={}){
   host.style.setProperty('--bt-screen-ratio',geom.width+'/'+geom.height);
   let transition=null, transitionCount=0, miniTransition=0;
   let scrollMotion=null;
+  let wheelSnap=null, lastWheelAt=-Infinity;
   let pointer=null, powerFrame=0, holdTimer=0, lastSvg='', lastModules='', audioCtx=null, lastSignal='', destroyed=false, active=true;
   const featureList=(options.spec?.groups || []).flatMap(g=>g.features);
   const announce=(id,title)=>options.onContext?.({featureId:id,title:featureList.find(f=>f.id===id)?.title || title});
@@ -475,7 +479,10 @@ export function mountDevice(root,options={}){
     const progress=pointer?.hold==='powerHold' && !pointer.completed && !pointer.moved && !s.standby ? Math.min(1,(performance.now()-pointer.at)/(rules.powerHoldMs ?? 1000)):null;
     const frame=pixelStudio?.frame(s) ?? s;
     const keyDown=pointer?.deckKey&&!pointer.moved&&pointer.deckOverlay===s.overlay;
-    const svg=screenMarkup(keyDown?{...frame,deckKeyDown:pointer.deckKey}:frame,progress,{sketch:options.wireframe===true});
+    const wheelMotion=pointer?.wheel ?? wheelSnap;
+    const moving=isClockWheel(currentMenu?.page) && wheelMotion?.layer===s.stack.at(-1);
+    const view=keyDown?{...frame,deckKeyDown:pointer.deckKey}:moving?{...frame,wheelMotion}:frame;
+    const svg=screenMarkup(view,progress,{sketch:options.wireframe===true});
     const svgChanged=svg!==lastSvg;
     if(svgChanged){
       if(miniScreen){
@@ -506,7 +513,7 @@ export function mountDevice(root,options={}){
     $('[data-status-source]').textContent=word(sourceName(s));
     $('[data-status-media]').textContent=s.standby?ui('audioOff'):s.muted?word('已静音'):s.playing?ui('playing'):ui('paused');
     $('[data-status-lamp]').textContent=!s.standby&&s.lightOn?word('灯带')+' '+Math.round(dialRatio(s,s.light)*100)+'%':ui('lampOff');
-    const eventSig=[s.btConnected,s.usbReady,s.standby,s.screenOff,s.module,s.volume,s.light,s.muted,s.lightOn,s.source,s.playing,s.region,s.scenario,s.overlay?.text,s.photoIndex,currentMenu?.page,currentMenu?.cursor,s.event,s.locale,s.faceId,s.setupComplete,s.category,s.work[s.category],s.lyricTheme].join('|');
+    const eventSig=[s.btConnected,s.usbReady,s.standby,s.screenOff,s.module,s.volume,s.light,s.muted,s.lightOn,s.source,s.playing,s.region,s.scenario,s.overlay?.text,s.photoIndex,currentMenu?.page,currentMenu?.cursor,s.event,s.locale,s.faceId,s.setupComplete,s.category,s.work[s.category],s.lyricTheme,s.offsetMs,s.dateFormat].join('|');
     if(eventSig!==lastSignal){lastSignal=eventSig;options.onChange?.(model.getState());}
   }
   function dispatch(type,value) {
@@ -635,6 +642,57 @@ export function mountDevice(root,options={}){
     const x=e.clientX-p.x,y=e.clientY-p.y,m=p.inverse;
     return m?[m.a*x+m.c*y,m.b*x+m.d*y]:[x,y];
   }
+  // The clock reels share one gesture path on the front panel, zoom view and
+  // mobile display. Lock the finger to its starting column until release.
+  function cancelSnap(){
+    if(wheelSnap)cancelAnimationFrame(wheelSnap.frame);
+    wheelSnap=null;
+  }
+  function settleClock(column,steps,offset=0){
+    cancelSnap();
+    // Commit once at release, then ease the remaining pixels to the new
+    // centre. A second tap or Back can interrupt without losing the edit.
+    const from=offset-steps, start=performance.now();
+    const duration=motionPreference.matches?0:Math.min(380,130+Math.abs(from)*74);
+    const snap=wheelSnap={column,offset:duration?from:0,layer:model.state.stack.at(-1)};
+    function advance(now){
+      if(snap!==wheelSnap)return;
+      if(snap.layer!==model.state.stack.at(-1) || now-start>=duration+150)wheelSnap=null;
+      else{
+        snap.offset=duration?from*Math.max(0,1-(now-start)/duration)**3:0;
+        snap.frame=requestAnimationFrame(advance);
+      }
+      render();
+    }
+    snap.frame=requestAnimationFrame(advance);
+    if(steps)dispatch('clockStep',{column,steps});
+    else render();
+  }
+  function rollClock(p,dx,dy,e,release=false){
+    const w=p.wheel, x=Math.abs(dx),y=Math.abs(dy);
+    if(model.state.stack.at(-1)!==w.layer || deckOf(model.state) || model.state.screenOff || model.state.standby)return;
+    w.travel=Math.max(w.travel,Math.hypot(dx,dy));
+    if(!w.axis && w.travel>=6){
+      if(y>=x*1.15)w.axis='y';
+      else if(x>=y*1.4)w.axis='x';
+    }
+    if(w.axis==='y'){
+      w.offset=-dy/wheelPitch;
+      p.samples.push({t:e.timeStamp,y:dy});
+      while(e.timeStamp-p.samples[0].t>95)p.samples.shift();
+      indicate(dy<0?'up':'down');
+    }else if(w.axis==='x')indicate(dx>0?'right':null);
+    if(!release)return render();
+    p.wheel=null;
+    if(w.axis==='x' && dx>=18 && dx>=y*1.4)return dispatch('gesture','right');
+    if(w.axis==='y'){
+      const sample=p.samples[0], speed=(dy-sample.y)/Math.max(40,e.timeStamp-sample.t);
+      return settleClock(w.column,wheelSteps(dy,speed),w.offset);
+    }
+    const released=p.el.ownerDocument.elementFromPoint(e.clientX,e.clientY);
+    if(w.travel>8 || !p.el.contains(released) || released.closest('[data-clock-column]')?.dataset.clockColumn!==String(w.column))return;
+    if(w.y<wheelY-bandRadius || w.y>=wheelY+bandRadius)settleClock(w.column,w.y<wheelY?-1:1);
+  }
   // Press-and-hold controls: the VOL knob (hold = power) and SRC (hold =
   // drop Bluetooth). A release before the hold time is an ordinary press.
   function holdMs(hold){return hold==='powerHold'?(rules.powerHoldMs ?? 1000):(rules.sourceHoldMs ?? 1000);}
@@ -701,6 +759,19 @@ export function mountDevice(root,options={}){
     pointer={kind:'touch',inverse,el,id:e.pointerId,x:e.clientX,y:e.clientY,hit:touchHit(at),page:menu(model.state)?.page,moved:false,held:false,
       caught,list:list?{layer:list.layer,start:list.layer.scroll ?? 0}:null,dragging:false,samples:[],slop,swipe,slider};
     if(caught){render();return;}
+    if(isClockWheel(pointer.page) && !model.state.screenOff && inverse){
+      cancelSnap();
+      const col=at.closest('[data-clock-column]');
+      if(col){
+        const y=inverse.b*e.clientX+inverse.d*e.clientY+inverse.f;
+        pointer.wheel={column:Number(col.dataset.clockColumn),y,offset:0,travel:0,layer:model.state.stack.at(-1)};
+        pointer.samples.push({t:e.timeStamp,y:0});
+        model.state.lastTouch=Date.now();
+        indicate('tap');
+        return render();
+      }
+      pointer.swipe=18;
+    }
     if(!popupPages.has(pointer.page)||pointer.hit==='background')indicate('tap');
     pointer.face=hitRect(at);
     if(pointer.face)pressFace(pointer.face);
@@ -719,7 +790,7 @@ export function mountDevice(root,options={}){
       }
       return;
     }
-    if(['settings','bluetooth','about'].includes(pointer.page))return;
+    if(isClockWheel(pointer.page)||['settings','bluetooth','about','clockSettings'].includes(pointer.page))return;
     holdTimer=setTimeout(()=>{
       if(!pointer || pointer.moved || pointer.kind!=='touch')return;
       pointer.held=true;
@@ -738,6 +809,7 @@ export function mountDevice(root,options={}){
     if(!pointer || pointer.id!==e.pointerId || pointer.kind==='press')return;
     if(pointer.kind==='slider')return slide(e);
     const [dx,dy]=delta(pointer,e);
+    if(pointer.wheel)return rollClock(pointer,dx,dy,e);
     if(!pointer.moved && Math.max(Math.abs(dx),Math.abs(dy))>(pointer.slop ?? 7)){
       pointer.moved=true;
       pointer.holdCue?.cancel();
@@ -768,6 +840,7 @@ export function mountDevice(root,options={}){
     if(!pointer || pointer.id!==e.pointerId)return;
     if(pointer.kind==='slider'){slide(e);return stopPointer();}
     const p=pointer,[dx,dy]=delta(p,e);
+    if(p.wheel){rollClock(p,dx,dy,e,true);return stopPointer();}
     if(p.kind==='key' && !p.moved && p.el.contains(document.elementFromPoint(e.clientX,e.clientY)))dispatch(p.el.dataset.act);
     if(p.kind==='press' && !p.completed)dispatch(p.act);
     if(p.kind==='knob' && !p.moved && !p.completed)dispatch(dialAction(p.el));
@@ -806,6 +879,12 @@ export function mountDevice(root,options={}){
     if(!el || !e.deltaY || (el.dataset.touch==='zoom' && (e.shiftKey || e.ctrlKey || Math.abs(e.deltaX)>Math.abs(e.deltaY))))return;e.preventDefault();
     const type=dialType(el);
     if(type)dispatch(type,(e.deltaY<0?1:-1)*step[type]);
+    else if(isClockWheel(menu(model.state)?.page) && !model.state.screenOff){
+      const col=e.target.closest('[data-clock-column]');
+      if(!col || pointer || e.timeStamp-lastWheelAt<80)return;
+      lastWheelAt=e.timeStamp;
+      settleClock(Number(col.dataset.clockColumn),Math.sign(e.deltaY));
+    }
     else dispatch('gesture',e.deltaY>0?'up':'down');
   },{passive:false});
   listen(host,'click',e=>{
@@ -926,6 +1005,6 @@ export function mountDevice(root,options={}){
   function cancelGesture(){
     if(pointer)stopPointer();
   }
-  return {getState:()=>model.getState(),dispatch,jumpTo,restartOnboarding,setActive,cancelGesture,destroy(){destroyed=true;controller.abort();clearInterval(timer);clearTimeout(lampTimer);clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);cancelAnimationFrame(bootFrame);if(audioCtx)void audioCtx.close().catch(()=>{});root.replaceChildren();}};
+  return {getState:()=>model.getState(),dispatch,jumpTo,restartOnboarding,setActive,cancelGesture,destroy(){destroyed=true;cancelSnap();controller.abort();clearInterval(timer);clearTimeout(lampTimer);clearTimeout(holdTimer);cancelAnimationFrame(powerFrame);cancelAnimationFrame(bootFrame);if(audioCtx)void audioCtx.close().catch(()=>{});root.replaceChildren();}};
 }
 

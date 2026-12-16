@@ -61,7 +61,7 @@ test('手动唤醒沿用灯带开关，运行中的设备到开机时刻保持�
 
 test('内容列表和管理弹窗按实际入口返回，选中内容立即回到全屏', () => {
   // Watch face and pixel: a tap (or hold) opens the manage sheet over the
-  // content; a tap on blank space closes it. No page carries the gear.
+  // content; a tap on blank space closes it. No separate header gear.
   for (const [key, sheet, list] of [['clock', 'clockMenu', 'faces'], ['pixel', 'pixelMenu', 'pixelDuration']]) {
     const device = new DeviceModel(0, spec)
     device.dispatch('module', key)

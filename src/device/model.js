@@ -1,6 +1,7 @@
 // Simulator fixtures are local examples. All public actions represent either a device
 // input, a clock tick, or a test-bench input such as region or transport status.
 import { categories, defaultLists, pixelItems, workCount, applyPixelUpdate } from './pixel-library.js';
+import { isClockWheel, stepClock } from './clock-wheel.js';
 export { categories, workCount, workFrame, animatedWork } from './pixel-library.js';
 export const works=defaultLists.map(list=>list.map(item=>item.name));
 export const modules = { clock: '表盘', photo: '照片', pixel: '像素', lyrics: '歌词', settings: '设置' };
@@ -31,7 +32,7 @@ export const albumPage=(s,layer=s.stack.at(-1))=>Math.floor((layer?.cursor ?? 0)
 export const appPromptTitle='请使用「点音」APP连接', appPromptBody='在软件商城搜索「点音」，或扫描右侧二维码下载';
 // The app download link behind the QR code on the first-run app page.
 export const appDownloadUrl='http://www.divoom.com/AppDownLoad';
-export const fixedPages=new Set(['appPrompt','photoMenu','clockMenu','pixelMenu','photoView','confirm','browseAlbums','pixelBorder','settings','bluetooth','about','lightMenu','eqMenu','sourceMenu']);
+export const fixedPages=new Set(['appPrompt','photoMenu','clockMenu','clockSettings','timeWheel','dateWheel','pixelMenu','photoView','confirm','browseAlbums','pixelBorder','settings','bluetooth','about','lightMenu','eqMenu','sourceMenu']);
 // List pages scroll continuously under the finger; rows are one 32 px target tall.
 // The header is a 24 px band; rows start 2 px under it with a 2 px gap between
 // them, so three rows fill the 102 px below with the same space top and bottom.
@@ -50,12 +51,12 @@ export function listGeometry(s,page,count) {
   const lines=fixedPages.has(page)?0:Math.ceil(count/columns), content=Math.max(0,lines*pitch-(lines?pitch-row:0));
   return {grid,columns,row,pitch,top,viewport,content,max:Math.max(0,content-viewport),cell:spec};
 }
-// Only photos keep a settings page (opened from the photo overlay).
+// Long presses retain their original shortcuts.
 const moduleSettings={photo:'photoSettings'};
 // Every module's manage keys share the photo overlay: a tap on the content
 // opens a local sheet of large icons over it, no title; a tap on blank space
-// closes it. Watch face: face list, temperature unit, hour cycle, date
-// format. Pixel: source (mine / recommended), play time, play border.
+// closes it. Watch face: face list, temperature unit, hour cycle, settings.
+// Pixel: source (mine / recommended), play time, play border.
 // Lyrics have one thing to manage, so a tap opens the effect list directly.
 export const popupPages=new Set(['photoMenu','clockMenu','pixelMenu','confirm']);
 export const sheetPages=new Set(['photoMenu','clockMenu','pixelMenu']);
@@ -286,6 +287,7 @@ export function settingsPanel() {
 export function settingsFeature(s) {
   if(deckOf(s)==='light')return s.overlay.index>=2?'settings.rgb':'control.light';
   if(deckOf(s))return deckOf(s)==='eq'?'settings.sound':'control.source';
+  if(s.module==='clock' && s.stack.some(layer=>layer.page==='clockSettings'))return 'settings.time';
   if(s.module!=='settings')return null;
   return {language:'settings.language',bluetooth:'settings.connection',about:'settings.system'}[s.stack[0]?.page] ?? 'module.settings';
 }
@@ -305,7 +307,10 @@ export function menu(s) {
     // The face list: the header's right key is delete; in delete mode each
     // row carries a trash mark instead of the selected check.
     case 'faces': rows=installedFaces(s).map(f=>f.title); checked=layer.deleting?-1:s.clockFace; break;
-    case 'clockMenu':rows=['表盘列表','温度单位','24 小时制','日期格式'];break;
+    case 'clockMenu':rows=['表盘列表','温度单位','24 小时制','表盘设置'];break;
+    case 'clockSettings':title='表盘设置';rows=['日期格式','设置时间','设置日期'];break;
+    case 'timeWheel':title='设置时间';break;
+    case 'dateWheel':title='设置日期';break;
     case 'photoMenu':rows=['我的照片','当前播放',photoModes[photoMode(s)],'照片设置'];break;
     case 'pixelMenu':rows=[categories[s.category],'播放时长','播放边框'];break;
     case 'choice': { const c=choices[layer.key]; rows=c.options(s); checked=c.get(s); title=c.title; raw=Boolean(c.raw); break; }
@@ -357,13 +362,16 @@ export class DeviceModel {
     if(s.setupComplete){
       s.btAutoConnect=profile.btAutoConnect!==false;
       s.btPaired=profile.btPaired===true;
+      if(Number.isSafeInteger(profile.offsetMs) && Number.isFinite(new Date(s.now+profile.offsetMs).getTime()))s.offsetMs=profile.offsetMs;
+      if(Number.isInteger(profile.dateFormat) && dateFormats[profile.dateFormat])s.dateFormat=profile.dateFormat;
     }
     this.setFace(Math.max(0,installedFaces(s).findIndex(f=>f.id===profile?.faceId)));
     if(!s.setupComplete){s.playing=false;s.stack=[{page:'setupLanguage',cursor:0}];s.overlay=null;}
   }
   getProfile() {
-    const {setupComplete,locale,faceId,btAutoConnect,btPaired}=this.state;
-    return {setupComplete,locale,faceId,...(!btAutoConnect?{btAutoConnect}:{}),...(btPaired?{btPaired}:{})};
+    const {setupComplete,locale,faceId,btAutoConnect,btPaired,offsetMs,dateFormat}=this.state;
+    return {setupComplete,locale,faceId,...(!btAutoConnect?{btAutoConnect}:{}),...(btPaired?{btPaired}:{}),
+      ...(offsetMs?{offsetMs}:{}),...(dateFormat?{dateFormat}:{})};
   }
   setFace(i) {
     const face=installedFaces(this.state)[i];
@@ -534,7 +542,8 @@ export class DeviceModel {
       }
       return;
     }
-    if(m && ['bluetooth','about'].includes(m.page) && (key==='up'||key==='down'))return;
+    if(isClockWheel(m?.page))return;
+    if(m && ['bluetooth','about','clockSettings'].includes(m.page) && (key==='up'||key==='down'))return;
     if(m) {
       if(key==='tap') return this.select(m.cursor);
       if(key==='up'||key==='down'){layer.keyed=true;layer.cursor=clamp(m.cursor+(key==='up'?1:-1),0,Math.max(0,m.rows.length-1));this.reveal();}
@@ -609,12 +618,15 @@ export class DeviceModel {
         }
         this.setFace(i);return done();
       // Watch face sheet: the unit and hour cycle switch in place and say
-      // what they are now under the icons; list and date format open pages.
+      // what they are now under the icons; list and gear open pages.
       case 'clockMenu':
         if(i===0)return this.open('faces');
         if(i===1){s.temperatureUnit=s.temperatureUnit==='F'?'C':'F';return this.note(s.temperatureUnit==='F'?'华氏度':'摄氏度','sheet');}
         if(i===2){s.use24=!s.use24;return this.note(s.use24?'当前为 24 小时制':'当前为 12 小时制','sheet');}
-        return this.open('choice','dateFormat');
+        return this.open('clockSettings');
+      case 'clockSettings':
+        if(i===0)return this.open('choice','dateFormat');
+        return this.open(i===1?'timeWheel':'dateWheel');
       // Pixel sheet: the source switches in place (mine / recommended).
       case 'pixelMenu':
         if(i===0){
@@ -943,6 +955,7 @@ export class DeviceModel {
       if(type==='slider' && deckOf(s)==='light')this.slider(value);
       else if(type==='module')this.changeModule(value);
       else if(type==='gesture')this.gesture(value);
+      else if(type==='clockStep' && !s.screenOff && !deckOf(s))stepClock(s,value);
       else if(type==='select' && !s.screenOff)this.select(value);
       else if(type==='command' && !s.screenOff)this.command(value);
       else if(type==='scroll' && !s.screenOff)this.scrollList(Number(value));

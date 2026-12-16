@@ -330,12 +330,13 @@ try {
       await swipe('right')
       assert.equal(await lcd.locator('[data-action-row]').count(), 0)
     }
-    // Watch face and pixel: a tap or hold opens the manage sheet; no gear anywhere.
+    // The clock gear is the fourth sheet key. Neither page has a separate header gear.
     for (const [key, sheet, list, toggle] of [['clock','clockMenu','faces',1],['pixel','pixelMenu','pixelDuration',0]]) {
       await device.locator('[data-module-key=' + key + ']').click()
       await lcd.click()
       assert.equal(await device.getAttribute('data-page'),sheet)
       assert.equal(await lcd.locator('[data-screen-command=settings]').count(), 0)
+      if (key==='clock') assert.equal(await row(3).locator('[data-sheet-key=settings]').count(), 1)
       await row(key==='clock'?0:1).click()
       assert.equal(await device.getAttribute('data-page'),list)
       await swipe('right')
