@@ -64,8 +64,7 @@ export async function checkAdminLcd(page, base, spec) {
     await adminTheme.selectOption('lime')
     await matchingFrame('暂存参数后的候选表盘', [appearance.accent, appearance.text, appearance.muted])
     // The digital clock was checked in the editor. Continue with the other four modules.
-    // In 1.5 the static light swatch uses its own RGB colour; its title and
-    // light name still use the two editable text colours.
+    // Settings uses editable text and muted inks for labels and chevrons.
     const roles = {photo:[], pixel:[], lyrics:['accent','muted'], settings:['text','muted']}
     for (const [key, colors] of Object.entries(roles)) {
       await studio.locator('[data-module-key=' + key + ']').click()
@@ -73,13 +72,9 @@ export async function checkAdminLcd(page, base, spec) {
       assert.equal(await adminTheme.inputValue(), 'lime')
       await matchingFrame(key, colors.map(role=>appearance[role]))
     }
-    // Down from static light wraps to System. Enter opens the language list,
-    // where the selected row uses the candidate focus and accent colours.
-    const touch = studio.locator('[data-touch=zoom]')
-    await touch.press('ArrowDown')
-    await admin.getByRole('button', {name:'下滑', exact:true}).click()
-    await touch.press('Enter')
-    await admin.getByRole('button', {name:'轻点', exact:true}).click()
+    // Settings is a single, non-scrolling list. Tap its second row on both LCDs.
+    await studio.locator('[data-touch=zoom] [data-action-row="1"]').click()
+    await admin.locator('.adm-lcd-hit [data-action-row="1"]').click()
     await matchingFrame('系统语言焦点', [appearance.selection, appearance.accent])
     const bounds = await preview.evaluate(c=>{
       const r = c.getBoundingClientRect()
@@ -105,14 +100,34 @@ export async function checkAdminLcd(page, base, spec) {
     const settled = Math.ceil((until + 1) / 2000) * 2000
     await setTime(settled)
     await matchingFrame('浮层自动清除')
-    assert.equal(previous, idle, '浮层到期后应恢复原表盘')
+    // The seconds scale advances even though the colon is in the same phase.
+    // Check both full canvases above, then compare all but the changing tick row.
+    assert.ok(await device.evaluate(async (canvas, before) => {
+      const original = new Image()
+      original.src = before
+      await original.decode()
+      const {width, height} = canvas
+      const copy = document.createElement('canvas')
+      copy.width = width
+      copy.height = height
+      const ctx = copy.getContext('2d')
+      ctx.drawImage(original,0,0)
+      const old = ctx.getImageData(0,0,width,height).data
+      const now = canvas.getContext('2d').getImageData(0,0,width,height).data
+      return now.every((value,index) => {
+        if (value === old[index]) return true
+        const y = Math.floor(index/(width*4))
+        return y>=216 && y<220
+      })
+    },idle), '浮层到期后，除秒刻度外应逐像素恢复原表盘')
+    const restored = previous
     await studio.locator('[data-knob=volume]').click()
     const pressVolume = admin.getByRole('button', {name:'VOL 短按', exact:true})
     await pressVolume.click()
     await matchingFrame('静音提示')
     await setTime(settled + candidate.behavior.overlayMs + 2)
     await matchingFrame('静音常驻图标')
-    assert.notEqual(previous, idle, '静音标记在提示消退后仍可见')
+    assert.notEqual(previous, restored, '静音标记在提示消退后仍可见')
     const scenePanel = admin.locator('.adm-scene-controls')
     const region = scenePanel.getByLabel('模块配置')
     const scene = scenePanel.getByLabel('场景', {exact:true})
@@ -148,8 +163,13 @@ export async function checkAdminLcd(page, base, spec) {
     await scenePanel.getByRole('button', {name:'上一首'}).click()
     assert.match(await status.textContent(), /夜航/)
     await scenePanel.getByRole('button', {name:'EQ', exact:true}).click()
-    assert((await caption.textContent()).includes(localizeDevice(candidate.behavior.soundPresets[1], 'zh-Hans')), 'EQ 应显示第二档预设')
-    await scenePanel.getByRole('button', {name:'切换音源'}).click()
+    assert((await caption.textContent()).includes(localizeDevice(candidate.behavior.soundPresets[0], 'zh-Hans')), 'EQ 首按显示当前预设')
+    await scenePanel.getByRole('button', {name:'EQ', exact:true}).click()
+    assert((await caption.textContent()).includes(localizeDevice(candidate.behavior.soundPresets[1], 'zh-Hans')), 'EQ 再按显示第二档预设')
+    const src = scenePanel.getByRole('button', {name:'音源', exact:true})
+    await src.click()
+    assert.match(await status.textContent(), /USB/)
+    await src.click()
     assert.match(await status.textContent(), /蓝牙 · 等待连接/)
     await scenePanel.getByRole('button', {name:/VOL 长按/}).click()
     await admin.waitForFunction(()=>document.querySelector('.adm-preview output').textContent==='待机',

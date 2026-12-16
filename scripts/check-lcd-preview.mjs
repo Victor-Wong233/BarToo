@@ -301,7 +301,9 @@ async function checkDisplay(browser, reference) {
     assert.equal(await mode.inputValue(), '2')
     await within('[data-module-key=settings]').click()
     const before = await caption.textContent(), playing = await media.textContent()
-    assert.match(before, /静态灯光/)
+    assert.equal(before, '设置')
+    const settingsRows = () => lcd.locator('[data-action-row]').evaluateAll(rows => rows.map(row => row.getAttribute('aria-label')))
+    assert.deepEqual(await settingsRows(), ['蓝牙','语言','关于'])
     const miniWidth = (await within('[data-touch=mini] svg').boundingBox()).width
     await mode.selectOption('4')
     await frameSettled(canvas)
@@ -316,16 +318,16 @@ async function checkDisplay(browser, reference) {
       })
       assert(scrollable, '对照页拉开原图后，高倍率画面应能在预览区内滚动')
     }
-    // System group: the language row opens a sub page; its header back key returns.
+    // All three settings are always visible. Vertical swipes leave them in place.
     await lcd.press('ArrowUp')
-    assert.match(await caption.textContent(), /动态灯效/)
-    await lcd.press('ArrowUp')
-    const system = await caption.textContent()
-    assert.match(system, /系统/)
-    await row(0).click()
+    assert.deepEqual(await settingsRows(), ['蓝牙','语言','关于'])
+    await lcd.press('ArrowDown')
+    assert.equal(await caption.textContent(), before)
+    await row(1).click()
     assert.match(await caption.textContent(), /语言/)
     await lcd.locator('[data-screen-back]').click()
-    assert.equal(await caption.textContent(), system)
+    assert.equal(await caption.textContent(), before)
+    assert.deepEqual(await settingsRows(), ['蓝牙','语言','关于'])
     await page.reload()
     assert.equal(await mode.inputValue(), '4', '像素倍率应记住上次选择')
 

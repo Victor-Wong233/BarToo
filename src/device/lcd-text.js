@@ -55,7 +55,6 @@ function shape(cluster, lookup = glyphFor) {
 }
 
 const wide=/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff01-\uff60\u30fc]$/u
-const tracking=1
 // size 'small' draws with the 10 px strike when it covers the whole label,
 // otherwise the label keeps the 12 px strike (never a mix within one label).
 function shapedText(value, size) {
@@ -63,8 +62,9 @@ function shapedText(value, size) {
   const lookup=size==='small' && fitsSmall(normalized) ? smallGlyph : glyphFor
   const clusters=/[\p{M}\u0e33]/u.test(normalized) ? [...segmenter.segment(normalized)].map(s=>s.segment) : [...normalized]
   const shaped=clusters.map(cluster=>shape(cluster, lookup))
-  // Han, kana and Hangul fill their 12 px cell almost edge to edge; one extra
-  // pixel between two of them gives each character room to breathe.
+  // LIGHT and EQ captions use the native main glyphs. Give adjoining
+  // full-width characters one extra pixel of separation on these pages.
+  const tracking=size==='title'?2:1
   for(let i=0;i<shaped.length-1;i++)
     if(wide.test(clusters[i]) && wide.test(clusters[i+1])) shaped[i]={...shaped[i],advance:shaped[i].advance+tracking}
   return shaped

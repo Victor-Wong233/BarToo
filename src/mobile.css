@@ -81,7 +81,7 @@ body.mobile {
 .mobile-hardware .mobile-heading { padding-inline:0; }
 .mobile-strip { flex:none; width:52px; height:6px; border-radius:5px; background:#08090a; box-shadow:0 0 0 1px #424649; }
 .mobile-strip::after {
-  content:""; display:block; height:100%; border-radius:inherit; background:var(--bt-lamp-color);
+  content:""; display:block; height:100%; border-radius:inherit; background-color:var(--bt-lamp-color);background-image:var(--bt-lamp-pattern);
   opacity:var(--bt-lamp-power); box-shadow:0 0 7px var(--bt-lamp-color);
 }
 .mobile-dials { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -99,7 +99,7 @@ body.mobile {
   font-variant-numeric:tabular-nums; overflow-wrap:anywhere; min-width:0;
 }
 [data-mobile-ui-font="system"] .mobile .mobile-device .mobile-dial output { font-size:21px; font-weight:600; }
-.mobile .mobile-device:is([data-knob-target="screen"],[data-knob-target="effect"]) [data-knob="light"] {
+.mobile .mobile-device:is([data-knob-target="screen"],[data-knob-target="static"],[data-knob-target="dynamic"],[data-knob-target="eq"]) [data-knob="light"] {
   border-color:var(--accent); background:#342f27;
 }
 .mobile-metal {
@@ -111,10 +111,13 @@ body.mobile {
 .mobile-metal i { position:absolute; inset:3px; transform:rotate(var(--bt-angle));transition:transform var(--press-time) linear }
 .mobile-metal::after {
   content:"";position:absolute;inset:-7px;border-radius:50%;
-  background:conic-gradient(from 228deg,currentColor 0 calc(132deg + var(--bt-angle)),#5b6063 0 264deg,transparent 264deg);
+  background:var(--bt-ring);
   mask:radial-gradient(closest-side,transparent 88%,#000 90% 97%,transparent);
 }
+.mobile [data-knob=volume] {--dial-ink:var(--ink)}
+.mobile [data-muted=true] [data-knob=volume]{--dial-ink:#82858a}
 .mobile [data-knob=volume] output {color:var(--ink)}
+.mobile [data-standby=true] .mobile-metal::after {filter:grayscale(1);opacity:.35}
 .mobile [data-knob=light] .mobile-metal {
   color:var(--accent);
   background:radial-gradient(ellipse at 34% 16%,#676c71,#373c42 55%,#17191b 90%);

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { DeviceModel } from '../src/device/model.js'
+import { DeviceModel, menu } from '../src/device/model.js'
 import { screenMarkup } from '../src/device/screen.js'
 import { localizeDevice } from '../src/device/device-words.js'
 import { textGeometry, textWidth } from '../src/device/lcd-text.js'
@@ -30,6 +30,10 @@ export function inkPairs(svg) {
   for (const m of svg.matchAll(/<path data-icon="([^"]+)"[^>]*?transform="translate\((-?[\d.]+) (-?[\d.]+)\)"[^>]*? d="([^"]*)"/g)) {
     const b = box(rects(m[4], +m[2], +m[3])); if (b) icons.push({ kind: m[1], b })
   }
+  // The settings badges and reset warning have separate paths for each ink.
+  for (const m of svg.matchAll(/<g data-menu-art="(badge|warning)" transform="translate\((\d+) (\d+)\)"[^>]*>(.*?)<\/g>/g)) {
+    const b = box(rects(m[4], +m[2], +m[3])); if (b) icons.push({ kind: m[1], b })
+  }
   for (const m of svg.matchAll(/<g data-lcd-text="[^"]*"[^>]*?transform="translate\((-?[\d.]+) (-?[\d.]+)\) scale\(([\d.]+)\)">(.*?)<\/g>/g)) {
     const [, left, top, scale, body] = m, all = []
     // The baseline is 13 rows under the text box top; descenders are clipped
@@ -44,7 +48,9 @@ export function inkPairs(svg) {
   for (const i of icons) for (const t of blocks) {
     const gap = t.b[0] - i.b[2]
     const overlap = Math.min(i.b[3], t.b[3]) - Math.max(i.b[1], t.b[1])
-    if (gap >= 0 && gap <= 10 && overlap > 4) pairs.push({ icon: i.kind, text: t.text, offset: (i.b[1] + i.b[3]) / 2 - (t.b[1] + t.b[3]) / 2 })
+    // The badge ends at x=36. Text starts at x=46 plus its left bearing.
+    const maxGap = i.kind === 'badge' ? 14 : 10
+    if (gap >= 0 && gap <= maxGap && overlap > 4) pairs.push({ icon: i.kind, text: t.text, offset: (i.b[1] + i.b[3]) / 2 - (t.b[1] + t.b[3]) / 2 })
   }
   return pairs
 }
@@ -60,10 +66,18 @@ for (const confirming of [false,true]) test((confirming?'确认框内':'普通�
     const d = device(locale)
     if(confirming){
       d.dispatch('module','settings')
-      d.dispatch('gesture','down')
       d.dispatch('select',2)
-      d.dispatch('eq')
-      assert.match(screenMarkup(d.state),/data-confirm=.*data-key-toast="eq"/)
+      d.dispatch('select',2)
+      assert.match(screenMarkup(d.state),/data-confirm="reset"/)
+      for(const [key,page] of [['eq','eqMenu'],['lightPress','lightMenu'],['source','sourceMenu']]){
+        d.dispatch(key)
+        assert.equal(menu(d.state).page,page)
+        const temporary = screenMarkup(d.state)
+        assert.match(temporary,/data-control-deck=/)
+        assert.doesNotMatch(temporary,/data-confirm=/)
+        d.dispatch('tick',d.state.now+3000)
+        assert.match(screenMarkup(d.state),/data-confirm="reset"/)
+      }
     }
     for (const [kind, on] of [['bt', true], ['bt', false], ['bt', null], ['uac', false], ['uac', true]]) {
       if (on === null) d.dispatch('sourceHold')
@@ -100,7 +114,7 @@ for (const confirming of [false,true]) test((confirming?'确认框内':'普通�
   }
 })
 
-test('连接提示和设置标题的图标与文字上下居中对齐（墨迹中心差不超过半像素），十九种语言', () => {
+test('连接提示、设置图标和恢复出厂警示与文字上下居中对齐（墨迹中心差不超过半像素），十九种语言', () => {
   let checked = 0
   assert.equal(locales.filter(Boolean).length, 19)
   for (const locale of locales) {
@@ -109,18 +123,23 @@ test('连接提示和设置标题的图标与文字上下居中对齐（墨迹�
     for (const [kind, on] of [['bt', true], ['bt', false], ['uac', false], ['uac', true]]) {
       d.dispatch('link', { kind, on }); states.push(screenMarkup(d.state))
     }
-    // Settings screens (1.5: the title is the screen's name alone; the
-    // language key keeps its chevron beside the text).
+    // Check the three fixed settings rows and each of their subpages.
     d.dispatch('module', 'settings')
-    for (let i = 0; i < 4; i++) {
-      d.dispatch('tick', d.state.now + 5000); states.push(screenMarkup(d.state)); d.dispatch('gesture', 'down')
+    d.dispatch('tick', d.state.now + 5000)
+    states.push(screenMarkup(d.state))
+    for (const [i, page] of ['bluetooth','language','about'].entries()) {
+      d.dispatch('select', i)
+      assert.equal(menu(d.state).page, page)
+      states.push(screenMarkup(d.state))
+      d.dispatch('gesture', 'back')
+      assert.equal(menu(d.state).page, 'settings')
     }
     for (const svg of states) for (const pair of inkPairs(svg)) {
       checked++
       assert.ok(Math.abs(pair.offset) <= 0.5, `${locale} ${pair.icon} / ${pair.text}: centre offset ${pair.offset}px`)
     }
   }
-  assert.ok(checked >= 19 * 4, `checked ${checked} icon-text pairs`)
+  assert.ok(checked >= 19 * (4 + 3 + 1), `checked ${checked} icon-text pairs`)
 })
 
 test('断开的蓝牙与 USB 图标：红色斜杠四周留出 1 像素间隙，不与图标粘连', async () => {

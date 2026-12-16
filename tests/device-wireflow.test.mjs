@@ -15,31 +15,125 @@ function enter(d, ...indices) {
   for (const index of indices) d.dispatch('select', index)
 }
 
-test('control.volume · 音量刻度覆盖从空到满的 20 格，反馈结束后完整恢复日期', () => {
+test('control.volume · 暖橙连续滑条从空到满，不显示数字，反馈结束后完整恢复日期', () => {
   const d = newDevice({setupComplete:true,locale:'zh-Hans'})
-  for(const [delta,expected] of [[-100,0],[5,1],[45,10],[50,20]]) {
+  for(const [delta,expected] of [[-16,0],[1,6],[7,50],[7,94],[1,100]]) {
     d.dispatch('volume',delta)
     const svg=screenMarkup(d.state)
     assert.match(svg,/data-date-cover="1"/)
     assert.match(svg,/data-readout="volume"/)
-    assert.doesNotMatch(svg,/data-knob-mark|data-meter-pointer/)
-    const fill=svg.match(/<path d="([^"]+)"[^>]*data-meter-fill="1"/)?.[1] ?? ''
-    assert.equal(fill.split('M').length-1,expected)
+    const bar=svg.split('data-readout="volume"')[1].split('</svg>')[0]
+    assert.match(bar,/data-menu-art="speaker"/)
+    assert.doesNotMatch(bar,/data-lcd-text|data-knob-mark/)
+    const fill=bar.match(/<rect x="42" y="15" width="(\d+)" height="6" fill="#ffae64"[^>]*data-meter-fill="1"/)
+    assert.equal(Number(fill?.[1]??0),expected)
+    assert.ok(bar.includes('data-menu-art="thumb" transform="translate('+(42+expected)+' 18)"'))
   }
   d.tick(d.state.overlay.until)
   assert.doesNotMatch(screenMarkup(d.state),/data-date-cover|data-readout/)
 })
 
-test('control.light · 灯带、屏幕、灯效各有一个对应位置标记，只有亮度显示指针', () => {
-  const d = newDevice({setupComplete:true,locale:'zh-Hans'})
-  d.dispatch('light',-5)
-  for (const [index,kind] of ['light','screenLight','lightLook'].entries()) {
-    if(index)d.dispatch('lightPress')
+test('control.light · 四个点仅表示功能页，亮度横条与颜色、灯效箭头互斥，底部只显示功能名', () => {
+  const d = new DeviceModel(0, spec)
+  for (const [index,kind] of ['strip','screen','static','dynamic'].entries()) {
+    d.dispatch('lightPress')
+    d.tick(d.state.now + 600)
     const svg=screenMarkup(d.state)
-    assert.ok(svg.includes('data-readout="'+kind+'"'))
-    const marks=[...svg.matchAll(/data-knob-mark="(on|off)"/g)].map(m=>m[1])
-    assert.deepEqual(marks,[0,1,2].map(i=>i===index?'on':'off'))
-    assert.equal(svg.includes('data-meter-pointer'),index!==2)
+    assert.equal(d.state.knobTarget,kind)
+    assert.ok(svg.includes('data-deck-page="'+kind+'" data-page-x="80"'))
+    assert.ok(svg.includes('data-deck-position="'+(index+1)+'/4"'))
+    assert.equal(svg.includes('data-slider-track="40 81"'),index<2)
+    if(index<2){
+      assert.match(svg,/<rect x="35" y="61" width="90" height="6"/)
+      assert.match(svg,/data-menu-art="thumb" transform="translate\(120 64\)"/)
+      d.dispatch('command','less')
+      const thumb=index===0?112:111 // 80 px travel, 90 on the 0–100 or 10–100 scale.
+      assert.ok(screenMarkup(d.state).includes('data-menu-art="thumb" transform="translate('+thumb+' 64)"'))
+      d.dispatch('slider',{ratio:0})
+      assert.match(screenMarkup(d.state),/data-menu-art="thumb" transform="translate\(40 64\)"/)
+    }
+    assert.equal(svg.includes('data-screen-command="prev"'),index>=2)
+    assert.equal(svg.includes('data-screen-command="next"'),index>=2)
+    assert.deepEqual([...svg.matchAll(/<desc>(.*?)<\/desc>/g)].map(m=>m[1]),[['灯带亮度','屏幕亮度','静态灯光','动态灯效'][index]])
+    assert.doesNotMatch(svg,/data-type-position|data-knob-mark|data-deck-card|data-screen-back/)
+  }
+})
+
+test('control.volume · 静音和恢复沿用同一外框与字号，19 种语言、一级与二级菜单不挪位',()=>{
+  for(const {id:locale} of spec.behavior.locales)for(const header of [false,true]){
+    const d=newDevice({setupComplete:true,locale})
+    d.dispatch('module','settings')
+    if(header)enter(d,0)
+    for(const label of ['已静音','已恢复声音']){
+      d.dispatch('volumePress')
+      const svg=screenMarkup(d.state)
+      const feedback=svg.split('data-readout="mute">')[1]
+      assert.ok(feedback,locale)
+      const frame=header?'x="6" y="1" width="148" height="22"':'x="6" y="3" width="148" height="30"'
+      assert.ok(feedback.includes('<rect '+frame),locale)
+      assert.ok(feedback.includes('data-lcd-text="1"'),locale)
+      assert.ok(feedback.includes('<desc>'+localizeDevice(label,locale)+'</desc>'),locale)
+      assert.doesNotMatch(svg,/data-status-muted/)
+      d.tick(d.state.overlay.until)
+      const resting=screenMarkup(d.state)
+      if(label==='已静音')assert.ok(resting.includes('transform="translate(149 '+(header?12:8)+')" data-status-icon="mute"'))
+      else assert.doesNotMatch(resting,/data-status-muted/)
+    }
+  }
+})
+
+test('control.volume · 五个默认页在提示消退后显示红色静音角标，转动 VOL 立即移除',()=>{
+  for(const module of ['clock','photo','pixel','lyrics','settings']){
+    const d=newDevice({setupComplete:true,locale:'zh-Hans'})
+    d.dispatch('module',module)
+    d.dispatch('volumePress')
+    d.tick(d.state.overlay.until)
+    const svg=screenMarkup(d.state)
+    assert.match(svg,/data-status-muted="1" data-sketch-region="feedback" pointer-events="none"/)
+    assert.match(svg,/transform="translate\(149 8\)" data-status-icon="mute"/)
+    assert.equal(svg.split('fill="#ff514f"').length-1,1)
+    d.dispatch('volume',-5)
+    assert.doesNotMatch(screenMarkup(d.state),/data-status-muted/)
+    assert.equal(d.state.muted,false)
+  }
+})
+
+test('overlay.feedback · 上下首只显示一次，曲目切换不会触发第二条提示或覆盖后续操作',()=>{
+  for(const key of ['previous','next']){
+    const d=newDevice({setupComplete:true,locale:'zh-Hans'})
+    d.dispatch('module','settings')
+    d.dispatch(key)
+    assert.equal(d.state.trackIndex,key==='next'?1:2)
+    const first=d.state.overlay
+    assert.equal(first.kind,'track')
+    assert.equal(first.text,key==='next'?'下一首':'上一首')
+    for(const now of [440,first.until-1]){
+      d.tick(now)
+      assert.equal(d.state.overlay,first)
+      assert.doesNotMatch(screenMarkup(d.state),/data-notice-center|归途|窗边|夜航/)
+    }
+    d.tick(first.until)
+    assert.equal(d.state.overlay,null)
+    d.dispatch('module','lyrics')
+    d.dispatch(key)
+    assert.equal(d.state.hasLyrics,true)
+    assert.doesNotMatch(screenMarkup(d.state),/暂无歌词/)
+    d.dispatch('scenario','no-metadata')
+    d.dispatch(key)
+    d.tick(d.state.overlay.until)
+    assert.equal(d.state.hasLyrics,false)
+    assert.equal(d.state.overlay,null)
+  }
+  for(const input of ['next','previous','eq','source','lightPress','volumePress','volume']){
+    const d=newDevice({setupComplete:true,locale:'zh-Hans'})
+    d.dispatch('previous')
+    d.tick(200)
+    d.dispatch(input,-5)
+    const last=d.state.overlay
+    d.tick(700)
+    assert.equal(d.state.overlay,last,input)
+    d.tick(last.until)
+    assert.equal(d.state.overlay,null)
   }
 })
 
@@ -61,7 +155,7 @@ test('module.clock · 打开和收起浮层保持六款表盘原位，静音时�
         if (face.id === 'digital') {
           assert.match(before,/data-dot-digits="[^"]+" transform="translate\(0 44\)"/)
           assert.match(before,/data-second-ticks="\d+" transform="translate\(0 109\)"/)
-          if (muted) assert.match(opened,/data-status-icon="mute" transform="translate\(144 112\)"/)
+          if (muted) assert.match(opened,/transform="translate\(149 119\)" data-status-icon="mute"/)
         }
         d.dispatch('gesture','back')
         assert.equal(shown(d),'clock')
@@ -71,7 +165,7 @@ test('module.clock · 打开和收起浮层保持六款表盘原位，静音时�
   }
 })
 
-test('overlay.feedback · 管理面板保留整排热区，反馈避让静音图标且不越过底边', () => {
+test('overlay.feedback · 全屏菜单暂时覆盖管理面板，退出后恢复原有热区，普通反馈仍避开静音图标', () => {
   for (const module of ['clock','photo','pixel']) {
     const d = newDevice({setupComplete:true,locale:'zh-Hans'})
     d.dispatch('module',module)
@@ -79,36 +173,45 @@ test('overlay.feedback · 管理面板保留整排热区，反馈避让静音图
     const actions = rows(d)
     for (const muted of [false,true]) {
       d.state.muted = muted
-      for (const input of ['eq','lightPress','lightPress','lightPress','volumePress']) {
+      for (const input of ['eq','lightPress','lightPress','lightPress','source']) {
+        d.dispatch(input)
+        assert.ok(screenMarkup(d.state).includes('data-control-deck'))
+        assert.deepEqual(rows(d),[])
+      }
+      d.tick(d.state.overlay.until)
+      assert.deepEqual(rows(d),actions)
+      for (const input of ['volumePress','volumePress']) {
         d.dispatch(input)
         const svg = screenMarkup(d.state)
         assert.deepEqual(rows(d),actions)
         const [,dy] = svg.match(/data-feedback-overlay="1"[^>]*pointer-events="none" transform="translate\(0 (\d+)\)"/)
-        assert.ok(Number(dy)+4 >= (d.state.muted ? 68 : 50))
+        assert.equal(Number(dy),66)
         assert.ok(Number(dy)+56 <= 128)
       }
     }
   }
 })
 
-test('settings.rgb · 八种已启用的灯效仅改变图标亮度，预览及减少动态模式保持静止', () => {
-  const d=newDevice({setupComplete:true,locale:'zh-Hans'})
-  d.dispatch('module','settings')
-  d.dispatch('gesture','up')
-  const ink=(time,reduceMotion)=>{
-    d.state.now=time
-    const svg=screenMarkup(d.state,null,{reduceMotion})
-    return svg.match(/<g data-effect-icon=.*?<\/g>/)[0]
+test('settings.rgb · 八种动态灯效和 EQ 持续运动，静态灯光和减弱动态模式保持静止', () => {
+  const d=new DeviceModel(0, spec)
+  const ink=(time,reduceMotion=false)=>{
+    d.tick(time)
+    return screenMarkup(d.state,null,{reduceMotion})
   }
+  for (let i=0;i<3;i++)d.dispatch('lightPress')
+  assert.ok(ink(600)===ink(970))
+  d.dispatch('lightPress')
   for(let i=1;i<=8;i++){
-    d.state.lightEffect=i
-    d.state.lightMode=0
-    assert.equal(ink(0,false),ink(630,false))
-    d.dispatch('command','part:0:2')
-    assert.equal(d.state.lightMode,i)
-    assert.notEqual(ink(0,false),ink(630,false))
-    assert.equal(ink(0,true),ink(630,true))
+    const now=d.state.now
+    assert.equal(d.state.lightEffect,i)
+    assert.ok(ink(now+600)!==ink(now+1050), 'effect '+i)
+    assert.ok(ink(now+1100,true)===ink(now+1530,true))
+    d.dispatch('light',10)
   }
+  d.dispatch('eq')
+  const now=d.state.now
+  assert.ok(ink(now+600)!==ink(now+1040))
+  assert.ok(ink(now+1100,true)===ink(now+1530,true))
 })
 
 test('首次开机必须选语言，十九种自称连续滚动，越界选择不生效', () => {
@@ -207,13 +310,11 @@ test('六款表盘可见、可单独选中、刷新恢复；复位双确认后�
   resumed.dispatch('tick', resumed.state.bootAt + 8000)
   assert.equal(shown(resumed), 'clock')
   resumed.dispatch('module', 'settings')
-  for (let i = 0; i < 2; i++) resumed.dispatch('gesture', 'up')
-  // Factory reset (a tile on the system screen since 1.5) asks twice, both times in the shared confirmation popup.
-  enter(resumed, 2)
+  enter(resumed, 2, 2)
   assert.equal(shown(resumed), 'confirm')
   assert.equal(resumed.state.stack.at(-1).key, 'reset')
   enter(resumed, 0)
-  assert.equal(shown(resumed), 'settings')
+  assert.equal(shown(resumed), 'about')
   enter(resumed, 2, 1)
   assert.equal(resumed.state.stack.at(-1).key, 'confirmReset')
   assert.equal(resumed.getProfile().faceId, 'status')
@@ -230,13 +331,13 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
   d.dispatch('gesture', 'tap')
   d.dispatch('select', 0)
   d.dispatch('mute')
-  // Clear the transient readout before checking the resting header.
-  assert.match(screenMarkup(d.state), /data-status-muted[^>]*>.*?<rect x="143" y="5" width="14"/s)
-  d.dispatch('light',-5)
+  // The readout owns the header while it is visible.
+  assert.doesNotMatch(screenMarkup(d.state),/data-status-muted/)
+  d.dispatch('light',-10)
   const adjusting = screenMarkup(d.state)
-  assert.match(adjusting, /data-status-muted[^>]*>.*?<rect x="143" y="5" width="14"/s)
-  // The compact panel ends before y=26, the top of the first face preview.
-  assert.match(adjusting, /data-readout="light"><rect [^>]*height="24"[^>]*><\/rect><rect x="3" y="1" width="136" height="22"/)
+  assert.ok(adjusting.includes('data-control-deck="light"'))
+  assert.ok(!adjusting.includes('data-status-muted'))
+  assert.equal(d.state.muted, true)
   d.tick(d.state.overlay.until)
   const svg = screenMarkup(d.state)
   // The face list: back at the left, title centred, the delete key at the right.
@@ -244,7 +345,7 @@ test('24 px 顶栏、32 px 行与右上设置、照片四个大图标、原生�
   assert.match(svg, /data-screen-back="1"><rect x="0" y="0" width="36" height="24"/)
   assert.match(svg, /data-screen-command="delete"><rect x="124" y="0" width="36" height="24"/)
   assert.doesNotMatch(svg, /data-gear="1"/)
-  assert.match(svg, /data-status-muted(?:="[^"]*")?[^>]*><rect x="109" y="5" width="14"/)
+  assert.match(svg, /transform="translate\(116 12\)" data-status-icon="mute"/)
   assert.match(svg, /data-action-row="0"><rect x="7" y="26" width="146" height="32"/)
   assert.match(svg, /data-action-row="1"><rect x="7" y="60" width="146" height="32"/)
   assert.match(svg, /data-action-row="2"><rect x="7" y="94" width="146" height="32"/)
@@ -376,7 +477,7 @@ test('音乐播放来自有效外部会话，静音保留播放进度，待机�
   assert.equal(d.state.progress, 4)
   d.dispatch('externalPlayback', false)
   d.dispatch('module', 'settings')
-  assert.deepEqual(menu(d.state).rows, ['颜色 · 红'])
+  assert.deepEqual(menu(d.state).rows, ['蓝牙','语言','关于'])
   assert.equal(d.state.muted, true)
   assert.equal(d.state.playing, false)
   d.dispatch('scenario', 'bluetooth')
@@ -490,10 +591,12 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(d.state.lyricTheme, 1)
   d.dispatch('tick', 6460)
   d.dispatch('source')
+  d.dispatch('source')
   d.dispatch('next')
   assert.equal(d.state.lyricTheme, 1)
   d.dispatch('gesture', 'tap')
   enter(d, 2)
+  d.dispatch('source')
   d.dispatch('source')
   d.dispatch('previous')
   assert.equal(d.state.lyricTheme, 2)
@@ -501,124 +604,176 @@ test('歌词自动混合只在有效换歌时改变，手选样式后固定；�
   assert.equal(shown(d), 'settings')
 })
 
-test('settings.rgb 中央预览只应用当前项，静态和动态互斥，重复点按不跳项', () => {
+test('settings.rgb · 切换分类只预览，旋转即时生效，点中央只应用当前项', () => {
   const d = new DeviceModel(0, spec)
-  d.dispatch('module', 'settings')
   const s = d.state
-  const apply = () => d.dispatch('command', 'part:0:2')
+  const apply = () => d.dispatch('command', 'middle')
   const selection = () => [s.lightMode, s.lightColor, s.lightEffect]
-  for (let i = 0; i < 8; i++) {
-    const effect = 8 - i
-    Object.assign(s, { lightColor: i, lightMode: 0, lightEffect: effect })
-    assert.match(screenMarkup(s), /data-screen-command="part:0:2" data-light-apply="static" data-press="key"/)
-    d.dispatch('gesture', 'up')
-    assert.deepEqual(selection(), [0, i, effect])
-    assert.match(screenMarkup(s), /data-screen-command="part:0:2" data-light-apply="dynamic" data-press="key"/)
+  d.dispatch('light',-100)
+  assert.equal(s.lightOn,false)
+  d.dispatch('lightPress')
+  d.dispatch('lightPress')
+  assert.equal(s.lightOn,false)
+  apply()
+  assert.deepEqual([s.lightOn, s.light, s.lightColor], [true, spec.behavior.model.lightStep, 1])
+  for (let i=0; i<10; i++) {
+    const color=(i+1)%10, nextColor=(i+2)%10
+    const effect=i%8+1, nextEffect=(i+1)%8+1
+    assert.deepEqual(selection(), [0,color,effect])
+    d.dispatch('lightPress')
+    assert.deepEqual(selection(), [0,color,effect])
     apply()
-    assert.deepEqual(selection(), [effect, i, effect])
-    assert.match(screenMarkup(s), /data-effect-state="on"/)
     apply()
-    assert.deepEqual(selection(), [effect, i, effect])
-    d.dispatch('gesture', 'down')
-    assert.deepEqual(selection(), [effect, i, effect])
-    assert.match(screenMarkup(s), /data-swatch-state="off"/)
+    assert.deepEqual(selection(), [effect,color,effect])
+    d.dispatch('light',10)
+    assert.deepEqual(selection(), [nextEffect,color,nextEffect])
+    d.dispatch('command','page:2')
+    assert.deepEqual(selection(), [nextEffect,color,nextEffect])
+    d.dispatch('light',10)
+    assert.deepEqual(selection(), [0,nextColor,nextEffect])
     apply()
-    assert.deepEqual(selection(), [0, i, effect])
-    assert.match(screenMarkup(s), /data-swatch-state="on"/)
-    apply()
-    assert.deepEqual(selection(), [0, i, effect])
+    assert.deepEqual(selection(), [0,nextColor,nextEffect])
   }
-  d.dispatch('light', -100)
-  assert.equal(s.lightOn, false)
-  assert.match(screenMarkup(s), /data-swatch-state="off"/)
-  apply()
-  assert.deepEqual([s.lightOn, s.light, s.lightColor], [true, spec.behavior.model.lightStep, 7])
-  assert.match(screenMarkup(s), /data-swatch-state="on"/)
-  d.dispatch('gesture', 'up')
-  apply()
-  d.dispatch('light', -100)
-  assert.match(screenMarkup(s), /data-effect-state="off"/)
-  apply()
-  assert.match(screenMarkup(s), /data-effect-state="on"/)
 })
 
-test('设置三屏上下循环：静态灯光左右键与色块、轮播点和颜色名、动态灯效图标与轮播点、无标题系统页三块入口', () => {
+test('module.settings · 单屏三行，蓝牙、语言、关于可直接进入，信息只读', () => {
   const d = new DeviceModel(0, spec)
-  d.dispatch('module', 'settings')
-  const titles = []
-  for (let i = 0; i < 4; i++) { titles.push(menu(d.state).title); d.dispatch('gesture', 'up') }
-  // Screens wrap round both ways, like the modules left and right.
-  assert.deepEqual(titles, ['静态灯光', '动态灯效', '系统', '静态灯光'])
-  d.dispatch('gesture', 'down'); d.dispatch('gesture', 'down')
-  assert.equal(menu(d.state).title, '系统')
-  d.dispatch('gesture', 'up')
-  assert.equal(menu(d.state).title, '静态灯光')
-  // Left and right still move between modules, never between screens.
-  d.dispatch('gesture', 'right')
-  assert.equal(d.state.module, 'lyrics')
-  d.dispatch('gesture', 'left')
-  assert.equal(menu(d.state).title, '静态灯光')
-  // Static light: the block between a left and a right key, the eight
-  // colours as chips under them; no selected mark, no names.
-  let svg = screenMarkup(d.state)
-  assert.match(svg, /data-colour-block="1"/)
-  assert.match(svg, /data-screen-command="part:0:0"[^>]*data-press="key"/)
-  assert.match(svg, /data-action-row="0"[^>]*data-press="key"/)
-  assert.match(svg, /data-key-glyph="left"/)
-  assert.match(svg, /data-key-glyph="right"/)
-  // Under them the same dim dots and name as Light effects.
-  assert.match(svg, /data-position-dots="1\/8"/)
-  assert.match(svg, /data-colour-name="1"/)
-  assert.doesNotMatch(svg, /data-chip=|data-colour-mark=|data-speaker-sketch=/)
-  // The right key steps forward, red to white then round; the left key back.
-  for (let i = 1; i < 8; i++) enter(d, 0)
-  assert.deepEqual([d.state.lightColor, d.state.lightOn, d.state.lightMode], [7, true, 0])
-  assert.match(screenMarkup(d.state), /data-swatch="#ffffff"/)
-  enter(d, 0)
-  assert.equal(d.state.lightColor, 0)
-  d.dispatch('command', 'part:0:0')
-  assert.equal(d.state.lightColor, 7)
-  d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0'); d.dispatch('command', 'part:0:0')
-  assert.equal(d.state.lightColor, 2)
-  // From a dynamic effect the first key press goes back to the colour shown.
-  d.state.lightMode = 4
-  enter(d, 0)
-  assert.deepEqual([d.state.lightColor, d.state.lightMode], [2, 0])
-  // Light effects: the effect's large icon, position dots and its name.
-  d.dispatch('gesture', 'up')
-  svg = screenMarkup(d.state)
-  assert.match(svg, /data-effect-state="off"/)
-  assert.match(svg, /data-effect-icon="breathe"/)
-  assert.match(svg, /data-effect-dots="1\/8"/)
-  assert.match(svg, /data-effect-name="1"/)
-  const effect = d.state.lightEffect
-  enter(d, 0)
-  assert.deepEqual([d.state.lightMode, d.state.lightEffect], [effect, effect])
-  assert.match(screenMarkup(d.state), /data-effect-state="on"/)
-  enter(d, 0)
-  assert.equal(d.state.lightMode, effect % 8 + 1)
-  for (let i = 0; i < 7; i++) enter(d, 0)
-  assert.equal(d.state.lightMode, effect)
-  d.dispatch('command', 'part:0:0')
-  assert.equal(d.state.lightMode, (effect + 6) % 8 + 1)
-  // System: no title; language, device info and factory reset tiles.
-  d.dispatch('gesture', 'up')
-  svg = screenMarkup(d.state)
-  assert.doesNotMatch(svg, /data-settings-title=/)
-  assert.match(svg, /data-language-current="1"/)
-  for (const tile of ['globe', 'info', 'trash']) assert.match(svg, new RegExp('data-system-tile="' + tile + '"'))
-  // Language opens the list page with a title and back.
-  enter(d, 0)
-  assert.equal(shown(d), 'language')
-  d.dispatch('gesture', 'back')
-  assert.equal(shown(d), 'settings')
-  // Device info opens its page.
-  enter(d, 1)
-  assert.equal(shown(d), 'about')
-  d.dispatch('gesture', 'back')
-  // Reset: the shared confirmation.
-  enter(d, 2)
-  assert.equal(shown(d), 'confirm')
+  d.dispatch('module','settings')
+  for(const direction of ['up','down']){
+    d.dispatch('gesture',direction)
+    assert.deepEqual(menu(d.state).rows,['蓝牙','语言','关于'])
+    assert.deepEqual(rows(d),[0,1,2])
+  }
+  enter(d,0)
+  assert.deepEqual(menu(d.state).rows,['自动连接','未连接','未配对'])
+  assert.deepEqual(rows(d),[0])
+  assert.equal(d.state.btAutoConnect,true)
+  enter(d,0)
+  assert.equal(newDevice(d.getProfile()).state.btAutoConnect,false)
+  d.dispatch('gesture','back')
+  enter(d,1)
+  assert.equal(shown(d),'language')
+  assert.equal(menu(d.state).rows.length,19)
+  d.dispatch('gesture','back')
+  enter(d,2)
+  assert.deepEqual(menu(d.state).rows,['固件版本','剩余空间','恢复出厂'])
+  assert.deepEqual(rows(d),[2])
+  enter(d,0,1)
+  assert.equal(shown(d),'about')
+  assert.ok(screenMarkup(d.state).includes('data-reset-button'))
+})
+
+test('settings.connection · 未配对、已连接、已断开各有对应文案，状态行不可操作', () => {
+  const d = newDevice({setupComplete:true,locale:'zh-Hans'}), s = d.state
+  d.dispatch('module','settings')
+  enter(d,0)
+  function check(connected, paired, captions, actions) {
+    assert.equal(shown(d),'bluetooth')
+    assert.deepEqual([s.btConnected,s.btPaired],[connected,paired])
+    assert.deepEqual(menu(s).rows,['自动连接',...captions])
+    assert.deepEqual(rows(d),actions)
+    for (const i of [1,2]) {
+      const disabled = !actions.includes(i)
+      assert.equal(menu(s).controls[i].disabled,disabled)
+      if (!disabled) continue
+      const before = structuredClone(s.stack)
+      enter(d,i)
+      assert.deepEqual(s.stack,before)
+      assert.deepEqual([s.btConnected,s.btPaired,s.btAutoConnect],[connected,paired,true])
+      assert.equal(s.overlay,null)
+    }
+  }
+  check(false,false,['未连接','未配对'],[0])
+  d.dispatch('pair',true)
+  d.tick(s.overlay.until)
+  check(true,true,['断开连接','取消配对'],[0,1,2])
+  enter(d,1)
+  assert.match(screenMarkup(s),/<desc>断开设备？<\/desc>/)
+  enter(d,1)
+  assert.equal(s.overlay.text,'蓝牙已断开')
+  d.tick(s.overlay.until)
+  check(false,true,['已断开','取消配对'],[0,2])
+  enter(d,2)
+  assert.match(screenMarkup(s),/<desc>取消配对？<\/desc>/)
+  enter(d,1)
+  assert.equal(s.overlay.text,'已取消配对')
+  d.tick(s.overlay.until)
+  check(false,false,['未连接','未配对'],[0])
+})
+
+test('settings.connection · 蓝牙连接变化收起过时的确认框，USB 变化不影响蓝牙确认', () => {
+  for (const [connected,index,key] of [[true,1,'disconnect'],[true,2,'forget'],[false,2,'forget']]) {
+    const d = newDevice({setupComplete:true,locale:'zh-Hans'}), s = d.state
+    d.dispatch('pair',true)
+    if (!connected) d.dispatch('pair',false)
+    d.dispatch('module','settings')
+    enter(d,0,index)
+    assert.equal(s.stack.at(-1).key,key)
+    d.dispatch('link',{kind:'uac',on:false})
+    d.dispatch('pair',connected)
+    assert.equal(s.stack.at(-1).key,key)
+    d.dispatch('pair',!connected)
+    assert.equal(shown(d),'bluetooth')
+    assert.doesNotMatch(screenMarkup(s),/data-confirm=/)
+    assert.deepEqual([s.btConnected,s.btPaired,s.btReconnectPaused],[!connected,true,false])
+  }
+})
+
+test('settings.connection · 已断开时外部移除配对也应关闭取消配对确认框', () => {
+  const d = newDevice({setupComplete:true,locale:'zh-Hans',btPaired:true})
+  d.dispatch('module','settings')
+  enter(d,0,2)
+  assert.equal(d.state.stack.at(-1).key,'forget')
+  d.disconnect(true)
+  assert.equal(shown(d),'bluetooth')
+  assert.deepEqual(menu(d.state).rows,['自动连接','未连接','未配对'])
+  assert.deepEqual(rows(d),[0])
+})
+
+test('settings.connection · 确认时重新核对连接及配对记录，过时操作不能产生成功提示', () => {
+  for (const [index,paired] of [[1,true],[2,false]]) {
+    const d = newDevice({setupComplete:true,locale:'zh-Hans'}), s = d.state
+    d.dispatch('pair',true)
+    d.dispatch('module','settings')
+    enter(d,0,index)
+    assert.equal(shown(d),'confirm')
+    // Simulate a system update arriving just before the confirm callback.
+    Object.assign(s,{btConnected:false,btPaired:paired})
+    enter(d,1)
+    assert.equal(shown(d),'bluetooth')
+    assert.deepEqual([s.btConnected,s.btPaired,s.btReconnectPaused],[false,paired,false])
+    assert.equal(s.overlay,null)
+  }
+})
+
+test('settings.connection · 手动断开保留配对，重新开机才自动连接，取消配对或关闭开关则不连接',()=>{
+  for(const action of ['disconnect','sourceHold','forget','off','unreachable']){
+    const d=new DeviceModel(0,spec),s=d.state
+    d.dispatch('link',{kind:'bt',on:true})
+    d.dispatch('externalPlayback',true)
+    d.dispatch('module','settings')
+    enter(d,0)
+    assert.deepEqual(rows(d),[0,1,2])
+    if(action==='off')enter(d,0)
+    if(action==='sourceHold')d.dispatch('sourceHold')
+    else {
+      const index=action==='forget'?2:1
+      enter(d,index,0)
+      assert.equal(s.btConnected,true)
+      enter(d,index,1)
+    }
+    assert.deepEqual([s.btConnected,s.playing,s.btPaired,s.btAutoConnect],[false,false,action!=='forget',action!=='off'])
+    assert.equal(s.btReconnectPaused,true)
+    if(action==='unreachable')d.dispatch('link',{kind:'bt',on:false})
+    d.tick(15000)
+    assert.equal(s.btConnected,false)
+    d.dispatch('powerHold')
+    d.dispatch('powerHold')
+    d.tick(s.bootAt+8000)
+    assert.equal(s.btReconnectPaused,false)
+    assert.equal(s.btConnected,['disconnect','sourceHold'].includes(action),action)
+    assert.equal(s.playing,false)
+  }
 })
 
 test('十九种语言的子页居中标题逐段完整显示，照片弹窗只用图标', () => {
@@ -793,12 +948,18 @@ test('表盘列表右上角删除键进入删除模式：行尾改为删除标�
   assert.equal(menu(d.state).rows.length, 5)
   // The current face was deleted: the clock falls back to the first one left.
   assert.equal(d.state.faceId, 'stacked')
+  assert.match(screenMarkup(d.state),/data-face-thumbnail="stacked"/)
+  assert.doesNotMatch(screenMarkup(d.state),/data-face-thumbnail="digital"/)
+  const clock = () => screenMarkup({...d.state, stack: []})
+  assert.match(clock(),/data-watch-art="stacked"/)
+  assert.doesNotMatch(clock(),/data-second-ticks=/)
   for (let i = 0; i < 4; i++) enter(d, 0, 1)
   assert.deepEqual(menu(d.state).rows, ['时间与状态'])
   enter(d, 0)
   assert.equal(shown(d), 'faces')
   assert.equal(d.state.overlay.text, '至少保留一个表盘')
   assert.equal(d.state.faceId, 'status')
+  assert.match(clock(),/data-watch-art="status"/)
   // Back first leaves delete mode, then the list.
   d.dispatch('gesture', 'back')
   assert.equal(shown(d), 'faces')
@@ -870,6 +1031,8 @@ test('测试事件：蓝牙与 USB 音频（UAC）连接、断开和切换各有
   assert.doesNotMatch(screenMarkup(s), /data-link-slash/)
   // The source key toggles between connected sources with the icon toast.
   d.dispatch('source')
+  assert.equal(s.source,'BT')
+  d.dispatch('source')
   assert.deepEqual([s.source, s.overlay.kind], ['USB', 'source'])
   d.dispatch('source')
   assert.equal(s.source, 'BT')
@@ -884,7 +1047,7 @@ test('测试事件：蓝牙与 USB 音频（UAC）连接、断开和切换各有
   assert.deepEqual([s.usbReady, s.overlay.text], [false, 'USB 音频已断开'])
   // Switching to a source that is not connected shows its slashed icon.
   d.dispatch('source')
-  assert.match(screenMarkup(s), /data-link-state="off"><path data-icon="bluetooth" data-feedback-icon="source"/)
+  assert.ok(screenMarkup(s).includes('data-source-item="BT" data-connected="false"'))
   d.dispatch('link', { kind: 'uac', on: true })
   assert.deepEqual([s.source, s.usbReady, s.overlay.text], ['USB', true, 'USB 音频已连接'])
   // A new user's first start goes back to choosing a language.

@@ -3,9 +3,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { DeviceModel, menu, settingGroups, choices } from '../src/device/model.js'
+import { DeviceModel, menu, choices, knobTargets, presets } from '../src/device/model.js'
 import { screenMarkup } from '../src/device/screen.js'
-import { textWidth } from '../src/device/lcd-text.js'
+import { textGeometry, textWidth } from '../src/device/lcd-text.js'
 import { palette, metrics, lcdThemes, glass, air } from '../src/device/lcd-theme.js'
 
 const spec = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url), 'utf8'))
@@ -50,15 +50,15 @@ test('配色：文字与底色对比度满足小屏阅读（正文 ≥ 7:1，次
   for (const role of ['accent', 'text', 'muted', 'selection']) assert.equal(spec.behavior.appearance[role].toLowerCase(), palette[role])
 })
 
-// Every page a person can reach, in every settings group and both light modes.
+// Cover all pages, including the settings hierarchy and temporary control pages.
 function* screens(locale) {
   const fresh = () => new DeviceModel(Date.UTC(2026, 10, 30, 2, 8), spec, { profile: { setupComplete: true, locale, faceId: 'digital' } })
   const pages = ['faces', 'clockMenu', 'photoMenu', 'browseAlbums', 'photoGrid', 'photoSettings', 'photoSpeed', 'albums',
     'pixelMenu', 'pixelDuration', 'pixelBorder', 'works', 'themes',
-    'language', 'about']
+    'language']
   for (const page of pages) {
     const d = fresh()
-    d.state.module = { faces: 'clock', clockMenu: 'clock', pixelMenu: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics' }[page] ?? 'photo'
+    d.state.module = { faces: 'clock', clockMenu: 'clock', pixelMenu: 'pixel', pixelDuration: 'pixel', pixelBorder: 'pixel', works: 'pixel', themes: 'lyrics', language: 'settings' }[page] ?? 'photo'
     const rows = menu({ ...d.state, stack: [{ page, cursor: 0 }] }).rows.length
     for (let cursor = 0; cursor < Math.max(1, rows); cursor += 2) {
       d.state.stack = [{ page, cursor }]
@@ -75,10 +75,12 @@ function* screens(locale) {
   }
   // Every confirmation popup, over the page it belongs to.
   for (const [key, under, module] of [['deletePhotos', { page: 'photoGrid', cursor: 0, selecting: true, picked: [1] }, 'photo'], ['deletePhoto', { page: 'photoView', cursor: 0, index: 0, sheet: true }, 'photo'],
-    ['deleteFace', { page: 'faces', cursor: 0, deleting: true }, 'clock'], ['reset', null, 'settings'], ['confirmReset', null, 'settings']]) {
+    ['deleteFace', { page: 'faces', cursor: 0, deleting: true }, 'clock'],
+    ['disconnect', { page: 'bluetooth', cursor: 1 }, 'settings'], ['forget', { page: 'bluetooth', cursor: 2 }, 'settings'],
+    ['reset', { page: 'about', cursor: 2 }, 'settings'], ['confirmReset', { page: 'about', cursor: 2 }, 'settings']]) {
     const d = fresh()
-    Object.assign(d.state, { module, settingsGroup: 2 })
-    d.state.stack = [...(under ? [under] : []), { page: 'confirm', key, cursor: 0 }]
+    Object.assign(d.state, { module, btConnected: true, btPaired: true })
+    d.state.stack = [under, { page: 'confirm', key, cursor: 0 }]
     yield ['confirm/' + key, d]
   }
   for (const key of Object.keys(choices)) {
@@ -87,12 +89,39 @@ function* screens(locale) {
     yield ['choice/' + key, d]
   }
   for (const muted of [false, true]) {
-    for (let group = 0; group < settingGroups.length; group++) {
-      for (const lightMode of group < 2 ? [0, 1] : [0]) {
-        const d = fresh()
-        Object.assign(d.state, { module: 'settings', settingsGroup: group, lightMode, muted, displayTimeout: 60, sleepAt: d.state.now + 3600000, btConnected: true })
-        yield ['settings/' + group + '/' + lightMode + (muted ? '/muted' : ''), d]
+    const suffix = muted ? '/muted' : ''
+    for (const [btConnected, btPaired] of [[false, false], [false, true], [true, true]]) {
+      const d = fresh()
+      Object.assign(d.state, { module: 'settings', muted, btConnected, btPaired, btAutoConnect: btConnected })
+      const state = (btConnected ? 'connected' : btPaired ? 'paired' : 'unpaired') + suffix
+      yield ['settings/' + state, d]
+      d.dispatch('select', 0)
+      yield ['bluetooth/' + state, d]
+    }
+    const info = fresh()
+    Object.assign(info.state, { module: 'settings', muted })
+    info.dispatch('select', 2)
+    yield ['about' + suffix, info]
+    for (const lightMode of [0, 1]) {
+      const d = fresh()
+      Object.assign(d.state, { lightMode, muted })
+      for (const target of knobTargets) {
+        d.dispatch('lightPress')
+        assert.equal(d.state.knobTarget, target)
+        yield ['lightMenu/' + target + '/' + lightMode + suffix, d]
       }
+    }
+    for (const [preset, name] of presets.entries()) {
+      const d = fresh()
+      Object.assign(d.state, { preset, muted })
+      d.dispatch('eq')
+      yield ['eqMenu/' + name + suffix, d]
+    }
+    for (const source of ['USB', 'BT']) {
+      const d = fresh()
+      Object.assign(d.state, { source, muted, usbReady: source === 'USB', btConnected: source === 'BT' })
+      d.dispatch('source')
+      yield ['sourceMenu/' + source + suffix, d]
     }
   }
 }
@@ -102,14 +131,31 @@ function targets(svg) {
     .map(m => ({ name: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] }))
 }
 
-test('热区：所有可点目标不小于 32 × 32 px（约 7 mm；贴顶边的顶栏键 36 × 24），同屏目标互不重叠', () => {
+test('热区：独立按键及整条位置选择区至少 32 × 32 px，顶栏键 36 × 24，选择条各档连续且不重叠', () => {
   for (const [name, d] of screens('zh-Hans')) {
-    const list = targets(screenMarkup(d.state))
+    const svg=screenMarkup(d.state),list=targets(svg)
     assert.ok(list.length, name)
+    const stops=list.filter(t=>t.name.startsWith('data-screen-command="page:'))
+    if(stops.length){
+      // The position selector is one strip like the brightness slider. Each
+      // interval chooses the nearest mark, with wider end stops on both sides.
+      const eq=name.startsWith('eqMenu/')
+      const centers=eq?[56,68,80,92,104]:[62,74,86,98]
+      const marks=[...svg.matchAll(/transform="translate\((\d+) 89\)" pointer-events="none"/g)].map(m=>Number(m[1]))
+      assert.deepEqual(marks,centers,name)
+      assert.equal(stops.length,centers.length,name)
+      const edges=[centers[0]-22,...centers.slice(1).map(x=>x-6),centers.at(-1)+22]
+      assert.ok(edges.at(-1)-edges[0]>=metrics.minTarget)
+      stops.forEach((t,i)=>{
+        assert.ok(t.name.startsWith('data-screen-command="page:'+i+'"'))
+        assert.deepEqual([t.x,t.y,t.w,t.h],[edges[i],74,edges[i+1]-edges[i],34],name)
+      })
+    }
     for (const t of list) {
       // Header keys sit against the top edge, where the bezel adds depth: 32 wide, 24 tall.
       const minHeight = t.y === 0 && t.name === 'data-screen-back="1"' || t.y === 0 && /^data-screen-command="(?:settings|select|delete)"/.test(t.name) ? metrics.edgeTarget : metrics.minTarget
-      assert.ok(t.w >= metrics.minTarget && t.h >= minHeight, name + ' ' + t.name + ' ' + t.w + '×' + t.h)
+      const minWidth=stops.includes(t)?12:metrics.minTarget
+      assert.ok(t.w >= minWidth && t.h >= minHeight, name + ' ' + t.name + ' ' + t.w + '×' + t.h)
       assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.w <= 160 && t.y + t.h <= 128, name + ' ' + t.name + ' off screen')
     }
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
@@ -125,16 +171,100 @@ test('多语言自查：19 种语言的菜单与设置面板文字完整落在�
   for (const { id: locale } of spec.behavior.locales) {
     for (const [name, d] of screens(locale)) {
       // Label frames: walk every frame so each segment is checked.
-      for (let frame = 0; frame < 6; frame++) {
-        d.state.now = d.state.lastTouch + frame * 2400
+      const frames = d.state.overlay?.deck ? [0, 100, 250, 900, 1800, 2999] : [0, 2400, 4800, 7200, 9600, 12000]
+      for (const elapsed of frames) {
+        d.state.now = d.state.lastTouch + elapsed
         const svg = screenMarkup(d.state)
-        for (const m of svg.matchAll(/data-lcd-text(?:="([^"]*)")?[^>]* transform="translate\((-?\d+) (-?\d+)\) scale\((\d+)\)"[^>]*><desc>([^<]*)<\/desc>/g)) {
+        if(elapsed===900&&/^(light|eq)Menu\//.test(name)){
+          assert.equal(svg.split('data-lcd-text="title"').length-1,1,locale+' '+name)
+        }
+        const checkInk = elapsed === 0 && /data-control-deck=|data-settings-page=/.test(svg)
+        for (const m of svg.matchAll(/data-lcd-text(?:="([^"]*)")?[^>]* transform="translate\((-?\d+) (-?\d+)\) scale\((\d+)\)"[^>]*><desc>([^<]*)<\/desc>(.*?)<\/g>/g)) {
           const [size, x, scale, label] = [m[1], +m[2], +m[4], unescape(m[5])]
           if (scale !== 1) problems.push(locale + ' ' + name + ': scaled ' + label)
           if (x < metrics.safeEdge || x + textWidth(label, size) > 160 - metrics.safeEdge) problems.push(locale + ' ' + name + ': ' + label + ' @' + x)
+          // The SVG description retains the original string even when a narrow
+          // column has replaced its last glyphs with an ellipsis.
+          if (checkInk) {
+            const expected = textGeometry(0, 13, label, { size }).glyphs.map(g => g.d)
+            const drawn = [...m[6].matchAll(/ d="([^"]+)"/g)].map(path => path[1])
+            assert.deepEqual(drawn, expected, locale + ' ' + name + ' ' + label)
+          }
         }
       }
     }
   }
   assert.deepEqual(problems, [])
+})
+
+test('settings.connection · 首页不叠加连接小点，三种蓝牙状态的文字、图标和热区一致', () => {
+  const d = new DeviceModel(0, spec)
+  d.dispatch('module', 'settings')
+  const home = screenMarkup(d.state)
+  assert.doesNotMatch(home,/<circle\b|data-menu-art="dot"/)
+  function check(labels, icons, enabled) {
+    assert.equal(screenMarkup(d.state),home,'连接状态只在蓝牙子页显示')
+    d.dispatch('select', 0)
+    const svg = screenMarkup(d.state)
+    assert.deepEqual([...svg.matchAll(/data-action-row="(\d+)"/g)].map(m=>+m[1]),enabled)
+    const text = new Map([...svg.matchAll(/data-lcd-text="1" fill="([^"]+)"[^>]*><desc>([^<]+)<\/desc>/g)].map(m=>[m[2],m[1]]))
+    for (const [i, kind] of icons.entries()) {
+      const color = enabled.includes(i+1) ? '#2094FA' : '#8796A9'
+      assert.equal(text.get(labels[i])?.toUpperCase(),color,labels[i])
+      const icon = svg.split('data-menu-art="' + kind + '"')[1]
+      assert.equal(icon?.match(/fill="(#[0-9a-f]+)"/i)?.[1].toUpperCase(),color,kind)
+    }
+    d.dispatch('gesture','back')
+  }
+  check(['未连接','未配对'], ['disconnected','unpaired'], [0])
+  d.dispatch('link', {kind:'bt', on:true})
+  d.tick(d.state.overlay.until)
+  check(['断开设备','取消配对'], ['disconnect','forget'], [0,1,2])
+  d.dispatch('link', {kind:'bt', on:false})
+  d.tick(d.state.overlay.until)
+  check(['已断开','取消配对'], ['disconnected','forget'], [0,2])
+})
+
+test('settings.connection · 蓝牙与照片开关共用像素和动效，途中反向不跳动，减少动态时立即到位', () => {
+  const bt = new DeviceModel(0, spec), photo = new DeviceModel(0, spec)
+  bt.dispatch('module','settings')
+  bt.dispatch('select',0)
+  photo.dispatch('module','photo')
+  photo.dispatch('gesture','tap')
+  photo.dispatch('select',3)
+  photo.dispatch('scroll',128)
+  const shapes = (d,reduceMotion=false) =>
+    [...screenMarkup(d.state,null,{reduceMotion}).matchAll(/data-menu-art="switch"[^>]*>(.*?)<\/g>/g)].map(m=>m[1])
+  const [on] = shapes(bt), [off] = shapes(photo)
+  assert.ok(on.includes('#04de71') && on.includes('#ffffff'))
+  assert.ok(off.includes('#353b46') && off.includes('#a9b2c0'))
+  assert.deepEqual(shapes(photo),[off,off,off])
+  bt.dispatch('select',0)
+  bt.tick(160)
+  assert.equal(shapes(bt)[0],off)
+  for (const [d,index] of [[bt,0],[photo,2]]) d.dispatch('select',index)
+  const frames = []
+  for (const elapsed of [0,40,80]) {
+    bt.tick(160+elapsed)
+    photo.tick(elapsed)
+    const [frame] = shapes(bt)
+    frames.push(frame)
+    assert.deepEqual(shapes(photo),[frame,off,off])
+    assert.equal(shapes(bt,true)[0],on)
+    assert.deepEqual(shapes(photo,true),[on,off,off])
+  }
+  assert.equal(new Set([...frames,on]).size,4)
+  for (const [d,index] of [[bt,0],[photo,2]]) {
+    d.dispatch('select',index)
+    assert.equal(shapes(d)[0],frames.at(-1),'方向改变时从当前画面继续')
+    assert.equal(shapes(d,true)[0],off)
+    d.tick(d.state.now+160)
+    assert.equal(shapes(d)[0],off)
+  }
+  photo.dispatch('select',3)
+  photo.tick(photo.state.now+40)
+  photo.dispatch('select',4)
+  assert.deepEqual(shapes(photo),[off,frames[1],off])
+  photo.tick(photo.state.now+160)
+  assert.deepEqual(shapes(photo),[off,on,on])
 })

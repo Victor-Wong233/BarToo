@@ -1,5 +1,5 @@
 import { animate } from 'motion';
-import { touchInk } from './lcd-theme.js';
+import { touchInk, shortcutInk } from './lcd-theme.js';
 
 // Rasterize each SVG layer at the LCD's native resolution, even on high-DPI
 // displays. Only these bitmaps are ever drawn onto the enlarged output.
@@ -43,7 +43,6 @@ export function createLcdRaster(canvas, { width, height }) {
   // Feedback overlays spring in from their edge. `press` is the touch highlight.
   let motion = null, lastTransition = 0, press = null, spring = null;
   let enter = null, enterSpring = null, feedbackKey = '';
-  let appliedAt = null;
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const springs = {
     left: { visualDuration: 0.32, bounce: 0.14 }, right: { visualDuration: 0.32, bounce: 0.14 },
@@ -60,6 +59,32 @@ export function createLcdRaster(canvas, { width, height }) {
     frame = 0;
   }
 
+  function paintPress(context,rect) {
+    const {x,y,w,h,r}=rect;
+    const ink=rect.shortcut?shortcutInk:touchInk;
+    context.fillStyle=ink.wash;
+    context.strokeStyle=ink.rim;
+    context.beginPath();
+    if (context.roundRect) context.roundRect(x+.5,y+.5,w-1,h-1,r);
+    else context.rect(x+.5,y+.5,w-1,h-1);
+    context.fill();
+    context.stroke();
+  }
+
+  // A short tap may finish between paints. Include the lit key in the
+  // outgoing frame without delaying the navigation or moving the dial.
+  function snapshotKey(rect) {
+    if(reduceMotion || !rect?.shortcut || !layers?.[2])return null;
+    const frame=document.createElement('canvas');
+    frame.width=width;
+    frame.height=height;
+    const context=frame.getContext('2d');
+    context.drawImage(layers[0],0,0);
+    context.drawImage(layers[2],0,0);
+    paintPress(context,rect);
+    return frame;
+  }
+
   function paint() {
     stopAnimation();
     if (!layers || destroyed) return;
@@ -69,34 +94,7 @@ export function createLcdRaster(canvas, { width, height }) {
     if (moving) drawTransition(motion.kind, motion.from, base, motion.p);
     else lcd.drawImage(base, 0, 0);
     if (popup) drawPopup(popup);
-    if (press && !moving) {
-      const {x,y,w,h,r}=press;
-      lcd.fillStyle = touchInk.wash;
-      lcd.strokeStyle = touchInk.rim;
-      lcd.beginPath();
-      if (lcd.roundRect) lcd.roundRect(x+.5, y+.5, w-1, h-1, r);
-      else lcd.rect(x+.5, y+.5, w-1, h-1);
-      lcd.fill();
-      lcd.stroke();
-    }
-    // A short, outward pixel glint at the four corners of the preview.
-    // It also acknowledges re-applying the same colour, without changing it.
-    let glint=false;
-    if (appliedAt!==null) {
-      const p=(performance.now()-appliedAt)/240;
-      if(p>=1 || moving || popup || press) appliedAt=null;
-      else {
-        const step=Math.round(4*(1-(1-p)**3));
-        lcd.fillStyle='#fff';
-        lcd.globalAlpha=Math.min(1,(1-p)*1.6);
-        for(const sx of [-1,1]) for(const sy of [-1,1]){
-          const x=80+sx*(26+step), y=59+sy*(21+step);
-          lcd.fillRect(x-2,y,5,1);lcd.fillRect(x,y-2,1,5);
-        }
-        lcd.globalAlpha=1;
-        glint=true;
-      }
-    }
+    if (press && !moving) paintPress(lcd,press);
     if (feedback) {
       // Same clock and 75%-hold / 25%-fade curve as the device feedback.
       const remaining = until - Date.now();
@@ -110,8 +108,7 @@ export function createLcdRaster(canvas, { width, height }) {
         else frame = requestAnimationFrame(paint);
       }
     }
-    if (moving || enter || popupSpring || glint) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
-    if(glint && !frame)frame=requestAnimationFrame(paint);
+    if (moving || enter || popupSpring) canvas.dataset.moving = '1'; else delete canvas.dataset.moving;
     output.clearRect(0, 0, canvas.width, canvas.height);
     output.imageSmoothingEnabled = false;
     output.drawImage(native, 0, 0, activeWidth, activeHeight);
@@ -122,7 +119,8 @@ export function createLcdRaster(canvas, { width, height }) {
     press = null;
     motion = { kind, from, p: 0 };
     const finish = () => { motion = null; spring = null; paint(); };
-    const options = kind === 'fade' ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { type: 'spring', ...springs[kind] };
+    const options = kind==='key' ? {duration:0.16,ease:[0.4,0,0.45,1]} :
+      kind === 'fade' ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { type: 'spring', ...springs[kind] };
     spring = animate(0, 1, { ...options, onUpdate: value => { if (motion) { motion.p = value; paint(); } }, onComplete: finish });
   }
 
@@ -197,13 +195,6 @@ export function createLcdRaster(canvas, { width, height }) {
     paint();
   }
 
-  function acknowledgeLight(){
-    if (destroyed || reduceMotion) return;
-    press=null;
-    appliedAt=performance.now();
-    paint();
-  }
-
   function setOutputSize(widthPx, heightPx, surfaceWidth = widthPx, surfaceHeight = heightPx) {
     if (destroyed || (activeWidth === widthPx && activeHeight === heightPx &&
         canvas.width === surfaceWidth && canvas.height === surfaceHeight)) return;
@@ -228,7 +219,6 @@ export function createLcdRaster(canvas, { width, height }) {
       return;
     }
     source = svg;
-    if(!svg.querySelector('[data-light-apply]'))appliedAt=null;
     const request = ++revision;
     const base = svg.cloneNode(true);
     const feedback = base.querySelector('[data-feedback-overlay]');
@@ -257,7 +247,7 @@ export function createLcdRaster(canvas, { width, height }) {
       // change takes the sheet away at once and runs its own transition.
       if (wanted && wanted.kind !== 'fade' && popup) { popupSpring?.stop(); popupSpring = null; popup = null; }
       setPopup(bitmaps[2]);
-      if (wanted && previous && previous !== bitmaps[0] && !(wanted.kind === 'fade' && popup)) startTransition(wanted.kind, previous);
+      if (wanted && previous && previous !== bitmaps[0] && !(wanted.kind === 'fade' && popup)) startTransition(wanted.kind, wanted.from ?? previous);
       const kind = top ? feedback.getAttribute('data-feedback-kind') : '';
       if (kind !== feedbackKey) {
         // A new overlay springs in; an updated one (another knob step) stays put.
@@ -278,5 +268,5 @@ export function createLcdRaster(canvas, { width, height }) {
     stopAnimation();
     layers = source = null;
   }
-  return { update, setOutputSize, setPress, acknowledgeLight, destroy };
+  return { update, setOutputSize, setPress, snapshotKey, destroy };
 }

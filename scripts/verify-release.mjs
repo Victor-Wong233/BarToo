@@ -43,19 +43,19 @@ const coverageByStep = {
   1: [
     { ids: ['nav.modules'], check: '依据导图核对含歌词与基础配置一级菜单顺序和边界。' },
     { ids: ['nav.quick', 'module.photos'], check: '进入快捷层暂停轮播，验证暂停状态。选择相簿后手动翻页，验证自动翻页重新计时。' },
-    { ids: ['control.volume', 'control.light', 'overlay.feedback'], check: '检查调节范围、解除静音、灯带切换、显示亮度独立、最后一次调节的反馈及其超时。' },
-    { ids: ['control.power', 'screen.sleep'], check: '运行短按熄屏与亮屏、长按待机、待机旋钮无效、待机短按无效、长按开机播开机动画，以及夜间场景的首触行为。' },
-    { ids: ['settings.sound', 'settings.rgb'], check: '预设列表与导图一致，滚动保持预设，点选应用。动态灯效可以调整速度。' },
-    { ids: ['settings.connection', 'control.source', 'control.next', 'media.session'], check: '模拟蓝牙配对、切换音源、下一首、断开后的媒体指令。' },
+    { ids: ['control.volume', 'control.light', 'overlay.feedback'], check: '检查调节范围与静音解除、灯带与屏幕亮度独立、LIGHT 首按预览及 3 秒菜单超时。' },
+    { ids: ['control.power', 'screen.sleep'], check: '长按 VOL 待机、待机旋钮与短按无效、长按开机播放动画，以及夜间息屏首触仅唤醒。' },
+    { ids: ['settings.sound', 'settings.rgb'], check: 'EQ 首按预览、续按与旋转循环。LIGHT 点按页码只切功能，静态和动态页旋转或左右滑动立即换项，轻点中间应用当前项。' },
+    { ids: ['settings.connection', 'control.source', 'control.next', 'media.session'], check: '核对音源首按预览、重复点选保持进度、切换暂停、断开后的媒体指令、主动断开、回连与取消配对。' },
     { ids: ['module.clock', 'module.pixel', 'module.lyrics'], check: '表盘切换后记忆、像素五类循环且分别记忆作品、歌词主题切换保留曲目。' },
-    { ids: ['settings.system'], check: '恢复出厂有二次确认；取消保留参数，确认后恢复默认。' },
-    { ids: ['settings.time'], check: '模拟 23:55 待机、次日 00:05 只亮屏，灯带关闭、音乐暂停。30 和 60 分钟单次待机均只触发一次。' }
+    { ids: ['module.settings', 'settings.system'], check: '设置固定三行，关于前两行只读。恢复出厂有二次确认，取消保留参数，确认恢复默认并进入首启。' },
+    { ids: ['settings.time'], check: '通过 App 接口模拟 23:55 待机、次日 00:05 只亮屏，灯带关闭、音乐暂停。30 和 60 分钟单次待机均只触发一次。' }
   ],
   2: [
     { ids: ['nav.onboarding', 'hardware.wireframe'], check: '从独立草图的走查起点切换模块，核对正式设备的首启进度、语言和表盘。' },
     { ids: ['module.photos', 'photos.app'], check: '轮播时点选一张照片，跨三个播放间隔核对停留；手动启动幻灯后核对下一张。' },
     { ids: ['media.session', 'settings.sound', 'control.volume'], check: '电脑及已配对手机的模拟音源分别播停，断开时控制不可用；核对静音与播放状态独立。' },
-    { ids: ['hardware.screen', 'nav.touch', 'nav.modules'], check: '核对触屏坐标和各档整数倍率的输出位图尺寸。点击手势按钮进入相片、切换地区、长按打开歌词列表，在放大屏点选条目。' },
+    { ids: ['hardware.screen', 'nav.touch', 'nav.modules'], check: '核对触屏坐标和各档整数倍率的输出位图尺寸。键盘左滑进入相片，切换功能配置，再从歌词页进入效果列表并在放大屏点选条目。' },
     { ids: ['control.volume', 'control.source', 'control.power'], check: '实体按钮、旋钮微调、滚轮、键盘、指针长按与短按，核对屏幕所属模块及设备状态。' },
     { ids: ['prototype.fixtures', 'module.photos', 'module.lyrics', 'screen.sleep', 'control.previous'], check: '操作五种场景，核对不可用提示、空态、息屏唤醒，以及有会话但无元数据状态下的上一首反馈。' }
   ],
@@ -169,13 +169,13 @@ function checkModel() {
   act('scenario', 'desk')
   act('mute')
   assert.equal(act('volume', 1).muted, false)
-  assert.equal(act('volume', 1000).volume, model.rangeMax)
-  assert.equal(act('volume', -1000).volume, model.rangeMin)
+  assert.equal(act('volume', 1000).volume, model.volumeMax)
+  assert.equal(act('volume', -1000).volume, 0)
   assert.equal(act('light', 1000).light, model.rangeMax)
   assert.equal(act('light', -1000).light, model.rangeMin)
   // 1.5: no short-press screen off; holding VOL is power.
   assert.equal(act('powerHold').standby, true)
-  assert.equal(act('volume', 4).volume, model.rangeMin)
+  assert.equal(act('volume', 4).volume, 0)
   assert.equal(act('volumePress').standby, true)
   assert.equal(act('powerHold').standby, false)
   act('tick', m.getState().bootAt + 8000)
@@ -190,29 +190,73 @@ function checkModel() {
   assert.equal(menu(m.getState()), null, 'Wake gesture should not also open a menu')
   act('scenario', 'desk')
   act('volume', 1)
-  const lit = act('light', 1)
-  assert.equal(lit.overlay.kind, 'light', 'Newest knob feedback takes priority')
-  assert.equal(act('tick', lit.now + spec.behavior.overlayMs).overlay, null)
-  // LIGHT press picks the target; strip brightness 0 turns the strip off.
-  const brightness = m.getState().displayBrightness
+  const lit = act('light', -model.lightStep)
+  assert.equal(lit.overlay.deck, 'light', 'Newest knob menu takes priority')
+  assert.equal(lit.knobTarget, 'strip')
+  assert.equal(lit.light, model.rangeMax - model.lightStep)
+  assert.equal(act('tick', lit.now + 2999).overlay.deck, 'light')
+  assert.equal(act('tick', lit.now + 3000).overlay, null)
+
+  // D26: opening and browsing have no side effects. One detent changes
+  // and applies an adjacent item, even when the other category was active.
+  assert.equal(act('lightPress').knobTarget, 'strip')
   assert.equal(act('lightPress').knobTarget, 'screen')
-  assert.equal(act('light', 5).displayBrightness, Math.min(100, brightness + 5))
-  assert.equal(act('tick', m.getState().now + 3100).knobTarget, 'strip')
+  const adjusted = act('light', -model.lightStep)
+  assert.equal(adjusted.displayBrightness, 100 - model.lightStep)
+  assert.equal(adjusted.light, lit.light)
+  assert.equal(act('light', -1000).displayBrightness, 10)
+  assert.equal(act('lightPress').knobTarget, 'static')
+  assert.equal(m.getState().lightColor, 1, 'Starts on amber')
+  assert.equal(act('light', model.lightStep).lightColor, 2)
+  const preview = act('lightPress')
+  assert.equal(preview.knobTarget, 'dynamic')
+  assert.equal(preview.lightMode, 0, 'Browsing an effect leaves the strip on its static colour')
+  assert.equal(act('light', model.lightStep).lightMode, 2, 'First detent immediately applies the colour fade')
+  assert.equal(act('gesture', 'right').knobTarget, 'dynamic')
+  assert.equal(m.getState().lightMode, 1, 'A swipe changes the effect on the current page')
+  assert.equal(act('gesture', 'left').lightMode, 2)
+  assert.equal(act('command', 'page:2').knobTarget, 'static')
+  assert.equal(m.getState().lightMode, 2, 'Jumping to a page leaves the last applied effect intact')
+  assert.equal(act('command', 'middle').lightMode, 0)
+  assert.equal(act('command', 'middle').lightColor, 2, 'Repeating Apply keeps the selected colour')
+  assert.equal(act('tick', m.getState().now + 3000).knobTarget, 'strip')
   assert.equal(act('light', -1000).lightOn, false)
-  assert.equal(act('light', 5).lightOn, true)
-  // EQ key cycles the sound presets and wraps.
+  assert.equal(act('light', model.lightStep).lightOn, true)
+
+  // D27: preview first, cycle only on subsequent presses.
   const first = m.getState().preset
-  for (let i = 0; i < spec.behavior.soundPresets.length; i++) act('eq')
-  assert.equal(m.getState().preset, first)
-  assert.equal(act('eq').overlay.kind, 'eq')
-  // Holding the source key drops Bluetooth.
+  const presets = spec.behavior.soundPresets
+  assert.equal(act('eq').preset, first)
+  for (let i = 1; i <= presets.length; i++) {
+    const state = act('eq')
+    const expected = (first + i) % presets.length
+    assert.equal(state.preset, expected)
+    assert.equal(state.overlay.text, presets[expected])
+  }
+  assert.equal(act('light', model.lightStep).preset, (first + 1) % presets.length)
+  assert.equal(act('light', -model.lightStep).preset, first)
+  assert.equal(act('command', 'page:' + (presets.length - 1)).preset, presets.length - 1)
+  assert.equal(act('gesture', 'left').preset, 0)
+  assert.equal(act('gesture', 'right').preset, presets.length - 1)
+  assert.equal(act('command', 'page:' + first).preset, first)
   act('scenario', 'desk')
-  m.link('bt', true)
-  assert.equal(m.getState().btConnected, true)
-  act('source')
-  act('next')
-  assert.notEqual(m.getState().trackIndex, 0)
-  assert.equal(act('sourceHold').btConnected, false)
+  act('tick', m.getState().now + 4000)
+  const playing = m.getState()
+  assert(playing.playing && playing.progress > 0)
+  assert.equal(act('source').source, 'USB')
+  const retained = act('command', 'USB')
+  assert.equal(retained.progress, playing.progress)
+  assert(retained.playing)
+  const changed = act('source')
+  assert.equal(changed.source, 'BT')
+  assert.equal(changed.playing, false)
+  assert.equal(changed.progress, 0)
+  assert.equal(act('next').trackIndex, changed.trackIndex, 'No track command without a connected source')
+  act('pair', true)
+  assert.equal(act('source').source, 'BT')
+  assert.notEqual(act('next').trackIndex, changed.trackIndex)
+  const dropped = act('sourceHold')
+  assert(!dropped.btConnected && dropped.btPaired && dropped.source === 'USB')
   checkContentChoices(now)
   checkScheduledPower(now)
 }
@@ -223,11 +267,12 @@ function checkContentChoices(now) {
   const pick = (module, index) => {
     act('module', module)
     act('gesture', module==='photo'?'hold':'tap')
+    if (module === 'clock') act('select', 0) // Open the face list from the four-key strip.
     act('select', index)
     assert.equal(m.getState().stack.length, 0)
   }
   pick('clock', 1)
-  pick('photo', 2)
+  pick('photo', 1) // Travel has photos. Night starts empty.
   const due = spec.behavior.model.photoIntervalMs
   act('tick', now + due - 100)
   const manual = act('gesture', 'up').photoIndex
@@ -249,40 +294,57 @@ function checkContentChoices(now) {
   assert.equal(m.getState().lyricTheme, 2)
   assert.equal(m.getState().trackIndex, track)
   act('module', 'settings')
-  act('gesture', 'up')
-  act('gesture', 'up') // RGB group
-  act('command', 'part:1:1') // Animated
-  assert.equal(menu(m.getState()).controls[2].kind, 'effects')
-  for (let i = 0; i < 2; i++) act('command', 'part:2:2')
-  assert.equal(m.getState().lightSpeed, 4)
+  const settings = ['蓝牙', '语言', '关于']
+  assert.deepEqual(menu(m.getState()).rows, settings)
+  for (const direction of ['up', 'down']) assert.deepEqual(menu(act('gesture',direction)).rows, settings)
+  act('pair', true)
+  assert.deepEqual(menu(act('select', 0)).rows, ['自动连接', '断开连接', '取消配对'])
+  assert.equal(m.getState().btAutoConnect, true)
+  assert.equal(act('select', 1).stack.at(-1).key, 'disconnect')
+  assert.equal(act('select', 0).btConnected, true)
+  act('select', 1)
+  const disconnected = act('select', 1)
+  assert(!disconnected.btConnected && disconnected.btPaired && disconnected.btAutoConnect)
+  assert.equal(act('tick', disconnected.now + 5000).btConnected, false)
+  const restart = () => {
+    assert.equal(act('powerHold').standby, true)
+    const start = act('powerHold')
+    return act('tick', start.bootAt + 8000)
+  }
+  assert.equal(restart().btConnected, true, 'Reconnect a reachable paired phone on next boot')
   act('module', 'settings')
-  for (let i = 0; i < 4; i++) act('gesture', 'up') // System group
-  act('select', 2)
-  act('select', 1)
-  assert.equal(m.getState().stack.at(-1)?.key, 'confirmReset')
   act('select', 0)
-  assert.equal(m.getState().lightSpeed, 4, 'Cancel reset should keep settings')
+  assert.equal(act('select', 0).btAutoConnect, false)
+  assert.equal(restart().btConnected, false, 'Keep disconnected when Auto-connect is off')
+  act('module', 'settings')
+  act('select', 0)
+  assert.equal(act('select', 2).stack.at(-1).key, 'forget')
+  assert.equal(act('select', 1).btPaired, false)
+  act('gesture', 'back')
+  assert.deepEqual(menu(act('select', 2)).rows, ['固件版本', '剩余空间', '恢复出厂'])
+  assert.equal(menu(act('select', 0)).page, 'about')
+  assert.equal(menu(act('select', 1)).page, 'about')
+  assert.equal(act('select', 2).stack.at(-1).key, 'reset')
+  assert.equal(act('select', 1).stack.at(-1).key, 'confirmReset')
+  const cancelled = act('select', 0)
+  assert.equal(menu(cancelled).page, 'about')
+  assert.equal(cancelled.btAutoConnect, false, 'Cancel reset should keep settings')
   act('select', 2)
   act('select', 1)
-  act('select', 1)
-  assert.equal(m.getState().module, 'clock', 'Confirmed reset should return home')
-  assert.equal(m.getState().lightSpeed, new DeviceModel(now, spec).getState().lightSpeed)
+  const reset = act('select', 1)
+  assert.equal(reset.module, 'clock')
+  assert.equal(reset.btAutoConnect, true)
+  assert.equal(reset.setupComplete, false)
+  assert.equal(menu(reset).page, 'setupLanguage')
 }
 
 function checkScheduledPower(now) {
   const m = new DeviceModel(now, spec)
-  const select = i => m.dispatch('select', i)
-  m.dispatch('module', 'settings')
-  for (let i = 0; i < 5; i++) m.dispatch('gesture', 'up') // 定时 group
-  for (const [row, hour, minute] of [[1, 23, 55], [0, 0, 5]]) {
-    select(row) // timer detail page
-    select(0) // 开启
-    select(1)
-    select(hour)
-    select(2)
-    select(minute)
-    m.dispatch('gesture', 'back')
-  }
+  // Timers live in the companion app, outside the three-row settings page.
+  m.dispatch('app', {
+    powerOffTimer: {enabled:true, hour:23, minute:55},
+    powerOnTimer: {enabled:true, hour:0, minute:5}
+  })
   const date = new Date(now)
   date.setHours(23, 55, 0, 0)
   assert(m.dispatch('tick', date.getTime()).standby, '23:55 scheduled standby')
@@ -295,9 +357,7 @@ function checkScheduledPower(now) {
   assert.equal(awake.playing, false)
   for (const minutes of [30, 60]) {
     m.dispatch('scenario', 'desk')
-    m.dispatch('module', 'settings')
-    for (let i = 0; i < 5; i++) m.dispatch('gesture', 'up') // 定时 group
-    for (let step = 0; step < minutes / 30; step++) select(2) // 单次待机: off -> 30 -> 60 minutes
+    m.dispatch('app', {sleepMinutes:minutes})
     const due = m.getState().now + minutes * 60000
     assert.equal(m.dispatch('tick', due - 1).standby, false)
     assert.equal(m.dispatch('tick', due).standby, true)
@@ -408,9 +468,9 @@ async function scenarioCycle(iteration) {
       const knob = ui('[data-knob=volume]')
       await knob.hover()
       const initial = Number(await device().getAttribute('data-volume'))
-      assert.equal(initial, spec.behavior.model.rangeMax)
+      assert.equal(initial, spec.behavior.model.volumeMax)
       await page.mouse.wheel(0, 100)
-      await deviceIs('data-volume', Math.max(spec.behavior.model.rangeMin, initial - spec.behavior.model.volumeStep))
+      await deviceIs('data-volume', Math.max(0, initial - spec.behavior.model.volumeStep))
       await knob.click()
       await deviceIs('data-muted', true)
       await screen.press('-')
@@ -433,16 +493,22 @@ async function deviceCycle(iteration) {
   await deviceIs('data-module', 'photo')
   const initial = Number(await device().getAttribute('data-volume'))
   const limits = spec.behavior.model
-  const direction = initial + limits.volumeStep > limits.rangeMax ? -1 : 1
+  const direction = initial + limits.volumeStep > limits.volumeMax ? -1 : 1
   await ui('[data-dial=volume][data-step="' + direction + '"]').click()
   await deviceIs('data-volume', initial + direction * limits.volumeStep)
   await ui('[data-dial=volume][data-step="' + -direction + '"]').click()
   await deviceIs('data-volume', initial)
   const original = await device().getAttribute('data-source')
-  await ui('.bt-buttons [data-act=source]').click()
-  await deviceIs('data-source', original === 'USB' ? 'BT' : 'USB')
-  await ui('.bt-buttons [data-act=source]').click()
+  const source = ui('.bt-buttons [data-act=source]')
+  await source.click()
+  await deviceIs('data-page', 'sourceMenu')
   await deviceIs('data-source', original)
+  await source.click()
+  await deviceIs('data-source', original === 'USB' ? 'BT' : 'USB')
+  await source.click()
+  await deviceIs('data-source', original)
+  await ui('[data-touch=zoom]').press('Escape')
+  await deviceIs('data-page', 'photo')
   if (iteration % 5 === 0) {
     await ui('[data-region]').selectOption('basic')
     assert.equal(await device().locator('[data-module-key=lyrics]:visible:enabled').count(), 0)

@@ -18,7 +18,7 @@ const write = (file,data) => writeFile(join(root,file),data)
 let worker, browser
 try {
   for (const dir of ['src','scripts','mobile','public/fonts','public/licenses','public/spec','dist']) await mkdir(join(root,dir),{recursive:true})
-  for (const name of ['mobile-lan.mjs','mobile-build.mjs','mobile-network.mjs']) {
+  for (const name of ['mobile-lan.mjs','mobile-build.mjs','mobile-network.mjs','dev-port.mjs']) {
     await copyFile(join(project,'scripts',name),join(root,'scripts',name))
   }
   await copyFile(join(project,'src/shell-words.js'),join(root,'src/shell-words.js'))
@@ -55,6 +55,9 @@ try {
   }
   const [old, concurrent] = await Promise.all([snapshot(),snapshot()])
   assert.equal(old.base,concurrent.base)
+  const titleFont = await fetch(new URL('../fonts/bartoo-lcd-12.bin',old.base))
+  assert.equal(titleFont.status,200)
+  assert.equal(await titleFont.text(),'fixture')
   assert.match(await (await fetch(old.js)).text(),/first-mobile-edit/)
   assert.equal(await readFile(join(root,'builds.txt'),'utf8'),'B')
   assert.equal((await snapshot()).base,old.base)

@@ -13,10 +13,11 @@ export function featureLinks(spec, ids) {
   return el('div',{class:'adm-tags'},ids.map(id=>link(list.find(f=>f.id===id)?.title ?? id,'#feature/'+id)))
 }
 const names={accent:t('强调色'),text:t('主文字'),muted:t('次级文字'),selection:t('选中行底色'),wrapModules:t('模块循环'),volumeStep:t('VOL 每格步长'),
-  lightStep:t('LIGHT 每格步长'),rangeMin:t('旋钮最小值'),rangeMax:t('旋钮最大值'),photoIntervalMs:t('照片轮播间隔（ms）'),
+  lightStep:t('LIGHT 每格步长'),detentsPerTurn:t('旋钮每圈格数'),volumeMax:t('音量最大档位'),
+  rangeMin:t('灯带最小亮度'),rangeMax:t('灯带最大亮度'),photoIntervalMs:t('照片轮播间隔（ms）'),
   powerHoldMs:t('电源长按阈值（ms）'),overlayMs:t('浮层时长（ms）'),soundPresets:t('声音预设'),'lyrics-enabled':t('含歌词配置的模块顺序'),basic:t('基础配置的模块顺序')}
 export const parameterGroups = {color:['appearance'],feedback:['overlayMs'],motion:['overlayMs','powerHoldMs','model.photoIntervalMs'],
-  'input-focus':['powerHoldMs','model.volumeStep','model.lightStep'],states:['model.wrapModules'],localization:['moduleOrder'],
+  'input-focus':['powerHoldMs','model.detentsPerTurn','model.volumeMax','model.volumeStep','model.lightStep'],states:['model.wrapModules'],localization:['moduleOrder'],
   'device-data':['model','soundPresets'],components:['soundPresets']}
 export function editor(action,onSave,label=t('加入变更草稿')) {
   const feedback=el('span',{role:'status',class:'adm-form-message'})

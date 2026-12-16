@@ -50,7 +50,7 @@ try {
     const svg = touch.locator('svg')
     const row = i => touch.locator('[data-action-row="' + i + '"]')
     async function point(x, y) {
-      await svg.scrollIntoViewIfNeeded()
+      await touch.scrollIntoViewIfNeeded()
       // The drawing can be replaced between calls, so map the point in one step.
       return svg.evaluate((el, xy) => {
         const p = new DOMPoint(...xy).matrixTransform(el.getScreenCTM())
@@ -99,20 +99,34 @@ try {
     assert.equal(await root.getAttribute('data-page'), 'clock')
 
     await root.locator('[data-module-key=settings]').click()
-    // Settings rows reach the bottom edge; only the title band is blank.
+    // The three fixed rows open Bluetooth, languages and device information.
+    assert.equal(await pageTitle(), '设置')
+    assert.equal(await touch.locator('[data-action-row]').count(), 3)
     await tap(80, 14)
-    assert.equal(await pageTitle(), '静态灯光')
+    assert.equal(await pageTitle(), '蓝牙')
+    const initial = await root.getAttribute('data-bt-auto-connect')
+    await tap(130, 42)
+    assert.equal(await root.getAttribute('data-bt-auto-connect'), String(initial !== 'true'))
+    await tap(16, 14)
+    await tap(80, 64)
+    assert.equal(await pageTitle(), '语言')
+    await tap(16, 14)
+    assert.equal(await pageTitle(), '设置')
     // Mute: a VOL press on USB computer audio.
     await root.locator('.bt-labs [data-act=volumePress]').click()
-    // Screens wrap round: one step down from the first screen is the last.
     await touch.press('ArrowDown')
-    assert.equal(await pageTitle(), '系统')
-    // Factory reset (the system screen's third tile) asks twice, in the shared popup: message on top, Cancel
+    assert.equal(await pageTitle(), '设置')
+    await tap(80, 126)
+    assert.equal(await pageTitle(), '关于')
+    await tap(80, 42)
+    await tap(80, 76)
+    assert.equal(await pageTitle(), '关于', 'Firmware and storage are read-only')
+    // Factory reset (the last row of About) asks twice, in the shared popup: message on top, Cancel
     // left, the action right. A tap outside the sheet cancels.
     await row(2).click()
     assert.equal(await pageTitle(), '将清除本机模拟设置')
     await tap(80, 8)
-    assert.equal(await pageTitle(), '系统')
+    assert.equal(await pageTitle(), '关于')
     await row(2).click()
     await row(1).click()
     assert.equal(await pageTitle(), '再次确认恢复出厂？')
@@ -129,7 +143,7 @@ try {
     assert.equal(await pageTitle(), '再次确认恢复出厂？')
     assert.equal(await root.getAttribute('data-muted'), 'true')
     await row(0).click()
-    assert.equal(await pageTitle(), '系统')
+    assert.equal(await pageTitle(), '关于')
     assert.equal(await root.getAttribute('data-muted'), 'true')
     await row(2).click()
     await row(1).click()

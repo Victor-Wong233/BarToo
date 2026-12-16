@@ -70,6 +70,10 @@ async function localeMatrix(page, target) {
     assert.equal(await host.getAttribute('data-locale'),'en',target + ' independent LCD')
     const label = await host.getAttribute('aria-label')
     assert.equal(label,shellMessages[id][target === 'mobile' ? 'mobile' : 'studio'],target + '/' + id)
+    const copy = shellMessages[id]
+    assert.equal(await host.locator('[data-ui=dialHint]').textContent(),copy.dialHint,target + '/' + id + ' dial help')
+    assert.equal(await host.locator('[data-knob=light]').getAttribute('aria-label'),'LIGHT · ' + copy.lampToggle,target + '/' + id + ' LIGHT')
+    assert.equal(await host.locator('[data-ui=sourceToggle]').textContent(),copy.sourceToggle,target + '/' + id + ' SRC')
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2),true,target + '/' + id + ' horizontal overflow')
     report[target].push(id)
   }
@@ -121,7 +125,7 @@ try {
   await page.setViewportSize({width:1280,height:980})
   const artwork = panel.locator('.bt-panel-art > svg')
   assert.equal(await artwork.locator('[data-part=nameplate] text').count(),0)
-  // 1.5: on USB a VOL press mutes; a LIGHT press picks what the knob sets.
+  // On USB a VOL press mutes. The control menus show the current item first.
   await panel.locator('[data-knob=volume]').click()
   assert.equal(await device.getAttribute('data-muted'),'true')
   await panel.locator('[data-knob=volume]').click()
@@ -129,17 +133,24 @@ try {
   await panel.locator('[data-knob=volume]').hover()
   await page.mouse.wheel(0,-90)
   const lamp = panel.locator('[data-knob=light]')
-  await lamp.click()
-  assert.equal(await device.getAttribute('data-knob-target'),'screen')
-  await lamp.click()
-  assert.equal(await device.getAttribute('data-knob-target'),'effect')
-  await panel.locator('[data-act=eq]').click()
-  assert.equal(await device.getAttribute('data-preset'),'1')
-  await panel.locator('[data-act=source]').click()
-  assert.equal(await device.getAttribute('data-source'),'BT')
-  await panel.locator('[data-act=source]').click()
+  for (const target of ['strip','screen','static','dynamic','strip']) {
+    await lamp.click()
+    assert.equal(await device.getAttribute('data-page'),'lightMenu')
+    assert.equal(await device.getAttribute('data-knob-target'),target)
+  }
+  for (const preset of ['0','1']) {
+    await panel.locator('[data-act=eq]').click()
+    assert.equal(await device.getAttribute('data-page'),'eqMenu')
+    assert.equal(await device.getAttribute('data-preset'),preset)
+  }
+  for (const source of ['USB','BT','USB']) {
+    await panel.locator('[data-act=source]').click()
+    assert.equal(await device.getAttribute('data-page'),'sourceMenu')
+    assert.equal(await device.getAttribute('data-source'),source)
+  }
+  await device.locator('[data-touch=zoom] [data-control-deck]').waitFor({state:'detached',timeout:4500})
+  assert.equal(await device.getAttribute('data-page'),'clock')
   if (out) {
-    await page.waitForTimeout(spec.behavior.overlayMs+100)
     await panel.screenshot({path:join(out,'front-panel.png')})
     await page.evaluate(()=>scrollTo(0,0))
   }

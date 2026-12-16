@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { deviceLabels, languageColumns } from '../src/device/device-labels.js';
 import { localizeDevice } from '../src/device/device-words.js';
-import { DeviceModel, menu, modules, settingGroups, works } from '../src/device/model.js';
+import { textWidth } from '../src/device/lcd-text.js';
+import { DeviceModel, menu, modules, confirmKinds, lightColorNames, effects, presets, works } from '../src/device/model.js';
 
 const spec = JSON.parse(await readFile(new URL('../public/spec/features.json', import.meta.url), 'utf8'));
 const autonyms = new Set(spec.behavior.locales.map(item => item.label));
@@ -28,9 +29,8 @@ const pages = [
   'photoSettings', 'photoSpeed', 'albums', 'pixelMenu',
   'pixelDuration', 'pixelBorder', 'works', 'themes', 'preset',
   'calibrate', 'hour', 'minute', 'powerOnTimer', 'powerOffTimer', 'days',
-  'language', 'about', 'photoView', 'quick',
-  ...['deletePhotos', 'deletePhoto', 'deleteFace', 'reset', 'confirmReset'].map(key => 'confirm:' + key),
-  ...settingGroups.map((_, group) => 'settings/' + group)
+  'settings', 'bluetooth', 'language', 'about', 'photoView', 'quick',
+  ...Object.keys(confirmKinds).map(key => 'confirm:' + key)
 ];
 
 test('actual menu titles, content rows and alternate states have device translations', () => {
@@ -46,7 +46,7 @@ test('actual menu titles, content rows and alternate states have device translat
     for (const page of pages) {
       for (const moduleName of page === 'quick' ? ['clock', 'photo', 'pixel', 'lyrics'] : ['settings']) {
         state.module = moduleName;
-        if (page.startsWith('settings/')) { state.settingsGroup = Number(page.split('/')[1]); state.stack = []; }
+        if (page === 'settings') state.stack = [];
         else if (page.startsWith('confirm:')) state.stack = [{page: 'confirm', key: page.slice(8)}];
         else state.stack = ['days', 'hour', 'minute'].includes(page) ? [{page: 'powerOnTimer'}, {page}] : [{page}];
         const current = menu(state);
@@ -64,6 +64,35 @@ test('actual menu titles, content rows and alternate states have device translat
       assert.doesNotMatch(localizeDevice(raw, locale), han, raw + '/' + locale);
     }
   }
+});
+
+test('settings, light, EQ and source copy fits the device in all 19 languages', () => {
+  const keys = ['关于','自动连接','断开连接','取消配对','已取消配对','确认','切换','保留配对记录','需要重新配对','将清除设备设置',
+    '固件版本','剩余空间','总空间','恢复出厂','灯带亮度','屏幕亮度','静态灯光','动态灯效',
+    '最高亮度','最低亮度','滑动或旋转调节','灯带已关闭','均衡器','音源','USB 未连接','蓝牙未连接',
+    ...lightColorNames.map(name => name + '色'), ...effects, ...presets];
+  for (const key of keys) assert.ok(deviceLabels[key], key);
+  for (const locale of languageColumns) {
+    for (const key of ['USB 音频（短）','USB 未连接（短）','蓝牙','蓝牙未连接（短）']) {
+      const label = localizeDevice(key, locale);
+      assert.ok(deviceLabels[key] && textWidth(label) <= 70, locale + '/' + label);
+    }
+  }
+});
+
+test('Bluetooth link and pairing states stay distinct and fit their 100 px status column', () => {
+  const states = ['未连接','已断开','未配对','已取消配对'];
+  for (const locale of languageColumns) {
+    const labels = states.map(key => localizeDevice(key, locale));
+    assert.equal(new Set(labels).size, states.length, locale);
+    for (const [i, label] of labels.entries()) {
+      assert.ok(deviceLabels[states[i]] && textWidth(label) <= 100, locale + '/' + label);
+    }
+  }
+  assert.equal(localizeDevice('断开连接', 'zh-Hans'), '断开设备');
+  assert.equal(localizeDevice('断开连接？', 'zh-Hans'), '断开设备？');
+  assert.equal(localizeDevice('取消配对', 'zh-Hans'), '取消配对');
+  assert.equal(localizeDevice('取消配对？', 'zh-Hans'), '取消配对？');
 });
 
 test('hardware feedback, empty states and native preset names follow the selected locale', () => {

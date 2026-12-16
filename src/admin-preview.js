@@ -1,5 +1,5 @@
 import { t, adminLocale } from './admin-i18n.js'
-import { DeviceModel, available, canControlPlayback, externalPlaybackAction, holdSeconds, moduleKeys, modules, regions, scenarios, sourceName, trackName } from './device/model.js'
+import { DeviceModel, deckOf, feedbackActive, available, canControlPlayback, externalPlaybackAction, holdSeconds, moduleKeys, modules, regions, scenarios, sourceName, trackName } from './device/model.js'
 import { shellMessages } from './shell-words.js'
 import { lcdThemes } from './device/lcd-theme.js'
 import { screenMarkup, screenLabel } from './device/screen.js'
@@ -40,8 +40,8 @@ export function lcdPreview(spec, initial = 'clock') {
   const external = el('div', {class:'adm-field',role:'group','aria-label':t('模拟手机／电脑')}, el('span',{},t('模拟手机／电脑')), transport)
   const media = el('p', {class:'adm-muted', 'data-preview-media':''})
   const actions = el('div', {class:'adm-tools'})
-  const volumeStep = model.rules.model?.volumeStep ?? 5
-  const lightStep = model.rules.model?.lightStep ?? 5
+  const volumeStep = model.rules.model?.volumeStep ?? 1
+  const lightStep = model.rules.model?.lightStep ?? 10
   const inputs = [
     [t('上滑'), 'gesture', 'up'], [t('下滑'), 'gesture', 'down'], [t('左滑'), 'gesture', 'left'], [t('右滑'), 'gesture', 'right'],
     [t('长按'), 'gesture', 'hold'], [t('轻点'), 'gesture', 'tap'], [t('返回'), 'gesture', 'back'],
@@ -50,7 +50,7 @@ export function lcdPreview(spec, initial = 'clock') {
   ]
   for (const [name, type, value] of inputs) actions.append(button(name, ()=>dispatch(type, value)))
   const hardware = el('div', {class:'adm-tools'})
-  for (const [name, action] of [[t('上一首'),'previous'], [t('下一首'),'next'], ['EQ','eq'], [t('切换音源'),'source'], [t('音源长按'),'sourceHold']]) {
+  for (const [name, action] of [[t('上一首'),'previous'], [t('下一首'),'next'], ['EQ','eq'], [words.sourceToggle,'source'], [t('音源长按'),'sourceHold']]) {
     hardware.append(button(name, ()=>dispatch(action)))
   }
   const powerHold = button(t('VOL 长按（') + holdSeconds(model.rules) + t(' 秒）'), startPowerHold)
@@ -62,10 +62,37 @@ export function lcdPreview(spec, initial = 'clock') {
     a.download = 'BarToo-' + model.state.module + '-2x.png'
     a.click()
   })
-  const svgHost = el('div')
+  // The LCD and the standards preview use the same row and card geometry.
+  const svgHost = el('div', {class:'adm-lcd-hit','aria-hidden':'true'})
+  frame.append(svgHost)
+  svgHost.addEventListener('click',event=>{
+    const hit=event.target.closest('[data-action-row],[data-screen-command],[data-screen-back]')
+    if(model.state.screenOff)return dispatch('gesture','tap')
+    if(!hit)return
+    if(hit.hasAttribute('data-screen-back'))return dispatch('gesture','back')
+    if(hit.hasAttribute('data-action-row'))return dispatch('select',Number(hit.dataset.actionRow))
+    if(hit.hasAttribute('data-slider-track')){
+      const [start,length]=hit.dataset.sliderTrack.split(' ').map(Number)
+      const local=new DOMPoint(event.clientX,event.clientY).matrixTransform(hit.getScreenCTM().inverse())
+      return dispatch('slider',{ratio:(local.x-start)/(length-1)})
+    }
+    dispatch('command',hit.dataset.screenCommand)
+  })
+  let motionFrame, lastMotion=0
+  function animateDeck(){
+    motionFrame=null
+    const now=Date.now()
+    if(!deckOf(model.state)&&!feedbackActive(model.state,now))return
+    if(now-lastMotion >= (!deckOf(model.state)||now-model.state.overlay.at<270?15:42)){
+      lastMotion=now
+      model.tick(now)
+      draw()
+    }else motionFrame=requestAnimationFrame(animateDeck)
+  }
   let previousMarkup, lastRegion, powerProgress = null, powerFrame
   function draw() {
     const state = model.state
+    if((deckOf(state)||feedbackActive(state,state.now))&&!motionFrame)motionFrame=requestAnimationFrame(animateDeck)
     const markup = screenMarkup(state, powerProgress)
     // HTML fragment parsing creates SVG elements in the SVG namespace, just
     // like the device's hit layer. The same SVG node can be reused on a tick.
@@ -117,7 +144,9 @@ export function lcdPreview(spec, initial = 'clock') {
   if (initial === 'mute') dispatch('mute')
   else if (initial === 'volume' || initial === 'light') dispatch(initial, initial === 'volume' ? volumeStep : lightStep)
   else dispatch('module', initial === 'photos' ? 'photo' : initial)
-  const interval = setInterval(()=>{ model.tick(Date.now()); draw() }, 220)
+  const interval = setInterval(()=>{
+    if(!deckOf(model.state)){model.tick(Date.now());draw()}
+  }, 220)
 
   // Backing pixels and the 8-point grid use monitor pixels. Snap the origin
   // after layout so a 2× pixel remains a solid 2×2 tile at fractional DPR.
@@ -159,6 +188,7 @@ export function lcdPreview(spec, initial = 'clock') {
       observer.disconnect()
       controller.abort()
       cancelAnimationFrame(alignment)
+      cancelAnimationFrame(motionFrame)
       cancelAnimationFrame(powerFrame)
       raster.destroy()
     }

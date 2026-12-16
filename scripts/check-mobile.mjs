@@ -178,16 +178,17 @@ async function sliderGesture(page, cdp, type) {
   const box = await knob.boundingBox()
   const x = box.x + box.width / 2, y = box.y + box.height / 2
   const before = Number(await page.locator(device).getAttribute('data-'+type))
-  assert.equal(before, spec.behavior.model.rangeMax)
+  assert.equal(before, type === 'volume' ? spec.behavior.model.volumeMax : spec.behavior.model.rangeMax)
   const stroke = sign => [0,12,24].map(step => type === 'volume' ? {x:x+sign*step,y} : {x,y:y-sign*step})
   await press(page, cdp, stroke(-1))
   const after = Number(await page.locator(device).getAttribute('data-'+type))
   assert.ok(after < before, type + ' 从最高值反向拖动应降低数值')
   await press(page, cdp, stroke(1))
   assert.equal(Number(await page.locator(device).getAttribute('data-'+type)),before,type + ' 正向拖动应恢复满值')
-  assert.ok(await page.locator(lcd + ' [data-feedback-overlay]').count(), type + ' 调节后 LCD 反馈')
-  // 1.5: a VOL tap plays / pauses (mute only without a session); a LIGHT
-  // tap moves the knob to its next target (strip, then screen brightness).
+  const feedback = type === 'light' ? '[data-control-deck="light"]' : '[data-feedback-overlay]'
+  assert.ok(await page.locator(lcd + ' ' + feedback).count(), type + ' 调节后 LCD 反馈')
+  // Turning LIGHT opens strip brightness. The following press advances to the screen.
+  if (type === 'light') await state(page, {page:'lightMenu',knobTarget:'strip'})
   const playing = await page.locator(device).getAttribute('data-playing')
   await knob.tap()
   if (type === 'volume') {
@@ -195,7 +196,7 @@ async function sliderGesture(page, cdp, type) {
       const d = document.querySelector(device)?.dataset
       return d && (d.playing !== playing || d.muted === 'true')
     }, {device, playing}, {timeout:3500})
-  } else await state(page, {knobTarget:'screen'})
+  } else await state(page, {page:'lightMenu',knobTarget:'screen'})
 }
 
 async function gestures(page, cdp) {
@@ -225,9 +226,11 @@ async function gestures(page, cdp) {
   }
   const source = page.locator('[data-act=source]:visible').first()
   await source.tap()
-  await state(page,{source:'BT'})
+  await state(page,{page:'sourceMenu',source:'USB'})
   await source.tap()
-  await state(page,{source:'USB'})
+  await state(page,{page:'sourceMenu',source:'BT'})
+  await source.tap()
+  await state(page,{page:'sourceMenu',source:'USB'})
   await sliderGesture(page, cdp, 'volume')
   await sliderGesture(page, cdp, 'light')
   const power = page.locator('[data-knob=volume]:visible').first() // 1.5: hold VOL for power

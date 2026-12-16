@@ -149,14 +149,17 @@ function validateBehavior(behavior, owners, features) {
   positive(behavior.overlayMs, '提示时长')
   strings(behavior.soundPresets, '声音预设')
   const model = behavior.model
-  shape(model, ['wrapModules', 'volumeStep', 'lightStep', 'rangeMin', 'rangeMax', 'photoIntervalMs'])
+  shape(model, ['wrapModules', 'detentsPerTurn', 'volumeMax', 'volumeStep', 'lightStep', 'rangeMin', 'rangeMax', 'photoIntervalMs'])
   assert.equal(typeof model.wrapModules, 'boolean', 'wrapModules 应为布尔值')
   positive(model.photoIntervalMs, '轮播间隔')
+  positive(model.detentsPerTurn, '旋钮每圈格数')
+  positive(model.volumeMax, '音量最大档位')
   positive(model.volumeStep, '音量步长')
   positive(model.lightStep, '灯光步长')
   assert(Number.isSafeInteger(model.rangeMin) && Number.isSafeInteger(model.rangeMax) &&
-    model.rangeMin < model.rangeMax, '旋钮范围有误')
-  assert(Math.max(model.volumeStep, model.lightStep) <= model.rangeMax - model.rangeMin, '旋钮步长超过范围')
+    model.rangeMin < model.rangeMax, '灯带亮度范围有误')
+  assert(model.volumeStep <= model.volumeMax, '音量步长超过音量范围')
+  assert(model.lightStep <= model.rangeMax - model.rangeMin, '灯光步长超过灯带亮度范围')
 }
 
 export function validateSpec(spec) {

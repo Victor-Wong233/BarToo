@@ -34,6 +34,10 @@ Han unification means one code point can have different regional shapes. Every T
 
 The generator checks the package SHA-256 (`c2885fce7dc43614fdf3d7b0987acaec7109a6316520d0005fda9a3097e84741`) before it rasterizes the WOFF2 outlines at pixel centres. The derived table is a Modified Version under the SIL Open Font License 1.1 and is not distributed under the name Fusion Pixel. [public/fonts/OFL-lcd-12.txt](../public/fonts/OFL-lcd-12.txt) carries the notices and licenses of every contributing font.
 
+## Full-screen LIGHT and EQ titles
+
+The four LIGHT functions and five EQ presets share the LCD's native 12 px main font and its regional glyphs. Adjacent full-width characters have 2 px of tracking in these titles. Other LCD text retains the usual 1 px spacing. Latin text retains its proportional advances. The title ink is centred at y = 111. All 19 locales use the existing font files.
+
 ## Rebuild
 
 The checked-in assets work offline. To regenerate them, use Python 3.10 or later and the pinned tools below.
@@ -56,5 +60,7 @@ The generator downloads the two upstream files and verifies their SHA-256 values
 BarToo distributes both font assets under the SIL Open Font License 1.1 as permitted by the upstream release. The copyright notice and license accompany both files at [public/fonts/OFL.txt](../public/fonts/OFL.txt). Upstream includes its licensing statement in `COPYING` and the license in `OFL-1.1.txt`. [GNU Unifont 17.0.05 source archive](https://unifoundry.com/pub/unifont/unifont-17.0.05/unifont-17.0.05.tar.gz)
 
 ## 简体中文
+
+LIGHT 四个功能名和 EQ 五个预设名统一使用原生 12 px 主字库，沿用繁体中文与日文字形。标题中相邻全角字符的字距为 2 px，正文仍为 1 px。拉丁字母保持比例宽度。标题按字形实际范围在 y = 111 居中。19 种语言共用现有资源。
 
 LCD 使用 12 px 点阵字（`bartoo-lcd-12.bin`）：字形来自 Fusion Pixel Font 12 px 简体中文比例宽度版（融合 Ark Pixel、Cubic 11 与 Galmuri），汉字宽 12 px，比原先 16 px 的 Unifont 更小；泰文、越南文等缺字沿用 Unifont 字形，行高与基线不变。重新生成见上方 `build-lcd-font.py` 命令，脚本会核对 npm 包摘要。同一次生成还会写出三份稀疏字表（签名 `BTLCDSP\0`）：`bartoo-lcd-12-zh-hant.bin` 与 `bartoo-lcd-12-ja.bin` 只收繁体中文、日文 12 px 版中与简体字形不同的字（如台湾写法的“分、設、時”），设备语言为繁体中文或日文时叠加在主字表上；`bartoo-lcd-10.bin` 是同一基线的 10 px 拉丁、希腊、西里尔字形，用于次要数值和说明文字。繁体中文标签在 12 px 字库中没有缺字，但此前 248 个汉字里有 74 个显示为大陆字形。标为 `size="small"` 的文字只有在每个字符都被 10 px 字表覆盖时才整体改用 10 px，否则整段保持 12 px，所以汉字永远不小于 12 px，同一标签也不会混用两种字号。泰文和越南文组合字母仍回退到 Unifont，因为上游包没有这些字形。该字表按 SIL OFL 1.1 作为修改版本分发，不使用 Fusion Pixel 名称，各上游许可证见 `public/fonts/OFL-lcd-12.txt`。手机按钮和说明默认使用系统字体，显示设置中可以切换到点阵字。调整设备语言后会沿用这套公开字库。重新生成字体时，上面的命令会先核对官方输入文件的摘要。

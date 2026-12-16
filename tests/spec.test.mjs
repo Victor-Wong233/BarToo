@@ -53,6 +53,26 @@ test('参数可定位归属节点，功能可反查参数及引用', async () =>
   assert.throws(() => impact(spec, 'behavior.model.constructor'))
 })
 
+test('两枚无限旋钮共用每圈格数，音量与灯带分别校验各自的步长及上限', async () => {
+  const spec = JSON.parse(await fixture())
+  const model = spec.behavior.model
+  assert.deepEqual([model.detentsPerTurn, model.volumeMax, model.volumeStep, model.lightStep], [20, 16, 1, 10])
+  for (const key of ['detentsPerTurn', 'volumeMax']) {
+    assert.equal(impact(spec, 'behavior.model.' + key).feature.id, 'prototype.fixtures')
+    for (const value of [0, -1, 1.5, '1', null]) {
+      const invalid = structuredClone(spec)
+      invalid.behavior.model[key] = value
+      assert.throws(() => validateSpec(invalid), /正整数/)
+    }
+  }
+  model.volumeStep = 17
+  assert.throws(() => validateSpec(spec), /音量步长/)
+  Object.assign(model, { volumeStep: 1, volumeMax: 8, lightStep: 10 })
+  validateSpec(spec)
+  model.lightStep = 101
+  assert.throws(() => validateSpec(spec), /灯光步长/)
+})
+
 test('屏幕有效对角线支持小数英寸，兼容仅含分辨率的旧规范', async () => {
   const spec = JSON.parse(await fixture())
   assert.equal(impact(spec, 'behavior.screen.diagonalInches').feature.id, 'hardware.screen')
@@ -76,6 +96,28 @@ test('手机机型目录支持独立校准标识，旧规范可以省略目录',
   delete spec.behavior.mobileDisplays
   delete spec.behaviorOwners.mobileDisplays
   validateSpec(spec)
+})
+
+test('设置一屏三行，灯光、均衡器和音源路径归入对应实体控件', async () => {
+  const spec = JSON.parse(await fixture())
+  const children = id => {
+    const find = node => node.id === id ? node : node.children?.map(find).find(Boolean)
+    return find(spec.operationMap).children
+  }
+  assert.deepEqual(children('modules.settings').map(row => row.featureId),
+    ['settings.connection', 'settings.language', 'settings.system'])
+  assert.deepEqual(children('modules.settings.bluetooth').map(row => row.id),
+    ['modules.settings.bluetooth.auto', 'modules.settings.bluetooth.disconnect', 'modules.settings.bluetooth.forget'])
+  assert.ok(children('modules.settings.about').some(row => row.id === 'modules.settings.reset'))
+  const lights = impact(spec, 'settings.rgb').operationPaths
+  assert.ok(lights.length && lights.every(row => row.nodeId.startsWith('controls.light.')))
+  for (const [feature, path] of [['settings.sound', 'controls.eq.select'], ['control.source', 'controls.source.choose']]) {
+    assert.ok(impact(spec, feature).operationPaths.some(row => row.nodeId === path))
+  }
+  const full = spec.behavior.wireframeLayout.templates.find(row => row.id === 'fullscreen')
+  for (const id of ['control.light', 'settings.rgb', 'settings.sound', 'control.source']) {
+    assert.ok(full.featureIds.includes(id), id)
+  }
 })
 
 test('影响查询列出同一功能的所有操作路径并保留旧规格输出', async () => {

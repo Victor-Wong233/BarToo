@@ -66,6 +66,7 @@ function finger(harness, surface) {
   return {stroke,tap:(x,y)=>stroke([[x,y]])}
 }
 const snapshot = host => host.evaluate(el=>({page:el.dataset.page,face:el.dataset.faceId,module:el.dataset.module,
+  target:el.dataset.knobTarget,auto:el.dataset.btAutoConnect,source:el.dataset.source,
   cursor:el.dataset.cursor,setup:el.dataset.setupComplete,locale:el.dataset.locale,scroll:el.dataset.scroll}))
 // Lists glide after a release; wait until the strip rests on a row.
 async function settled(host) {
@@ -79,6 +80,84 @@ async function settled(host) {
 async function expected(host, values, reason) {
   const actual=await snapshot(host)
   for(const [key,value] of Object.entries(values)) assert.equal(actual[key],String(value),reason+' · '+key)
+}
+
+// Each physical viewport uses the same 160 × 128 target map. The centre
+// touches and swipes below are deliberately over active controls, so a leaked
+// gesture would either open a row or move the module underneath the menu.
+async function touchMenus(h,f,task) {
+  const {host}=h
+  await host.locator('[data-module-key=settings]').tap()
+  await expected(host,{page:'settings'},task+' 设置入口')
+  await f.stroke([[82,103],[82,80],[82,55]])
+  await expected(host,{page:'settings',scroll:''},task+' 设置三行不翻页')
+  await f.tap(76,22)
+  await expected(host,{page:'bluetooth',auto:true},task+' 第一行进入蓝牙')
+  await f.stroke([[80,42]],{cancel:true})
+  await expected(host,{auto:true},task+' 取消触摸不改自动连接')
+  await f.tap(72,42)
+  await expected(host,{auto:false},task+' 点整行关闭自动连接')
+  await f.tap(129,42)
+  await expected(host,{auto:true},task+' 点开关恢复')
+  await f.tap(12,12)
+  await f.tap(83,106)
+  await expected(host,{page:'about'},task+' 最后一行进入关于')
+  await f.tap(70,43)
+  await expected(host,{page:'about'},task+' 固件信息只读')
+  await f.tap(80,111)
+  await expected(host,{page:'confirm'},task+' 点底部警示按钮进入确认')
+  await f.tap(43,84)
+  await expected(host,{page:'about',setup:true},task+' 取消恢复出厂保留关于页')
+
+  await host.locator('[data-knob=light]').tap()
+  await expected(host,{page:'lightMenu',target:'strip'},task+' 首按 LIGHT')
+  await f.stroke([[40,64],[70,64],[100,64]])
+  await expected(host,{page:'lightMenu',target:'strip'},task+' 拖亮度不切屏')
+  assert.ok(Number(await host.getAttribute('data-light')) < spec.behavior.model.rangeMax,task+' 拖动应调低灯带')
+  const level = async () => Number(await host.getAttribute('data-light'))
+  const baseline = await level()
+  await f.tap(15,64)
+  assert.equal(await level(),baseline-spec.behavior.model.lightStep,task+' 触碰减号只降低一档')
+  await f.tap(145,64)
+  assert.equal(await level(),baseline,task+' 触碰加号只增加一档')
+  await f.stroke([[103,37],[82,37],[55,37]])
+  await expected(host,{page:'lightMenu',target:'strip'},task+' 亮度区横滑只调整当前值')
+  await f.tap(74,89)
+  await expected(host,{page:'lightMenu',target:'screen'},task+' 第二个点进入屏幕亮度')
+  await f.tap(86,89)
+  await expected(host,{page:'lightMenu',target:'static'},task+' 第三个点进入静态灯光')
+  const color = () => host.evaluate(el=>el.style.getPropertyValue('--bt-lamp-color'))
+  const before = await color()
+  await f.tap(15,64)
+  await expected(host,{page:'lightMenu',target:'static'},task+' 左箭头留在静态灯光')
+  assert.notEqual(await color(),before,task+' 左箭头应用上一颜色')
+  // A 48 px swipe clears the gesture threshold and fits in the visible LCD
+  // even on a 320 px viewport with the device enlarged to 4×.
+  await f.stroke([[104,64],[80,64],[56,64]])
+  assert.equal(await color(),before,task+' 左滑应用下一颜色')
+  await f.tap(98,89)
+  await expected(host,{page:'lightMenu',target:'dynamic'},task+' 第四个点进入动态灯效')
+  await f.tap(62,89)
+  await expected(host,{page:'lightMenu',target:'strip'},task+' 第一个点返回灯带亮度')
+  await f.tap(14,12)
+  await expected(host,{page:'lightMenu',target:'strip'},task+' 左上角不返回')
+  await host.locator('[data-touch=zoom]').press('Escape')
+  await expected(host,{page:'about',target:'strip'},task+' 退出拨杆回原页')
+
+  await host.locator('.bt-keys [data-act=source]').tap()
+  await expected(host,{page:'sourceMenu',source:'USB'},task+' M 首按保持 USB')
+  await f.tap(42,55)
+  await expected(host,{page:'sourceMenu',source:'USB'},task+' 轻点当前音源不切换')
+  await f.tap(117,55)
+  await expected(host,{page:'sourceMenu',source:'BT'},task+' 选中未连接的蓝牙')
+  await f.stroke([[55,65],[80,65],[104,65]])
+  await expected(host,{page:'sourceMenu',source:'USB'},task+' 音源菜单右滑只切换一次')
+  await f.tap(146,12)
+  await expected(host,{page:'sourceMenu',source:'BT'},task+' 右上角属于蓝牙')
+  await f.tap(14,12)
+  await expected(host,{page:'sourceMenu',source:'USB'},task+' 左上角属于 USB')
+  await host.locator('[data-touch=zoom]').press('Escape')
+  await expected(host,{page:'about',module:'settings'},task+' 原设置页未被触发')
 }
 
 async function gestures(w, dpr) {
@@ -146,6 +225,7 @@ async function gestures(w, dpr) {
       const visible=Math.floor((second+9-contentY)/rowHeight)
       await f.stroke([[contentX+8,second+9],[contentX+10,second+11]])
       await expected(h.host,{page:'clock',face:spec.behavior.watchfaces[visible].id},task+' 行边缘轻微抖动')
+      await touchMenus(h,f,task)
       report.matrix.push({width:w,dpr,surface,factor,status:'pass'})
     }
     assert.ok(await h.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'工作台整页横向溢出 '+w)
@@ -258,7 +338,8 @@ try {
     buildDir=await mkdtemp(join(tmpdir(),'bartoo-finger-build-'))
     const config={root:project,logLevel:'silent',build:{outDir:buildDir,emptyOutDir:false}}
     await build(config)
-    server=await preview({...config,preview:{host:'127.0.0.1',port:0,open:false}})
+    // Do not register the ephemeral QA port as the worktree's live preview.
+    server=await preview({...config,configFile:false,preview:{host:'127.0.0.1',port:0,open:false}})
     base=new URL('http://127.0.0.1:'+server.httpServer.address().port+'/')
     report.target='isolated-production-build'
   }
@@ -273,7 +354,7 @@ try {
   await faces()
   assert.deepEqual(report.errors,[])
   report.status='pass'
-  console.log('PASS · '+report.matrix.length+' 个屏幕/倍率/视口组合，19 种语言独立首启与刷新，6 款表盘像素摘要各异。')
+  console.log('PASS · '+report.matrix.length+' 个屏幕/倍率/视口组合含三行设置、LIGHT 与音源触摸，19 种语言独立首启与刷新，6 款表盘像素摘要各异。')
 } catch(error) {
   report.status='fail';report.failure=error.message;throw error
 } finally {

@@ -115,15 +115,15 @@ test('重复旋转及切换旋钮会重新计时，后来的反馈独占显示',
   device.dispatch('tick', duration)
   assert.equal(device.state.overlay.kind, 'volume')
   assert.equal(device.state.overlay.value, device.state.volume)
-  device.dispatch('light', 1)
-  device.dispatch('tick', 2 * duration - 1)
+  device.dispatch('light', spec.behavior.model.lightStep)
+  device.dispatch('tick', duration + 2999)
   assert.equal(device.state.overlay.kind, 'light')
   assert.equal(device.state.overlay.value, device.state.light)
-  device.dispatch('tick', 2 * duration)
+  device.dispatch('tick', duration + 3000)
   assert.equal(device.state.overlay, null)
 })
 
-test('1.5 按键：VOL 短按：蓝牙播放/暂停，USB 或无会话时静音，LIGHT 短按轮换灯带/屏幕/灯效、3 秒回到灯带，EQ 键轮换音效，SRC 长按断蓝牙', () => {
+test('VOL 控制播放或静音，LIGHT 四项循环并定时复位，EQ 和 SRC 首按展示，再按切换', () => {
   const device = new DeviceModel(1000, spec)
   device.dispatch('externalPlayback', true)
   assert.equal(device.state.source, 'USB')
@@ -143,10 +143,13 @@ test('1.5 按键：VOL 短按：蓝牙播放/暂停，USB 或无会话时静音�
   // Bluetooth with nothing to control (phone gone): mute.
   device.dispatch('sourceHold')
   device.dispatch('source')
+  assert.equal(device.state.source, 'USB')
+  device.dispatch('source')
   assert.equal(device.state.source, 'BT')
   device.dispatch('volumePress')
   assert.equal(device.state.muted, true)
   device.dispatch('volumePress')
+  device.dispatch('source')
   device.dispatch('source')
 
   // LIGHT: strip brightness first; 0 turns the strip off.
@@ -159,26 +162,37 @@ test('1.5 按键：VOL 短按：蓝牙播放/暂停，USB 或无会话时静音�
   device.dispatch('lightPress')
   assert.equal(device.state.knobTarget, 'screen')
   const screen = device.state.displayBrightness
-  device.dispatch('light', -5)
-  assert.equal(device.state.displayBrightness, screen - 5)
+  const step = spec.behavior.model.lightStep
+  device.dispatch('light', -step)
+  assert.equal(device.state.displayBrightness, screen - 10)
   assert.equal(device.state.light, 20)
   device.dispatch('light', -500)
   assert.equal(device.state.displayBrightness, 10, 'the screen never goes black')
   device.dispatch('lightPress')
-  assert.equal(device.state.knobTarget, 'effect')
-  device.dispatch('light', 5)
-  assert.deepEqual([device.state.lightMode, device.state.overlay.kind], [1, 'lightLook'])
-  device.dispatch('light', -5); device.dispatch('light', -5)
+  assert.equal(device.state.knobTarget, 'static')
+  assert.equal(device.state.lightColor, 1)
+  device.dispatch('light', step)
+  assert.equal(device.state.lightColor, 2)
+  device.dispatch('lightPress')
+  assert.equal(device.state.knobTarget, 'dynamic')
+  assert.equal(device.state.lightMode, 0)
+  device.dispatch('light', step)
+  assert.deepEqual([device.state.lightMode, device.state.overlay.kind], [2, 'dynamic'])
+  device.dispatch('light', -step); device.dispatch('light', -step)
   assert.equal(device.state.lightMode, 8, 'effects wrap round')
   // 3 s without touching the knob: back to the strip.
   device.dispatch('tick', device.state.now + 2999)
-  assert.equal(device.state.knobTarget, 'effect')
+  assert.equal(device.state.knobTarget, 'dynamic')
   device.dispatch('tick', device.state.now + 1)
   assert.equal(device.state.knobTarget, 'strip')
-  device.dispatch('lightPress'); device.dispatch('lightPress'); device.dispatch('lightPress')
+  for (const target of ['strip','screen','static','dynamic','strip']) {
+    device.dispatch('lightPress')
+    assert.equal(device.state.knobTarget, target)
+  }
   assert.equal(device.state.knobTarget, 'strip')
 
-  // EQ key: next preset, its name and three bands on screen.
+  device.dispatch('eq')
+  assert.equal(device.state.preset, 0)
   device.dispatch('eq')
   assert.deepEqual([device.state.preset, device.state.overlay.kind], [1, 'eq'])
   for (let i = 0; i < 4; i++) device.dispatch('eq')

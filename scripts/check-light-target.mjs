@@ -6,7 +6,7 @@ import { localizeDevice } from '../src/device/device-words.js'
 
 const response = await fetch(localUrl('/spec/features.json'))
 assert.ok(response.ok, 'Feature map unavailable')
-const { behavior: { model: { lightStep, rangeMax } } } = await response.json()
+const { behavior: { model: { lightStep, rangeMax, volumeMax } } } = await response.json()
 
 async function check(browser, mobile) {
   const page = await browser.newPage(mobile
@@ -47,7 +47,7 @@ async function check(browser, mobile) {
       const controls = await host.locator('[data-dial=light]').evaluateAll(keys => keys.map(key => key.ariaLabel))
       assert.deepEqual(controls, ['− ' + name, '+ ' + name])
     }
-    assert.equal(await value.innerText(), localizeDevice(String(expected), locale))
+    assert.equal(await value.innerText(), typeof expected === 'number' ? expected + '%' : localizeDevice(expected, locale))
   }
   async function turn(expected, direction=1) {
     await knob.hover()
@@ -58,7 +58,7 @@ async function check(browser, mobile) {
   const initial = await state()
   assert.equal(initial.strip, rangeMax)
   assert.equal(initial.screen, 100)
-  assert.equal(Number(await host.locator('[data-val=volume]').innerText()), rangeMax)
+  assert.equal(Number(await host.locator('[data-val=volume]').innerText()), volumeMax)
   const strip = initial.strip - lightStep, screen = initial.screen - lightStep
   await expectDial('strip', '灯带亮度', initial.strip)
   await turn(strip, -1)
@@ -72,22 +72,31 @@ async function check(browser, mobile) {
   await expectDial('screen', '屏幕亮度', screen)
 
   await press()
-  await expectDial('effect', '灯效', '静态')
+  await expectDial('static', '静态灯光', '橙色')
+  await turn('黄色')
+  await expectDial('static', '静态灯光', '黄色')
+  assert.deepEqual(await state(), { target: 'static', strip, screen, effect: 0 })
+  assert.equal(await host.evaluate(el => el.style.getPropertyValue('--bt-lamp-color').toLowerCase()), '#ffd93d')
+
+  await press()
+  await expectDial('dynamic', '动态灯效', '呼吸')
+  assert.equal((await state()).effect, 0, 'Opening a preview must not replace the current light')
   const start = performance.now()
-  await turn('呼吸')
-  assert.deepEqual(await state(), { target: 'effect', strip, screen, effect: 1 })
-  await expectDial('effect', '灯效', '呼吸')
+  await turn('渐变')
+  assert.deepEqual(await state(), { target: 'dynamic', strip, screen, effect: 2 })
+  await expectDial('dynamic', '动态灯效', '渐变')
   await page.locator('select[data-ui-language]').first().selectOption('en')
-  await expectDial('effect', '灯效', '呼吸', 'en')
+  await expectDial('dynamic', '动态灯效', '渐变', 'en')
 
   await host.and(page.locator('[data-knob-target=strip]')).waitFor({ timeout: 4200 })
   assert.ok(performance.now() - start >= 2900, 'LIGHT reset before three seconds of inactivity')
+  assert.equal(await host.getAttribute('data-page'), 'clock')
   await expectDial('strip', '灯带亮度', strip, 'en')
   await turn(strip + lightStep)
-  assert.deepEqual(await state(), { target: 'strip', strip: strip + lightStep, screen, effect: 1 })
+  assert.deepEqual(await state(), { target: 'strip', strip: strip + lightStep, screen, effect: 2 })
   await expectDial('strip', '灯带亮度', strip + lightStep, 'en')
   await page.close()
-  console.log('PASS LIGHT · ' + (mobile ? 'mobile' : 'desktop') + ' · strip → screen → effect → strip')
+  console.log('PASS LIGHT · ' + (mobile ? 'mobile' : 'desktop') + ' · strip → screen → static → dynamic → strip')
 }
 
 const browser = await chromium.launch({ headless: true })

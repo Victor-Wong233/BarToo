@@ -64,12 +64,12 @@
     "en": "Bitmap typography"
   },
   "hardware.font.description": {
-    "sourceHash": "0a162943",
-    "en": "All six faces, modules, lists and knob overlays use the native BarToo Pixel strikes at 12 px, with a 10 px compact strike where supported and fallback glyphs. Large clocks use integer scaling. Desktop tools use the matching web font. Mobile controls default to the system font with an optional pixel font."
+    "sourceHash": "a682221b",
+    "en": "All six faces, modules, lists and knob overlays use native BarToo Pixel strikes. Use 12 px for regular text and 10 px for supported compact text. The four LIGHT pages and EQ share the existing native 12 px strike for the single bottom label. Use light grey, leave 2 px between neighbouring Han characters and centre the label at (80, 111). No separate title font is required. Large clocks use integer scaling. Desktop tools use the matching web font. Mobile controls default to the system font with an optional pixel font."
   },
   "hardware.font.check.1": {
-    "sourceHash": "67bc0ffa",
-    "en": "Check the five modules and VOL, LIGHT and power overlays. Compare letters, numbers, Chinese text and symbols to the source glyphs. At 2× each dot covers four equal pixels."
+    "sourceHash": "5593f55d",
+    "en": "Check the five modules and VOL, LIGHT, EQ and power overlays. In all 19 languages verify that the four function names and five preset names stay on one line with complete glyphs and 2 px between adjacent Han characters. Verify that no additional title font loads. Compare letters, numbers, Chinese text and symbols to the source glyphs. At 2× each dot covers four equal pixels."
   },
   "hardware.font.check.2": {
     "sourceHash": "a5346d5e",
@@ -84,16 +84,16 @@
     "en": "Wireframe templates"
   },
   "hardware.wireframe.description": {
-    "sourceHash": "1cb90b97",
-    "en": "The standalone wireframe marks standard frames, regions and connected operation paths in native 160 × 128 coordinates. D01 keeps the \"walkthrough start\" entry, so the wireframe can jump to a module or scenario without finishing first-run setup on the formal device. Jumps, restarts and later actions in the wireframe use only wireframe progress. Four frame types and the two-row list are used for walkthroughs; the partial popup frame now covers only the photo overlay, and other entries are lists with the shared header. After wireframe acceptance the work moves to high fidelity. The interaction and visual standard (grey icons, position marks, touch targets, safe area, type sizes, motion, the Apple HIG review and the multilingual self-check) is in docs/lcd-standard.md."
+    "sourceHash": "fec9697d",
+    "en": "The independent wireframe uses 160 × 128 native coordinates for templates, hit areas and action paths. D01 keeps a walkthrough entry that can open a module or scenario directly. Wireframe progress is separate from first boot, language and face on the main device. Review full-screen, list, local popup, two-column and feedback templates, including entry and return. Check three-row settings and full-screen key menus against docs/lcd-standard.md."
   },
   "hardware.wireframe.check.1": {
     "sourceHash": "4e637aea",
     "en": "From the admin wireframe entry choose a frame, page and language; the owning feature and device path show. Tap valid areas such as back, content and settings, and check the state or picture each one leads to."
   },
   "hardware.wireframe.check.2": {
-    "sourceHash": "27723a82",
-    "en": "On the native canvas and at 2× integer scale check visual areas, hit areas and blank margins. Retest release across regions, long-press cancel, and that mute and knob overlays do not cover back or settings."
+    "sourceHash": "d71799ee",
+    "en": "Check targets, blank areas, release across boundaries and cancellation of long presses at 1× and 2×. Full-screen controls capture touch and have no Back target. Keep the mute badge clear of artwork and controls."
   },
   "hardware.wireframe.check.3": {
     "sourceHash": "1869a838",
@@ -176,16 +176,16 @@
     "en": "Gestures and list selection"
   },
   "nav.touch.description": {
-    "sourceHash": "40fbf22e",
-    "en": "Level-one pages use left and right swipes only to switch modules (wrapping from last to first); up and down swipes change content at the same level (settings groups wrap too): watch face, photo, pixel work, lyric effect or settings group. A tap opens the current module's entry. The manage keys of Photos, the watch face and Pixel share the photo-style partial overlay: a row of large icons at the top, closed by a tap outside it; a long press on Photos goes straight to the playing-album list, and a long press on the watch face or Pixel opens the same overlay. Lyrics have one thing to manage, so a tap or long press opens the lyric effects sub page directly. Sub pages use the shared header: a back mark on the left (36 × 24 px target), a centred title, and on the right a key only where needed (delete on the face list, multi-select inside an album, 36 × 24 px target); there is no gear any more. The title area in the middle of the header is blank and ignores taps. A right swipe also goes back one level. Only pages made of list rows follow the finger; after release they glide with the finger's speed, stop on a whole row and bounce at both ends. Dragging does not change the focus, and a 1 px line on the right shows the list position. Position marks (the right-hand line, the vertical carousel dots and the module dots at the bottom) use two greys only, never the theme colour: the right-hand line and dots are 1 px wide, the current position in light grey and the rest one step darker; the bottom module dots keep a white current mark and the same dark grey for the rest. List focus is only an accent-tinted pill with accent text, with no bar at the left of the row; a check indicates selection. In Air, hairlines divide ordinary rows and a dark amber fill highlights the selected row. The back arrow sits on a 22 × 20 px rounded key. Blank space in the settings carousel and in lists does not select the focused item. Touch recognition scales with the screen's real displayed size: a tap allows at least 16 CSS px of finger jitter (about 2.5 mm, at least 7 and at most 16 LCD pixels), and a swipe needs at least 32 CSS px (at least 12 and at most 32 LCD pixels) with its direction ahead by 1.4 to 1. Releasing within the jitter range still counts as a tap; moving past it without reaching a swipe does nothing. Tap the centre preview to apply the displayed colour or effect. Swiping from it navigates without changing the strip. Every confirmation (deleting photos, deleting a face, factory reset) uses the same local popup: the page dims, a centred rounded sheet holds the message on top and two buttons side by side below it, Cancel on the left and the action on the right (red when it deletes); a tap outside the sheet cancels. Hints outside the LCD distinguish horizontal module changes, vertical browsing, right-swipe back and tapping outside a sheet. The matching direction lights up once a swipe qualifies and clears on cancellation. At the same window size and preview scale, switching modules, wrapping hints and opening or closing overlays keep the LCD and preview frame stationary. Pressed keys and dials use colour, brightness or outlines without moving."
+    "sourceHash": "d8657fd9",
+    "en": "Level-one pages use left and right swipes only to switch modules (wrapping from last to first); up and down swipes change content at the same level for watch faces, photos, pixel works and lyric effects. Settings has three fixed rows and no vertical paging. A tap opens the current module's entry. The manage keys of Photos, the watch face and Pixel share the photo-style partial overlay: a row of large icons at the top, closed by a tap outside it; a long press on Photos goes straight to the playing-album list, and a long press on the watch face or Pixel opens the same overlay. Lyrics have one thing to manage, so a tap or long press opens the lyric effects sub page directly. Sub pages use the shared header: a back mark on the left (36 × 24 px target), a centred title, and on the right a key only where needed (delete on the face list, multi-select inside an album, 36 × 24 px target); there is no gear any more. The title area in the middle of the header is blank and ignores taps. A right swipe also goes back one level. Lists longer than one screen follow the finger; after release they glide with the finger's speed, stop on a whole row and bounce at both ends. Dragging does not change the focus, and a 1 px line on the right shows the list position. Position marks (the right-hand line, the vertical carousel dots and the module dots at the bottom) use two greys only, never the theme colour: the right-hand line and dots are 1 px wide, the current position in light grey and the rest one step darker; the bottom module dots keep a white current mark and the same dark grey for the rest. List focus is only an accent-tinted pill with accent text, with no bar at the left of the row; a check indicates selection. In Air, hairlines divide ordinary rows and a dark amber fill highlights the selected row. The back arrow sits on a 22 × 20 px rounded key. Blank space in Settings and in lists does not select the focused item. Touch recognition scales with the screen's real displayed size: a tap allows at least 16 CSS px of finger jitter (about 2.5 mm, at least 7 and at most 16 LCD pixels), and a swipe needs at least 32 CSS px (at least 12 and at most 32 LCD pixels) with its direction ahead by 1.4 to 1. Releasing within the jitter range still counts as a tap; moving past it without reaching a swipe does nothing. Full-screen LIGHT, EQ and M controls have no header or Back target. Press LIGHT or tap one of four dots to choose a function. Horizontal swipes adjust brightness, colour, effect, EQ preset or source on the current page. Slider drags adjust only brightness. On the static and dynamic pages, an arrow tap or swipe applies the adjacent choice immediately. Tap the centre to apply the displayed item. Every confirmation (deleting photos, deleting a face, disconnecting, unpairing, factory reset) uses the same local popup: the page dims, a centred rounded sheet holds the message on top and two buttons side by side below it, Cancel on the left and the action on the right (red when it deletes); a tap outside the sheet cancels. Hints outside the LCD distinguish horizontal module changes, vertical browsing, right-swipe back and tapping outside a sheet. The matching direction lights up once a swipe qualifies and clears on cancellation. At the same window size and preview scale, switching modules, wrapping hints and opening or closing overlays keep the LCD and preview frame stationary. Physical keys and dials stay in place. On LIGHT and EQ, only the pressed plus, minus or arrow brightens and moves down 1 px. Release, swipe or cancel to restore it. With reduced motion, only the brightness changes."
   },
   "nav.touch.check.1": {
     "sourceHash": "e1211e30",
     "en": "Enter from Photos, the watch face and Pixel by tap and by long press, and check that the manage overlay and lists go back to their real entries; a tap outside the photo overlay closes it; a tap on the blank title area of the face list header does not close the page, and sub-page gestures do not leak to level one."
   },
   "nav.touch.check.2": {
-    "sourceHash": "ff8d4aa6",
-    "en": "Compare a light tap, a tap with jitter, a long press, a diagonal swipe, a cancel, a release on another row and a tap on sub-page blank space: each triggers at most one action. At real phone size a tap with 2 mm of jitter still selects, and swiping from a light preview changes the settings screen vertically or the module horizontally without changing the strip. Before another factory reset, check the double confirmation and the blank-space protection."
+    "sourceHash": "e0e05411",
+    "en": "Compare taps, jitter, holds, diagonal swipes, cancellation, releases across rows and blank touches. Allow at most one action per gesture. At physical size, 2 mm of jitter still counts as a tap. Check holds, releases, drags outside and cancellations on both LIGHT and EQ. Only the touched side icon responds. The LCD and touch targets stay fixed. Swipes adjust the active control and slider drags stay on the page. Settings has no vertical paging. Check confirmation and blank space before resetting."
   },
   "nav.touch.check.3": {
     "sourceHash": "49f56d1e",
@@ -196,12 +196,12 @@
     "en": "Module menus"
   },
   "nav.quick.description": {
-    "sourceHash": "d756053a",
-    "en": "Each module opens its own entry on a tap. Photos, the watch face and Pixel share the top partial overlay: the touch area is inset 7 px on each side and 6 px at the top. The strip fades in and out in place, keeping the icons aligned with their targets. In Air the dark strip has a fine border and dividers. Four keys span 146 px and three span 124 px. The watch face strip fits in the date area at 36 px high. Other strips are 40 px high. All retain 44 px touch targets. Warm white pixel icons have amber details, with red reserved for delete. Keys are 38 px apart. Holding a key lights only its rounded face. There are no labels or selection marks. Photos has four: album (stacked photos), play this album (photo with a play badge at the bottom right), play mode, and settings (gear). The watch face has four: face list (a rounded square screen showing a digital time), temperature unit (the unit alone, °C or °F, switched by a tap), hour cycle (a clock reading 24 or 12, switched by a tap) and date format (a calendar). The three Pixel keys are category, play time (clock with a play triangle) and border (frame). The left icon identifies the current category. Each tap advances in place through Picks (heart), Music EQ (spectrum), Custom 1, Custom 2 and Custom 3 (numbered icons), then returns to Picks. Keys that switch in place show the new state as their icon, the overlay stays open, and a text notice shows in the middle of the screen under the sheet (such as Single, Fahrenheit, Now 12-hour, Picks). Tap outside the strip or swipe right to dismiss it. The photo play mode cycles single, loop and shuffle like a music player. Lyrics open the effect list directly on a tap. The photo play mode controls only photos; music play and pause are controlled from the phone or computer."
+    "sourceHash": "c8397047",
+    "en": "Each module opens its own entry on a tap. Photos, the watch face and Pixel share the top partial overlay: the touch area is inset 7 px on each side and 6 px at the top. The strip fades in and out in place, keeping the icons aligned with their targets. In Air the dark strip has a fine border and dividers. Four keys span 146 px and three span 124 px. The watch face strip fits in the date area at 36 px high. Other strips are 40 px high. All retain 44 px touch targets. Draw each icon pixel by pixel on a 24 × 24 grid and centre its visible outline. Give each function a distinct palette with solid colour, shading and pixel highlights. Retain red accents for deletion. Keys are 38 px apart, with no individual backing tiles, labels or selection marks at rest. Each time the strip opens, the icons light up once in sequence. Pressing a key lights only that key and its rim. The icons, strip, content and touch targets stay in place. Apply a valid tap on release. For an in-place change, play a brief animation specific to the new icon as the notice below updates. Give tap feedback when entering a subpage too. Actions never wait for the animation. With reduced motion, show static icons, key highlights and state cues. Photos has four: album (stacked photos), play this album (photo with a play badge at the bottom right), play mode, and settings (gear). The watch face has four: face list (two stacked faces with the silver-white back visible at the upper left and the warm orange front reading 9:41 offset 4 px right and 4 px down), temperature unit (the unit alone, °C or °F, switched by a tap), hour cycle (a clock reading 24 or 12, switched by a tap) and date format (a calendar). The three Pixel keys are category, play time (clock with a play triangle) and border (frame). The left icon identifies the current category. Each tap advances in place through Picks (heart), Music EQ (spectrum), Custom 1, Custom 2 and Custom 3 (numbered icons), then returns to Picks. After an in-place change, the icon shows the new state and the strip stays open. On Clock, Photos and Pixel, centre notices such as Single, Fahrenheit, Now 12-hour and Picks horizontally below the strip. Use the same optical centre at y = 76 px, 12 px below the screen centre, for short and long messages. Centre two lines as one block. Allow clearance between wide notices and the mute badge. Preserve empty custom group and empty album prompts without overlapping text. Tap outside the strip or swipe right to dismiss it. The photo play mode cycles single, loop and shuffle like a music player. Lyrics open the effect list directly on a tap. The photo play mode controls only photos; music play and pause are controlled from the phone or computer."
   },
   "nav.quick.check.1": {
-    "sourceHash": "c052ca42",
-    "en": "Tap into each module and check the entry content and the current selection; the icons on the Photos, watch face and Pixel overlays are recognisable without text or backing tiles, and Lyrics go straight to the effect list. At 1×, open and dismiss the photo tools with the hints wrapping onto two lines. Check that the LCD stays in place when the hints shorten to one line and expand again."
+    "sourceHash": "cd389054",
+    "en": "Tap into each module and check the entry content and the current selection; the icons on the Photos, watch face and Pixel overlays are recognisable without text or backing tiles, and Lyrics go straight to the effect list. Open each strip at 1× and inspect the distinct colours, shading and highlights. Check that the icons light up in sequence just once. On Clock, verify that the first 24 × 24 icon shows two distinct layers, a legible 9:41 on the warm orange front and a silver-white back visible at the upper left. Press an icon and verify that only its key and rim light up. Icons, strip and content stay in place. Verify immediate action and visible feedback on release for both in-place changes and subpage entry. Check each in-place animation matches its icon. With reduced motion, verify that the icons and feedback remain static. On all three strips, check that short and two-line notices have the same optical centre at y = 76 px and that wide text clears the mute badge. At 1×, open and dismiss the photo tools with the hints wrapping onto two lines. Check that the LCD stays in place when the hints shorten to one line and expand again."
   },
   "nav.quick.check.2": {
     "sourceHash": "087edd49",
@@ -232,16 +232,16 @@
     "en": "Clock faces"
   },
   "module.clock.description": {
-    "sourceHash": "81c1d674",
-    "en": "The device has six switchable watch faces. Swiping up or down on the face changes it directly, with no text and no carousel dots. A tap or long press on the face opens the same top manage overlay as Photos, with four icons: face list, temperature unit, 24-hour time and date format. The face list is a sub page with the shared header (back on the left, title in the middle) and marks the current face with a check (a pixel icon with no round backing); picking one switches to it and returns full screen. At the top right is the delete icon: a tap enters delete mode (the icon turns red), the check at the end of each row becomes a delete mark, and a tap on a row opens the confirmation popup, which says the face can be downloaded again from the App; another tap on the delete icon, or back, leaves delete mode. At least one face always stays: tapping delete when only one is left shows a quiet notice in the middle of the screen, \"Keep at least one face\", and that face is the floor for the clock. Temperature unit defaults to Celsius; a tap switches between °C and °F, the icon shows the current unit and a notice says Celsius or Fahrenheit. The 24-hour key is a clock reading 24 or 12; a tap switches it and the notice says \"Now 24-hour\" or \"Now 12-hour\". Date format is a calendar icon that opens an option list titled Date format (nine formats: yyyy-mm-dd (default), dd-mm-yyyy, mm-dd-yyyy, yyyy.mm.dd, dd.mm.yyyy, mm.dd.yyyy, yyyy/mm/dd, dd/mm/yyyy, mm/dd/yyyy; the face shows the full date in the chosen format). Time and date format are set only on the watch face overlay and are not repeated in Settings. The trial uses the default face and six designs (see behavior.watchfaces); a picked face goes full screen and a refresh remembers the last one. The default horizontal face uses 7 × 12 dot digits, warm white for hours and the theme accent for minutes. Date and weekday sit above the time. The 60 second ticks below it are grouped in fives. The face stays in place as the strip opens and closes. On the horizontal digital face the strip covers the date area. The digits, colon and second ticks keep their positions and spacing. While the strip is open the mute badge sits in the bottom right corner."
+    "sourceHash": "c2331807",
+    "en": "The device has six switchable watch faces. Swiping up or down on the face changes it directly, with no text and no carousel dots. A tap or long press on the face opens the same top manage overlay as Photos, with four icons for stacked faces, temperature unit, 24-hour time and date format. Tap the stacked faces to open the face list. The face list is a sub page with the shared header (back on the left, title in the middle) and marks the current face with a check (a pixel icon with no round backing); picking one switches to it and returns full screen. At the top right is the delete icon: a tap enters delete mode (the icon turns red), the check at the end of each row becomes a delete mark, and a tap on a row opens the confirmation popup, which says the face can be downloaded again from the App; another tap on the delete icon, or back, leaves delete mode. At least one face always stays: tapping delete when only one is left shows a quiet notice in the middle of the screen, \"Keep at least one face\", and that face is the floor for the clock. Temperature unit defaults to Celsius; a tap switches between °C and °F, the icon shows the current unit and a notice says Celsius or Fahrenheit. The 24-hour key is a clock reading 24 or 12; a tap switches it and the notice says \"Now 24-hour\" or \"Now 12-hour\". Date format is a calendar icon that opens an option list titled Date format (nine formats: yyyy-mm-dd (default), dd-mm-yyyy, mm-dd-yyyy, yyyy.mm.dd, dd.mm.yyyy, mm.dd.yyyy, yyyy/mm/dd, dd/mm/yyyy, mm/dd/yyyy; the face shows the full date in the chosen format). Time and date format are set only on the watch face overlay and are not repeated in Settings. The six faces keep the order in behavior.watchfaces. Wide digits keeps the classic dot matrix. Stacked digits places hours and minutes on separate lines against a sunset over a mountain lake. Analog pairs a metal bezel with luminous hands. Calendar uses a tear-off page. Seconds shows a progress ring. Time and status uses an audio meter to show device state. All six have native 34 × 28 px thumbnails that retain their distinctive colours and shapes. A selection opens full screen and a refresh restores the last choice. After a deletion, use the installed face ID for the list label, thumbnail, check mark, full-screen artwork and clearance for the management strip and feedback. The default horizontal face uses 7 × 12 dot digits, warm white for hours and the theme accent for minutes. Date and weekday sit above the time. The 60 second ticks below it are grouped in fives. The face stays in place as the strip opens and closes. On the horizontal digital face the strip covers the date area. The digits, colon and second ticks keep their positions and spacing. While the strip is open the mute badge sits in the bottom right corner."
   },
   "module.clock.check.1": {
-    "sourceHash": "4fd369bf",
-    "en": "Check the name, preview and full view of all six faces. After swiping, picking from the list, switching modules and reloading, check the current face."
+    "sourceHash": "1437ffb8",
+    "en": "In the original order, match each name and 34 × 28 px thumbnail to its full-screen face. Check for the dot matrix, mountain lake sunset, luminous hands, tear-off calendar, seconds ring and audio meter. After swiping, picking from the list, switching modules and reloading, check the current face."
   },
   "module.clock.check.2": {
-    "sourceHash": "7432cfbf",
-    "en": "Open the face list from the overlay and go back to the overlay, then tap outside to return full screen. Switch 12/24-hour, °C/°F and the date format and check the icons, notices and what the face shows. Enter delete mode in the face list, delete one face and confirm the list stays in delete mode; with only one face left the floor notice appears."
+    "sourceHash": "e5d45b8c",
+    "en": "Tap the first stacked-face icon. Check that its full original target opens the face list. Go back to the overlay and tap outside to return full screen. Switch 12/24-hour, °C/°F and the date format and check the icons, notices and what the face shows. Delete a face and verify that delete mode stays active. Test deleting a face before the current one and deleting the current face itself. Check that the remaining list labels, thumbnails, selection, full-screen artwork and overlay clearance follow the same installed face ID. Trying to delete the final face shows the keep-one notice."
   },
   "module.clock.check.3": {
     "sourceHash": "f86d2b30",
@@ -252,8 +252,8 @@
     "en": "Photos"
   },
   "module.photos.description": {
-    "sourceHash": "bfd45fd4",
-    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large pixel icons, without text, backing tiles or a selected mark: album (stacked photos icon; Choose album → the album's photos → a single photo), play this album (photo with a play badge at the bottom right; album name list), play mode (cycles single → loop → shuffle; loop follows the current order, shuffle uses the shuffled order), and photo settings (gear) (playback speed, slideshow theme, reverse order, show clock, show weather; the play order comes only from the overlay's play mode and is not repeated in settings; the slideshow theme opens an option list, the last three are switches). After a play mode change the overlay stays and the notice shows in the middle of the screen; only a tap outside the overlay closes it. The slideshow theme is the transition the full-screen photo uses to move to the next one, like the iPhone's slideshow themes but flat only, with no partial zooming or 3D, lasting 0.7 s: Dissolve (default; the new photo fades in), Push (the new photo pushes the old one out in the swipe direction), Slide (the new photo slides in over the old one), Wipe (a bright white line sweeps across with the new photo behind it), Blinds (eight 16 px horizontal slats open together) and Pixelate (16 px blocks of the new photo appear in a scattered order). Photos always fill the screen. During playback there is no album name or count at the bottom, and no carousel dots appear when paging up or down. The sample photos are six 160 × 128 photos supplied by the product owner (mountain lake, street portrait, New York taxi, golden retriever, French breakfast, Italian coast). Albums work like the iPhone's: Family and Travel each hold some of the photos, Night and Starry sky start empty (there is no Favourites feature), and the last album, All photos, holds every photo on the device. Choose album shows four whole 50 × 40 cover previews per screen in the screen's 5:4 shape (2 × 2, each with two stacked cards behind it to read as an album, 3 px corners, with even margins and gaps), without album names; up and down swipes switch whole screens, and grey carousel dots at the right show which one; an empty album shows the grey default photo icon. Inside an album the header shows its name with the multi-select key at the right; photos are a 3 × 3 grid of 44 × 30 px crops with 2 px corners, nine fully visible, scrolling up and down, with no text, and a scroll bar on the right when there are more. While selecting, each photo shows a pixel rounded box at its bottom right on a solid dark backing, with no transparency: a grey empty box when unpicked, a solid white box with a 2 px check when picked; once at least one is picked, a floating delete key (trash and count, centred on the same row) appears at the top and asks for confirmation. A tap on a photo opens it full screen with the same top sheet as the photo home, holding three icons: back (a return arrow, to the album grid), play from this photo, and delete the local photo (with confirmation); a tap on the photo shows or hides the sheet, and up and down swipes move through the album. Deleting a photo removes it from the device and every album. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: tapping a photo in an album opens it on its own; Play from here starts playback from that photo in the current play mode and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer. The clock and weather labels fit their content. Weather occupies the first row when the clock is hidden."
+    "sourceHash": "da66eeeb",
+    "en": "A tap on Photos opens a partial overlay at the top (a rounded, translucent sheet inset from the edges, with an open and close animation) with four large pixel icons, without text, backing tiles or a selected mark: album (stacked photos icon; Choose album → the album's photos → a single photo), play this album (photo with a play badge at the bottom right; album name list), play mode (cycles single → loop → shuffle; loop follows the current order, shuffle uses the shuffled order), and Photo settings (gear). Only the play mode on the strip sets playback order. Photo settings uses the centred title and top-left Back key from Bluetooth. All five rows share the 23 × 23 px colour pixel icon tiles and indented dividers used in Settings. Playback speed uses a speedometer and Slideshow theme a landscape. Both show a trailing arrow to their option lists. Reverse order uses opposing arrows, Show clock a clock face and Show weather a sun behind a cloud. These three rows share the 32 × 18 px LCD switch with Bluetooth Auto-connect. The thumb is 14 px in diameter. The thumb changes position and the track is green (#04DE71) when on and muted grey when off. Keep the existing touch targets and scroll vertically through three visible rows at a time. Long translations adapt the font size or wrap while keeping each icon visible and clearing the controls on the right. After a play mode change the strip stays open. The notice below the strip has its optical centre at screen coordinate y = 76 px. Keep the empty album prompt legible without overlapping text. Tap outside the strip to dismiss it. The slideshow theme is the transition the full-screen photo uses to move to the next one, like the iPhone's slideshow themes but flat only, with no partial zooming or 3D, lasting 0.7 s: Dissolve (default; the new photo fades in), Push (the new photo pushes the old one out in the swipe direction), Slide (the new photo slides in over the old one), Wipe (a bright white line sweeps across with the new photo behind it), Blinds (eight 16 px horizontal slats open together) and Pixelate (16 px blocks of the new photo appear in a scattered order). Photos always fill the screen. During playback there is no album name or count at the bottom, and no carousel dots appear when paging up or down. The sample photos are six 160 × 128 photos supplied by the product owner (mountain lake, street portrait, New York taxi, golden retriever, French breakfast, Italian coast). Albums work like the iPhone's: Family and Travel each hold some of the photos, Night and Starry sky start empty (there is no Favourites feature), and the last album, All photos, holds every photo on the device. Choose album shows four whole 50 × 40 cover previews per screen in the screen's 5:4 shape (2 × 2, each with two stacked cards behind it to read as an album, 3 px corners, with even margins and gaps), without album names; up and down swipes switch whole screens, and grey carousel dots at the right show which one; an empty album shows the grey default photo icon. Inside an album the header shows its name with the multi-select key at the right; photos are a 3 × 3 grid of 44 × 30 px crops with 2 px corners, nine fully visible, scrolling up and down, with no text, and a scroll bar on the right when there are more. While selecting, each photo shows a pixel rounded box at its bottom right on a solid dark backing, with no transparency: a grey empty box when unpicked, a solid white box with a 2 px check when picked; once at least one is picked, a floating delete key (trash and count, centred on the same row) appears at the top and asks for confirmation. A tap on a photo opens it full screen with the same top sheet as the photo home, holding three icons: back (a return arrow, to the album grid), play from this photo, and delete the local photo (with confirmation); a tap on the photo shows or hides the sheet, and up and down swipes move through the album. Deleting a photo removes it from the device and every album. Up and down swipes page through the current album, and a long press goes straight to the playing-album list. D02: tapping a photo in an album opens it on its own; Play from here starts playback from that photo in the current play mode and changes after one full interval. Browsing the overlay and menus pauses the slideshow; returning to it restarts the timer. The clock and weather labels fit their content. Weather occupies the first row when the clock is hidden."
   },
   "module.photos.check.1": {
     "sourceHash": "5582e2fe",
@@ -264,28 +264,28 @@
     "en": "Open the overlay just before a slide change and stay for more than two intervals: the same photo is still shown on return, and it changes only after a full interval. Single mode keeps the photo for the same wait. Normal playback shows no photo information at the bottom."
   },
   "module.photos.check.3": {
-    "sourceHash": "5103f7ce",
-    "en": "Switch through the six slideshow themes and check that each transition is different, the photo fills the screen and nothing zooms; toggle order / reverse and the overlays, and confirm the App album is not modified. Empty albums and missing weather data have clear states and never show made-up weather."
+    "sourceHash": "5b25fc81",
+    "en": "Scroll through all five Photo settings rows. Check three visible rows, the icon order, title, Back key, indented dividers, arrows on the first two rows and switches on the last three. Try long translations and verify that icons stay visible, labels fit without obscuring controls and touch targets stay fixed. Switch through the six slideshow themes and check that each transition is different, the photo fills the screen and nothing zooms; toggle order / reverse and the overlays, and confirm the App album is not modified. Empty albums and missing weather data have clear states and never show made-up weather."
   },
   "module.pixel.title": {
     "sourceHash": "a48959ba",
     "en": "Pixel art"
   },
   "module.pixel.description": {
-    "sourceHash": "8d1238fd",
-    "en": "Tap or hold the artwork to open the top strip. The left key shows the active category, initially Picks. Each tap cycles in place through Picks (heart), Music EQ (spectrum), Custom 1, Custom 2 and Custom 3 (numbered icons), then back to Picks. The icon and the name below it update together. The strip stays open. Tap outside or swipe right to return to full screen. Swipe vertically to browse within a category. Each category remembers its own position. Picks accepts popular square pixel animations delivered by the app from the Divoom community. The simulator starts with four original local examples and has no live community ranking. Music EQ offers three system visuals that react to the spectrum during playback and settle when paused or muted. Switching visuals preserves the sound preset selected with the hardware EQ key. Each of the three custom groups starts empty and holds up to 12 works selected in the app. The simulator supports local import and storage. Replicate 128, 64, 32 and 16 px squares at 1×, 2×, 4× and 8× respectively to fill the centred 128 × 128 px canvas. The selected border fills the 16 px strips on both sides. All five categories share their play time and border. The middle clock key offers Play once or 3, 5, 10, 15, 30 or 60 seconds. Play once advances after one complete animation loop or five seconds for a still or a Music EQ visual. The right frame key offers eight borders. These are none (black by default), ambient light, pixel frame, neon lines, scanlines, colour flow, pixel bricks and EQ bars. Each page has a 2 × 2 grid of unlabelled 50 × 40 px previews with 3 px corners and a grey square placeholder in the centre. Swipe vertically to page through them. Dots on the right show the current page. A theme-coloured outline marks the single selected border without a check. Borders cannot be deleted. Choosing a duration or border returns to the strip."
+    "sourceHash": "5cbbfbe3",
+    "en": "Tap or hold the artwork to open the top strip. The left key shows the active category, initially Picks. Each tap cycles in place through Picks (heart), Music EQ (spectrum), Custom 1, Custom 2 and Custom 3 (numbered icons), then back to Picks. The icon and the name below it update together. The strip stays open. Use y = 76 px as the optical centre of the category notice. Empty custom groups retain their name, 0/12 and “Add art in the app” without a duplicate notice. Tap outside or swipe right to return to full screen. Swipe vertically to browse within a category. Each category remembers its own position. Picks accepts popular square pixel animations delivered by the app from the Divoom community. The simulator starts with four original local examples and has no live community ranking. Music EQ offers three system visuals that react to the spectrum during playback and settle when paused or muted. Switching visuals preserves the sound preset selected with the hardware EQ key. Each of the three custom groups starts empty and holds up to 12 works selected in the app. The simulator supports local import and storage. Replicate 128, 64, 32 and 16 px squares at 1×, 2×, 4× and 8× respectively to fill the centred 128 × 128 px canvas. The selected border fills the 16 px strips on both sides. All five categories share their play time and border. The middle clock key offers Play once or 3, 5, 10, 15, 30 or 60 seconds. Play once advances after one complete animation loop or five seconds for a still or a Music EQ visual. The right frame key offers eight borders. These are none (black by default), ambient light, pixel frame, neon lines, scanlines, colour flow, pixel bricks and EQ bars. No border leaves both sides clear. The other seven designs use light tinted by the artwork, a glass checkerboard, offset neon tubes, scanlines with a fading trail, diagonal colour flow, staggered terracotta bricks and LED bars with peak markers respectively. Keep the borders within the two 16 px side strips and the central 128 × 128 px artwork unobstructed. Each page has a 2 × 2 grid of unlabelled 50 × 40 px previews with 3 px corners. Draw the same border designs directly on the native preview grid with 5 px on each side and a grey square placeholder in the centre. Swipe vertically to page through them. Dots on the right show the current page. A theme-coloured outline marks the single selected border without a check. Borders cannot be deleted. Choosing a duration or border returns to the strip."
   },
   "module.pixel.check.1": {
     "sourceHash": "855e4663",
     "en": "Tap and hold separately to open the same three-key strip. Starting from Picks, tap the left key through Music EQ, Custom 1, Custom 2, Custom 3 and Picks. Verify the spectrum, number and heart icons and the name below the strip. Tap outside or swipe right to close it. Browse vertically in full screen and revisit each category to check its position."
   },
   "module.pixel.check.2": {
-    "sourceHash": "b94c8394",
-    "en": "Check all four square sizes fit the centred canvas with a 16 px border on each side. Check “No picks yet” for empty Picks and “Add art in the app” for an empty custom group. Import 12 works into each group, reload and compare all three. Exceeding 12 must preserve the previous list. Test all three Music EQ visuals during playback, pause and mute. The bars should settle while the sound preset remains unchanged."
+    "sourceHash": "932752aa",
+    "en": "Check all four square sizes fit the centred canvas with a 16 px border on each side. Check “No picks yet” for empty Picks and “Add art in the app” for an empty custom group. Verify that the group name, 0/12 and the prompt remain legible without overlap. Import 12 works into each group, reload and compare all three. Exceeding 12 must preserve the previous list. Test all three Music EQ visuals during playback, pause and mute. The bars should settle while the sound preset remains unchanged."
   },
   "module.pixel.check.3": {
-    "sourceHash": "5859e6e4",
-    "en": "Check all seven play times. Play once advances after a complete animation loop or five seconds for a still or a Music EQ visual. Timed playback advances at the chosen interval. Verify eight previews across two pages with no border selected by default. Each choice returns to the strip. Check the same duration and border across all five categories."
+    "sourceHash": "f643c676",
+    "en": "Check all seven play times. Play once advances after a complete animation loop or five seconds for a still or a Music EQ visual. Timed playback advances at the chosen interval. Verify that the default No border setting leaves only the background at the sides. Compare all eight native 50 × 40 px previews across the two pages with their full-screen patterns. Check that all seven coloured designs are distinct and none covers the central 128 × 128 px artwork. Each choice returns to the strip. Check the same duration and border across all five categories."
   },
   "module.lyrics.title": {
     "sourceHash": "c12e7692",
@@ -308,16 +308,16 @@
     "en": "Settings groups"
   },
   "module.settings.description": {
-    "sourceHash": "13ede5e4",
-    "en": "From 1.5, settings follow a small desk controller: one thing per screen. Three screens in a vertical carousel that wraps round: Static light, Light effects and System. Interaction has two layers: a press on the screen switches within the screen's function, a swipe switches outside it (left and right change module, up and down change settings screen). The two light screens have the title on top, so their switch keys sit at the left and right, centred vertically: left is previous, right is next. At rest they show a chevron with a 2 px stroke on a solid dark-grey base with a light 1 px outline; a bright rim and a light wash appears while a finger is on it, and releasing switches. Both light screens share one layout: the current item between the keys (a 60 × 44 colour block on Static light, a 44 px colour effect icon on Light effects, about 10 mm, readable at arm's length), a row of eight position dots under it (the current one longer) and the colour or effect name in the normal 12 px strike, under them; the keys wrap round both ways. Tap the centre block or icon to apply the displayed item. Tapping again keeps the same item. System has no title and is a three-row full-width list: Language (a globe, the current language in its own name and a chevron), Device info (icon, name, chevron) and Factory reset (red delete glyph, name, chevron); a name that does not fit uses the 10 px strike, then a short name. Language opens the language list with a centred title and back (three rows per screen, scroll bar at the right), Device info opens the device info page, and Factory reset opens the shared confirmation. Each screen title shows only the screen's name, centred, with no \"Settings >\" path, in the smallest strike that covers it (10 px for Latin letters, 12 px once it has Han and similar scripts); grey carousel dots at the right mark the screen. Nothing the physical controls already do is in settings: presets are on the EQ key, strip and screen brightness on the LIGHT knob (which can also step through effects quickly), volume, playback and power on the VOL knob, and the source on the source key. Auto screen-off, time, timers and one-off standby are app settings only."
+    "sourceHash": "8e945898",
+    "en": "Settings fits on one screen with three full-width rows in order: Bluetooth, Language and About. Tap anywhere on a row. Each row has a leading icon and only an arrow at the right edge. The Bluetooth row has no status dot. Open Bluetooth to check the connection. The root has no title, page dots or vertical paging. Swipe horizontally to switch modules. Bluetooth and About each fit three rows under a header. Use Back or swipe right to return. Language keeps its scrolling list of 19 languages. LIGHT controls strip brightness, screen brightness, static colour and animated effects. EQ and M control sound presets and input. Auto screen-off, power schedules and one-off standby stay in the app."
   },
   "module.settings.check.1": {
-    "sourceHash": "e9c7288c",
-    "en": "Browse the three screens up and down and round; moving focus applies nothing. Settings has no presets, brightness, screen-off, time, timers, volume or source."
+    "sourceHash": "85cdb234",
+    "en": "Open Settings in both profiles. Verify that Bluetooth, Language and About all fit. Change the Bluetooth connection state and check that all three rows still show only an arrow at the right edge. Vertical swipes and blank taps do nothing. Horizontal swipes still switch modules."
   },
   "module.settings.check.2": {
-    "sourceHash": "8756e209",
-    "en": "On Static light the right key gives the next colour, the left key the previous one; on Light effects the keys change effect; both wrap round, with dots and name in step; a faint pressed area shows only while held. On System, Language opens the list and Device info its page, and back returns to System; Factory reset opens the confirmation."
+    "sourceHash": "0049da73",
+    "en": "Enter each row. Only the language list scrolls. Returning from each page keeps the Settings module open."
   },
   "photos.app.title": {
     "sourceHash": "417bfde2",
@@ -340,72 +340,72 @@
     "en": "VOL main knob"
   },
   "control.volume.description": {
-    "sourceHash": "3ce921b5",
-    "en": "Turning VOL adjusts a rising 20-segment scale beside the speaker icon at the top. White segments show the volume and grey segments show the remaining range. No text or numbers appear on the LCD. A short VOL press plays or pauses when the source is Bluetooth with a media session to control, answered by a feedback bar at the top with the play or pause icon and words. On the USB source (plugged into a computer: games and any other system sound) or with no session to control, the press mutes or unmutes instead, answered by a feedback bar with the mute or speaker icon and \"Muted\" or \"Sound on\" so it never looks like a pause. The mute icon stays on every lit page; turning VOL while muted unmutes at the new volume. Holding VOL for about 1 s starts the device or puts it in standby, see control.power. The enlarged silver dial mirrors VOL on the enclosure. The button shows the next action, or a reminder to hold VOL to power on in standby."
+    "sourceHash": "72ba00eb",
+    "en": "VOL turns endlessly in either direction with 20 detents per turn (18° each). Each detent raises the stored volume by one level clockwise or lowers it one level counterclockwise. Levels 1–16 are audible. Level 0 is silent. At either limit further turns in the same direction leave the level unchanged. Reversing one detent changes it immediately. Mute retains the selected level. A dark, finely outlined top panel shows a standalone pixel speaker and a thin 100 px warm orange track. The waves, fill and bright round thumb follow the level. Omit digits, text and the backing tile. Touches pass through to the page. Press VOL to play or pause a controllable Bluetooth session, with the matching icon and text at the top. On USB computer audio, including games and other system sounds, or without a controllable session, pressing VOL toggles mute. “Muted” and “Sound on” share the same frame, icon position and text centre. A small red mute mark stays at the upper right in the normal view. See overlay.feedback for placement. Unmuting or turning VOL clears the mark. Turning restores sound at the new level. Hold VOL for about 1 second to start the device or enter standby, see control.power. The enlarged silver dial mirrors VOL on the enclosure. Its button shows the next press action or a reminder to hold VOL to power on in standby."
   },
   "control.volume.check.1": {
-    "sourceHash": "5bc9ca45",
-    "en": "Turn VOL from minimum to maximum. The scale beside the speaker should go from entirely grey to 20 lit segments, without digits."
+    "sourceHash": "9751b99f",
+    "en": "Turn VOL from minimum through an intermediate level to maximum, then back. Check that the speaker waves change with the level and that the warm orange fill and bright round thumb match it along the thin 100 px continuous track. Verify a dark top panel with a fine outline, no backing tile, segments, text or numbers, and taps passing through."
   },
   "control.volume.check.2": {
     "sourceHash": "455472ca",
     "en": "With Bluetooth playing, press VOL: check the pause icon and that the music pauses; press again for the play icon and playback."
   },
   "control.volume.check.3": {
-    "sourceHash": "71a7893b",
-    "en": "On the USB source (or with the current source disconnected), press VOL: check the mute icon and the mute mark on every page; turn one step while muted and check sound returns at the new volume and the mark clears."
+    "sourceHash": "69167c05",
+    "en": "On USB audio, mute and unmute on Settings, Clock, a subpage and an open tool strip. The frame, icon position and text centre must stay fixed. After the notice fades, check for a red speaker with a cross at the upper right of all five main pages while muted. Unmute or turn one step and check the mark clears and sound returns at the correct level."
   },
   "control.light.title": {
     "sourceHash": "20080f73",
     "en": "LIGHT knob"
   },
   "control.light.description": {
-    "sourceHash": "4fc874b6",
-    "en": "Turning LIGHT directly adjusts strip brightness by default. A LIGHT press steps through what the knob sets: strip brightness, screen brightness, light effect, then strip brightness again; turning it adjusts the current target. Strip and screen brightness show a horizontal slider at the top with a white fill. The strip uses an amber lamp and pointer. The screen uses a cyan display and pointer. Turning the strip down to 0 switches it off (the app can also switch it off quickly); screen brightness stops at 10% so the screen never goes black. The effect target shows the effect name beside an icon on a lavender tile at the top, in the order static, breathe, flow, flash, rainbow, wave, sparkle, chase, beat, wrapping round. Under every answer three small marks show the current target (the white bar). After 3 s untouched the knob returns to strip brightness. The dark LIGHT knob, scale, icon and label follow the active target. The readout shows a number for brightness or the name of the effect."
+    "sourceHash": "619d8824",
+    "en": "LIGHT turns endlessly with 20 detents per turn (18° each). Turning it directly adjusts the strip. The strip and display each remember their own brightness. Each detent adds 10 percentage points clockwise or subtracts 10 counterclockwise. At either limit reversing one detent takes effect immediately. The pointer stays in place when switching functions. The first press shows its current value. Further presses slide the whole page through screen brightness, static light, light effects and back to strip brightness. Tap any of the four dots below the artwork to jump to its function. Centre the single function name at (80, 111) using light grey native 12 px text with 2 px between adjacent Han characters. Omit the header, Back key, card outlines and side previews. Browsing preserves the light output. Turning adjusts the active function immediately. Centre the static and animated light artwork at (80, 48). On all four pages draw the minus, plus and arrows on a shared 12 × 12 px grid at (15, 64) and (145, 64), aligned with the slider. A press brightens just that side and moves it to y 65. Reduced motion keeps only the highlight. Centre the 21 × 13 px strip icon or 19 × 15 px display icon at (80, 14). Confine any brief glint to the icon, then keep it still. With reduced motion it stays still throughout. Draw the 22 px tall digits in the primary text colour at y 29–50, centred near y 40. Centre the entire readout at x 80 using the measured width of the visible digits and percent sign together. Draw the 90 × 6 px track from x 35 at centre y 64. The round thumb centre travels between x 40 and 120. Use warm orange for the strip and ice blue for the display. Tap minus or the upper left half to step down, plus or the upper right half to step up. Swipe right to brighten, left to dim, or drag the slider. The strip turns off at 0%. The display minimum is 10%. Both default maxima are 100%. See settings.rgb for static light and effects. After 3 idle seconds return to the original page and restore strip adjustment. Keep desktop and phone icons, names and readouts in sync."
   },
   "control.light.check.1": {
-    "sourceHash": "d3ae4a60",
-    "en": "Turn LIGHT and check the strip brightness follows the slider; at 0 the strip goes off with a dim light icon, and turning back lights it."
+    "sourceHash": "20708f9f",
+    "en": "Turn directly to adjust only the strip. The first press shows strip brightness and four more presses return to it. On desktop and phone, tap all four dots, spaces between dots and both ends of the selector. Check the nearest function, artwork, active dash and bottom label. All four light grey labels stay on one line at y 111 and dots remain at y 89."
   },
   "control.light.check.2": {
-    "sourceHash": "219f937d",
-    "en": "Press once for screen brightness and check the screen changes and never goes black; press again for the effect and check icon, name and strip cycle together."
+    "sourceHash": "6f981931",
+    "en": "Step through a LIGHT change frame by frame. Check for whole-page travel, no fixed frame or side thumbnails, no ghosting on fast presses and no LCD or device displacement. Reduced motion shows the result immediately."
   },
   "control.previous.title": {
     "sourceHash": "314837e3",
     "en": "Previous track"
   },
   "control.previous.description": {
-    "sourceHash": "c5702f6e",
-    "en": "A short press sends a previous-track command to the current source; a capsule at the top of the screen shows the previous-track icon and \"Previous\", see overlay.feedback. Photos and pixel works on the device stay where they are."
+    "sourceHash": "ecf405d2",
+    "en": "Press to send the previous track command to the current source. Show the previous track icon and “Previous” once at the top. With no media session, show the dimmed icon and “No media session”. Omit any follow-up title popup. Keep photos and pixel works in place. See overlay.feedback."
   },
   "control.previous.check.1": {
-    "sourceHash": "6501e07e",
-    "en": "On the photo or pixel page, send previous track to the simulated media session: the previous-track icon shows at the top and the picture stays."
+    "sourceHash": "68250f9d",
+    "en": "Press Previous on Photos, Pixel and Settings. Watch the initial top notice fade. Check for no follow-up title popup or change of photo or pixel work."
   },
   "control.next.title": {
     "sourceHash": "dc7ee938",
     "en": "Next track"
   },
   "control.next.description": {
-    "sourceHash": "ccdb540a",
-    "en": "A short press sends a next-track command to the current source, and a capsule at the top shows the next-track icon and \"Next\"; with no media session the icon is dimmed and the capsule says \"No media session\"."
+    "sourceHash": "af8074ad",
+    "en": "Press to send the next track command to the current source. Show the next track icon and “Next” once at the top. With no media session, show the dimmed icon and “No media session”. Omit any follow-up title popup. Keep photos and pixel works in place. See overlay.feedback."
   },
   "control.next.check.1": {
-    "sourceHash": "79c3dcf5",
-    "en": "Press next for a source with a session and one without, and check the next-track icon and the dimmed icon without a session."
+    "sourceHash": "42e87e2b",
+    "en": "Press Next with a session, with a session lacking metadata and without a session. The first two show only Next. The third shows only the unavailable warning. Skip tracks repeatedly, then press another key and verify no title replaces its feedback."
   },
   "control.source.title": {
     "sourceHash": "4cf9b16d",
     "en": "SRC source key"
   },
   "control.source.description": {
-    "sourceHash": "0f7b2e93",
-    "en": "A short press switches between USB audio and Bluetooth, answered by a capsule at the top with the USB or Bluetooth icon, the source name and its link state (only the name when both do not fit; the slash on the icon shows the state); Bluetooth shows in Bluetooth blue and USB in bright purple. When the chosen source is not connected (no paired phone, or USB audio UAC missing) the icon carries a red slash with a 1 px gap all round, meaning waiting. Holding the source key for about 1 s drops the Bluetooth link, with \"Bluetooth disconnected\" in the middle of the screen, or \"Bluetooth not connected\" when there is none. A new phone pairs from the phone. When Bluetooth or USB audio (UAC) connects or disconnects, a short notice with the link icon appears in the middle: \"Bluetooth connected\", \"Bluetooth disconnected\", \"USB audio connected\", \"USB audio disconnected\", icon and words centred on each other; a disconnect adds the red slash. A new connection takes the speaker over, switches to it and waits paused; losing the source in use pauses and falls back to the other one if it is still connected. The source key is the round vermilion key with an pixel capital M (Mode, the source mode). Test keys next to the simulator title: New user first use (like a factory reset, choose the language again), connect / disconnect Bluetooth, connect / disconnect UAC."
+    "sourceHash": "28bacdac",
+    "en": "The vermilion M key selects the source (SRC). The first short press opens two equally sized choices on one screen, USB audio on the left and Bluetooth on the right. Each 80 × 128 px half shows an icon and short label. Highlight the active input and slide a short underline to it. Show connection status separately. Omit the header, Back key, outlines and dots. Opening the page, tapping the selected source and timing out preserve the input and playback. Press again, swipe horizontally or tap the other source to switch. An unavailable input remains selectable and is labelled disconnected. Switching pauses playback and resets progress, keeping the Bluetooth pairing and link. Return after 3 idle seconds. Hold M for about 1 second to disconnect Bluetooth directly. Release does not trigger a tap. If already disconnected, show Bluetooth not connected. A new Bluetooth or USB audio connection selects that input and pauses playback. Losing the active connection pauses playback and falls back to the other connected input. The test bench simulates connections, disconnections and first use. See settings.connection."
   },
   "control.source.check.1": {
-    "sourceHash": "873ffa27",
-    "en": "From USB, press the source key to switch to unconnected Bluetooth: check the blue Bluetooth icon with the red slash (waiting, the slash never touching the icon); after pairing the slash goes, and another press returns to USB."
+    "sourceHash": "3d9957c7",
+    "en": "Press M during USB playback. Check both equal-size inputs. Tap USB or wait 3 seconds and verify playback continues. Select disconnected Bluetooth. The selection moves but the disconnected state stays visible. Press M again for USB."
   },
   "control.power.title": {
     "sourceHash": "11268caf",
@@ -428,16 +428,16 @@
     "en": "Overlay lifetime and priority"
   },
   "overlay.feedback.description": {
-    "sourceHash": "dab8b2bc",
-    "en": "VOL shows a segmented scale. LIGHT shows a brightness slider or the effect name. Top readouts replace the whole date row on the digital face until they fade out. The mute icon has its own space. Key feedback appears at the top. Previous / next, source, the VOL press (play, pause, mute) and light off show an icon and words, with no veil, so the rest of the page stays as it is and the screen is disturbed as little as possible; words that do not fit use the 10 px strike. The EQ key shows a panel at the top: the EQ icon and preset name centred on the first row, under them a moving music spectrum of 18 LED-segment bars whose heights follow the preset's low / mid / high gain curve, with a tick over each bar marking the curve itself, in the preset's own gradient (see settings.sound). Continuous turning updates the same overlay live, and each turn restarts its timer. Counting from the last turn, the overlay fades out gradually over the end of an exit of about 1 s. Different actions keep only the latest notice, and standby progress takes priority. Ordinary notices let taps through and keep the module and list position. Bluetooth and USB audio notices appear in the centre. Measure the text at 12 px, then use 10 px if the entire line fits. Otherwise wrap at 12 px over two lines. Centre the icon on the whole text block. While management or photo tools are visible, EQ, volume, brightness, source and connection feedback move below the tools. Press highlights follow the control shape and clear on drag, release or cancellation. During delete and reset confirmation, connection messages use the top 32 px and EQ shows only the icon and name, leaving the decision and both buttons visible."
+    "sourceHash": "c1766b27",
+    "en": "LIGHT, EQ and M open interactive full-screen menus. First entry shows the current item. Switching keys replaces the menu without stacking. Touch stays inside the active menu. Omit the header, Back target and card outlines. After 3 idle seconds or the simulator Esc / back command, restore the original page and position with applied choices intact. VOL, Previous, Next, play, pause and mute use top feedback. Each press shows its action or an unavailable warning once. Omit follow-up popups such as track titles. Further input replaces the notice and restarts its timer. Ordinary notices pass touches through, fade at the end of about 1 second and leave the tool strip clear. The mute mark avoids the time, header controls and tool strip. Hide it when top feedback occupies that corner or a full-screen key menu is open, then restore it if still muted. Holding VOL takes priority for standby progress. Show Bluetooth and USB audio link events in the centre with a red slash for a lost connection. Start at 12 px and use compact type or two lines to show the full message and icon. Keep confirmation text and buttons clear."
   },
   "overlay.feedback.check.1": {
-    "sourceHash": "6da93da0",
-    "en": "Turn VOL continuously and check that the same overlay updates live; after turning LIGHT only the light notice remains. Counting from the last turn, the overlay goes from visible through translucent to gone before about 1 s; the feedback has no text."
+    "sourceHash": "31adada1",
+    "en": "Turn VOL repeatedly and check the same meter fades about 1 second after the last step. Press Previous, Next, VOL, LIGHT, EQ and M in turn. Verify only the latest response remains, full-screen menus return 3 seconds after the last input and no second text popup appears."
   },
   "overlay.feedback.check.2": {
-    "sourceHash": "e3d09ad3",
-    "en": "While an ordinary notice shows, tap the current target: the action runs. While holding power shows standby progress on a lit screen, turn a knob: the progress stays visible."
+    "sourceHash": "ec8002a3",
+    "en": "Taps pass through ordinary notices. Full-screen controls capture them. The upper-left corner follows its local target and cannot dismiss the menu. Esc / back returns. Standby progress takes priority while holding VOL."
   },
   "group.settings": {
     "sourceHash": "7c07b5e0",
@@ -448,24 +448,24 @@
     "en": "EQ sound key"
   },
   "settings.sound.description": {
-    "sourceHash": "d9fd6c63",
-    "en": "Sound presets are switched by EQ, the third front-panel key, and are no longer in settings. Each press moves to the next preset and wraps round: Original (default), Hi-Fi, Outdoor, Retro, Gaming. A panel at the top of the screen, with no veil, shows the EQ icon and preset name, centred as a group, over a moving music spectrum of LED-segment bars that follow the preset's low / mid / high gain curve (ticks mark the curve). Each preset has its own gradient from the bottom segment to the top: Original neutral white, Hi-Fi blue to cyan, Outdoor green to lime, Retro amber to warm yellow, Gaming neon violet to pink. It fades after about 1 s. Volume and mute stay on the VOL knob."
+    "sourceHash": "9292396b",
+    "en": "The first short EQ press shows the current preset full-screen and preserves the playing track and progress. Press EQ again or tap the centre to advance. Turn LIGHT, tap the arrows or swipe horizontally to step in either direction. Tap any of five dots for direct selection. Changes apply immediately. The order is Original (default), Hi-Fi, Outdoor, Retro and Gaming. Centre the segmented spectrum optically at (80, 48). Use the same arrow positions, grid and press feedback as LIGHT. Match the curve, colour, active dot and bottom name to the preset. Centre the single-line preset name at (80, 111) in light grey native 12 px type with 2 px between adjacent Han characters. Omit headers, Back, frames and side previews. Use neutral white, cyan blue, green, amber and pink-purple respectively. Return after 3 idle seconds. Keep the hardware EQ independent from the Music EQ category in Pixel."
   },
   "settings.sound.check.1": {
-    "sourceHash": "5da987ff",
-    "en": "Press EQ five times: check the names Original, Hi-Fi, Outdoor, Retro and Gaming in turn, a different three-band shape for each, and the page returning after about 1 s."
+    "sourceHash": "bf461c56",
+    "en": "During playback, open EQ without changing the preset or playback. Five more presses restore the initial preset. Tap the five dots, gaps and selector ends. Check the name, spectrum and active dash for the nearest preset. Keep the single-line preset name clear of the dots. Compare the arrow grid and centres with LIGHT. Only the touched arrow brightens and dips 1 px. Verify one step per arrow tap, horizontal swipe, detent or centre tap. Keep the Pixel category unchanged and return after 3 idle seconds."
   },
   "settings.sound.check.2": {
     "sourceHash": "77ac2c43",
-    "en": "On a listening sample, switch through the five presets and note how each sounds."
+    "en": "Compare all five sound presets on a physical speaker and record the audible differences."
   },
   "settings.display.title": {
-    "sourceHash": "a1301534",
-    "en": "Display (App only)"
+    "sourceHash": "3fcc40e5",
+    "en": "Screen brightness and auto screen-off"
   },
   "settings.display.description": {
-    "sourceHash": "19c290cb",
-    "en": "Screen brightness and auto screen-off (always on, 30 s, 60 s) are set only in the App; device Settings no longer shows them. The simulator's test bench stands in for the App. A tap wakes the screen after it turns off; music and the light strip continue as before while it is off."
+    "sourceHash": "4bf3a576",
+    "en": "Adjust screen brightness with the second LIGHT function or the app. Only the app sets auto screen-off to always on, 30 or 60 seconds. The simulator uses its test bench for the app. The first tap wakes the screen and leaves music and the strip unchanged."
   },
   "settings.display.check.1": {
     "sourceHash": "c19a1dcb",
@@ -476,36 +476,36 @@
     "en": "Confirm that device Settings has no brightness or screen-off item."
   },
   "settings.rgb.title": {
-    "sourceHash": "44dee3ed",
-    "en": "RGB light (static and dynamic screens)"
+    "sourceHash": "2b818e73",
+    "en": "Static light and animated effects"
   },
   "settings.rgb.description": {
-    "sourceHash": "7563b8b5",
-    "en": "RGB light has two screens, Static light and Light effects. Each has a switch key at the left and right, centred vertically (left is previous, right is next; at rest a chevron with a 2 px stroke on a solid dark-grey base with a light 1 px outline, a bright rim and a light wash while held, releasing switches). Both share one layout: the current item between the keys, eight position dots and the name underneath, with the active dot and name brighter when applied. On Static light the item is a 60 × 44 colour block; colours wrap round: red, orange, yellow, green, cyan, blue and violet as the strip really shows them, then pure white; red by default. On Light effects the item is a 44 px colour effect icon (coloured by stroke to set it apart from single-colour light, centred on its ink). The item, dots and name are centred as a group in the area under the title; effects wrap round: breathe, flow, flash, rainbow, wave, sparkle, chase, beat. Static light and effects are mutually exclusive. Each remembers its selection. The swatch keeps the strip color in its center and has a shaded edge. Inactive or unlit previews stay still at 40% opacity. Tap the centre block or icon to apply the item shown. Repeated taps keep it selected. The 60 × 56 px centre target highlights on press and applies on release. At zero brightness the strip returns to one brightness step. On the inactive screen the first tap on either arrow still activates the preview. Up and down still change settings screen, left and right still change module. Strip and screen brightness are set with the LIGHT knob and are not repeated in settings. App fine-tuning and the real strip output need joint testing. The simulator briefly lights the corners after a centre tap. Only a live effect animates within its icon. Reduced motion suppresses both animations. Light keys have no separate hold action. A slow release on the original key still applies once. Drags, cancellation and release outside do nothing."
+    "sourceHash": "76cc5ade",
+    "en": "Static light and effects on LIGHT are mutually exclusive and each recalls its last selection. The ten colours in order are Coral Red, Amber Orange (default), Lemon Yellow, Emerald Green, Glacier Cyan, Deep Blue, Neon Purple, Cherry Pink, Warm White and Natural White. The eight effects in order are Breathing, Gradient, Flow, Wave, Rainbow, Starlight, Chase and Rhythm. Browsing with LIGHT or the four function dots preserves the current output. Turn one detent, tap an arrow or swipe horizontally to apply the adjacent colour or effect immediately, wrapping both ways. Tap the centre to apply the displayed choice without advancing. Applying from off restores one brightness step. Centre the lamp and all eight effects optically at (80, 48). Match arrow positions and icon grid to the brightness controls. Convey colours and effects with artwork and motion. Keep only the function name at the bottom. The four dots always identify functions. Omit colour and effect dots. Retain the selection with reduced motion. Verify physical strip output on hardware."
   },
   "settings.rgb.check.1": {
-    "sourceHash": "ea1809b4",
-    "en": "Press the right key on Static light eight times: the colours run red, orange, yellow, green, cyan, blue, violet, white and back to red; the left key steps back; the dots and colour name follow. The block and the body strip stay in step; left and right swipes still only change module."
+    "sourceHash": "9e574b3a",
+    "en": "Advance ten detents from the default amber orange to return to it. Turn back two detents through red to natural white. Cycle all ten colours both ways with turns, arrows and horizontal swipes. Verify that the strip matches the artwork and the third function dot stays active."
   },
   "settings.rgb.check.2": {
-    "sourceHash": "8bfce49b",
-    "en": "Press the right key on Light effects: the first press turns on the effect shown (the icon brightens), each later press moves to the next effect with the icon, dots and name in step, and eight presses come back round; the left key moves to the previous one."
+    "sourceHash": "64fba16e",
+    "en": "Browse from static orange to the remembered Breathing effect. The strip stays orange. Advance one detent to apply Gradient immediately, then another to apply Flow. Verify that the eighth detent returns to Breathing and one reverse detent applies Rhythm."
   },
   "settings.rgb.check.3": {
-    "sourceHash": "49542f96",
-    "en": "With an effect running, go back to Static light and press either key once: the static colour shown comes back."
+    "sourceHash": "1bc32367",
+    "en": "Return to static light, tap the centre to restore orange, then tap again to keep it. Applying while off restores one brightness step."
   },
   "settings.connection.title": {
-    "sourceHash": "52b37afb",
-    "en": "Connection (App only)"
+    "sourceHash": "09557622",
+    "en": "Bluetooth connection and pairing"
   },
   "settings.connection.description": {
-    "sourceHash": "0ec141da",
-    "en": "Device Settings no longer has a connection group. Source switching uses the SRC key; Bluetooth pairing happens on the phone, and the simulator's test bench has a \"Pair phone\" button in its place. When Bluetooth is selected but not connected, a Bluetooth icon with a red slash shows that it is waiting."
+    "sourceHash": "bee9c401",
+    "en": "Settings > Bluetooth has three fixed rows. Auto-connect defaults to on. All LCD switches share one component, including Bluetooth Auto-connect and the three switches in photo settings. The switch measures 32 × 18 px with a 14 px diameter thumb, a fine outline and pixel highlights. The thumb changes position and the track is green (#04DE71) when on and muted grey when off. Align icons and the switch to whole pixels at 1×. Keep full-row targets. When connected, both Disconnect and Unpair are available with blue (#2094FA) text and icons. When paired but disconnected, the second row shows a muted Disconnected label and a slashed device icon. It ignores taps. The third row keeps Unpair blue and available. When unpaired, the second and third rows show muted Not Connected and Not paired labels respectively, each with its own slashed icon. Neither accepts taps. Ask once for confirmation for either action. Recheck the connection and pairing at confirmation and skip any action that is no longer valid. Disconnect keeps the pairing and the Auto-connect preference. The speaker does not initiate reconnection for the rest of that power session. Holding M directly disconnects with the same result. At next power-on, try reconnecting only when paired and Auto-connect is enabled. Unpair drops the link and forgets the pairing. Pair from the phone to use it again. Pairing, connection and selected input are distinct states."
   },
   "settings.connection.check.1": {
-    "sourceHash": "52421e15",
-    "en": "Switch to unconnected Bluetooth with SRC and check the Bluetooth icon with a red slash. Pair the phone on the test bench: the icon returns to normal. Disconnect, then switch back to USB with SRC."
+    "sourceHash": "9d83bfe5",
+    "en": "Check the row order and default-on switch. Check that both actions are available with blue text and icons when connected. When paired but disconnected, check the muted Disconnected label and slashed device icon. Only the blue Unpair action is available. When unpaired, verify muted Not Connected and Not paired labels with matching slashed icons. Neither row accepts taps."
   },
   "settings.time.title": {
     "sourceHash": "4dcdb2c6",
@@ -524,24 +524,24 @@
     "en": "Confirm that device Settings has no time or timer items. Change time format and date format on the watch face manage overlay and watch the face."
   },
   "settings.system.title": {
-    "sourceHash": "5a32ca9f",
-    "en": "System"
+    "sourceHash": "c0288243",
+    "en": "About and factory reset"
   },
   "settings.system.description": {
-    "sourceHash": "af3c9edd",
-    "en": "Language, Device info and Factory reset share one settings screen, System, with no title, as a three-row full-width list (146 × 36 per row): Language (a globe, the current language in its own name and a chevron), Device info (icon, name, chevron) and Factory reset (red delete glyph, name, chevron); a name that does not fit uses the 10 px strike, then a short name (such as Info, Reset). In Air, each row starts with a 24 × 24 px rounded tile. Amber, cyan and red glyphs identify language, information and reset respectively. The rows are flat at rest and show a faint pressed area while held. Language opens the language list with a centred title and back, three rows per screen and a scroll bar at the right; names and order are in settings.language. Device info opens its page with free space (in MB, at most 128 MB) and the 6-digit firmware version. Factory reset uses the shared local confirmation: first what will be cleared (Cancel | Continue), then a second confirmation (Cancel | Factory reset), buttons side by side; a tap outside cancels and a tap on the popup's blank space does nothing. The way back into new-device setup is in nav.onboarding."
+    "sourceHash": "48c1728e",
+    "en": "The third Settings row opens About, with a title and Back key. Firmware version and free space are read-only rows with right-aligned values, followed by a red Factory reset warning button. Firmware uses six digits. Capacity is shown in MB with 128 MB total in the simulator. Reset keeps two steps. Show what will be cleared with Cancel and Continue, then Cancel and Factory reset. Tapping outside cancels. Blank space inside does nothing. A completed reset returns to first-run language selection. See nav.onboarding."
   },
   "settings.system.check.1": {
-    "sourceHash": "3469b0e8",
-    "en": "Check the three tiles on System: Language opens the list and picks a language, Device info shows free space (≤ 128 MB) and the 6-digit firmware; back returns to System from each."
+    "sourceHash": "14fc4565",
+    "en": "Check that About fits on one screen with a six-digit version and free space no larger than capacity. Tapping either value does nothing. Back returns to Settings."
   },
   "settings.system.check.2": {
-    "sourceHash": "00754238",
-    "en": "Start a reset in a test setup: check the scope and the second confirmation; cancelling keeps the data."
+    "sourceHash": "3834ddee",
+    "en": "Check the reset explanation and second confirmation. Cancelling at either step preserves data."
   },
   "settings.system.check.3": {
-    "sourceHash": "5401e48f",
-    "en": "In the second confirmation, slide from the Factory reset button to blank space on the popup and release, or tap blank space. The popup and settings stay; only a direct tap on the button clears."
+    "sourceHash": "cefbe2a1",
+    "en": "Tap blank space in the second confirmation or drag from the action onto blank space. Keep the data until Factory reset is explicitly tapped, then return to first-run language selection."
   },
   "settings.language.title": {
     "sourceHash": "c247840c",
@@ -584,20 +584,20 @@
     "en": "Media session and content memory"
   },
   "media.session.description": {
-    "sourceHash": "7b20123b",
-    "en": "Host playback and pause may be simulated on the workbench. VOL toggles mute. Photo slideshows are independent. Transport keys report an unavailable session or show metadata as received."
+    "sourceHash": "5ab2e68a",
+    "en": "The phone or computer controls playback. The test bench simulates host input. A VOL tap plays or pauses a controllable Bluetooth session and toggles mute for USB or when no controllable session exists. The first EQ or M press only shows the current item. Preset changes preserve progress. Changing source pauses and resets progress. Photo playback is independent of audio. Provide feedback when no media session is available."
   },
   "media.session.check.1": {
     "sourceHash": "7ed01cd6",
     "en": "Pause and resume on the host or simulate external input. Check progress stops and resumes while Photos keeps its mode."
   },
   "media.session.check.2": {
-    "sourceHash": "9657738c",
-    "en": "Mute with VOL while playing. Verify the icon and continuing progress. Start playback from a photo in an album without changing the audio source."
+    "sourceHash": "96309ffb",
+    "en": "Tap VOL during USB playback to mute without stopping progress. With a controllable Bluetooth session, tap to pause and again to resume. Selecting an album photo leaves the source unchanged."
   },
   "media.session.check.3": {
-    "sourceHash": "88bf2649",
-    "en": "Remove the test session and press media keys. Check unavailable feedback. With only metadata missing, show the action."
+    "sourceHash": "03281d5f",
+    "en": "In the simulator, changing tracks updates lyrics immediately from available data. Existing lyrics must never flash an empty state. Keep the no-lyrics view for missing data. Each key press gives one response. With the session disconnected, media keys indicate unavailability."
   },
   "group.review": {
     "sourceHash": "647efd9c",
@@ -608,8 +608,8 @@
     "en": "Fixtures and sketch assumptions"
   },
   "prototype.fixtures.description": {
-    "sourceHash": "5879cd28",
-    "en": "Local fixtures simulate media, Bluetooth and capability profiles. On startup, reload, reset or a scenario change, volume and strip brightness start at the configured maximum (100 by default), with screen brightness at 100%. All can be lowered. The night scenario still turns the screen off. The model defines wrap, increments and intervals. Long labels may cycle two lines about every 2.4 seconds in the same target. Review these choices before adopting them."
+    "sourceHash": "cbddd9a3",
+    "en": "Local fixtures simulate media, Bluetooth and capability profiles. On startup, reload, reset or a scenario change, volume starts at volumeMax (16 by default), strip brightness at rangeMax (100% by default) and display brightness at 100%. The strip starts in amber orange. All can be lowered. The night scenario still turns the screen off. The model defines wrap, detents per turn, volume maximum, strip range, increments and intervals. Long labels may cycle two lines about every 2.4 seconds in the same target. Review these choices before adopting them."
   },
   "prototype.fixtures.check.1": {
     "sourceHash": "81b6ef1e",
@@ -624,8 +624,8 @@
     "en": "Gesture thresholds and limits"
   },
   "review.thresholds.description": {
-    "sourceHash": "58803224",
-    "en": "Exact wrap, steps, extrema, swipe distance, holds, sleep and slideshow intervals remain open beyond the approximate standby and overlay times."
+    "sourceHash": "b6f05d50",
+    "en": "Module wrap, swipe distance, holds, automatic screen sleep and slideshow intervals remain open. For confirmed detent counts, steps and limits see control.volume and control.light."
   },
   "review.thresholds.check.1": {
     "sourceHash": "bd98da4f",
@@ -888,8 +888,8 @@
     "en": "Go back to the photo menu, then back to fullscreen"
   },
   "path.modules.photos.quick.slideshow": {
-    "sourceHash": "38406a40",
-    "en": "Switch the play mode (single / loop / shuffle); the overlay stays and the notice shows in the middle of the screen"
+    "sourceHash": "f5e32da1",
+    "en": "Switch the play mode (single / loop / shuffle). The strip stays open and the notice beneath it has its optical centre at y = 76 px."
   },
   "path.modules.photos.quick.slideshow.stop": {
     "sourceHash": "45f3f20f",
@@ -1144,16 +1144,16 @@
     "en": "After changing tracks"
   },
   "path.modules.lyrics.track.wait": {
-    "sourceHash": "5fb20827",
-    "en": "Wait for new lyrics and display them with the track"
+    "sourceHash": "cc0f7ca0",
+    "en": "The simulator updates lyrics immediately from available data"
   },
   "path.modules.lyrics.track.missing": {
     "sourceHash": "39de3670",
     "en": "Show that this source has no lyrics when unavailable"
   },
   "path.modules.settings": {
-    "sourceHash": "bf8a457d",
-    "en": "Settings · three screens in a wrapping vertical carousel, one thing each"
+    "sourceHash": "6e1ccfd5",
+    "en": "Settings · Three fixed rows"
   },
   "path.navigation": {
     "sourceHash": "a61333fc",
@@ -1260,16 +1260,16 @@
     "en": "Overlays and the underlying page"
   },
   "path.navigation.overlay.dial": {
-    "sourceHash": "ef1d1da3",
-    "en": "Turn one knob repeatedly, then turn the other"
+    "sourceHash": "32eb5c31",
+    "en": "Turn VOL repeatedly"
   },
   "path.navigation.overlay.dial.result": {
-    "sourceHash": "d35e2117",
-    "en": "The same top slider updates; only the latest action stays"
+    "sourceHash": "4e581bab",
+    "en": "Update the top volume meter"
   },
   "path.navigation.overlay.stop": {
-    "sourceHash": "9cbf4867",
-    "en": "Stop turning the knob"
+    "sourceHash": "a7fbe5ba",
+    "en": "Stop turning VOL"
   },
   "path.navigation.overlay.stop.result": {
     "sourceHash": "7a189661",
@@ -1544,12 +1544,12 @@
     "en": "Media session available"
   },
   "path.controls.previous.press.session.action": {
-    "sourceHash": "d99be536",
-    "en": "A previous-track icon shows at the top; the command goes to the current source"
+    "sourceHash": "c27338ef",
+    "en": "Send the command to the current source and show the previous track icon and “Previous” at the top"
   },
   "path.controls.previous.press.session.name": {
-    "sourceHash": "446bd537",
-    "en": "No track name or other text on screen, only the icon"
+    "sourceHash": "2fca89de",
+    "en": "Update lyrics without a track title popup"
   },
   "path.controls.previous.press.session.content": {
     "sourceHash": "856d6879",
@@ -1560,8 +1560,8 @@
     "en": "No media session available"
   },
   "path.controls.previous.press.no-session.notice": {
-    "sourceHash": "62c503a5",
-    "en": "A dimmed previous-track icon shows at the top"
+    "sourceHash": "d37486f9",
+    "en": "Show the dimmed previous track icon and “No media session” at the top"
   },
   "path.controls.next": {
     "sourceHash": "dc7ee938",
@@ -1576,12 +1576,12 @@
     "en": "Media session available"
   },
   "path.controls.next.press.session.action": {
-    "sourceHash": "3b06d61f",
-    "en": "A next-track icon shows at the top; the command goes to the current source"
+    "sourceHash": "b349135d",
+    "en": "Send the command to the current source and show the next track icon and “Next” at the top"
   },
   "path.controls.next.press.session.name": {
-    "sourceHash": "446bd537",
-    "en": "No track name or other text on screen, only the icon"
+    "sourceHash": "2fca89de",
+    "en": "Update lyrics without a track title popup"
   },
   "path.controls.next.press.session.content": {
     "sourceHash": "856d6879",
@@ -1592,44 +1592,44 @@
     "en": "No media session available"
   },
   "path.controls.next.press.no-session.notice": {
-    "sourceHash": "50a8f496",
-    "en": "A dimmed next-track icon shows at the top"
+    "sourceHash": "200072ce",
+    "en": "Show the dimmed next track icon and “No media session” at the top"
   },
   "standard.typography": {
-    "sourceHash": "eb9c57ce",
-    "en": "# Typography\n\nDraw LCD text on the native grid with BarToo Pixel. Use its web font on the desktop and the system font for the mobile shell.\n\nLCD labels prefer 12 px. Use the 10 px strike only where supported. Measure connection notices before selecting compact type or wrapping. Desktop metadata, hints, body and control headings use 12, 13, 14 and 16 px. Numeric dial readouts use 32 px or 26 px in narrow panels. Effect names wrap at 16 px. Mobile keeps the system and pixel font options.\n\n## Verification\n\nCompare labels, checkmarks and clipping at 1× and 2×. Check all 19 languages. See docs/fonts.md for licensing and rebuilding."
+    "sourceHash": "02a990af",
+    "en": "# Typography\n\nDraw LCD text on the native grid with BarToo Pixel. Use its web font on the desktop and the system font for the mobile shell.\n\nUse 12 px for regular LCD text and 10 px for supported compact text. Centre the four LIGHT function labels and the current EQ preset name on a single line at (80, 111) using the existing native 12 px strike. Leave 2 px between adjacent Han characters. Use light grey, dimmer than the main readout. No separate title font is needed. Keep the existing type sizes on the two input choices and in lists. Measure connection notices before selecting compact type or wrapping. Desktop metadata, hints, body and control headings use 12, 13, 14 and 16 px. Numeric dial readouts use 32 px or 26 px in narrow panels. Effect names wrap at 16 px. Mobile keeps the system and pixel font options.\n\n## Verification\n\nCompare labels, checkmarks and clipping at 1× and 2×. Check all 19 languages. See docs/fonts.md for licensing and rebuilding."
   },
   "standard.color": {
     "sourceHash": "ecfca627",
     "en": "# Color and contrast\n\nUse behavior.appearance for accent, text, secondary text and selection. Screen brightness and strip brightness are independent.\n\nAir uses black, dark list surfaces and lighter overlays, white text and grey supporting text. Amber identifies active simulator controls, green indicates a connection and red marks destructive actions. Selection includes a border, check or text. Lime reads the candidate behavior.appearance values.\n\n## Verification\n\nAt two brightness levels, check selection, mute and strip colors."
   },
   "standard.components": {
-    "sourceHash": "6d405ff1",
-    "en": "# Components and states\n\nBoth LCD previews share rows, pickers, icons, back navigation and overlays.\n\nRows respond across their width. A check stays on the selected row. Management keys share one dark strip. Holding a key lights its own face. Side keys step through lights and the 60 × 56 px centre applies the preview. Headers keep edge keys. Confirmation uses Cancel on the left and the action on the right. Focus, press and selection are distinct.\n\nThe studio repeats the front-panel controls. VOL uses a silver cap and warm white ticks. LIGHT has a dark grip and amber scale. Dragging, scrolling, arrow keys and the step buttons update both the pointer and readout. The two controls stack in narrow panels.\n\n## Verification\n\nOpen the same page from different entries. Return to each origin and tap a blank row to check the selection holds."
+    "sourceHash": "fb02786e",
+    "en": "# Components and states\n\nBoth LCD previews share rows, pickers, icons, back navigation and overlays.\n\nSettings opens Bluetooth, Language or About in one tap. Use the whole row except for read-only or unavailable actions. When the management strip opens, the icons light up once in sequence. A press lights only the target key and its rim. In-place changes play a short animation specific to each icon. Use static feedback with reduced motion. Management icons and their background stay in place. LIGHT, EQ and source use the full screen without a header or frame. LIGHT and EQ show a single item. Static light, effects and EQ have arrows beside the artwork, then dots and a single label below. Sources share equal space with an underline for selection and a separate connection state. Regular subpages keep Back at top left. Confirmations keep Cancel on the left and the action on the right.\n\nThe studio repeats the front-panel controls. The silver VOL dial has 16 warm white segments. The dark LIGHT dial has 10 segments for brightness and previews light output on its ring for colour and effects. Drag, scroll, use arrow keys or press the step buttons to simulate rotation. The pointer tracks actual rotation. The readout shows the level and includes a percent sign for brightness. Touchscreen page changes keep the dial angle fixed. The two controls stack in narrow panels.\n\n## Verification\n\nOpen the same page from different entries. Return to each origin and tap a blank row to check the selection holds."
   },
   "standard.icons": {
-    "sourceHash": "244fe140",
-    "en": "# Icons and meaning\n\nVOL uses a speaker. LIGHT uses a lamp, screen or effect symbol. The longer of three marks identifies the current target. Keep mute visible on every lit page while muted.\n\nThe left Pixel key identifies the current category. A heart means Picks, spectrum bars mean Music EQ and numerals 1, 2 and 3 identify the custom groups.\n\n## Verification\n\nTurn and press both knobs and compare feedback on the front panel and preview."
+    "sourceHash": "6a322cc1",
+    "en": "# Icons and meaning\n\nUse a speaker for VOL. Distinguish strip brightness, screen brightness, static light and effects on LIGHT. Show four positions for LIGHT functions and five for EQ presets. Use dim grey 3 × 3 px dots and a subdued 7 × 3 px dash for the active position. Omit separate marks for colours, effects and sources. Draw artwork on the native grid with whole-pixel edges and motion. While muted, show an 11 × 9 px red speaker with a cross (#ff514f) and a 1 px dark outline at the upper right of the normal view. Touches pass through it.\n\nOn the Clock, Photos and Pixel strips, give each icon its own palette. Use solid colour, shading and highlights for a clear silhouette without a permanent backing tile. The left Pixel key identifies the current category. A heart means Picks, spectrum bars mean Music EQ and numerals 1, 2 and 3 identify the custom groups.\n\n## Verification\n\nTurn and press both knobs and compare feedback on the front panel and preview."
   },
   "standard.feedback": {
-    "sourceHash": "8242a310",
-    "en": "# Feedback\n\nUse 20 rising segments for volume, a track and pointer for brightness and an icon with the effect name for lights. Fade after the final adjustment. Standby progress takes priority.\n\nFeedback restarts on the last input, holds for 75% and fades over 25%. Hardware feedback clears the entire tool row. Hints follow module, browsing and back gestures. Applying a light briefly lights the four corners.\n\n## Verification\n\nTurn repeatedly and watch the fade. Tap the page underneath an ordinary overlay."
+    "sourceHash": "541dcbea",
+    "en": "# Feedback\n\nTurning VOL shows a dark top panel with a fine outline. On the left, a pixel speaker changes its sound waves with the volume. On the right, use a thin, continuous 100 px warm orange track with a bright round thumb. Omit text, digits and the backing tile. LIGHT, EQ and M open full-screen controls on the current item and capture touch. Omit the on-screen Back key. Return after 3 idle seconds or with Esc / back. Ordinary notices last about 1 second after the last input. Standby progress has priority.\n\n“Muted” and “Sound on” use the same frame and fixed icon and text positions. Main pages use a 148 × 30 px panel at (6, 3) with a 9 px radius. Subpages with a header use 148 × 22 px at (6, 1). Move both states down 66 px when the tool strip is open.\n\nEach key press gives one response. Track changes show the action or an unavailable warning at the top without a later title popup. Ordinary feedback holds for 75% of its duration and fades over the last 25%. Keep it clear of any open tool strip. Match hints to the current page and omit vertical paging hints at the Settings root.\n\n## Verification\n\nTurn repeatedly and watch the fade. Tap the page underneath an ordinary overlay."
   },
   "standard.layout": {
-    "sourceHash": "8fdaa730",
-    "en": "# Screen and page layout\n\nLay out the screen at 160 × 128 landscape pixels. Use whole-pixel replication for integer zoom and a calibrated scale for physical size.\n\nThe workspace uses a 4 px spacing scale with 8, 12, 16, 20 and 24 px gaps. Control and panel radii are 8 and 14 px. LCD layout uses native pixels, 7 px list margins, standard targets of at least 32 px and 36 × 24 px edge keys.\n\nPixel artwork fills a 128 × 128 px canvas starting at (16, 0). Scale 128, 64, 32 and 16 px squares by 1×, 2×, 4× and 8× respectively, leaving 16 px per side for the border.\n\n## Verification\n\nMeasure approximately 35.11 × 28.09 mm within ±0.5 mm in each dimension. Check all four corners and touch mapping on narrow screens."
+    "sourceHash": "692120e3",
+    "en": "# Screen and page layout\n\nLay out the screen at 160 × 128 landscape pixels. Use whole-pixel replication for integer zoom and a calibrated scale for physical size.\n\nThe workspace uses a 4 px spacing scale with 8, 12, 16, 20 and 24 px gaps. Control and panel radii are 8 and 14 px. LCD layout uses native pixels, 7 px list margins, standard targets of at least 32 px and 36 × 24 px edge keys on ordinary subpages. Centre static light, animated effects and EQ artwork optically at (80, 48). Draw the minus, plus and arrows on a 12 × 12 px grid at (15, 64) and (145, 64). Centre the 21 × 13 px strip icon and 19 × 15 px display icon at (80, 14). Below, draw the 22 px tall digits in the primary text colour at y 29–50, centred near y 40. Use the visible width of the digits and percent sign together to centre the full readout at x 80. The 90 × 6 px slider starts at x 35 and is centred on y 64. Its thumb centre travels 80 px from x 40 to 120. Centre the single-line function or preset name at (80, 111). Space the dots 12 px apart on a single centred selector at y 89. LIGHT centres are x 62, 74, 86 and 98. EQ centres are x 56, 68, 80, 92 and 104. One touch target spans y 74–107 and extends 22 px beyond each outer dot centre. It measures 80 × 34 px for LIGHT and 92 × 34 px for EQ. Tapping anywhere inside selects the nearest dot horizontally.\n\nPixel artwork fills a 128 × 128 px canvas starting at (16, 0). Scale 128, 64, 32 and 16 px squares by 1×, 2×, 4× and 8× respectively, leaving 16 px per side for the border. Draw the same patterns on the native 50 × 40 px preview grid with 5 px per side and a grey square placeholder in the centre.\n\n## Verification\n\nMeasure approximately 35.11 × 28.09 mm within ±0.5 mm in each dimension. Check all four corners and touch mapping on narrow screens."
   },
   "standard.motion": {
-    "sourceHash": "bae79855",
-    "en": "# Motion and slideshows\n\nHold an explicitly selected photo. Advance only after the first full interval when the slideshow resumes.\n\nModule and same-level transitions take about 320 and 280 ms. Tools enter in 240 ms and exit in 140 ms. Bitmaps move in whole pixels. Light confirmation lasts 240 ms. Reduced motion keeps the final state.\n\n## Verification\n\nStay in the menu for two intervals, return to the photo and check the clock restarts. Audio playback is independent."
+    "sourceHash": "ce80aaac",
+    "en": "# Motion and slideshows\n\nHold an explicitly selected photo. Advance only after the first full interval when the slideshow resumes.\n\nModule and vertical transitions take about 320 and 280 ms. Pressing LIGHT slides the whole page horizontally. Keep artwork, value, slider, function dots and footer in sync. On LIGHT and EQ, only the pressed minus, plus or arrow brightens and moves down 1 px. Release to restore it. Clear the press immediately on swipe or cancellation. Reduced motion keeps the highlight without displacement. Hit areas stay fixed. On either brightness page keep the brief glint inside the top icon, then leave it still. Skip the glint with reduced motion. Effects and EQ continue animating until timeout. Use whole-pixel movement and show the final result immediately with reduced motion.\n\n## Verification\n\nStay in the menu for two intervals, return to the photo and check the clock restarts. Audio playback is independent."
   },
   "standard.input-focus": {
-    "sourceHash": "51dc6267",
-    "en": "# Input and focus\n\nA gesture triggers at most one action. A selection starts and ends on the same valid row.\n\n## Verification\n\nTest blank taps, diagonal swipes, jitter, releases across rows, cancellation and keyboard focus."
+    "sourceHash": "b337114e",
+    "en": "# Input and focus\n\nA gesture triggers at most one action. A selection starts and ends on the same valid row.\n\nBoth knobs turn endlessly with 20 detents per turn. Each detent changes volume by one level or brightness by 10 percentage points, relative to the current setting. Turning past a limit never accumulates extra steps. Static colours, light effects and EQ wrap one option at a time.\n\nOn LIGHT brightness pages the left and right halves at y 0–41 step down and up. At x 0–31 and 128–159, these targets extend through y 85. The slider target covers x 32–127 at y 42–73. Static light, effects and EQ use arrow targets at y 0–73, x 0–35 and 124–159. At y 74–85, they narrow to x 0–31 and 128–159 to clear the central selector.\n\n## Verification\n\nTest blank taps, diagonal swipes, jitter, releases across rows, cancellation and keyboard focus."
   },
   "standard.states": {
-    "sourceHash": "c2d9160b",
-    "en": "# State and persistence\n\nTrack active, screen-off, standby and power loss separately. Review manual and scheduled wake independently.\n\nPixel playback tracks a separate position for each category and shares one duration and border across all five. The simulator stores three custom groups locally, with up to 12 works per group.\n\n## Verification\n\nScheduled wake lights only the LCD. See docs/power-state-memory.md for open questions on page and power-loss memory."
+    "sourceHash": "66b13130",
+    "en": "# State and persistence\n\nDistinguish running, screen off, standby and power loss. A manual Bluetooth disconnect preserves pairing and Auto-connect but suppresses retries this session. At the next power-on, check both pairing and preference before reconnecting. Unpairing requires a new pairing from the phone.\n\nPixel playback tracks a separate position for each category and shares one duration and border across all five. The simulator stores three custom groups locally, with up to 12 works per group.\n\n## Verification\n\nScheduled wake lights only the LCD. See docs/power-state-memory.md for open questions on page and power-loss memory."
   },
   "standard.localization": {
     "sourceHash": "7dda683a",
@@ -1696,8 +1696,8 @@
     "en": "Fullscreen content"
   },
   "template.list": {
-    "sourceHash": "950b1f12",
-    "en": "Two-row list"
+    "sourceHash": "e4560cda",
+    "en": "List"
   },
   "template.grid": {
     "sourceHash": "998e23b2",
@@ -1716,16 +1716,16 @@
     "en": "Popup sheet"
   },
   "path.modules.settings.app.display.result": {
-    "sourceHash": "8386428f",
-    "en": "Not shown on the device screen; the simulator test bench stands in for the App"
+    "sourceHash": "b1fea52b",
+    "en": "LIGHT also adjusts brightness. Only the app sets auto screen-off."
   },
   "path.modules.settings.app.display": {
-    "sourceHash": "3fcc40e5",
-    "en": "Screen brightness and auto screen-off"
+    "sourceHash": "3cf9e6a3",
+    "en": "Set brightness or auto screen-off in the app"
   },
   "path.modules.settings.app.connection.result": {
-    "sourceHash": "66eeec09",
-    "en": "Pair on the phone; the test bench offers “Pair phone”"
+    "sourceHash": "033b11cc",
+    "en": "Pair from the phone. Simulate connecting and disconnecting on the test bench."
   },
   "path.modules.settings.app.connection": {
     "sourceHash": "2e14b289",
@@ -1740,20 +1740,20 @@
     "en": "Scheduled power on, scheduled standby and one-off standby"
   },
   "path.modules.settings.app": {
-    "sourceHash": "396f1d31",
-    "en": "App-only settings"
+    "sourceHash": "b016239e",
+    "en": "Phone and app actions"
   },
   "control.source.check.2": {
-    "sourceHash": "c4d7e30d",
-    "en": "With Bluetooth connected, hold the source key for about 1 s: check the \"Bluetooth disconnected\" notice and the fallback source; without a link the hold shows \"Bluetooth not connected\"."
+    "sourceHash": "c8898a9d",
+    "en": "Try swipes, tapping either half and repeated M presses. Each action switches at most once. Hold M for about 1 second to disconnect Bluetooth. Release must not switch again. Repeat without a link and check the disconnected notice."
   },
   "control.light.check.3": {
-    "sourceHash": "7bdbab4d",
-    "en": "Turn LIGHT without pressing it first. Only strip brightness changes. Verify the label and value for strip brightness, screen brightness and effect on desktop and mobile. After 3 seconds of inactivity the control returns to strip brightness. Turning it then leaves the screen brightness and effect unchanged."
+    "sourceHash": "8aaea1ce",
+    "en": "On each brightness page tap the two upper halves and both signs. At y 64, tap x 31, 32, 127 and 128. Only the two outer taps step the value. The inner taps adjust the slider. At either edge, y 85 still steps the value and y 86 is outside the key. Swipe, drag past the slider ends and turn the knob. Only the active brightness changes and the same dot stays selected. Verify a 0% strip minimum and a 10% screen minimum."
   },
   "control.source.check.3": {
-    "sourceHash": "ef0923bf",
-    "en": "Use the simulator test keys to connect Bluetooth, disconnect it, disconnect UAC and connect UAC: check each centred notice icon and text, the source switching or falling back, and pausing on disconnect; press New user first use and check it returns to choosing a language."
+    "sourceHash": "3374b5bb",
+    "en": "Connect and disconnect Bluetooth and UAC. Verify input, playback, selection and connection notices. Returning after timeout preserves external connection changes."
   },
   "path.controls.volume.rotate.meter": {
     "sourceHash": "b442c160",
@@ -1764,8 +1764,8 @@
     "en": "Fades about 1 s after the last step, page kept"
   },
   "path.controls.volume.rotate": {
-    "sourceHash": "4e12210c",
-    "en": "Turn VOL"
+    "sourceHash": "d20e862c",
+    "en": "Turn VOL · 20 detents per turn, one level per detent from 0 to 16"
   },
   "path.controls.volume.press.session.toggle": {
     "sourceHash": "2e64c18a",
@@ -1776,8 +1776,8 @@
     "en": "Bluetooth source with a media session to control"
   },
   "path.controls.volume.press.game.mute": {
-    "sourceHash": "a4f958dc",
-    "en": "Mute or unmute, with the mute or speaker icon; the mute mark stays"
+    "sourceHash": "6620954f",
+    "en": "Mute and unmute share a frame. A red mark at the upper right of the normal view indicates mute"
   },
   "path.controls.volume.press.game": {
     "sourceHash": "9fcb4d80",
@@ -1808,68 +1808,68 @@
     "en": "VOL main knob"
   },
   "path.controls.light.press.cycle": {
-    "sourceHash": "756a5aff",
-    "en": "Target steps through strip, screen, effect; three small marks show it"
+    "sourceHash": "b5da3c6d",
+    "en": "Press again to cycle strip brightness, screen brightness, static light and light effects"
   },
   "path.controls.light.press.timeout": {
-    "sourceHash": "5e0fa0ed",
-    "en": "Back to strip brightness after 3 s untouched"
+    "sourceHash": "d9260918",
+    "en": "After 3 idle seconds return and restore strip control"
   },
   "path.controls.light.press": {
-    "sourceHash": "292c3ec3",
+    "sourceHash": "f93d60e5",
     "en": "Press LIGHT"
   },
   "path.controls.light.rotate.strip": {
-    "sourceHash": "b9fb9888",
-    "en": "Strip: slider in step; 0 turns the strip off"
+    "sourceHash": "8c194073",
+    "en": "Adjust strip brightness by default in 10 percentage point steps. At 0% the strip turns off."
   },
   "path.controls.light.rotate.screen": {
-    "sourceHash": "86caa2ba",
-    "en": "Screen: slider with the screen icon, 10% minimum"
+    "sourceHash": "b1425be8",
+    "en": "Adjust display brightness in 10 percentage point steps down to 10%, or drag the slider."
   },
   "path.controls.light.rotate.effect": {
-    "sourceHash": "92766663",
-    "en": "Effect: icon and name at the top, wrapping round"
+    "sourceHash": "b2866f92",
+    "en": "Remember colour and effect separately. Step through ten colours or eight effects, wrapping both ways."
   },
   "path.controls.light.rotate": {
-    "sourceHash": "81f93825",
-    "en": "Turn LIGHT"
+    "sourceHash": "d4da0d18",
+    "en": "Turn LIGHT · 20 detents per turn, adjusting the selected function independently"
   },
   "path.controls.light": {
     "sourceHash": "20080f73",
     "en": "LIGHT knob"
   },
   "path.controls.eq.press.next": {
-    "sourceHash": "56b31fbf",
-    "en": "Next preset, wrapping round"
+    "sourceHash": "537ad5d9",
+    "en": "Cycle five presets or tap a dot to jump. Match the spectrum and bottom name"
   },
   "path.controls.eq.press.sheet": {
-    "sourceHash": "ff01c500",
-    "en": "Name and three-band shape in the middle, then back after about 1 s"
+    "sourceHash": "8f9c1145",
+    "en": "Show the current preset and spectrum full screen. Keep playback progress."
   },
   "path.controls.eq.press": {
-    "sourceHash": "becf3d3f",
-    "en": "Press EQ"
+    "sourceHash": "d1ca5bc8",
+    "en": "First EQ tap"
   },
   "path.controls.eq": {
     "sourceHash": "04e02b64",
     "en": "EQ key"
   },
   "path.controls.source.press.usb": {
-    "sourceHash": "20e708d9",
-    "en": "To USB: USB icon at the top"
+    "sourceHash": "fa18d135",
+    "en": "USB audio on the left, Bluetooth on the right. Switching pauses and resets progress."
   },
   "path.controls.source.press.bt": {
-    "sourceHash": "4bfe7a79",
-    "en": "To Bluetooth: Bluetooth icon, with a red slash when not connected"
+    "sourceHash": "64c5df39",
+    "en": "Disconnected inputs remain selectable. Show connection state separately."
   },
   "path.controls.source.press": {
-    "sourceHash": "82250aca",
-    "en": "Press the source key"
+    "sourceHash": "23c6bee1",
+    "en": "First M tap"
   },
   "path.controls.source.hold.result": {
-    "sourceHash": "f5ee0409",
-    "en": "Drops Bluetooth: \"Bluetooth disconnected\" in the middle"
+    "sourceHash": "97aeeaf9",
+    "en": "Disconnect directly. Keep pairing and suppress reconnect for this session."
   },
   "path.controls.source.hold": {
     "sourceHash": "955b3daf",
@@ -1879,49 +1879,29 @@
     "sourceHash": "71f3fbb1",
     "en": "Source key (round, vermilion)"
   },
-  "path.modules.settings.rgb.tap.result": {
-    "sourceHash": "2707c0d3",
-    "en": "Apply the displayed static colour. Tap again to keep it."
-  },
-  "path.modules.settings.rgb.tap": {
-    "sourceHash": "c50ae13d",
-    "en": "Tap the colour block"
-  },
-  "path.modules.settings.rgb.app.result": {
-    "sourceHash": "91989e11",
-    "en": "Strip output needs app and sample testing"
-  },
-  "path.modules.settings.rgb.app": {
-    "sourceHash": "5fe478e9",
-    "en": "Fine-tune colour in the app"
-  },
-  "path.modules.settings.rgb": {
-    "sourceHash": "37ed26cb",
-    "en": "Static light"
-  },
   "path.modules.settings.language.result": {
     "sourceHash": "6783a082",
     "en": "Opens the 19-language list; a choice applies and returns"
   },
   "path.modules.settings.language.open": {
-    "sourceHash": "275b63d6",
-    "en": "Tap the current language"
+    "sourceHash": "9e330a01",
+    "en": "Tap Language"
   },
   "path.modules.settings.language": {
     "sourceHash": "72aa6468",
     "en": "Language"
   },
   "path.modules.settings.about.result": {
-    "sourceHash": "6fbd28c0",
-    "en": "Ring and number for free space (≤ 128 MB), six-digit firmware below"
+    "sourceHash": "e4376beb",
+    "en": "Six-digit firmware version and free space in MB"
   },
   "path.modules.settings.about.view": {
-    "sourceHash": "912eac9a",
-    "en": "Read it directly"
+    "sourceHash": "3cce33f4",
+    "en": "Read the first two rows"
   },
   "path.modules.settings.about": {
-    "sourceHash": "cd2a3c52",
-    "en": "Device info"
+    "sourceHash": "d574f6e4",
+    "en": "About"
   },
   "path.modules.settings.reset.notice": {
     "sourceHash": "fddf4c05",
@@ -1932,8 +1912,8 @@
     "en": "Cancel keeps the settings"
   },
   "path.modules.settings.reset.continue.confirm": {
-    "sourceHash": "c040c359",
-    "en": "Factory reset clears the device"
+    "sourceHash": "47600a4a",
+    "en": "Confirm reset and choose a language again"
   },
   "path.modules.settings.reset.continue.blank": {
     "sourceHash": "27356a3f",
@@ -1944,51 +1924,171 @@
     "en": "Continue opens the second confirmation"
   },
   "path.modules.settings.reset.tap": {
-    "sourceHash": "6d5f1bee",
-    "en": "Tap the red key"
+    "sourceHash": "6e0fb4c7",
+    "en": "Tap the red warning button"
   },
   "path.modules.settings.reset": {
-    "sourceHash": "5e41a4ec",
-    "en": "Factory reset"
+    "sourceHash": "0c9cdfdc",
+    "en": "Third row · Factory reset"
   },
   "settings.rgb.check.4": {
     "sourceHash": "161511db",
-    "en": "Adjust a custom colour in the app and check the strip output on a sample."
-  },
-  "path.modules.settings.effects": {
-    "sourceHash": "c69037ed",
-    "en": "Light effects"
-  },
-  "path.modules.settings.effects.tap": {
-    "sourceHash": "de3d0af2",
-    "en": "Tap the effect preview"
-  },
-  "path.modules.settings.effects.tap.result": {
-    "sourceHash": "83b3ea8e",
-    "en": "Apply the displayed light effect. Tap again to keep it."
+    "en": "Adjust a custom colour in the app and inspect the physical strip."
   },
   "overlay.feedback.check.3": {
-    "sourceHash": "17011593",
-    "en": "Check Bluetooth connected, disconnected and not connected, and USB audio connected and disconnected, in all 19 languages. Every notice must display all glyphs at once without clipping, ellipsis or overlap with the icon."
+    "sourceHash": "8b7eaf31",
+    "en": "Check Bluetooth and USB connection and disconnection messages in all 19 languages. Text and icons must fit without clipping or overlap."
   },
   "settings.rgb.check.5": {
-    "sourceHash": "ccc6cae3",
-    "en": "Choose orange, swipe up to Light effects and confirm the strip stays orange. Tap the centre icon to activate the displayed effect. Tap again and check it stays selected. Swipe down and tap the centre block twice. Orange should be restored and retained. Check the active preview, dots and strip together."
+    "sourceHash": "62c2dbcf",
+    "en": "Swipe horizontally to change only the current colour or effect. Tap the four dots to browse functions only. Vertical swipes, cancellations and releases outside must not apply the light."
   },
   "nav.touch.check.4": {
     "sourceHash": "39a9c615",
     "en": "Swipe vertically in albums, single photos and border previews. Confirm paging, ordinary list scrolling, right-swipe back and no accidental taps after a swipe or cancellation."
   },
   "overlay.feedback.check.4": {
-    "sourceHash": "383cc8a6",
-    "en": "Trigger EQ, VOL, LIGHT and connection notices over each management sheet. Verify that keys remain visible and usable, with a legible mute badge."
+    "sourceHash": "7f586902",
+    "en": "Open a hardware menu from watch face, photo and Pixel tools and from a list. Verify the original page, selection and scroll position on return. Mute must leave controls clear."
   },
   "settings.rgb.check.6": {
-    "sourceHash": "0e388c61",
-    "en": "Check all eight effects. Only live ink changes, with stable labels and hit areas. Repeat with reduced motion and confirm identical selections."
+    "sourceHash": "36e4d082",
+    "en": "Check the shape, animation and optical alignment of all eight effects. Both arrows return to the same anchors after each change. The fourth function dot stays active and the footer shows only the function name. Recheck the choice and output with reduced motion."
   },
   "prototype.fixtures.check.3": {
-    "sourceHash": "9c397d6a",
-    "en": "Lower volume, strip brightness and screen brightness. Reload or reset and check all three start at 100. Press LIGHT to read screen brightness and verify it can be lowered again."
+    "sourceHash": "fab55c2d",
+    "en": "Lower volume, strip brightness and display brightness. Reload or reset and verify volume 16 and both brightness levels at 100%. Press LIGHT twice to view display brightness and lower it again."
+  },
+  "control.light.check.4": {
+    "sourceHash": "113a5fc0",
+    "en": "Adjust the screen or a light option and check the timeout restarts. After 3 seconds the previous page returns and the next turn adjusts only the strip."
+  },
+  "settings.connection.check.2": {
+    "sourceHash": "a73effd3",
+    "en": "Cancel to leave the link intact. Drop the connection while the Disconnect dialog is open and remove the pairing while the Unpair dialog is open. Verify that neither invalid action runs. Confirm Disconnect and check that pairing and the switch remain, with no automatic reconnect in this session. Restart with the switch on and off. Only the enabled case attempts to reconnect."
+  },
+  "settings.connection.check.3": {
+    "sourceHash": "f95087ca",
+    "en": "Confirm Unpair. Verify disconnection, removal of the pairing and no reconnection on restart. Check the state again after pairing."
+  },
+  "review.integration.check.3": {
+    "sourceHash": "9ca62405",
+    "en": "On hardware, record retry suppression after manual disconnect, the effect of Auto-connect on next power-on and the result of unpairing."
+  },
+  "path.modules.settings.bluetooth.auto.result": {
+    "sourceHash": "d92f9013",
+    "en": "At next power-on, reconnect only if enabled and paired"
+  },
+  "path.modules.settings.bluetooth.auto": {
+    "sourceHash": "9dbb27bf",
+    "en": "Auto-connect · On by default"
+  },
+  "path.modules.settings.bluetooth.disconnect.result": {
+    "sourceHash": "8fac7c72",
+    "en": "Keep pairing and preference. Suppress automatic reconnect for this session."
+  },
+  "path.modules.settings.bluetooth.disconnect": {
+    "sourceHash": "867cfb53",
+    "en": "While connected, tap Disconnect and confirm"
+  },
+  "path.modules.settings.bluetooth.forget.result": {
+    "sourceHash": "c61e033e",
+    "en": "Disconnect and forget the pairing. Pair again from the phone."
+  },
+  "path.modules.settings.bluetooth.forget": {
+    "sourceHash": "884214a2",
+    "en": "For a saved phone, tap Unpair and confirm"
+  },
+  "path.modules.settings.bluetooth": {
+    "sourceHash": "e45eda43",
+    "en": "Bluetooth"
+  },
+  "path.navigation.overlay.menu.capture": {
+    "sourceHash": "7594cfd2",
+    "en": "First press shows the current item. The menu captures touch."
+  },
+  "path.navigation.overlay.menu.back": {
+    "sourceHash": "3e0c608f",
+    "en": "Return after 3 idle seconds or Esc / back and retain applied changes"
+  },
+  "path.navigation.overlay.menu": {
+    "sourceHash": "42907176",
+    "en": "Press LIGHT, EQ or M for a full-screen menu"
+  },
+  "path.controls.light.press.open": {
+    "sourceHash": "5b79bd4f",
+    "en": "First press shows strip brightness without changing it"
+  },
+  "path.controls.light.browse.card": {
+    "sourceHash": "f6344409",
+    "en": "Slide the full page and match the artwork, dots and bottom title"
+  },
+  "path.controls.light.browse.status": {
+    "sourceHash": "6eb307ca",
+    "en": "Four dots identify functions. Browsing keeps the active light"
+  },
+  "path.controls.light.browse": {
+    "sourceHash": "2b8bf684",
+    "en": "Press LIGHT again or tap a function dot"
+  },
+  "path.controls.light.slider.result": {
+    "sourceHash": "8b51df3d",
+    "en": "Only the current level changes. Percentage and slider stay in sync."
+  },
+  "path.controls.light.slider": {
+    "sourceHash": "9b0a831a",
+    "en": "Tap the upper left or right half, swipe or drag the brightness slider"
+  },
+  "path.controls.light.static.result": {
+    "sourceHash": "c64fac91",
+    "en": "Tap the centre to apply the shown colour. Arrows and swipes change colour immediately"
+  },
+  "path.controls.light.static": {
+    "sourceHash": "3c230184",
+    "en": "Static light · Tap the centre or an arrow, or swipe"
+  },
+  "path.controls.light.dynamic.result": {
+    "sourceHash": "5f07facd",
+    "en": "Tap the centre to apply the shown effect. Arrows and swipes change effect immediately"
+  },
+  "path.controls.light.dynamic": {
+    "sourceHash": "f11b7d82",
+    "en": "Light effects · Tap the centre or an arrow, or swipe"
+  },
+  "path.controls.light.app.result": {
+    "sourceHash": "bba6f0d3",
+    "en": "Verify strip output on hardware"
+  },
+  "path.controls.light.app": {
+    "sourceHash": "5fe478e9",
+    "en": "Fine-tune colour in the app"
+  },
+  "path.controls.eq.select": {
+    "sourceHash": "f965ee1e",
+    "en": "Press EQ again, tap the centre or arrows, swipe, turn LIGHT or tap a dot"
+  },
+  "path.controls.source.press.show": {
+    "sourceHash": "d0e31acf",
+    "en": "USB audio and Bluetooth share equal space. Underline the active source"
+  },
+  "path.controls.source.choose.same": {
+    "sourceHash": "f017877e",
+    "en": "Tapping the selected source preserves playback"
+  },
+  "path.controls.source.choose": {
+    "sourceHash": "e287fb78",
+    "en": "Press M again, swipe or tap the other input"
+  },
+  "control.volume.check.4": {
+    "sourceHash": "9b7187e4",
+    "en": "Starting at 0, turn clockwise once. Volume reaches 16 at detent 16 and stays there for the final four detents while the pointer completes a full turn. Reverse one detent to reach 15 immediately. Turn back one full turn, then advance one detent from 0 to 1. On USB at level 12, mute and unmute to verify the level stays at 12. Mute again and turn down one detent to unmute at 11."
+  },
+  "control.light.check.5": {
+    "sourceHash": "5c3c0baa",
+    "en": "Turn the strip down ten detents from 100% to 0%. Keep turning down, then reverse one detent to restore 10%. Select display brightness and step down nine times from 100% to 10%. Switch back to the strip and check that the two levels are independent. Switching pages or timing out must leave the pointer in place."
+  },
+  "control.light.check.6": {
+    "sourceHash": "8948d8c4",
+    "en": "At 1× inspect 0% on the strip and 10%, 50% and 100% on both brightness pages. The 21 × 13 px strip icon and 19 × 15 px display icon are centred at (80, 14). Any glint stays inside the icon. Reduced motion leaves it still. The main readout is brighter than the label and its digits span y 29–50. The entire readout including the percent sign stays centred as the digit count changes. Verify side keys and high-contrast track at y 64, dots at y 89 and label at y 111."
   }
 }

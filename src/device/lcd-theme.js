@@ -105,6 +105,7 @@ export const panelInk = {
 }
 // Interaction colours are independent of decorative module colours.
 export const touchInk = { wash: 'rgba(255,255,255,.20)', rim: 'rgba(255,255,255,.62)' }
+export const shortcutInk = { wash: 'rgba(255,153,60,.22)', rim: panelInk.warm }
 // Spacing of the watch layouts: how far each platter is drawn inside its
 // touch target (x, y) and its corner radius. Touch targets never change.
 // Ultra: 4 px between rows. Air: 10 px side margins, 8 px between rows.

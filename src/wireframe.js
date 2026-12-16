@@ -3,12 +3,12 @@ import { shellMessages } from './shell-words.js'
 import { localizeDevice } from './device/device-words.js'
 import './wireframe.css'
 import { mountDevice } from './device/index.js'
-import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albums, albumList, installedFaces, works, gridPages, popupPages, localeList, faceList, pixelDurations, effects, lightColors, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, settingGroups, settingsPanel, settingsFeature } from './device/model.js'
+import { DeviceModel, menu, modules, moduleKeys, regions, scenarios, albums, albumList, installedFaces, works, gridPages, popupPages, localeList, faceList, pixelDurations, effects, lightColors, lightSpeeds, borderNames, photoThemes, photoOrders, dateFormats, eqOptions, settingsPanel, settingsFeature, deckOf } from './device/model.js'
 import { flatten, operationRoot } from './workbench.js'
 
 const prefix = 'bartoo.wireframe.v1.'
 const notePrefix = prefix + 'note.'
-const temporary = new Set(['rules','now','lastTouch','photoAt','pixelAt','pixelLists','pixelSpectrum','lyricAt','overlay','pendingTrack','powerStarted','event'])
+const temporary = new Set(['rules','now','lastTouch','photoAt','pixelAt','pixelLists','pixelSpectrum','lyricAt','overlay','knobTarget','powerStarted','event'])
 const moduleFeature = key => 'module.' + (key === 'photo' ? 'photos' : key)
 const regionNames = () => ({screen:dt("整屏", "Entire screen"),header:dt("顶栏", "Header"),content:dt("内容区", "Content"),back:dt("返回", "Back"),feedback:dt("屏幕反馈", "Screen feedback"),muted:dt("常驻静音标识", "Persistent mute marker"),power:dt("待机进度", "Standby progress"),settings:dt("设置入口", "Settings entry"),next:dt("下一页", "Next page"),previous:dt("上一页", "Previous page")})
 const regionName = id => regionNames()[id] || id
@@ -59,7 +59,7 @@ function writeJson(storage, key, value) {
 
 function saveProgress(storage, version, state) {
   const stable = Object.fromEntries(Object.entries(state).filter(([key]) => !temporary.has(key)))
-  return writeJson(storage, prefix + 'progress', {version, state:stable})
+  return writeJson(storage, prefix + 'progress', {version, volumeMax:state.rules.model?.volumeMax ?? 16, state:stable})
 }
 function loadProgress(storage, spec) {
   const saved = readJson(storage, prefix + 'progress')
@@ -76,6 +76,17 @@ function loadProgress(storage, spec) {
     !state.stack.every(layer => typeof layer?.page === 'string' && Number.isInteger(layer.cursor) && layer.cursor >= 0) ||
     typeof state.setupComplete !== 'boolean' || typeof state.locale !== 'string') return
   const base = new DeviceModel(Date.now(), spec).state
+  // Old sketches stored volume as a percentage, white at 7 and flash at 3.
+  // Preserve the selection by meaning when resuming an existing sketch.
+  const max=base.rules.model?.volumeMax ?? 16
+  if (saved.volumeMax == null) {
+    if (state.lightColor===7) state.lightColor=9
+    const newMode=[0,1,3,2,5,4,6,7,8]
+    for (const key of ['lightMode','lightEffect']) state[key]=newMode[state[key]]
+  }
+  const previousMax=saved.volumeMax ?? 100
+  if (!Number.isFinite(state.volume) || !Number.isFinite(previousMax) || previousMax<=0) return
+  state.volume=Math.max(0,Math.min(max,Math.round(state.volume/previousMax*max)))
   // Two-source snapshots predate the five playlists. Preserve unrelated settings.
   if(state.work?.length===2 && [0,1].includes(state.category)){
     state.category=0
@@ -102,8 +113,8 @@ function loadProgress(storage, spec) {
   try {
     if (!index(view.lightColor,lightColors.length)) return
     const counts = {lightMode:effects.length+1, lightEffect:effects.length+1, lightSpeed:lightSpeeds.length,
-      preset:settingsPanel({...view,settingsGroup:0})[0].options.length, lyricTheme:rowsAt([{page:'themes',cursor:0}]).length, pixelBorder:borderNames.length,
-      photoTheme:photoThemes.length, photoOrder:photoOrders.length, dateFormat:dateFormats.length, settingsGroup:settingGroups.length}
+      preset:eqOptions(view).length, lyricTheme:rowsAt([{page:'themes',cursor:0}]).length, pixelBorder:borderNames.length,
+      photoTheme:photoThemes.length, photoOrder:photoOrders.length, dateFormat:dateFormats.length}
     for (const [key,count] of Object.entries(counts)) if (!index(view[key],count)) return
     if (!index(view.settingsCursor,settingsPanel(view).length)) return
     if (!view.stack.every((layer,i) => {
@@ -123,7 +134,7 @@ function screenContext(state, spec, featureById) {
   if (page === 'setupLanguage') featureId = 'nav.onboarding'
   else if (page === 'language') featureId = 'settings.language'
   else if (settingsFeature(state)) featureId = settingsFeature(state)
-  const templateId = state.overlay || state.standby || state.screenOff ? 'feedback'
+  const templateId = deckOf(state) ? 'fullscreen' : state.overlay || state.standby || state.screenOff ? 'feedback'
     : popupPages.has(page) ? 'popup' : gridPages.has(page) ? 'grid' : row || page === 'setupLanguage' ? 'list' : 'fullscreen'
   return {page, title:page === 'setupLanguage' ? dt("首启语言", "First-run language") : localizeDevice(row?.title || modules[state.module],developerLanguage()),locale:state.locale,deviceRegion:state.region,scenario:state.scenario,
     featureId:featureById.has(featureId) ? featureId : moduleFeature(state.module), templateId, version:spec.version}
@@ -273,7 +284,7 @@ export function mountWireframe(root, {spec, deviceSpec = spec, onDiscuss, onCont
     if (template.id==='feedback') {
       const range=spec.behavior.model
       const step=range.volumeStep || 1
-      device.dispatch('volume',device.getState().volume>=range.rangeMax ? -step : step)
+      device.dispatch('volume',device.getState().volume>=(range.volumeMax ?? 16) ? -step : step)
     }
     updateState(device.getState())
     status.textContent=dt("已试用", "Opened template: ")+template.title+dt('。','.')

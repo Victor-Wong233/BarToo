@@ -158,11 +158,15 @@ function sampler(spec) {
   return panel(t('BarToo Pixel 点阵字样'),field(t('试排文字'),input),output,metrics)
 }
 function iconGallery() {
-  const types=[['previous',t('上一首'),'previous'],['next',t('下一首'),'next'],['eq','EQ','next'],['source',t('切换音源'),'source'],['volumePress',t('音量旋钮'),'volume'],['lightPress',t('灯光旋钮'),'light']]
+  const types=[
+    ['previous',t('上一首'),'control.previous'], ['next',t('下一首'),'control.next'],
+    ['eq','EQ','settings.sound'], ['source',t('切换音源'),'control.source'],
+    ['volumePress',t('音量旋钮'),'control.volume'], ['lightPress',t('灯光旋钮'),'control.light']
+  ]
   return panel(t('实体控件图标'),el('div',{class:'adm-icon-grid'},types.map(([id,title,to])=>{
     const glyph=el('span',{'aria-hidden':'true'})
     glyph.innerHTML=hardwareIcon(id)
-    return el('a',{href:'#feature/control.'+to},glyph,title)
+    return el('a',{href:'#feature/'+to},glyph,title)
   })))
 }
 function pages(spec,key) {
@@ -231,7 +235,7 @@ function render() {
     panel(t('组件对应功能'),featureLinks(spec,lookup('components').featureIds),note(t('在预览中轻点打开选项，使用上滑、长按与返回检查各层列表。'))))]
   else if (area==='feedback') content=[cards(['feedback','input-focus','motion']),el('div',{class:'adm-split'},screenPanel(spec),
     panel(t('旋钮、实体键与屏幕反馈'),featureLinks(spec,['control.volume','control.light','control.previous','control.next','control.source','control.power','overlay.feedback']))),
-    parameters(spec,['overlayMs','powerHoldMs','model.volumeStep','model.lightStep'],afterSave)]
+    parameters(spec,['overlayMs','powerHoldMs','model.detentsPerTurn','model.volumeMax','model.volumeStep','model.lightStep'],afterSave)]
   else if (area==='resources') content=[iconGallery(),cards(['icons','assets','device-data']),panel(t('素材来源'),link(t('查阅参考图与功能引用 →'),'#sources')),
     panel(t('设备字库'),el('div',{class:'adm-tools'},link(t('设备点阵 BIN'),'../fonts/bartoo-lcd-12.bin'),link(t('桌面 WOFF2'),'../fonts/bartoo-pixel.woff2'),link('SIL OFL 1.1','../fonts/OFL.txt'),link('LCD 12 px · OFL','../fonts/OFL-lcd-12.txt')))]
   else if (area==='pages') content=pages(spec,key)

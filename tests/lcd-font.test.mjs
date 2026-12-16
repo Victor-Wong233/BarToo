@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { deviceLabels } from '../src/device/device-labels.js'
+import { localizeDevice } from '../src/device/device-words.js'
+import { eqOptions, knobLabels } from '../src/device/model.js'
 import { createPixelFont, createSparseStrike } from '../src/device/pixel-font.js'
 
 const read = name => readFileSync(new URL('../public/fonts/' + name, import.meta.url))
@@ -64,6 +66,25 @@ test('sparse strikes: regional Han forms and the 10 px caption strike are pinned
   assert.equal(zero.filter(row => row.includes('#')).length, 7)
   assert.equal(small.getGlyph('中'), null)
   for (const ch of 'AZaz09 :./%°ÄßЖж') assert.ok(small.getGlyph(ch), ch)
+})
+
+test('LIGHT and EQ captions keep native 12 px glyphs and give wide scripts extra spacing', async () => {
+  const { textWidth, textGeometry, setTextLocale } = await import('../src/device/lcd-text.js')
+  const { behavior } = JSON.parse(readFileSync(new URL('../public/spec/features.json', import.meta.url)))
+  const labels = [...knobLabels, ...eqOptions({rules:behavior})]
+  for (const {id} of behavior.locales) {
+    setTextLocale(id)
+    for (const key of labels) {
+      const label = localizeDevice(key,id)
+      const glyphs = size => textGeometry(80, 113, label, {size, anchor:'middle'}).glyphs.map(g=>g.d)
+      assert.deepEqual(glyphs('title'), glyphs(), id+' '+label)
+      assert.ok(textWidth(label,'title')<=146, id+' '+label)
+    }
+  }
+  setTextLocale('zh-Hans')
+  assert.equal(textWidth('灯带亮度','title'),54)
+  assert.equal(textWidth('灯带亮度'),51)
+  assert.equal(textWidth('HiFi','title'),textWidth('HiFi'))
 })
 
 test('text layout: captions fall back to 12 px as a whole, CJK gets one pixel of tracking', async () => {

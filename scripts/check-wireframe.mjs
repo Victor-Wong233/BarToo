@@ -177,11 +177,14 @@ try {
   }
   await restoreFixture({version:'0.4.0',state:{...restored.state,album:999}})
   await waitPage('clock')
-  // The settings carousel keeps its group across reloads.
-  await restoreFixture({version:'0.4.0',state:{...restored.state,module:'settings',stack:[],settingsGroup:2,settingsCursor:0}})
+  // The fixed three-row list keeps its cursor and discards the old carousel group.
+  await restoreFixture({version:'0.4.0',state:{...restored.state,module:'settings',stack:[],settingsGroup:2,settingsCursor:2}})
   await waitPage('settings')
-  assert.equal((await readProgress()).state.settingsGroup,2)
-  await restoreFixture({version:'0.4.0',state:{...restored.state,module:'settings',stack:[],settingsGroup:9,settingsCursor:0}})
+  const settings = (await readProgress()).state
+  assert.equal(settings.settingsCursor,2)
+  assert.equal(Object.hasOwn(settings,'settingsGroup'),false)
+  assert.deepEqual(await screen.locator('[data-action-row]').evaluateAll(rows=>rows.map(row=>row.getAttribute('aria-label'))),['蓝牙','语言','关于'])
+  await restoreFixture({version:'0.4.0',state:{...restored.state,module:'settings',stack:[],settingsCursor:3}})
   await waitPage('clock')
   // 0.3.x menus (group pages, number lists) are not carried into the rebuilt menus.
   await restoreFixture({version:'0.3.11',state:{...restored.state,module:'settings',stack:[{page:'sound',cursor:2}]}})
@@ -194,5 +197,5 @@ try {
   assert.equal(await main.getAttribute('data-face-id'),'stacked')
   assert.equal(await page.evaluate(()=>localStorage.getItem('bartoo.device.profile.v1')),formalProfile)
   assert.deepEqual(errors,[])
-  console.log('PASS · 独立首启、走查起点提示、页面与场景、窄屏、标注与草稿、0.4.0 进度恢复、设置轮播位置、0.3.x 旧菜单不迁移、无效与未知版本回退、正式语言与表盘隔离。')
+  console.log('PASS · 独立首启、走查起点提示、页面与场景、窄屏、标注与草稿、0.4.0 进度恢复、设置列表位置、0.3.x 旧菜单不迁移、无效与未知版本回退、正式语言与表盘隔离。')
 } finally {await browser.close()}

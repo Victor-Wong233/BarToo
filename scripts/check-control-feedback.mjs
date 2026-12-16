@@ -5,8 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
-import { palette, panelInk } from '../src/device/lcd-theme.js'
-import { iconBitmaps } from '../src/device/lcd/ui.js'
+import { panelInk } from '../src/device/lcd-theme.js'
 
 const { values, positionals } = parseArgs({
   options: { url: { type: 'string' }, report: { type: 'string' } }, allowPositionals: true,
@@ -62,13 +61,26 @@ async function check(name, run) {
 
 async function wheel(kind) {
   const before = Number(await device.getAttribute('data-' + kind))
-  const sign = before === behavior.model.rangeMax ? -1 : 1
+  const min = kind === 'volume' ? 0 : behavior.model.rangeMin
+  const max = kind === 'volume' ? behavior.model.volumeMax : behavior.model.rangeMax
+  const sign = before === max ? -1 : 1
   const step = behavior.model[kind + 'Step']
-  const after = Math.max(behavior.model.rangeMin, Math.min(behavior.model.rangeMax, before + sign * step))
+  const after = Math.max(min, Math.min(max, before + sign * step))
   await dial(kind).hover()
   await page.mouse.wheel(0, -100 * sign)
   await app.waitForFunction(([key, want]) => document.querySelector('[data-testid=device]').dataset[key] === String(want), [kind, after])
   return after
+}
+
+// Animated artwork replaces the SVG during a pointer sequence. Click the
+// stable LCD at the native point so a frame change cannot detach the target.
+async function tapLcd(x, y) {
+  const position = await lcd.evaluate((el, [x, y]) => {
+    const box = el.getBoundingClientRect()
+    const point = new DOMPoint(x, y).matrixTransform(el.querySelector('svg').getScreenCTM())
+    return { x: point.x - box.left, y: point.y - box.top }
+  }, [x, y])
+  await lcd.click({ position })
 }
 
 async function swipe(direction) {
@@ -125,65 +137,88 @@ async function waitForPixels(points, condition, message) {
 
 const accent = (behavior.appearance?.accent ?? '#ffbf63').slice(1).match(/../g).map(byte => parseInt(byte, 16))
 const rgb = hex => hex.slice(1).match(/../g).map(byte => parseInt(byte, 16))
-const glass = rgb(palette.bg) // behind the mute badge
-const danger = rgb('#ff7b6b') // the mute badge draws its cross in the warning colour
+const muteRed = rgb('#ff514f')
 function hasAccent(pixel, background, ink = accent) {
   const squaredDistance = color => color.reduce((sum, channel, i) => sum + (pixel[i] - channel) ** 2, 0)
   return pixel[3] === 255 && squaredDistance(ink) < squaredDistance(background)
 }
 const sameAccent = pixel => pixel[3] === 255 && accent.every((channel, i) => channel === pixel[i])
-// Sliders and position marks are drawn in the white of the grey ramp, never the accent.
+// The power hold indicator stays white. Only the volume fill is warm.
+const volumeInk = rgb(panelInk.warm)
 const white = rgb('#f4f1ea')
 const sameWhite = pixel => pixel[3] === 255 && white.every((channel, i) => channel === pixel[i])
-// Pixel icons are 12 × 12 single-pixel cells, drawn 2 px inside a 16 px box. Probe
-// a spread of lit cells (any grey) and of unlit cells enclosed by lit ones.
-function probesFor(kind, origin, background) {
-  const rows = iconBitmaps[kind], lit = [], holes = []
-  rows.forEach((row, y) => [...row].forEach((cell, x) => {
-    if (cell !== '.') lit.push([x + 2, y + 2])
-    else if (/[^.]/.test(row.slice(0, x)) && /[^.]/.test(row.slice(x + 1))) holes.push([x + 2, y + 2])
-  }))
-  const spread = (list, n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[Math.floor(i * list.length / n)])
-  return { origin, background, ink: spread(lit, 5), gaps: spread(holes, 3) }
-}
-// The readout draws dark glyphs on dedicated light wells. Sample the native
-// screen, including holes inside the glyph, rather than the SVG alone.
-const iconProbes = {
-  volume: probesFor('volume', [15, 10], rgb(panelInk.paper)),
-  light: probesFor('lamp', [15, 10], rgb(panelInk.warm)),
-  mute: probesFor('mute', [142, 0], glass),
-}
 const sameColor = (a, b) => a[3] === 255 && b.every((channel, i) => Math.abs(channel - a[i]) <= 2)
-function checkPaintedIcon(kind, at) {
-  const { ink, gaps, background } = iconProbes[kind], origin = at ?? iconProbes[kind].origin
-  const points = [...ink, ...gaps].map(([x, y]) => [x + origin[0], y + origin[1]])
-  return waitForPixels(points, colors => colors.every((pixel, index) => !sameColor(pixel, background) === (index < ink.length)), kind + ' icon missing from visible LCD')
-}
-
-async function verifyMeter(kind) {
+async function verifyMeter() {
+  const kind = 'volume'
   const value = await wheel(kind)
-  await checkPaintedIcon(kind)
+  await waitForPixels([[19,18],[25,18],[22,18]], ([cone,wave,gap]) =>
+    sameColor(cone,rgb('#fffaf3')) && sameColor(wave,volumeInk) && sameColor(gap,rgb(panelInk.base)), 'Volume speaker missing')
   for (const surface of await bothScreens.all()) {
     const meter = surface.locator('[data-feedback-overlay]')
     const icon = meter.locator('[data-feedback-icon="' + kind + '"]')
     await icon.waitFor({ state: 'visible' })
-    assert.equal(await icon.getAttribute('fill'), panelInk.base, 'Meter glyph has high contrast against its lit background')
-    assert((await icon.getAttribute('d'))?.length > 0, 'Icon is missing painted geometry')
+    assert(await icon.locator('[data-menu-art="speaker"] path').count() >= 2, 'Speaker and arcs are painted')
+    assert.equal(await meter.locator('[data-meter-fill]').getAttribute('fill'),panelInk.warm)
+    assert.equal(await meter.locator('[data-menu-art="thumb"]').count(),1)
     assert.equal(Number(await meter.locator('[data-meter-value]').getAttribute('data-meter-value')), value)
     assert.equal(await meter.locator('[data-lcd-text]').count(), 0, 'Control feedback shows no text')
-    const track = await meter.locator('[data-meter-track]').evaluate(el => ({ w: el.getBBox().width, h: el.getBBox().height }))
-    const fill = await meter.locator('[data-meter-fill]').evaluate(el => el.getBBox().width)
+    // Sample one attached SVG tree even if the clock repaints during this check.
+    const { track, fill } = await meter.evaluate(root => {
+      const rail = root.querySelector('[data-meter-track]')
+      const level = root.querySelector('[data-meter-fill]')
+      return { track: { w: rail.width.baseVal.value, h: rail.height.baseVal.value }, fill: level?.width.baseVal.value ?? 0 }
+    })
     assert(track.h > 0 && track.w > 10 * track.h, 'Meter must have a thin horizontal track')
-    const { rangeMin, rangeMax } = behavior.model
-    assert(Math.abs(fill / track.w - (value - rangeMin) / (rangeMax - rangeMin)) < .03, 'Fill and value disagree '+fill+'/'+track.w+' '+value)
+    assert.equal(fill, Math.round(track.w * value / behavior.model.volumeMax), 'Fill and value disagree '+fill+'/'+track.w+' '+value)
   }
+}
+
+async function verifyPager(deck, index, count) {
+  await deck.locator('[data-deck-page]').nth(1).waitFor({ state: 'detached' })
+  assert.equal(await deck.locator('[data-deck-page]').count(), 1)
+  assert.equal(await deck.locator('[data-screen-back],[data-deck-card],[data-menu-art=lightSide],[data-menu-art=eqSide],[data-type-position]').count(), 0)
+  assert.equal(await deck.locator('[data-deck-position]').getAttribute('data-deck-position'), (index + 1) + '/' + count)
+  const hits = await deck.locator('[data-screen-command^="page:"]').evaluateAll(items => items.map(el => {
+    const { x, y, width, height } = el.getBBox()
+    return [el.dataset.screenCommand, x, y, width, height]
+  }))
+  // Split halfway between adjacent marks. The two ends extend 22 px past their centres.
+  const edges = count === 4 ? [40, 68, 80, 92, 120] : [34, 62, 74, 86, 98, 126]
+  assert.deepEqual(hits, Array.from({ length: count }, (_, i) => ['page:' + i, edges[i], 74, edges[i + 1] - edges[i], 34]))
+}
+
+async function verifyLightPage() {
+  const value = await wheel('light')
+  const percent = Math.round(100 * (value - behavior.model.rangeMin) / (behavior.model.rangeMax - behavior.model.rangeMin))
+  const thumb = 40 + Math.round(80 * percent / 100)
+  assert.equal(await caption(), '灯带亮度')
+  for (const surface of await bothScreens.all()) {
+    const deck = surface.locator('[data-control-deck=light][data-knob-target=strip]')
+    const art = deck.locator('[data-deck-page=strip][data-page-x="80"] [data-menu-art=brightness]')
+    await art.waitFor()
+    assert.equal(await art.getAttribute('transform'), 'translate(28 0)')
+    const title = deck.locator('[data-lcd-text=title]')
+    assert.equal(await title.getAttribute('fill'), '#bec8d4')
+    assert.equal(await title.locator('desc').textContent(), '灯带亮度')
+    assert.equal(await deck.locator('[data-menu-art=thumb]').getAttribute('transform'), 'translate(' + thumb + ' 64)')
+    assert.equal(await deck.locator('[data-screen-command="slider:0"]').getAttribute('data-slider-track'), '40 81')
+    assert.equal(await surface.locator('[data-feedback-overlay]').count(), 0)
+    await verifyPager(deck, 0, 4)
+  }
+  // Native LED pixels, gap, filled track and thumb at the expected level.
+  const points = [[70,14],[73,16],[69,14],[49,64],[thumb,64]]
+  const expected = ['#cf863e','#ffd68c','#06070a','#ffaf4a','#ffffff'].map(rgb)
+  await waitForPixels(points, colors => colors.every((c, i) => sameColor(c, expected[i])), 'Strip artwork or level disagrees with LIGHT')
+  report.evidence.strip = { percent, thumb }
 }
 
 async function muteIcon() {
   for (const surface of await bothScreens.all()) await surface.locator('[data-status-icon=mute]').waitFor({ state: 'visible' })
-  // The badge sits at (142, 0) on content pages and 4 px lower under a header.
+  // Probe the red speaker, cross and the one-pixel contour on the composited LCD.
   const transform = await bothScreens.first().locator('[data-status-icon=mute]').getAttribute('transform')
-  await checkPaintedIcon('mute', transform.match(/-?\d+/g).map(Number))
+  const [x,y] = transform.match(/-?\d+/g).map(Number)
+  const points=[[-5,0],[-1,-4],[-1,4],[1,-2],[3,0],[5,2],[0,0],[3,1]].map(([dx,dy])=>[x+dx,y+dy])
+  await waitForPixels(points, colors => colors.every((pixel,i)=>sameColor(pixel,i<6?muteRed:rgb('#100b0d'))), 'Mute symbol missing from LCD')
 }
 
 async function checkFade() {
@@ -203,9 +238,13 @@ async function checkFade() {
   await page.waitForTimeout(Math.max(0, start + ttl + 70 - performance.now()))
   assert.equal(await overlay.getAttribute('data-feedback-kind'), 'volume', 'Original timer removed refreshed feedback')
   await wheel('light')
+  await lcd.locator('[data-control-deck=light]').waitFor()
+  assert.equal(await overlay.count(), 0)
+  await wheel('volume')
+  assert.equal(await lcd.locator('[data-control-deck]').count(), 0)
   assert.equal(await overlay.count(), 1)
-  assert.equal(await overlay.getAttribute('data-feedback-kind'), 'light')
-  await waitForPixels(probe, ([c]) => sameWhite(c), 'Meter fill missing before fade')
+  assert.equal(await overlay.getAttribute('data-feedback-kind'), 'volume')
+  await waitForPixels(probe, ([c]) => sameColor(c,volumeInk), 'Meter fill missing before fade')
   const [pixels, curve] = await Promise.all([rasterSamples(probe, ttl + 250), app.evaluate(ms => new Promise((done, fail) => {
     const t = performance.now(), samples = []
     const frame = () => {
@@ -225,7 +264,7 @@ async function checkFade() {
   assert(curve.ms >= ttl * .75 && curve.ms <= ttl + 500, 'Fade duration disagrees with the function map')
   const contrast = pixels.map(([color]) => Math.max(...white.map((_, i) => Math.abs(color[i] - baseline[i]))))
   const first = contrast[0], last = contrast.at(-1)
-  assert(sameWhite(pixels[0][0]) && first > 0 && last === 0, 'Visible meter did not return to the watch face')
+  assert(sameColor(pixels[0][0],volumeInk) && first > 0 && last === 0, 'Visible meter did not return to the watch face')
   assert.deepEqual(pixels.at(-1)[0], baseline)
   assert(contrast.every((value, i) => !i || value <= contrast[i - 1] + 1), 'Visible meter became more opaque during fade')
   const intermediate = new Set(contrast.filter(value => value > last && value < first))
@@ -234,28 +273,42 @@ async function checkFade() {
 }
 
 try {
-  await check('01 · VOL 顶部横向滑条：喇叭图标与填充，无文字', () => verifyMeter('volume'))
-  await check('02 · LIGHT 顶部横向滑条：灯光图标与填充，无文字', () => verifyMeter('light'))
+  await check('01 · VOL 顶部横向滑条：喇叭图标与填充，无文字', verifyMeter)
+  await check('02 · LIGHT 亮度页：灯带图标、轨道、当前亮度和四个直达触区', verifyLightPage)
   await check('03 · 静音标志跨页面，转动实体旋钮解除静音', async () => {
     // 1.5: on USB computer audio a VOL press mutes.
     const action = device.locator('.bt-dial-line [data-act=volumePress]')
     assert.equal(await action.innerText(), '静音')
     await dial('volume').click()
     assert.equal(await action.innerText(), '恢复声音')
-    await muteIcon()
+    assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
     await muteIcon()
     await holdUntilList()
     await muteIcon()
     await device.locator('[data-module-key=settings]').click()
+    assert.equal(await device.getAttribute('data-muted'), 'true')
+    assert.equal(await caption(), '设置')
+    await muteIcon()
+    const readoutFrame = async () => {
+      await dial('volume').click()
+      await overlay.locator('[data-readout=mute]').waitFor()
+      return overlay.locator('[data-readout=mute] > rect').evaluate(el => ['x','y','width','height','rx'].map(k=>Number(el.getAttribute(k))))
+    }
+    assert.deepEqual(await readoutFrame(),[6,3,148,30,9])
+    assert.equal(await device.getAttribute('data-muted'),'false')
+    assert.deepEqual(await readoutFrame(),[6,3,148,30,9])
+    await overlay.waitFor({state:'detached',timeout:ttl+1500})
+    await muteIcon()
+    await row(0).click()
     await muteIcon()
     await wheel('volume')
     assert.equal(await device.getAttribute('data-muted'), 'false')
     assert.equal(await action.innerText(), '静音')
     assert.equal(await bothScreens.locator('[data-status-icon=mute]').count(), 0)
-    assert((await caption()).includes('静态灯光'))
+    assert.equal(await caption(), '蓝牙')
     await overlay.waitFor({ state: 'detached', timeout: ttl + 1500 })
-    await waitForPixels([[151, 6], [153, 8]], colors => colors.every(c => !sameColor(c, danger)), 'Mute X remained painted after restoring volume')
+    await waitForPixels([[148, 8], [152, 12]], colors => colors.every(c => !sameColor(c, muteRed)), 'Mute X remained painted after restoring volume')
   })
   await check('04 · 连续旋转重置淡出时间，切换旋钮只显示最新浮层', checkFade)
   await check('05 · 短按和长按的不同入口、逐级返回与内容选择', async () => {
@@ -308,24 +361,38 @@ try {
     assert.equal(await device.getAttribute('data-page'),'themes')
     await swipe('right')
   })
-  await check('06 · 静态灯光：轻点切换键切到下一种颜色并同步机身灯带', async () => {
-    await device.locator('[data-module-key=settings]').click()
-    assert((await caption()).includes('静态灯光'))
-    assert.equal(await lcd.locator('[data-slider]').count(), 0, 'no sliders left to fight the module swipe')
-    assert.equal(await lcd.locator('[data-colour-mark]').count(), 0, 'no position marks: the preview and the key say it')
-    assert.equal(await lcd.locator('[data-key-glyph]').count(), 2, 'a left and a right key, glyph only at rest')
-    const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(v => parseInt(v, 16)).join(', ') + ')'
+  await check('06 · 静态灯光：旋钮换色，居中轻点沿用当前颜色并同步机身灯带', async () => {
+    const press = device.locator('.bt-dial-line [data-act=lightPress]')
+    for (const target of ['strip','screen','static']) {
+      await press.click()
+      assert.equal(await device.getAttribute('data-knob-target'), target)
+    }
+    assert.equal(await caption(), '静态灯光')
+    assert.equal(await lcd.locator('[data-slider-track]').count(), 0)
+    const globe = lcd.locator('[data-deck-page=static][data-page-x="80"] [data-menu-art=globe]')
+    await globe.waitFor()
     const colors = []
-    for (const taps of [2, 3, 2]) {
-      for (let i = 0; i < taps; i++) await row(0).click()
-      const picked = await lcd.locator('[data-swatch-state="on"]').getAttribute('data-swatch')
+    let index = 1
+    assert.equal(await globe.getAttribute('data-art-index'), String(index))
+    for (const turns of [1, 3, 4, 1]) {
+      await dial('light').hover()
+      for (let i = 0; i < turns; i++) {
+        await page.mouse.wheel(0, -100)
+        index = (index + 1) % 10
+        await lcd.locator('[data-menu-art=globe][data-art-index="' + index + '"]').waitFor()
+      }
+      await lcd.locator('[data-screen-command=middle]').click()
+      assert.equal(await globe.getAttribute('data-art-index'), String(index))
+      assert.equal(await lcd.locator('[data-deck-position]').getAttribute('data-deck-position'), '3/4')
+      assert.equal(await lcd.locator('[data-type-position]').count(), 0)
+      const picked = await device.evaluate(el => el.style.getPropertyValue('--bt-lamp-color').toLowerCase())
       await app.waitForFunction(expected => {
         const lamp = getComputedStyle(document.querySelector('.bt-strip'), '::before')
         return lamp.backgroundColor === expected && Number(lamp.opacity) > 0
-      }, rgb(picked), { timeout: 2000 })
+      }, 'rgb(' + rgb(picked).join(', ') + ')', { timeout: 2000 })
       colors.push(picked)
     }
-    assert.deepEqual(colors, ['#ffff00', '#0000ff', '#ffffff'])
+    assert.deepEqual(colors, ['#ffd93d', '#2080ff', '#ffffff', '#ff3838'])
     report.evidence.colors = colors
   })
   await check('07 · 长按 VOL 时顶部滑条增长，进入待机后清屏；再长按开机，开机动画与开机音效同步', async () => {
@@ -353,25 +420,94 @@ try {
     for (const type of ['volume', 'light']) {
       const knob = device.locator('[data-console-knob=' + type + ']')
       const output = device.locator('[data-val=' + type + ']')
-      const from = Number(await output.innerText())
+      const readDial = async () => {
+        const label = await output.innerText()
+        const level = Number(await device.getAttribute('data-' + type))
+        assert.equal(label, String(level) + (type === 'light' ? '%' : ''))
+        return level
+      }
+      const from = await readDial()
       await knob.hover()
       const box = await knob.boundingBox()
       await page.mouse.down()
       try { await page.mouse.move(box.x + box.width / 2 - 27, box.y + box.height / 2, {steps: 3}) }
       finally { await page.mouse.up() }
-      const reduced = Number(await output.innerText())
+      const reduced = await readDial()
       assert(reduced < from)
       assert.equal(await device.getAttribute('data-muted'), 'false')
       assert.equal(await device.getAttribute('data-knob-target'), 'strip')
-      await knob.press('ArrowRight')
-      assert(Number(await output.innerText()) > reduced)
       const angle = el => el.style.getPropertyValue('--bt-angle')
+      const before = parseFloat(await knob.evaluate(angle))
+      await knob.press('ArrowRight')
+      assert.equal(await readDial(), reduced + behavior.model[type + 'Step'])
+      assert.equal(parseFloat(await knob.evaluate(angle)) - before, 360 / behavior.model.detentsPerTurn)
       assert.equal(await knob.evaluate(angle), await dial(type).evaluate(angle))
     }
     await device.locator('[data-console-knob=light]').click()
     assert.equal(await device.getAttribute('data-knob-target'), 'screen')
     await device.locator('[data-console-knob=volume]').click()
     assert.equal(await device.getAttribute('data-muted'), 'true')
+  })
+  await check('09 · EQ 由 LIGHT 代调，SRC 点选音源，返回后恢复默认调灯', async () => {
+    const eq = device.locator('.bt-buttons [data-act=eq]')
+    const source = device.locator('.bt-buttons [data-act=source]')
+    const light = await device.getAttribute('data-light')
+    await eq.click()
+    assert.equal(await device.getAttribute('data-knob-target'), 'eq')
+    assert.equal(await device.getAttribute('data-preset'), '0')
+    await eq.click()
+    assert.equal(await device.getAttribute('data-preset'), '1')
+    await dial('light').hover()
+    await page.mouse.wheel(0, -100)
+    await lcd.locator('[data-deck-page=eq-2][data-page-x="80"] [data-menu-art=eq]').waitFor()
+    await verifyPager(lcd, 2, 5)
+    assert.equal(await lcd.locator('[data-deck-key=prev][transform="translate(15 64)"]').count(), 1)
+    assert.equal(await lcd.locator('[data-deck-key=next][transform="translate(145 64)"]').count(), 1)
+    const name = await lcd.locator('[data-screen-command="page:2"]').getAttribute('aria-label')
+    assert.deepEqual(await lcd.locator('[data-control-deck=eq] [data-lcd-text] desc').allTextContents(), [name])
+    assert.equal(await device.getAttribute('data-preset'), '2')
+    await tapLcd(104, 89)
+    assert.equal(await device.getAttribute('data-preset'), '4')
+    await swipe('right')
+    assert.equal(await device.getAttribute('data-preset'), '3')
+    await tapLcd(15, 64)
+    assert.equal(await device.getAttribute('data-preset'), '2')
+    assert.equal(await device.getAttribute('data-light'), light)
+    await source.click()
+    assert.equal(await device.getAttribute('data-page'), 'sourceMenu')
+    assert.equal(await device.getAttribute('data-source'), 'USB')
+    assert.equal(await lcd.locator('[data-source-item=BT]').getAttribute('data-connected'), 'false')
+    await source.click()
+    assert.equal(await device.getAttribute('data-source'), 'BT')
+    await tapLcd(40, 55)
+    assert.equal(await device.getAttribute('data-source'), 'USB')
+    assert.equal(await lcd.locator('[data-screen-back]').count(), 0)
+    await lcd.press('Escape')
+    assert.equal(await device.getAttribute('data-page'), 'clock')
+    assert.equal(await device.getAttribute('data-knob-target'), 'strip')
+    assert.equal(await device.getAttribute('data-preset'), '2')
+  })
+  await check('10 · 上下首只反馈操作，曲名不会二次弹出', async () => {
+    await device.locator('[data-module-key=settings]').click()
+    for(const [key,label] of [['previous','上一首'],['next','下一首']]){
+      await device.locator('.bt-keys [data-act='+key+']').click()
+      await overlay.locator('[data-key-toast=track]').waitFor()
+      const seen=await lcd.evaluate(async(el,ms)=>{
+        const changes=new Set()
+        const read=()=>{
+          const notice=el.querySelector('[data-feedback-overlay]')
+          if(notice)changes.add(notice.dataset.feedbackKind+'/'+notice.querySelector('desc')?.textContent)
+        }
+        const observer=new MutationObserver(read)
+        observer.observe(el,{childList:true,subtree:true})
+        read()
+        await new Promise(done=>setTimeout(done,ms+550))
+        observer.disconnect()
+        return [...changes]
+      },ttl)
+      assert.deepEqual(seen,['track/'+label])
+      assert.equal(await overlay.count(),0)
+    }
   })
   if (report.runtimeErrors.length) process.exitCode = 1
 } finally {

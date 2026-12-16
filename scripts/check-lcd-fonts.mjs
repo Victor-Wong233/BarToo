@@ -47,6 +47,12 @@ async function sampleLabel(page, label, background, foreground) {
     const bounds = group.getBBox()
     const start = new DOMPoint(bounds.x, bounds.y).matrixTransform(transform)
     const end = new DOMPoint(bounds.x + bounds.width, bounds.y + bounds.height).matrixTransform(transform)
+    if (group.closest('[data-control-deck="eq"]')) {
+      const center = (start.y + end.y) / 2
+      if (group.dataset.lcdText !== 'title' || Math.abs(center - 111.5) > .51) {
+        throw Error(label + ' 需要使用底部标题样式并以第 111 行像素为中心，当前中心 ' + center)
+      }
+    }
     const canvas = lcd.querySelector('canvas')
     const factor = canvas.width / 160
     const x = Math.round(start.x * factor), y = Math.round(start.y * factor)
@@ -55,6 +61,7 @@ async function sampleLabel(page, label, background, foreground) {
       throw Error(label + ' 字形为空或超出屏幕 ' + JSON.stringify({x,y,width,height}))
     }
     const {data} = canvas.getContext('2d').getImageData(x, y, width, height)
+    const allowed = new Set([foreground, ...[background].flat()])
     const rows = []
     let ink = 0
     for (let row = 0; row < height; row++) {
@@ -62,7 +69,7 @@ async function sampleLabel(page, label, background, foreground) {
       for (let col = 0; col < width; col++) {
         const i = (row * width + col) * 4
         const rgb = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
-        if (data[i+3] !== 255 || (rgb !== background && rgb !== foreground)) {
+        if (data[i+3] !== 255 || !allowed.has(rgb)) {
           throw Error(label + ' 实际位图包含过渡色 #' + rgb.toString(16) + ' @ ' + (x+col) + ',' + (y+row))
         }
         if (rgb === foreground) ink++
@@ -116,20 +123,33 @@ export async function checkLcdFonts(browser, url, appearance, theme) {
     // out-of-range codepoint via the same entry point as a real edited spec.
     await page.route('**/spec/features.json', async route => {
       const response = await route.fetch(), spec = await response.json()
-      spec.behavior.soundPresets = ['中', 'A0', '🪩']
+      spec.behavior.soundPresets = ['A0', '🪩', '中中', '中']
       await route.fulfill({json:spec})
     })
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:00Z'))
     await page.goto(url)
     const colors = await checkLcdTheme(page, theme, appearance)
-    const text = rgb(colors.text), muted = rgb(colors.muted), bg = rgb(colors.bg), raised = rgb(colors.raised)
+    const text = rgb(colors.text), muted = rgb(colors.muted), bg = rgb(colors.bg)
     const canvas = page.locator(screen + ' canvas')
     const mode = page.locator('[data-lcd-mode]')
     await mode.selectOption('1')
     const module = key => page.locator('[data-module-key=' + key + ']')
-    async function show(control) {
+    async function show(control, time) {
       const before = await canvas.evaluate(el => el.toDataURL())
       await control.click()
+      // Date.now is frozen. Let the EQ page finish moving before reading its bottom label.
+      if (time) {
+        await page.clock.setFixedTime(new Date(time))
+        // The dot updates immediately. Wait for its own page to arrive,
+        // then let the SVG image decode into the native LCD canvas.
+        await page.waitForFunction(screen => {
+          const lcd = document.querySelector(screen)
+          const position = lcd.querySelector('[data-deck-position]')?.dataset.deckPosition
+          const active = Number(position?.split('/')[0]) - 1
+          return !!lcd.querySelector('[data-deck-page="eq-' + active + '"][data-page-x="80"]')
+        }, screen)
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+      }
       await page.waitForFunction(({before, screen}) => document.querySelector(screen + ' canvas').toDataURL() !== before, {before, screen})
       // Page transitions blend two frames; sample only the settled frame.
       await page.waitForFunction(screen => !document.querySelector(screen + ' canvas').dataset.moving, screen)
@@ -145,13 +165,15 @@ export async function checkLcdFonts(browser, url, appearance, theme) {
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:02Z'))
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-    // The stacked face draws its numerals as a dot matrix; its weekday is pixel text.
-    await sampleLabel(page, '周四', bg, muted)
+    // The stacked face prints its weekday directly on four bands of twilight.
+    // Require the same complete glyph mask as on the digital face.
+    const sky = [0x0d1335,0x141a48,0x242163,0x3d3589]
+    assert.deepEqual(trimInk(await sampleLabel(page, '周四', sky, 0xfff2dd)), weekday)
     await show(nextFace)
     await page.clock.setFixedTime(new Date('2026-11-26T15:33:04Z'))
     await page.locator(screen+' [data-feedback-overlay]').waitFor({state:'detached'})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-    await sampleLabel(page, '15:33', bg, text)
+    await sampleLabel(page, '15:33', bg, 0xffda94)
     // Photos and pixel art play without captions.
     await show(module('photo'))
     assert.equal(await page.locator(screen + ' [data-lcd-text]').count(), 0, '照片播放时不显示文字')
@@ -160,31 +182,34 @@ export async function checkLcdFonts(browser, url, appearance, theme) {
     await show(module('lyrics'))
     // The current line is the large animated line; the next line is 1× pixel text.
     await sampleLabel(page, '晚风经过窗边', bg, muted)
-    // 1.5: presets live on the EQ key; each press shows the preset name on
-    // the EQ sheet (text on the raised sheet). Frozen time keeps it up.
+    // EQ first shows the current preset, then advances on each press.
+    // The full-screen control menu uses the same inks in both themes.
+    const eqBackground = 0x06070a, eqLabel = 0xbec8d4
     const eq = page.locator('.bt-buttons [data-act=eq]')
     await show(eq)
-    const latin = await sampleLabel(page, 'A0', raised, text)
+    const latin = await sampleLabel(page, 'A0', eqBackground, eqLabel)
     assert.deepEqual(trimInk(latin), [
       '...#.....###.', '...#....#...#', '..#.#...#...#', '..#.#...#..##', '.#...#..#.#.#',
       '.#####..##..#', '.#...#..#...#', '#.....#.#...#', '#.....#..###.'
-    ], '英文字母与数字须匹配 12 px 点阵')
-    await show(eq)
-    const replacement = await sampleLabel(page, '🪩', raised, text)
+    ], 'EQ 底部字母与数字须匹配 12 px 原生点阵及常规字距')
+    await show(eq, '2026-11-26T15:33:05Z')
+    const replacement = await sampleLabel(page, '🪩', eqBackground, eqLabel)
     assert.deepEqual(trimInk(replacement), [
       '###########', '###....####', '##.####.###', '##.####.###', '#######.###', '######.####', '#####.#####',
       '#####.#####', '###########', '#####.#####', '###########'
     ], '超出 BMP 的符号使用项目字库的替代字形')
-    await show(eq)
-    const native = await sampleLabel(page, '中', raised, text)
-    // Golden masks from the 12 px LCD strike (Fusion Pixel 12 px with Unifont
-    // fallback) distinguish the actual Latin, Han and replacement shapes.
+    await show(eq, '2026-11-26T15:33:06Z')
+    const pair = await sampleLabel(page, '中中', eqBackground, eqLabel)
+    await show(eq, '2026-11-26T15:33:07Z')
+    const native = await sampleLabel(page, '中', eqBackground, eqLabel)
+    // Compare the 12 px LCD strike independently of the SVG layout code.
     assert.deepEqual(trimInk(native), [
       '.....#.....', '.....#.....', '###########', '#....#....#', '#....#....#', '#....#....#', '###########',
       '.....#.....', '.....#.....', '.....#.....', '.....#.....'
-    ], '实际 LCD 的「中」须匹配字库')
+    ], 'EQ 底部的「中」须匹配 12 px 字库')
+    assert.deepEqual(trimInk(pair), trimInk(native).map(row => row + '...' + row), '中文标题的字距在 12 px 字格之间加 2 px')
     await mode.selectOption('2')
-    const twice = await sampleLabel(page, '中', raised, text)
+    const twice = await sampleLabel(page, '中', eqBackground, eqLabel)
     assert.deepEqual(twice, native.flatMap(line => Array(2).fill([...line].map(pixel => pixel + pixel).join(''))), '2× 中文每点覆盖同色的 2×2 块')
     await mode.selectOption('1')
     // Knob feedback is an icon and a slider: no number on the LCD.

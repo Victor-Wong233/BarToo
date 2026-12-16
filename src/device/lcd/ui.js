@@ -3,6 +3,8 @@
 import { createContext } from 'preact'
 import { useContext } from 'preact/hooks'
 import { html } from './html.js'
+import { MenuArt } from './menu-art.js'
+import { switchPosition } from '../model.js'
 import { textGeometry, textWidth } from '../lcd-text.js'
 import { tone, metrics } from '../lcd-theme.js'
 import { iconCells, iconLevel, iconPaths, iconPalette, iconInkRows } from './icons.js'
@@ -25,7 +27,7 @@ export const Line = ({x1, y1, x2, y2, color, width = 1}) =>
  * covers every character, otherwise the regular 12 px strike. */
 export function Text({x, y, value, fill = tone.text, scale = 1, anchor = 'start', maxWidth, size, ...rest}) {
   const g = textGeometry(x, y, value, {scale, anchor, maxWidth, size})
-  return html`<g data-lcd-text=${size === 'small' ? 'small' : '1'} ...${rest} fill=${fill} transform=${'translate(' + g.left + ' ' + g.top + ') scale(' + g.scale + ')'}><desc>${g.original}</desc>${g.glyphs.map(glyph => html`<path transform=${'translate(' + glyph.x + ' ' + glyph.y + ')'} d=${glyph.d}/>`)}</g>`
+  return html`<g data-lcd-text=${size ?? '1'} ...${rest} fill=${fill} transform=${'translate(' + g.left + ' ' + g.top + ') scale(' + g.scale + ')'}><desc>${g.original}</desc>${g.glyphs.map(glyph => html`<path transform=${'translate(' + glyph.x + ' ' + glyph.y + ')'} d=${glyph.d}/>`)}</g>`
 }
 
 /** Ink rows [top, bottom) of a label drawn with its baseline at `y`, for
@@ -38,7 +40,7 @@ export function textInk(value, y, size) {
     const at = g.top + (glyph.y + Number(m[1])) * g.scale
     top = Math.min(top, at); bottom = Math.max(bottom, at + Number(m[2]) * g.scale)
   }
-  bottom = Math.min(bottom, y + 1)
+  if (size !== 'title') bottom = Math.min(bottom, y + 1)
   return top < bottom ? [top, bottom] : [y - 10, y]
 }
 /** The `y` that puts an icon's ink on the middle of a text ink span, so an
@@ -135,9 +137,12 @@ export function Dots({index, count, cy = 64, opacity, backdrop = false}) {
   </g>`
 }
 
-export const Switch = ({x, cy, on, active=tone.hilite}) => html`<g data-switch=${on ? 'on' : 'off'}>
-  <${Rect} x=${x} y=${cy - 7} w=${26} h=${14} fill=${on ? active : tone.track} r=${7}/>
-  <circle cx=${on ? x + 19 : x + 7} cy=${cy} r="5" fill=${on ? tone.ink : tone.text}/>
-</g>`
+export const switchWidth = 32
+export function Switch({s,index,right,cy,on}) {
+  const progress = switchPosition(s,index,on)
+  return html`<g data-switch=${on?'on':'off'}>
+    <${MenuArt} kind="switch" x=${right-switchWidth/2} y=${cy} progress=${progress}/>
+  </g>`
+}
 
 export { textWidth }
